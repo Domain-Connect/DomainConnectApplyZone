@@ -16,6 +16,8 @@ This directory contains the test suite for the `domainconnectzone` library.
 | `test_sigutil.py` | Tests for the signature utility module |
 | `test_qsutils.py` | Tests for the query-string utility module |
 | `test_definitions/templates/` | Template JSON files used by `apply_template` test cases |
+| `test_templatetest.py` | Tests for the template test runner (`domainconnectzone.templatetest`) |
+| `test_definitions/template_tests/` | An example template covering every record type, with its `template_test` suite |
 
 ---
 
@@ -148,6 +150,32 @@ Template records use `host` (or `name` for SRV) rather than the resolved
 | REDIR301 / REDIR302 | `host`, `target` |
 | Custom (CAA, TYPE\<N\>, …) | `host`, `data`, `ttl` |
 
+### Template tests
+
+A `template_test` suite holds test cases written for one template, in the
+`apply_template` case format.  The template test runner
+(`domainconnectzone.templatetest`, see README.adoc) applies the template to
+each case and compares the result:
+
+```bash
+python -m domainconnectzone.templatetest TEMPLATE.json TESTS.yaml [--show]
+```
+
+Compared with an `apply_template` case:
+
+- `provider_id` and `service_id` are optional, since the template is given;
+  when present they must name the template.
+- `ignore_signature` defaults to `true`.  Set it to `false` together with
+  `qs`, `sig` and `key` to check a signature as well.
+
+The two YAML harnesses do not load `template_test` suites, and they live in
+`test_definitions/template_tests/` next to their template.  The example
+`exampleservice.domainconnect.org.alltypes.json` has one group per kind of
+record; its suite covers every record type (A, AAAA, CNAME, MX, TXT, SPFM,
+SRV, CAA, NS, APEXCNAME), an existing zone with conflicts and SPF merging,
+and a missing variable.  `test_templatetest.py` runs it, and also runs every
+`apply_template` compliance case through the runner.
+
 ---
 
 ## Running the tests
@@ -167,6 +195,9 @@ The virtualenv `.venv/` in the repository root has all dependencies installed.
 # Run a single compliance test by ID
 .venv/bin/python -m pytest test/test_process_records.py::ProcessRecordsTests::test_cname_delete -v
 .venv/bin/python -m pytest test/test_apply_template.py::ApplyTemplateTests::test_template_apply_basic -v
+
+# Run the template test runner tests
+.venv/bin/python -m pytest test/test_templatetest.py -v
 
 # Run Python-API tests only
 .venv/bin/python -m pytest test/test_DomainConnect.py -v

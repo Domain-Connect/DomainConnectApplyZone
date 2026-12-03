@@ -1,0 +1,121 @@
+# =============================================================================
+# Template tests for exampleservice.domainconnect.org.alltypes.json
+# =============================================================================
+#
+# suite_type: template_test
+#
+# Test cases written for one template, run by the template test runner:
+#
+#   python -m domainconnectzone.templatetest \
+#       exampleservice.domainconnect.org.alltypes.json \
+#       exampleservice.domainconnect.org.alltypes.tests.yaml
+#
+# The case format is the one of apply_template_tests.yaml. provider_id and
+# service_id are optional, since the template is given, and ignore_signature
+# defaults to true. See test/README.md.
+#
+# The template has one group per kind of record, so that between them the
+# cases cover every record type: A, AAAA, CNAME, MX, TXT, SPFM, SRV, CAA
+# (custom type), NS and APEXCNAME.
+#
+# =============================================================================
+
+version: "1.0"
+suite_type: template_test
+description: "Template tests for the alltypes example template"
+
+tests:
+  - id: apex_empty_zone_all_groups
+    description: "Zone Apex, empty zone, every group but apex"
+    input:
+      zone_records: []
+      domain: example.com
+      host: ""
+      group_ids: [web, mail, services, delegation]
+      params: {ip: "192.0.2.1", ip6: "2001:db8::1", token: abc123}
+    expect:
+      new_count: 9
+      delete_count: 0
+      records:
+        - {type: A,     name: "@",  data: "192.0.2.1",                          ttl: 600}
+        - {type: AAAA,  name: "@",  data: "2001:db8::1",                        ttl: 600}
+        - {type: CAA,   name: "@",  data: "0 issue \"ca.example.net\"",          ttl: 600}
+        - {type: CNAME, name: www,  data: example.com,                          ttl: 600}
+        - {type: MX,    name: "@",  data: mx.example.net, priority: 10,         ttl: 600}
+        - {type: NS,    name: lab,  data: ns1.example.net,                      ttl: 600}
+        - {type: SRV,   name: "@",  data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 600}
+        - {type: TXT,   name: "@",  data: "example-verify=abc123",              ttl: 600}
+        - {type: TXT,   name: "@",  data: "v=spf1 include:spf.example.net ~all", ttl: 6000}
+
+  - id: subdomain_web_group
+    description: "Sub Domain, web group only"
+    input:
+      zone_records: []
+      domain: example.com
+      host: shop
+      group_ids: [web]
+      params: {ip: "198.51.100.7", ip6: "2001:db8::7"}
+    expect:
+      new_count: 3
+      delete_count: 0
+      records:
+        - {type: A,     name: shop,     data: "198.51.100.7",  ttl: 600}
+        - {type: AAAA,  name: shop,     data: "2001:db8::7",   ttl: 600}
+        - {type: CNAME, name: www.shop, data: shop.example.com, ttl: 600}
+
+  - id: apex_conflicts_with_existing_zone
+    description: "Zone Apex over an existing zone: conflicting records replaced, SPF merged, other TXT kept"
+    input:
+      zone_records:
+        - {type: A,     name: "@",     data: "203.0.113.10",                           ttl: 3600}
+        - {type: AAAA,  name: "@",     data: "2001:db8::10",                           ttl: 3600}
+        - {type: CNAME, name: www,     data: old.example.net,                          ttl: 3600}
+        - {type: MX,    name: "@",     data: mx.old.example.net, priority: 5,          ttl: 3600}
+        - {type: TXT,   name: "@",     data: "v=spf1 include:spf.old.example.net ~all", ttl: 3600}
+        - {type: TXT,   name: "@",     data: "example-verify=old",                     ttl: 3600}
+        - {type: TXT,   name: "@",     data: "google-site-verification=keep",          ttl: 3600}
+        - {type: A,     name: lab,     data: "203.0.113.20",                           ttl: 3600}
+        - {type: A,     name: dev.lab, data: "203.0.113.21",                           ttl: 3600}
+      domain: example.com
+      host: ""
+      group_ids: [web, mail, delegation]
+      params: {ip: "192.0.2.1", ip6: "2001:db8::1", token: abc123}
+    expect:
+      new_count: 7
+      delete_count: 8
+      records:
+        - {type: A,     name: "@", data: "192.0.2.1",                                               ttl: 600}
+        - {type: AAAA,  name: "@", data: "2001:db8::1",                                             ttl: 600}
+        - {type: CNAME, name: www, data: example.com,                                               ttl: 600}
+        - {type: MX,    name: "@", data: mx.example.net, priority: 10,                              ttl: 600}
+        - {type: NS,    name: lab, data: ns1.example.net,                                           ttl: 600}
+        - {type: TXT,   name: "@", data: "example-verify=abc123",                                   ttl: 600}
+        - {type: TXT,   name: "@", data: "google-site-verification=keep",                           ttl: 3600}
+        - {type: TXT,   name: "@", data: "v=spf1 include:spf.example.net include:spf.old.example.net ~all", ttl: 3600}
+
+  - id: apex_apexcname_group
+    description: "APEXCNAME replaces the A and TXT records at the apex"
+    input:
+      zone_records:
+        - {type: A,   name: "@", data: "203.0.113.10", ttl: 3600}
+        - {type: TXT, name: "@", data: "keep-me",      ttl: 3600}
+      domain: example.com
+      host: ""
+      group_ids: [apex]
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: APEXCNAME, name: "@", data: edge.example.net, ttl: 600}
+
+  - id: missing_variable
+    description: "A variable of an active record without a value"
+    input:
+      zone_records: []
+      domain: example.com
+      host: ""
+      group_ids: [web]
+      params: {ip: "192.0.2.1"}
+    expect:
+      exception: MissingParameter

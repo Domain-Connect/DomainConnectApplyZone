@@ -1,0 +1,21 @@
+{
+   "providerId": "exampleservice.domainconnect.org",
+   "providerName": "Example Domain Connect Service",
+   "serviceId": "alltypes",
+   "serviceName": "Example service using every record type",
+   "version": 1,
+   "description": "Example template for the template test runner: one group per kind of record, covering every record type",
+   "variableDescription": "ip: IPv4 address of the site; ip6: IPv6 address of the site; token: domain verification token",
+   "records": [
+      {"groupId": "web", "type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 600},
+      {"groupId": "web", "type": "AAAA", "host": "@", "pointsTo": "%ip6%", "ttl": 600},
+      {"groupId": "web", "type": "CNAME", "host": "www", "pointsTo": "@", "ttl": 600},
+      {"groupId": "mail", "type": "MX", "host": "@", "pointsTo": "mx.example.net", "priority": 10, "ttl": 600},
+      {"groupId": "mail", "type": "TXT", "host": "@", "data": "example-verify=%token%", "ttl": 600, "txtConflictMatchingMode": "Prefix", "txtConflictMatchingPrefix": "example-verify="},
+      {"groupId": "mail", "type": "SPFM", "host": "@", "spfRules": "include:spf.example.net"},
+      {"groupId": "services", "type": "SRV", "name": "@", "service": "_sip", "protocol": "_tcp", "priority": 10, "weight": 20, "port": 5060, "target": "sip.example.net", "ttl": 600},
+      {"groupId": "services", "type": "CAA", "host": "@", "data": "0 issue \"ca.example.net\"", "ttl": 600},
+      {"groupId": "delegation", "type": "NS", "host": "lab", "pointsTo": "ns1.example.net", "ttl": 600},
+      {"groupId": "apex", "type": "APEXCNAME", "host": "@", "pointsTo": "edge.example.net", "ttl": 600}
+   ]
+}
