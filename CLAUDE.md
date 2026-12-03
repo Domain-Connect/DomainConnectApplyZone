@@ -61,6 +61,8 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
 
 - **[qsutil.py](domainconnectzone/qsutil.py)** — `qs2dict(qs)` and `qsfilter(qs, filter_items)` for parsing/filtering query strings (used in the async signature flow).
 
+- **[templatetest.py](domainconnectzone/templatetest.py)** — template test runner: `run_template_tests(template, suite)` / `run_template_test(template, case)` apply a template to the zone of each test case (the `apply_template` case format; `provider_id`/`service_id` optional, `ignore_signature` defaults to true) and compare with the expectation. `load_template_tests(path)` reads a JSON or YAML suite. CLI: `python -m domainconnectzone.templatetest TEMPLATE TESTS [--show]`.
+
 - **[validate.py](domainconnectzone/validate.py)** — Input validation helpers for IP addresses, hostnames, and DNS record fields.
 
 ### Exceptions (all in `domainconnectzone` namespace)
@@ -84,6 +86,8 @@ Tests live in `test/` and use `unittest`. Test templates are in `test/test_defin
 | `test_definitions/process_records_redir_tests.yaml` | 7 process_records tests for REDIR301/REDIR302 |
 | `test_definitions/apply_template_tests.yaml` | 12 language-agnostic apply_template compliance tests |
 | `harness_utils.py` | Shared helpers for the two YAML harnesses (not a test module) |
+| `test_templatetest.py` | Template test runner tests; also runs the `alltypes` example suite and every `apply_template` case through the runner |
+| `test_definitions/template_tests/` | `alltypes` example template (every RR type) with its `suite_type: template_test` suite (not loaded by the two harnesses) |
 
 The two YAML harnesses scan the test directory for `*.yaml` files matching their `suite_type` and synthesise one `unittest.TestCase` method per case at import time. Adding a new `*.yaml` file with the right `suite_type` is picked up automatically. The harnesses validate all YAML keys at load time and raise `ValueError` on unknown fields.
 
