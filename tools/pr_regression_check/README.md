@@ -68,6 +68,11 @@ Templates repo's own `check_pr_description.py` decodes) containing:
   a named `{new_records, deleted_records, final_records}` dict internally
   and whenever it writes one out, so nothing depends on tuple position)
 
+Templates with `syncBlock: true` are replayed with `mode="async"`: the
+online editor applies templates regardless of flow, while `apply_template()`
+refuses them in its default `mode="sync"` (issue #65). All other templates
+are replayed with the default `mode="sync"`.
+
 The tool decodes the token (without attempting signature verification —
 the HMAC key is a private secret of the Templates repo's CI, and we trust
 the GitHub PR body as the source of truth here), re-runs `apply_template()`

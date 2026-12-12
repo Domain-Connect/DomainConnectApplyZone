@@ -106,6 +106,17 @@ DEFAULT_COMPLIANCE_MODE = COMPLIANCE_LEGACY
 SUPPORTED_TEMPLATE_SPEC_VERSIONS = (1,)
 
 
+# apply_template mode (issue #65, decision D1).  The library is agnostic of the
+# Domain Connect flow; the caller states which flow the apply belongs to.
+#   "sync":  synchronous flow (default).  Templates with syncBlock true are
+#            refused; a template with syncPubKeyDomain requires a valid signature.
+#   "async": asynchronous (or another) flow.  syncBlock is ignored; a signature
+#            is not required, but is verified if sig or key is passed.
+APPLY_MODE_SYNC = 'sync'
+APPLY_MODE_ASYNC = 'async'
+APPLY_MODES = (APPLY_MODE_SYNC, APPLY_MODE_ASYNC)
+
+
 def check_template_spec_version(template):
     """
     Reject a template whose templateSpecVersion is not supported (draft-05 §6.1.1).
@@ -122,6 +133,31 @@ def check_template_spec_version(template):
             or version not in SUPPORTED_TEMPLATE_SPEC_VERSIONS):
         raise InvalidTemplate('Unsupported templateSpecVersion {!r}; supported: {}'.format(
             version, ', '.join(str(v) for v in SUPPORTED_TEMPLATE_SPEC_VERSIONS)))
+
+
+def check_apply_mode(mode):
+    """
+    Validate an apply_template mode value and return it (issue #65, D1).
+
+    :raises: ValueError if *mode* is not one of APPLY_MODES.
+    """
+    if not isinstance(mode, str) or mode not in APPLY_MODES:
+        raise ValueError('Invalid mode {!r}; expected one of {}'.format(
+            mode, ', '.join(repr(m) for m in APPLY_MODES)))
+    return mode
+
+
+def check_sync_block(template, mode):
+    """
+    Refuse a template with syncBlock true in the synchronous flow (draft-05 §6.1,
+    issue #65, D1).  Only the JSON boolean true blocks; other values are left
+    to template validation.
+
+    :raises: InvalidTemplate if *mode* is "sync" and syncBlock is true.
+    """
+    if mode == APPLY_MODE_SYNC and template.get('syncBlock') is True:
+        raise InvalidTemplate('Template has syncBlock set and must not be applied '
+                              'in the synchronous flow (mode={!r})'.format(mode))
 
 
 def check_compliance_mode(compliance_mode):
@@ -1592,7 +1628,7 @@ class DomainConnect(object):
     def apply_template(self, zone_records, domain, host, params,
                         group_ids=None, qs=None, sig=None, key=None,
                         ignore_signature=False, multi_aware=False,
-                        unique_id=None):
+                        unique_id=None, mode=APPLY_MODE_SYNC):
         """
         Will apply the template to the zone.
 
@@ -1633,6 +1669,13 @@ class DomainConnect(object):
         :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
         :type unique_id: str
 
+        :param mode: The Domain Connect flow of this apply (optional): "sync" (default) or
+            "async".  In "sync" a template with syncBlock true is refused and a template with
+            syncPubKeyDomain requires a valid signature.  In "async" syncBlock is ignored and
+            a signature is not required; if sig or key is passed, both must be present and
+            the signature must verify.  ignore_signature applies in both modes.
+        :type mode: str
+
         :return: A tuple containing three values:
             - new_records: The new records to be added to the zone
             - deleted_records: The records that should be deleted from the zone
@@ -1640,11 +1683,19 @@ class DomainConnect(object):
         :rtype: tuple
             - elements: list, list, list
 
+        :raises: ValueError: If mode is not "sync" or "async".
         :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
+        :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
         """
+
+        # Validate the apply mode (#65, D1)
+        check_apply_mode(mode)
 
         # Reject an unsupported template specification version (draft-05 §6.1.1)
         check_template_spec_version(self.data)
+
+        # Refuse a syncBlock template in the synchronous flow (draft-05 §6.1, #65)
+        check_sync_block(self.data, mode)
 
         # Domain and host should be lower cased
         domain = domain.lower()
@@ -1657,10 +1708,12 @@ class DomainConnect(object):
             not host):
             raise HostRequired('Template requires a host name')
 
-        # See if the template requires a signature
+        # See if the template requires a signature.  In the async flow a signature
+        # is optional, but verified if the call carries sig or key (#65, D1).
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
-            self.verify_sig(qs, sig, key, ignore_signature)
+            if mode == APPLY_MODE_SYNC or sig is not None or key is not None:
+                self.verify_sig(qs, sig, key, ignore_signature)
 
         # If we are mulit-template aware, generate a unique id for application of this template
         # and determine if the template supports multi-instance
