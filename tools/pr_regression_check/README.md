@@ -15,10 +15,15 @@ done:
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py
 ```
 
+Every link is replayed twice, once per `compliance_mode` (issue #90): a
+`legacy` pass and a `standard-strict` pass (see
+[Compliance modes](#compliance-modes)). The exit code is non-zero if either
+pass fails.
+
 A new failure means the change altered externally-observed behavior for a
 real, previously-tested template. Treat it like an unexpectedly failing
 unit test — stop and ask the user whether it's an intended behavior change
-(record it in `overrides.json`, see below) or a regression to fix.
+(record it in that mode's overrides file, see below) or a regression to fix.
 
 ## Usage
 
@@ -35,11 +40,16 @@ unit test — stop and ask the user whether it's an intended behavior change
 # Ignore the cache and re-fetch everything from GitHub
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --refresh
 
+# Run only one compliance-mode pass (default: both, legacy then standard-strict)
+.venv/bin/python tools/pr_regression_check/check_pr_regressions.py --compliance-mode standard-strict
+
 # Include PRs/results that matched in the JSON report too (default: errors only)
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --full-report
 
-# Use a different overrides file (default: overrides.json next to this script)
-.venv/bin/python tools/pr_regression_check/check_pr_regressions.py --overrides /path/to/overrides.json
+# Use different overrides files (defaults: overrides.json for the legacy pass,
+# overrides.standard-strict.json for the standard-strict pass, next to this script)
+.venv/bin/python tools/pr_regression_check/check_pr_regressions.py --overrides /path/to/overrides.json \
+    --overrides-standard-strict /path/to/overrides.standard-strict.json
 ```
 
 Requires the `gh` CLI, authenticated with access to
@@ -47,9 +57,21 @@ Requires the `gh` CLI, authenticated with access to
 
 PRs are fetched newest-first and cached in `.cache/prs.jsonl` (gitignored),
 one JSON object per line, so repeated runs only fetch PRs not already seen.
-A JSON report is written to `.cache/report.json`. By default it only
-includes PRs that mismatched or errored; pass `--full-report` to include
-every checked PR, matches included. Each result includes the full
+A JSON report is written to `.cache/report.json`, with one section per
+compliance mode that ran:
+
+```json
+{
+  "modes": {
+    "legacy":          {"checked": 2704, "ok": 2704, "failed": 0, "reports": []},
+    "standard-strict": {"checked": 2704, "ok": 2704, "failed": 0, "reports": []}
+  }
+}
+```
+
+By default `reports` only includes PRs that mismatched or errored; pass
+`--full-report` to include every checked PR, matches included. Each PR
+report carries its `compliance_mode`. Each result includes the full
 `apply_template()` inputs (`template`, `zone_records`, `params`,
 `group_ids`, `ignore_signature`, `multi_aware`) so a failure can be
 reproduced directly without going back to the PR body.
@@ -82,10 +104,29 @@ against the stored `dc_apply_result`. Using the token's embedded template
 isolates "did this library's behavior change" from "did the template change
 after the test was recorded".
 
-The comparison ignores each record's entire `_dc` key: `_dc.id` is a fresh
-random UUID on every `multi_aware` run and will never match a stored result,
-and the rest of `_dc`'s shape may legitimately evolve independently of
-`apply_template()` correctness.
+The comparison ignores each record's ownership metadata, the entire `_dc`
+and `_dc2` keys: `id` is a fresh random UUID on every `multi_aware` run and
+will never match a stored result, `standard-strict` writes `_dc2` (#87)
+where the recorded result has `_dc`, and the metadata's shape may
+legitimately evolve independently of `apply_template()` correctness. Only
+DNS data and which records are new/deleted/final are compared.
+
+## Compliance modes
+
+`apply_template()` behaves differently under `compliance_mode="legacy"`
+(the library default) and `"standard-strict"` (draft-05). The tool runs a
+pass in each mode, legacy first; `--compliance-mode legacy|standard-strict`
+runs only one. The console prints one summary block per mode, and every
+`FAIL` line names its mode, e.g. `FAIL [standard-strict] PR #1842: ...`.
+
+The recorded results come from the online editor, which has legacy
+behaviour. Draft-05 fixes that change outcomes only under
+`standard-strict` (e.g. identical records kept, #75) are therefore expected
+to make the strict pass differ from the recording. Such intended
+differences are recorded in the strict pass's own overrides file,
+`overrides.standard-strict.json`, never in `overrides.json`; each mode
+reads only its own file. Like any other new failure, ask the user before
+recording one.
 
 ### REDIR301/REDIR302 caveat
 
@@ -107,9 +148,11 @@ GitHub on the next run.
 Some flagged discrepancies are known and not worth re-litigating on every
 run — e.g. a bug in the online editor's own test tool rather than a real
 library regression, or an expected result you know is stale for reasons
-unrelated to `apply_template()`. These go in `overrides.json`, sitting next
-to the script and committed to git (pass `--overrides` to use a different
-path).
+unrelated to `apply_template()`. These go in `overrides.json` (legacy pass)
+or `overrides.standard-strict.json` (standard-strict pass), sitting next to
+the script and committed to git (pass `--overrides` /
+`--overrides-standard-strict` to use a different path). Both files have the
+same format.
 
 The file is keyed `<pr_number> -> <providerId> -> <serviceId> -> <host> -> [entries]`.
 PR number stays the top-level key because different PRs can carry different
@@ -170,21 +213,26 @@ ignored.
 
 ### Adding overrides from the CLI
 
-Rather than hand-editing `overrides.json`, you can add entries directly for
-a specific PR's currently-failing link(s):
+Rather than hand-editing the overrides files, you can add entries directly
+for a specific PR's currently-failing link(s):
 
 ```bash
-# Add an "ignore" entry (with reason) for every mismatching/erroring link in PR #840
+# Add an "ignore" entry (with reason) for every mismatching/erroring link in PR #840,
+# legacy pass (writes overrides.json)
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --pr 840 \
+    --compliance-mode legacy \
     --add-to-override-ignore "Editor tool bug, not a library regression: see PR discussion"
 
 # Add an "override_expected" entry, accepting the library's current output
-# as the new expected result, for every currently-mismatching link in PR #1234
+# as the new expected result, for every currently-mismatching link in PR #1234,
+# standard-strict pass (writes overrides.standard-strict.json)
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --pr 1234 \
-    --add-to-override-result "Recorded result predates fix #NN; this is the corrected expectation"
+    --compliance-mode standard-strict \
+    --add-to-override-result "Intended draft-05 change (#75): identical records are kept"
 ```
 
-Both flags require `--pr` and only ever touch links belonging to that PR.
+Both flags require `--pr` and `--compliance-mode`; they write only to that
+mode's overrides file and only ever touch links belonging to that PR.
 Only links currently reporting `mismatch` (or, for `--add-to-override-ignore`,
 also `error`) get an entry; links that already match are left untouched.
 `--add-to-override-result` skips `error` links (there is no actual result to

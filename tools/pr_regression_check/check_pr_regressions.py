@@ -15,15 +15,22 @@ For each merged PR in Domain-Connect/Templates:
      group_ids/ignore_signature/multi_aware, so results reflect purely
      "did this library's behavior change" rather than template edits.
   4. Compare (new_records, deleted_records, final_records) against the
-     token's stored dc_apply_result, ignoring the entire "_dc" key (its
-     "id" sub-field is a fresh random UUID per multi_aware run and other
-     _dc content may evolve independently of apply_template correctness).
+     token's stored dc_apply_result, ignoring the entire "_dc" and "_dc2"
+     ownership keys (the "id" sub-field is a fresh random UUID per
+     multi_aware run, standard-strict writes "_dc2" where the recorded
+     result has "_dc", and the metadata may evolve independently of
+     apply_template correctness).
+
+Steps 3-4 run once per compliance mode: a "legacy" pass and a
+"standard-strict" pass (issue #90), each with its own overrides file. Both
+run by default; --compliance-mode selects one.
 
 PRs without any decodable editor-test token are skipped (not flagged) but
 still cached, so a re-run doesn't re-fetch them from GitHub.
 
 Usage:
     .venv/bin/python tools/pr_regression_check/check_pr_regressions.py [--limit N] [--refresh] [--pr NUMBER]
+        [--compliance-mode legacy|standard-strict]
 """
 import argparse
 import base64
@@ -37,18 +44,30 @@ from urllib.parse import unquote
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from domainconnectzone.DomainConnectImpl import DomainConnect  # noqa: E402
+from domainconnectzone.DomainConnectImpl import (  # noqa: E402
+    COMPLIANCE_LEGACY,
+    COMPLIANCE_STANDARD_STRICT,
+    DomainConnect,
+)
 
 REPO = "Domain-Connect/Templates"
 CACHE_DIR = os.path.join(os.path.dirname(__file__), '.cache')
 PR_CACHE_FILE = os.path.join(CACHE_DIR, 'prs.jsonl')
 DEFAULT_OVERRIDES_FILE = os.path.join(os.path.dirname(__file__), 'overrides.json')
+DEFAULT_STRICT_OVERRIDES_FILE = os.path.join(os.path.dirname(__file__),
+                                             'overrides.standard-strict.json')
+
+# Compliance modes replayed, in this order. The recorded results come from the
+# online editor (legacy behaviour); each mode has its own overrides file for
+# intended differences.
+COMPLIANCE_MODES = (COMPLIANCE_LEGACY, COMPLIANCE_STANDARD_STRICT)
 
 EDITOR_URL_PATTERN = re.compile(
     r"https://domainconnect\.paulonet\.eu/dc/free/templateedit\?token=([A-Za-z0-9+/=%]+)"
 )
 
-VOLATILE_KEYS = {"_dc"}
+# Ownership metadata: "_dc" (legacy) and "_dc2" (standard-strict, issue #87).
+VOLATILE_KEYS = {"_dc", "_dc2"}
 
 # REDIR301/REDIR302 records require the caller to supply "redirect_records" -
 # placeholder DNS records representing the provider's own redirect infrastructure.
@@ -331,7 +350,7 @@ def get_editor_payloads(body):
 
 
 def strip_volatile(records):
-    """Deep-copy records dropping any '_dc' key, for comparison purposes."""
+    """Copy records dropping the ownership keys ('_dc', '_dc2'), for comparison purposes."""
     cleaned = []
     for rec in records:
         cleaned.append({k: v for k, v in rec.items() if k not in VOLATILE_KEYS})
@@ -363,9 +382,10 @@ def normalize_params(params):
     return normalized
 
 
-def replay_payload(payload):
+def replay_payload(payload, compliance_mode=COMPLIANCE_LEGACY):
     """
-    Re-run apply_template using the template/inputs embedded in the payload.
+    Re-run apply_template using the template/inputs embedded in the payload,
+    with the given compliance_mode.
     Returns (actual_result_tuple, error) - error is an exception if raised.
     """
     template = payload.get("template")
@@ -377,6 +397,7 @@ def replay_payload(payload):
     dc = DomainConnect(
         template=template,
         redir_template_records=DEFAULT_REDIRECT_RECORDS if has_redir else None,
+        compliance_mode=compliance_mode,
     )
     try:
         actual = dc.apply_template(
@@ -397,7 +418,7 @@ def replay_payload(payload):
         return None, e
 
 
-def compare_payload(payload, override=None):
+def compare_payload(payload, override=None, compliance_mode=COMPLIANCE_LEGACY):
     """
     Returns a dict describing the comparison outcome for one editor-test payload:
       {"status": "match"|"mismatch"|"error"|"ignored", "detail": ...}
@@ -417,7 +438,7 @@ def compare_payload(payload, override=None):
     if not expected or len(expected) != 3:
         return {"status": "skipped", "detail": "no dc_apply_result in payload"}
 
-    actual, error = replay_payload(payload)
+    actual, error = replay_payload(payload, compliance_mode=compliance_mode)
     if error is not None:
         return {"status": "error", "detail": f"{type(error).__name__}: {error}"}
 
@@ -446,8 +467,11 @@ def template_id(template):
     return f"{template.get('providerId', '?')}.{template.get('serviceId', '?')}"
 
 
-def check_pr(pr, overrides=None):
-    """Return a report dict for one cached PR, or None if it has no usable test links."""
+def check_pr(pr, overrides=None, compliance_mode=COMPLIANCE_LEGACY):
+    """Return a report dict for one cached PR, or None if it has no usable test links.
+
+    overrides must be the overrides of the given compliance_mode.
+    """
     overrides = overrides or {}
     payloads = get_editor_payloads(pr["body"])
     if not payloads:
@@ -463,7 +487,7 @@ def check_pr(pr, overrides=None):
             template.get("providerId", "?"), template.get("serviceId", "?"),
             payload.get("host", "") or "", params,
         )
-        outcome = compare_payload(payload, override=override)
+        outcome = compare_payload(payload, override=override, compliance_mode=compliance_mode)
         results.append({
             "template_id": template_id(template) if template else None,
             "domain": payload.get("domain"),
@@ -485,11 +509,49 @@ def check_pr(pr, overrides=None):
 
     return {
         "number": pr["number"],
+        "compliance_mode": compliance_mode,
         "title": pr["title"],
         "merged_at": pr["merged_at"],
         "overall": overall,
         "results": results,
     }
+
+
+def check_mode(prs_to_check, overrides, compliance_mode):
+    """Check all given PRs in one compliance mode; returns the list of PR reports."""
+    reports = []
+    for pr in prs_to_check:
+        report = check_pr(pr, overrides=overrides, compliance_mode=compliance_mode)
+        if report is not None:
+            reports.append(report)
+    return reports
+
+
+def print_mode_summary(compliance_mode, reports, total_prs):
+    ok = [r for r in reports if r["overall"] == "ok"]
+    failed = [r for r in reports if r["overall"] == "fail"]
+
+    print(f"\n=== compliance_mode={compliance_mode} ===")
+    print(f"Checked {len(reports)} PR(s) with test links "
+          f"({total_prs - len(reports)} skipped, no test links found)")
+    print(f"  OK:     {len(ok)}")
+    print(f"  FAILED: {len(failed)}")
+
+    for r in failed:
+        print(f"\nFAIL [{compliance_mode}] PR #{r['number']}: {r['title']} ({r['merged_at']})")
+        print(f"  https://github.com/{REPO}/pull/{r['number']}")
+        for res in r["results"]:
+            if res["status"] not in ("mismatch", "error"):
+                continue
+            print(f"  [{res['status']}] template={res['template_id']} "
+                  f"domain={res['domain']} host={res['host']!r}")
+            if res["status"] == "error":
+                print(f"    {res['detail']}")
+            else:
+                for m in res["detail"]:
+                    print(f"    field={m['field']}")
+                    print(f"      expected: {json.dumps(m['expected'])}")
+                    print(f"      actual:   {json.dumps(m['actual'])}")
 
 
 def main():
@@ -500,34 +562,52 @@ def main():
                          help="Re-fetch all PRs from GitHub, ignoring the cache")
     parser.add_argument("--pr", type=int, default=None,
                          help="Only check a single PR number (must be cached or fetchable)")
+    parser.add_argument("--compliance-mode", choices=COMPLIANCE_MODES, default=None,
+                         help="Only run the pass for this compliance_mode "
+                              "(default: run both, legacy then standard-strict)")
     parser.add_argument("--report", default=os.path.join(CACHE_DIR, "report.json"),
                          help="Path to write the JSON report")
     parser.add_argument("--full-report", action="store_true",
                          help="Include PRs/results that matched in the JSON report "
                               "(default: only PRs with a mismatch or error are written)")
     parser.add_argument("--overrides", default=DEFAULT_OVERRIDES_FILE,
-                         help="Path to the overrides file (default: overrides.json "
-                              "next to this script)")
+                         help="Path to the overrides file of the legacy pass "
+                              "(default: overrides.json next to this script)")
+    parser.add_argument("--overrides-standard-strict", default=DEFAULT_STRICT_OVERRIDES_FILE,
+                         help="Path to the overrides file of the standard-strict pass "
+                              "(default: overrides.standard-strict.json next to this script)")
     parser.add_argument("--add-to-override-ignore", metavar="REASON", default=None,
                          help="For every currently-mismatching/erroring link in --pr, "
-                              "add an 'ignore' entry to the overrides file with this reason. "
-                              "Requires --pr.")
+                              "add an 'ignore' entry to the overrides file of "
+                              "--compliance-mode with this reason. "
+                              "Requires --pr and --compliance-mode.")
     parser.add_argument("--add-to-override-result", metavar="REASON", default=None,
                          help="For every currently-mismatching link in --pr, add an "
-                              "'override_expected' entry to the overrides file with this "
-                              "reason, storing the library's current actual output as the "
-                              "new expected result. Requires --pr.")
+                              "'override_expected' entry to the overrides file of "
+                              "--compliance-mode with this reason, storing the library's "
+                              "current actual output as the new expected result. "
+                              "Requires --pr and --compliance-mode.")
     args = parser.parse_args()
 
-    if (args.add_to_override_ignore or args.add_to_override_result) and args.pr is None:
+    adding_override = args.add_to_override_ignore or args.add_to_override_result
+    if adding_override and args.pr is None:
         print("--add-to-override-ignore/--add-to-override-result require --pr", file=sys.stderr)
+        return 1
+    if adding_override and args.compliance_mode is None:
+        print("--add-to-override-ignore/--add-to-override-result require --compliance-mode",
+              file=sys.stderr)
         return 1
     if args.add_to_override_ignore and args.add_to_override_result:
         print("--add-to-override-ignore and --add-to-override-result are mutually exclusive",
               file=sys.stderr)
         return 1
 
-    overrides = load_overrides(args.overrides)
+    overrides_paths = {
+        COMPLIANCE_LEGACY: args.overrides,
+        COMPLIANCE_STANDARD_STRICT: args.overrides_standard_strict,
+    }
+    modes = [args.compliance_mode] if args.compliance_mode else list(COMPLIANCE_MODES)
+    overrides = {mode: load_overrides(overrides_paths[mode]) for mode in modes}
 
     known = {} if args.refresh else load_cache()
     if args.refresh:
@@ -551,66 +631,48 @@ def main():
     else:
         prs_to_check = list(known.values())
 
-    reports = []
-    for pr in prs_to_check:
-        report = check_pr(pr, overrides=overrides)
-        if report is not None:
-            reports.append(report)
+    reports_by_mode = {mode: check_mode(prs_to_check, overrides[mode], mode) for mode in modes}
 
-    if args.add_to_override_ignore or args.add_to_override_result:
+    if adding_override:
+        mode = args.compliance_mode
+        path = overrides_paths[mode]
         action = "ignore" if args.add_to_override_ignore else "override_expected"
         reason = args.add_to_override_ignore or args.add_to_override_result
-        pr_report = next((r for r in reports if r["number"] == args.pr), None)
+        pr_report = next((r for r in reports_by_mode[mode] if r["number"] == args.pr), None)
         if pr_report is None or not any(res["status"] in ("mismatch", "error")
                                          for res in pr_report["results"]):
-            print(f"\nNo mismatching/erroring links found for PR #{args.pr}; "
-                  f"nothing added to overrides.")
+            print(f"\nNo mismatching/erroring links found for PR #{args.pr} "
+                  f"(compliance_mode={mode}); nothing added to overrides.")
         else:
-            written = add_override_entries(args.overrides, args.pr, action, reason,
+            written = add_override_entries(path, args.pr, action, reason,
                                             pr_report["results"])
             print(f"\nAdded {len(written)} '{action}' override entry/entries for PR #{args.pr} "
-                  f"to {args.overrides}: {', '.join(written)}")
-            overrides = load_overrides(args.overrides)
-            reports = [check_pr(pr, overrides=overrides) for pr in prs_to_check]
-            reports = [r for r in reports if r is not None]
+                  f"(compliance_mode={mode}) to {path}: {', '.join(written)}")
+            overrides[mode] = load_overrides(path)
+            reports_by_mode[mode] = check_mode(prs_to_check, overrides[mode], mode)
 
-    ok = [r for r in reports if r["overall"] == "ok"]
-    failed = [r for r in reports if r["overall"] == "fail"]
-
-    print(f"\nChecked {len(reports)} PR(s) with test links "
-          f"({len(known) - len(reports)} skipped, no test links found)")
-    print(f"  OK:     {len(ok)}")
-    print(f"  FAILED: {len(failed)}")
-
-    for r in failed:
-        print(f"\nFAIL PR #{r['number']}: {r['title']} ({r['merged_at']})")
-        print(f"  https://github.com/{REPO}/pull/{r['number']}")
-        for res in r["results"]:
-            if res["status"] not in ("mismatch", "error"):
-                continue
-            print(f"  [{res['status']}] template={res['template_id']} "
-                  f"domain={res['domain']} host={res['host']!r}")
-            if res["status"] == "error":
-                print(f"    {res['detail']}")
-            else:
-                for m in res["detail"]:
-                    print(f"    field={m['field']}")
-                    print(f"      expected: {json.dumps(m['expected'])}")
-                    print(f"      actual:   {json.dumps(m['actual'])}")
-
-    report_reports = reports if args.full_report else failed
-    os.makedirs(os.path.dirname(args.report), exist_ok=True)
-    with open(args.report, 'w') as f:
-        json.dump({
+    report_modes = {}
+    any_failed = False
+    for mode in modes:
+        reports = reports_by_mode[mode]
+        print_mode_summary(mode, reports, len(known))
+        ok = [r for r in reports if r["overall"] == "ok"]
+        failed = [r for r in reports if r["overall"] == "fail"]
+        any_failed = any_failed or bool(failed)
+        report_modes[mode] = {
             "checked": len(reports),
             "ok": len(ok),
             "failed": len(failed),
-            "reports": report_reports,
-        }, f, indent=2)
+            "reports": reports if args.full_report else failed,
+        }
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
+    with open(args.report, 'w') as f:
+        json.dump({"modes": report_modes}, f, indent=2)
     print(f"\nReport written to {args.report}"
           + ("" if args.full_report else " (failures only; pass --full-report for everything)"))
 
-    return 1 if failed else 0
+    return 1 if any_failed else 0
 
 
 if __name__ == "__main__":
