@@ -25,7 +25,7 @@ Tests: the 14 `d05_at_*` cases mapped to #65 in `test/known_failures.py`
 | 3 | Tests: remove #65 entries from known failures (2 re-mapped to #88); add `ApplyModeTests` unittest cases; see them fail | done (22 failing before impl.) |
 | 4 | Implement `check_apply_mode`, `check_sync_block` (pre-flight, next to `check_template_spec_version`) and async signature rules | done |
 | 5 | Full test suite (pytest + unittest discover) | done: 545 passed, 294 xfailed; unittest OK |
-| 6 | Regression check `tools/pr_regression_check/` | pending |
+| 6 | Regression check `tools/pr_regression_check/` | blocked: 2704 checked, 2702 OK, 2 new failures (see BLOCKED) |
 | 7 | CLAUDE.md update (`mode` parameter, syncBlock, pre-flight order) | done |
 | 8 | PR ready, CI, merge (`--merge`) | pending |
 
@@ -49,4 +49,31 @@ Tests: the 14 `d05_at_*` cases mapped to #65 in `test/known_failures.py`
 - Confirmed: the `syncBlock` check applies in both compliance modes.
 
 ## Open questions
-none
+See BLOCKED section.
+
+## BLOCKED – decision needed
+
+### Q6. Regression check: 2 Templates PRs now fail because of `syncBlock`
+`tools/pr_regression_check/` checked 2704 PRs: 2702 OK, 2 failed, 4 links in total:
+- Templates PR #1645 `soniqmail.co.uk.soniq-email` (`syncBlock: true`, `syncPubKeyDomain` set),
+  hosts `''` and `sub`
+- Templates PR #1435 `useinbox.email.email-forwarding` (`syncBlock: true`), hosts `''` and `mail`
+
+All 4 now raise `InvalidTemplate: Template has syncBlock set and must not be applied in the
+synchronous flow (mode='sync')`, because the tool calls `apply_template` without `mode`, so the
+default `"sync"` applies. D1 intends this change ("callers that apply syncBlock templates without
+passing mode will now get the error"). The tool's recorded results come from the online editor,
+which applies templates regardless of flow.
+
+Options:
+- (a) Change the tool (`check_pr_regressions.py`) to pass `mode="async"` when the replayed
+  template has `syncBlock: true`, and leave everything else unchanged. The 4 links are still
+  compared record by record, so the check keeps covering those templates. One side effect: in
+  async mode a missing signature is not an error, but these tokens already use
+  `ignore_signature` or apply cleanly today. Small edit to the tool and its README.
+- (b) Add `"ignore"` entries to `overrides.json` for the 4 links (via
+  `--add-to-override-ignore`). The tool stays unchanged, but those templates' records are no
+  longer checked at all.
+- (c) Always pass `mode="async"` in the tool. Broader: signature-required templates replayed
+  without sig/key would also stop raising, which could hide signature regressions.
+- Recommendation: (a).
