@@ -2942,6 +2942,500 @@ tests:
 
 
   # ---------------------------------------------------------------------------
+  # #75 pre-existing record without owner that becomes shared (decision Q1/1a):
+  # a sentinel entry {preExisting: true} is placed first in _dc2.  It is never
+  # an instance: never removed by re-apply or cascade, never matched by an
+  # instance without id; when only the sentinel is left, _dc2 is dropped.
+  # ---------------------------------------------------------------------------
+  - id: d05_identical_unowned_sentinel_a
+    description: 'A: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_aaaa
+    description: 'AAAA: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_cname
+    description: 'CNAME: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_apexcname
+    description: 'APEXCNAME: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_txt
+    description: 'TXT: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: hello, ttl: 300}
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_mx
+    description: 'MX: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_ns
+    description: 'NS: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_srv
+    description: 'SRV: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_caa
+    description: 'CAA: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_reapply_drops_dc2
+    description: 'Re-apply removes the previous instance from a shared record; only the sentinel is left, so _dc2 is dropped and the record stays unowned'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {id: '1', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: two=1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - {type: TXT, name: '@', data: two=1, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_cascade_drops_dc2
+    description: 'Cascade removes the owning instance from a shared record; only the sentinel is left, so _dc2 is dropped and the record stays unowned'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: other, data: two-token, ttl: 300, txtConflictMatchingMode: All}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_not_matched_by_idless_instance
+    description: 'An instance without id (all identity fields absent) removed by the cascade does not match the sentinel; the shared record stays, unowned'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{essential: Always}]}
+      template_records:
+        - {type: TXT, host: other, data: two-token, ttl: 300, txtConflictMatchingMode: All}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_idless_instance_shared
+    description: 'Sharing a record whose sentinel coexists with an instance without id keeps both entries and appends the new owner'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}]}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_record_conflict
+    description: 'A shared record with sentinel that conflicts is deleted; only the real instance cascades (the sentinel is not essential)'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: keep, data: unowned, ttl: 300}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: keep, data: unowned, ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #75 (decision Q3/3b): a zone record identical to ANY resolved record of the
+  # template is kept, even if another record of the same template would
+  # conflict with it ("regardless of the conflict-detection rules", §10.4.1.3).
+  # CNAME/APEXCNAME: two records at one host conflict with each other -> InvalidData.
+  # ---------------------------------------------------------------------------
+  - id: d05_identical_kept_despite_sibling_conflict_a
+    description: 'A: a zone record identical to one template record is kept although another template record would conflict with it'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300}
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_identical_kept_despite_sibling_conflict_aaaa
+    description: 'AAAA: a zone record identical to one template record is kept although another template record would conflict with it'
+    input:
+      zone_records:
+        - {type: AAAA, name: '@', data: '2001:db8::2', ttl: 300}
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::2', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::2', ttl: 300}
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+
+  - id: d05_identical_kept_despite_sibling_conflict_txt
+    description: 'TXT: a zone record identical to one template record is kept although another template record would conflict with it'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: two, ttl: 300}
+      template_records:
+        - {type: TXT, host: '@', data: one, ttl: 300, txtConflictMatchingMode: All}
+        - {type: TXT, host: '@', data: two, ttl: 300, txtConflictMatchingMode: All}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: two, ttl: 300}
+        - {type: TXT, name: '@', data: one, ttl: 300}
+
+  - id: d05_identical_kept_despite_sibling_conflict_mx
+    description: 'MX: a zone record identical to one template record is kept although another template record would conflict with it'
+    input:
+      zone_records:
+        - {type: MX, name: '@', data: mx2.example.net, priority: 20, ttl: 300}
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx1.example.net, priority: 10, ttl: 300}
+        - {type: MX, host: '@', pointsTo: mx2.example.net, priority: 20, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx2.example.net, priority: 20, ttl: 300}
+        - {type: MX, name: '@', data: mx1.example.net, priority: 10, ttl: 300}
+
+  - id: d05_identical_kept_despite_sibling_conflict_ns
+    description: 'NS: a zone record identical to one template record is kept although another template record would conflict with it'
+    input:
+      zone_records:
+        - {type: NS, name: sub, data: ns2.example.net, ttl: 300}
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+        - {type: NS, host: sub, pointsTo: ns2.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns2.example.net, ttl: 300}
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+
+  - id: d05_identical_kept_despite_sibling_conflict_srv
+    description: 'SRV: a zone record identical to one template record is kept although another template record would conflict with it'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip2.example.net, protocol: tcp, service: _sip, priority: 20, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip1.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 20, weight: 20, port: 5060, target: sip2.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip2.example.net, protocol: tcp, service: _sip, priority: 20, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip1.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_identical_kept_despite_sibling_conflict_caa
+    description: 'CAA: a zone record identical to one template record is kept although another template record would conflict with it'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "ca2.example.net", ttl: 300}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca1.example.net", ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "ca2.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca2.example.net", ttl: 300}
+        - {type: CAA, name: '@', data: 0 issue "ca1.example.net", ttl: 300}
+
+  - id: d05_identical_kept_despite_sibling_conflict_cname
+    description: 'CNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> InvalidData'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: two.example.net, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: one.example.net, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: two.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_identical_kept_despite_sibling_conflict_apexcname
+    description: 'APEXCNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> InvalidData'
+    input:
+      zone_records:
+        - {type: APEXCNAME, name: '@', data: two.example.net, ttl: 300}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: one.example.net, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: two.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  # #75 (decision Q3/3a): an SPFM merge that yields exactly the existing SPF
+  # record keeps that record (no delete + add); multi-aware, the owner is shared.
+  - id: d05_identical_spfm_unchanged_kept
+    description: 'SPFM: rules already present in the SPF record; the existing record is kept, not deleted and re-added'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300}
+
+  - id: d05_identical_spfm_unchanged_shared_multi_aware
+    description: 'SPFM: multi-aware, rules already present in the owned SPF record; the record is shared, the owner appended'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+
+  # ---------------------------------------------------------------------------
   # #87 _dc2 ownership list (D5); cascade by instance id
   # ---------------------------------------------------------------------------
   - id: d05_dc2_conflict_removes_only_that_instance

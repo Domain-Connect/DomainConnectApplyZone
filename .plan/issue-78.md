@@ -28,10 +28,10 @@ merged record from per-instance terms stored in `_dc2`.
 | 1 | Worktree, plan file, draft PR | done: PR #100 |
 | 2 | Open questions answered | done: Q1–Q9 decided (see Decisions), Q4 (iii) confirmed |
 | 3 | Tests: remove #78 entries from `known_failures.py`, see them fail; add parser unit tests (failing) | done: interface stubs + `test/test_spf.py`; new strict and legacy YAML cases; the 2 `%%` cases moved to #69; all new and unregistered cases fail as expected before the fix |
-| 4 | Implement parser + merge helper, wire into `process_spfm_record` (strict only) | todo |
-| 5 | Full test suite (pytest + unittest discover) | todo |
+| 4 | Implement parser + merge helper, wire into `process_spfm_record` | done: helpers in `DomainConnectImpl.py`; `process_spfm_record(..., strict)` |
+| 5 | Full test suite (pytest + unittest discover) | done: pytest 649 passed, 263 xfailed; unittest OK (263 expected failures) |
 | 6 | Regression check (`tools/pr_regression_check/`, legacy mode) | todo |
-| 7 | CLAUDE.md update (SPFM conflict/merge rules) | todo |
+| 7 | CLAUDE.md update (SPFM conflict/merge rules) | done: SPFM rule + `test_spf.py` row |
 | 8 | Merge target if moved (#75 in flight), PR ready, CI, merge (`--merge`) | todo |
 
 ## Findings
