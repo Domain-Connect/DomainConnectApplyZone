@@ -43,6 +43,7 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
 - **Zone records**: Dicts with `type`, `name`, `data`, `ttl`, and optional `_dc` (template provenance metadata), `_delete`, `_replace` flags. Types: A, AAAA, CNAME, APEXCNAME, NS, TXT, MX, SRV.
 - **Templates**: JSON files named `{providerId}.{serviceId}.json` stored in `domainconnectzone/templates/`. They contain record definitions with `%variable%` substitution syntax.
 - **Host resolution**: Template record names are relative to the applied host/domain. `@` means the apex. Variables `%domain%`, `%host%`, `%fqdn%` are always available.
+- **`compliance_mode`** (#90): optional keyword on `DomainConnect(...)` (stored as `self.compliance_mode`, passed on by `apply_template`), `process_records(...)`, `get_records_variables(...)` and `DomainConnectTemplates.get_variable_names(...)`. Values: `"standard-strict"` (draft-05) and `"legacy"` (pre-draft-05 behaviour wherever a draft-05 fix changes an existing outcome). Default `"legacy"` until the next major release; any other value raises `ValueError`. Constants and the validator `check_compliance_mode()` live in `DomainConnectImpl.py` (`COMPLIANCE_STANDARD_STRICT`, `COMPLIANCE_LEGACY`, `DEFAULT_COMPLIANCE_MODE`). Mode-dependent behaviour is added only by the issues blocked by #90 (#66, #70, #74, #75, #78, #82, #87); new checks that today's behaviour does not contradict (e.g. `crit`, `syncBlock`, numeric ranges) apply in both modes.
 
 ### Module structure
 
@@ -52,8 +53,8 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
   - `.apply_template(zone_records, domain, host, params, ...)` — applies template, mutates zone_records with `_delete` flags and returns new records
   - `.verify_sig(qs, sig, key)` — verifies PKCS1v15/SHA256 signature for async flow
   - `resolve_variables(input_, domain, host, params, recordKey)` — resolves `%var%` substitution
-  - `process_records(template_records, zone_records, domain, host, params)` — standalone function used by `apply_template`
-  - `get_records_variables(template_records, group)` — returns required variable metadata from a template
+  - `process_records(template_records, zone_records, domain, host, params, group_ids, ..., compliance_mode)` — standalone function used by `apply_template`
+  - `get_records_variables(template_records, group, compliance_mode)` — returns required variable metadata from a template
 
 - **[DomainConnectTemplates.py](domainconnectzone/DomainConnectTemplates.py)** — `DomainConnectTemplates(template_path)` class for enumerating/validating all templates in a directory. Validates against `template.schema` if present.
 

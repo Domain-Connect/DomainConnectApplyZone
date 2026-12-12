@@ -18,12 +18,12 @@ No behaviour differs between the modes yet: the blocked issues (#66, #70, #74,
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
-| 2 | Tests: remove `# draft-05 #90` expected-failure markers (failing first) | pending |
-| 3 | Tests: remove `compliance_kwargs` detection in harnesses, always pass mode | pending |
-| 4 | Implement `compliance_mode` in the four entry points | pending |
-| 5 | Full test suite; known failures unchanged (no YAML entries for #90) | pending |
-| 6 | Regression check `tools/pr_regression_check/` | pending |
-| 7 | CLAUDE.md update | pending |
+| 2 | Tests: remove `# draft-05 #90` expected-failure markers (failing first) | done (418 failed before impl.) |
+| 3 | Tests: remove `compliance_kwargs` detection in harnesses, always pass mode | done |
+| 4 | Implement `compliance_mode` in the four entry points | done |
+| 5 | Full test suite; known failures unchanged (no YAML entries for #90) | done: 517 passed, 307 xfailed |
+| 6 | Regression check `tools/pr_regression_check/` | running |
+| 7 | CLAUDE.md update (+ test/README.md) | done |
 | 8 | PR ready, CI, merge | pending |
 
 ## Decisions / notes
@@ -31,6 +31,12 @@ No behaviour differs between the modes yet: the blocked issues (#66, #70, #74,
   `/workspaces` is owned by root and not writable for user `vscode`.
 - `None` is not a valid mode (issue: "Any other value raises ValueError").
 - `known_failures.py` has no entries keyed to #90, so nothing to remove there.
+- Implementation: module constants in `DomainConnectImpl.py`:
+  `COMPLIANCE_STANDARD_STRICT`, `COMPLIANCE_LEGACY`, `COMPLIANCE_MODES`,
+  `DEFAULT_COMPLIANCE_MODE`, and `check_compliance_mode(mode)` (raises
+  `ValueError`, returns the mode). `DomainConnect` stores `self.compliance_mode`.
+  Validation runs first in each entry point (constructor: before loading the template).
+- Pushing uses HTTPS with `gh auth git-credential`: SSH auth to GitHub fails in this environment.
 
 ## Open questions
 none
