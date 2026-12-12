@@ -382,5 +382,91 @@ class TemplateSpecVersionTests(unittest.TestCase):
         self.assertNotIn('_delete', zone[0])
 
 
+class ApplyModeTests(unittest.TestCase):
+    """
+    apply_template mode / syncBlock (#65, decision D1): mode "sync" (default)
+    refuses a template with syncBlock true; mode "async" ignores syncBlock.
+    Only the JSON boolean true blocks.  An unknown mode raises ValueError.
+    Applies in both compliance modes.
+    """
+
+    _COMPLIANCE_MODES = ('standard-strict', 'legacy')
+    _RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}]
+
+    def _template(self, **extra):
+        template = {'providerId': 'example.org', 'serviceId': 'svc',
+                    'records': [dict(r) for r in self._RECORDS]}
+        template.update(extra)
+        return template
+
+    def _apply(self, template, compliance_mode, zone=None, host='', **kwargs):
+        dc = DomainConnect(template=template, compliance_mode=compliance_mode)
+        return dc.apply_template(zone if zone is not None else [],
+                                 'example.com', host, {}, **kwargs)
+
+    def test_syncblock_true_rejected_in_sync_mode(self):
+        for cm in self._COMPLIANCE_MODES:
+            with self.assertRaises(InvalidTemplate, msg=cm):
+                self._apply(self._template(syncBlock=True), cm)
+            with self.assertRaises(InvalidTemplate, msg=cm):
+                self._apply(self._template(syncBlock=True), cm, mode='sync')
+
+    def test_syncblock_true_applied_in_async_mode(self):
+        for cm in self._COMPLIANCE_MODES:
+            new, deleted, final = self._apply(self._template(syncBlock=True), cm, mode='async')
+            self.assertEqual(1, len(new), cm)
+
+    def test_syncblock_non_boolean_does_not_block(self):
+        for value in (False, None, 'true', 1, 'false', [True]):
+            for cm in self._COMPLIANCE_MODES:
+                new, deleted, final = self._apply(self._template(syncBlock=value), cm)
+                self.assertEqual(1, len(new), '{!r} {}'.format(value, cm))
+
+    def test_unknown_mode_rejected(self):
+        for value in ('bogus', 'SYNC', 'Async', '', None, True, 1):
+            for cm in self._COMPLIANCE_MODES:
+                with self.assertRaises(ValueError, msg='{!r} {}'.format(value, cm)):
+                    self._apply(self._template(), cm, mode=value)
+
+    def test_syncblock_rejection_does_not_touch_zone(self):
+        zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}]
+        with self.assertRaises(InvalidTemplate):
+            self._apply(self._template(syncBlock=True), 'legacy', zone=zone)
+        self.assertNotIn('_delete', zone[0])
+
+    def test_order_mode_before_template_spec_version(self):
+        with self.assertRaises(ValueError):
+            self._apply(self._template(templateSpecVersion=2, syncBlock=True),
+                        'legacy', mode='bogus')
+
+    def test_order_syncblock_before_host_required(self):
+        with self.assertRaises(InvalidTemplate):
+            self._apply(self._template(syncBlock=True, hostRequired=True), 'legacy')
+
+    def test_order_syncblock_before_signature(self):
+        with self.assertRaises(InvalidTemplate):
+            self._apply(self._template(syncBlock=True, syncPubKeyDomain='keys.example.net'),
+                        'legacy')
+
+    def test_async_ignore_signature_with_sig_and_key(self):
+        template = self._template(syncPubKeyDomain='keys.example.net')
+        new, deleted, final = self._apply(template, 'legacy', mode='async',
+                                          qs='a=b', sig='bogus', key='_dck1',
+                                          ignore_signature=True)
+        self.assertEqual(1, len(new))
+
+    def test_async_ignore_signature_with_only_key(self):
+        template = self._template(syncPubKeyDomain='keys.example.net')
+        new, deleted, final = self._apply(template, 'legacy', mode='async',
+                                          key='_dck1', ignore_signature=True)
+        self.assertEqual(1, len(new))
+
+    def test_sync_ignore_signature_without_sig(self):
+        template = self._template(syncPubKeyDomain='keys.example.net')
+        new, deleted, final = self._apply(template, 'legacy', mode='sync',
+                                          ignore_signature=True)
+        self.assertEqual(1, len(new))
+
+
 if __name__ == '__main__':
     unittest.main()

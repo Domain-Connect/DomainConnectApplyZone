@@ -22,7 +22,7 @@ Tests: the 14 `d05_at_*` cases mapped to #65 in `test/known_failures.py`
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Clarify open points | done (see Decisions) |
-| 3 | Tests: remove #65 entries from known failures; add unittest cases (constructor-independent API: default mode, unknown mode, ignore_signature in async); see them fail | pending |
+| 3 | Tests: remove #65 entries from known failures (2 re-mapped to #88); add `ApplyModeTests` unittest cases; see them fail | done (22 failing before impl.) |
 | 4 | Implement `mode` validation, `syncBlock` check (pre-flight, next to `check_template_spec_version`) and async signature rules | pending |
 | 5 | Full test suite (pytest + unittest discover) | pending |
 | 6 | Regression check `tools/pr_regression_check/` | pending |
