@@ -27,7 +27,7 @@ Tests: the 14 `d05_at_*` cases mapped to #65 in `test/known_failures.py`
 | 5 | Full test suite (pytest + unittest discover) | done: 545 passed, 294 xfailed; unittest OK |
 | 6 | Regression check `tools/pr_regression_check/` | done: first run 2 failures (syncBlock, Q6); after the tool change 2704 checked, 2704 OK, 0 failed |
 | 7 | CLAUDE.md update (`mode` parameter, syncBlock, pre-flight order) | done |
-| 8 | PR ready, CI, merge (`--merge`) | pending |
+| 8 | Merge target (b988c9b, #71), PR ready, CI, merge (`--merge`) | done after merge: 549 passed, 293 xfailed |
 
 ## Decisions / notes
 - Worktree is at `/home/vscode/wt-issue-65` (`/workspaces` is not writable).
