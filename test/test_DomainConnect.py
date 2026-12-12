@@ -310,34 +310,28 @@ class ComplianceModeTests(unittest.TestCase):
     _RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '%ip%', 'ttl': 300}]
     _MODES = ('standard-strict', 'legacy')
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_constructor_accepts_modes(self):
         for mode in self._MODES:
             DomainConnect(template=self._TEMPLATE, compliance_mode=mode)
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_constructor_rejects_unknown_mode(self):
         with self.assertRaises(ValueError):
             DomainConnect(template=self._TEMPLATE, compliance_mode='strict')
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_process_records_accepts_modes(self):
         for mode in self._MODES:
             process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
                             (), compliance_mode=mode)
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_process_records_rejects_unknown_mode(self):
         with self.assertRaises(ValueError):
             process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
                             (), compliance_mode='strict')
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_get_records_variables_accepts_modes(self):
         for mode in self._MODES:
             self.assertIn('ip', get_records_variables(self._RECORDS, compliance_mode=mode))
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_get_records_variables_rejects_unknown_mode(self):
         with self.assertRaises(ValueError):
             get_records_variables(self._RECORDS, compliance_mode='strict')

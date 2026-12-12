@@ -3,9 +3,9 @@ import unittest
 from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidTemplate
 
 try:
-    from .harness_utils import LEGACY, STRICT, compliance_kwargs
+    from .harness_utils import LEGACY, STRICT
 except ImportError:
-    from harness_utils import LEGACY, STRICT, compliance_kwargs  # type: ignore[no-redef]
+    from harness_utils import LEGACY, STRICT  # type: ignore[no-redef]
 
 import sys
 if sys.version_info >= (3, 3):
@@ -278,7 +278,7 @@ class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
         # Test with group
         result = DomainConnectTemplates.get_variable_names(
             self.template, group="a",
-            **compliance_kwargs(DomainConnectTemplates.get_variable_names, LEGACY))
+            compliance_mode=LEGACY)
         self.assertEqual(result, {"d": None})
 
     def test_get_variable_names_with_variables(self):
@@ -516,7 +516,7 @@ class TestGetVariableNamesDraft05(unittest.TestCase):
         ]
     }
 
-    @unittest.expectedFailure  # draft-05 #82 (also needs #90)
+    @unittest.expectedFailure  # draft-05 #82
     def test_get_variable_names_group_includes_ungrouped(self):
         result = DomainConnectTemplates.get_variable_names(
             self._GROUPED, group="a", compliance_mode=STRICT)
@@ -542,14 +542,12 @@ class TestGetVariableNamesComplianceMode(unittest.TestCase):
 
     _TEMPLATE = {"records": [{"type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 300}]}
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_accepts_modes(self):
         for mode in (STRICT, LEGACY):
             result = DomainConnectTemplates.get_variable_names(
                 self._TEMPLATE, compliance_mode=mode)
             self.assertIn("ip", result)
 
-    @unittest.expectedFailure  # draft-05 #90
     def test_rejects_unknown_mode(self):
         with self.assertRaises(ValueError):
             DomainConnectTemplates.get_variable_names(

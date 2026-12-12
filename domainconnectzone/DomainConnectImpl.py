@@ -81,6 +81,29 @@ class InvalidData(Exception):
     pass
 
 
+# compliance_mode (issue #90): library-wide behaviour switch.
+#   "standard-strict": follows draft-ietf-dconn-domainconnect-05.
+#   "legacy":          keeps this library's pre-draft-05 behaviour wherever a
+#                      draft-05 fix would change an existing outcome.
+# The default is "legacy" until the next major release, then "standard-strict".
+COMPLIANCE_STANDARD_STRICT = 'standard-strict'
+COMPLIANCE_LEGACY = 'legacy'
+COMPLIANCE_MODES = (COMPLIANCE_STANDARD_STRICT, COMPLIANCE_LEGACY)
+DEFAULT_COMPLIANCE_MODE = COMPLIANCE_LEGACY
+
+
+def check_compliance_mode(compliance_mode):
+    """
+    Validate a compliance_mode value and return it.
+
+    :raises: ValueError if *compliance_mode* is not one of COMPLIANCE_MODES.
+    """
+    if not isinstance(compliance_mode, str) or compliance_mode not in COMPLIANCE_MODES:
+        raise ValueError('Invalid compliance_mode {!r}; expected one of {}'.format(
+            compliance_mode, ', '.join(repr(m) for m in COMPLIANCE_MODES)))
+    return compliance_mode
+
+
 def resolve_variables(input_, domain, host, params, recordKey):
     """
     Handles resolution of the variables in an input string from a template.
@@ -750,7 +773,8 @@ def _find_identical_zone_record(new_record, zone_records):
 def process_records(template_records, zone_records, domain, host, params,
                     group_ids, multi_aware=False, multi_instance=False,
                     provider_id=None, service_id=None, unique_id=None,
-                    redirect_records=None):
+                    redirect_records=None,
+                    compliance_mode=DEFAULT_COMPLIANCE_MODE):
     """
     Process template records and generate new records and deletion rules for a zone.
 
@@ -802,11 +826,18 @@ def process_records(template_records, zone_records, domain, host, params,
         - elements: dict
         - keys: 'type', 'name', 'data'
 
+    :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
+        behaviour where draft-05 changes an existing outcome).
+    :type compliance_mode: str
+        - default: "legacy"
+
     :return: A tuple containing the new records, deleted records, and final records.
     :rtype: tuple
 
+    :raises: ValueError if compliance_mode is invalid
     :raises: Exception if any of the input parameters are invalid
     """
+    check_compliance_mode(compliance_mode)
 
     # first resolve REDIR301/REDIR302 records to their corresponding equivalents
     template_records_org = list(template_records)
@@ -1197,7 +1228,8 @@ def get_record_variables(template_record, value, params):
 #
 # Will prompt for the variable values in each record in the template
 #
-def get_records_variables(template_records, group=None):
+def get_records_variables(template_records, group=None,
+                          compliance_mode=DEFAULT_COMPLIANCE_MODE):
     """
     Extracts variables from template records.
 
@@ -1209,11 +1241,18 @@ def get_records_variables(template_records, group=None):
     :param group: The group to filter template records by.
     :type group: str (optional)
 
+    :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
+        behaviour where draft-05 changes an existing outcome).
+    :type compliance_mode: str
+        - default: "legacy"
+
     :return: A dictionary of extracted variables.
     :rtype: dict
 
+    :raises: ValueError if compliance_mode is invalid
     :raises: Exception if template_records is not a valid list of dictionaries.
     """
+    check_compliance_mode(compliance_mode)
 
     params = {}
 
@@ -1273,7 +1312,8 @@ class DomainConnect(object):
                  template_path=None,  # Path to template directory
                  template=None,  # Template data (if not using a file-based template)
                  redir_template_records=None,  # Redirect template records
-                 apply_redir=None):  # Apply redirect flag
+                 apply_redir=None,  # Apply redirect flag
+                 compliance_mode=DEFAULT_COMPLIANCE_MODE):  # "standard-strict" or "legacy"
 
         """
         Initializes the DomainConnect object.
@@ -1296,8 +1336,15 @@ class DomainConnect(object):
         :param apply_redir: Apply redirect flag
         :type apply_redir: bool
 
+        :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
+            behaviour where draft-05 changes an existing outcome); used by apply_template.
+        :type compliance_mode: str
+            - default: "legacy"
+
+        :raises: ValueError: If compliance_mode is invalid.
         :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
         """
+        self.compliance_mode = check_compliance_mode(compliance_mode)
         if (provider_id is None or service_id is None) and template is None:
             raise InvalidTemplate("Provide either providerId and ServiceId or template.")
         self._redir_template_records = redir_template_records
@@ -1474,7 +1521,8 @@ class DomainConnect(object):
                                domain, host, params, group_ids,
                                multi_aware, multi_instance,
                                self.provider_id, self.service_id, unique_id,
-                               redirect_records=self._redir_template_records)
+                               redirect_records=self._redir_template_records,
+                               compliance_mode=self.compliance_mode)
 
     def is_sig_required(self):
         """ Will indicate if the template requires a signature """

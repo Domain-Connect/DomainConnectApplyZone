@@ -19,11 +19,11 @@ from domainconnectzone import process_records
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, check_keys, compliance_kwargs, inject_suite_sets,
+        EXCEPTION_MAP, check_keys, inject_suite_sets,
         sorted_records, validate_suites, validate_zone_record)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, check_keys, compliance_kwargs, inject_suite_sets,
+        EXCEPTION_MAP, check_keys, inject_suite_sets,
         sorted_records, validate_suites, validate_zone_record)
 
 SUITE_TYPE = "process_records_sequence"
@@ -89,7 +89,7 @@ def _make_test(case, mode):
                 "service_id":     step.get("service_id"),
                 "unique_id":      step.get("unique_id"),
             }
-            kwargs.update(compliance_kwargs(process_records, mode))
+            kwargs["compliance_mode"] = mode
             if "exception" in exp:
                 before = copy.deepcopy(zone)
                 with self.assertRaises(EXCEPTION_MAP[exp["exception"]], msg=msg):

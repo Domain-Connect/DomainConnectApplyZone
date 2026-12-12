@@ -16,10 +16,10 @@ from domainconnectzone.DomainConnectImpl import get_records_variables
 
 try:
     from .harness_utils import (
-        compliance_kwargs, inject_suite_sets, validate_case, validate_suites)
+        inject_suite_sets, validate_case, validate_suites)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        compliance_kwargs, inject_suite_sets, validate_case, validate_suites)
+        inject_suite_sets, validate_case, validate_suites)
 
 SUITE_TYPE = "template_variables"
 _INPUT_KEYS = {"template_records", "group_ids"}
@@ -39,7 +39,7 @@ def _make_test(case, mode):
         args = [inp["template_records"]]
         if inp.get("group_ids"):
             args.append(inp["group_ids"])
-        kwargs = compliance_kwargs(get_records_variables, mode)
+        kwargs = {"compliance_mode": mode}
         result = set(get_records_variables(*args, **kwargs)) - _BUILT_INS
         self.assertEqual(result, set(exp["variables"]), title)
 

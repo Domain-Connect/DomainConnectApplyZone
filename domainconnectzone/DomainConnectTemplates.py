@@ -5,7 +5,7 @@ from re import compile, search, match as re_match
 from jsonschema import validate, ValidationError
 
 from domainconnectzone import InvalidTemplate, InvalidData
-from domainconnectzone.DomainConnectImpl import get_records_variables
+from domainconnectzone.DomainConnectImpl import get_records_variables, DEFAULT_COMPLIANCE_MODE
 
 class DomainConnectTemplates(object):
     """
@@ -186,7 +186,8 @@ class DomainConnectTemplates(object):
             json.dump(template, f, indent=2)
 
     @staticmethod
-    def get_variable_names(template, variables=None, group=None):
+    def get_variable_names(template, variables=None, group=None,
+                           compliance_mode=DEFAULT_COMPLIANCE_MODE):
         """
         Get a dictionary of variable names for a template.
 
@@ -198,10 +199,16 @@ class DomainConnectTemplates(object):
         :param group: The group ID to filter records by.
         :type group: str or None
             - If not provided, it defaults to None.
+        :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
+            behaviour where draft-05 changes an existing outcome).
+        :type compliance_mode: str
+            - If not provided, it defaults to "legacy".
         :return: A dictionary of variable names for the template.
         :rtype: dict
+        :raises: ValueError if compliance_mode is invalid.
         """
-        params = get_records_variables(template['records'], group)
+        params = get_records_variables(template['records'], group,
+                                       compliance_mode=compliance_mode)
         if group is None:
             pars = {
                 'domain': '',

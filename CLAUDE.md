@@ -43,6 +43,7 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
 - **Zone records**: Dicts with `type`, `name`, `data`, `ttl`, and optional `_dc` (template provenance metadata), `_delete`, `_replace` flags. Types: A, AAAA, CNAME, APEXCNAME, NS, TXT, MX, SRV.
 - **Templates**: JSON files named `{providerId}.{serviceId}.json` stored in `domainconnectzone/templates/`. They contain record definitions with `%variable%` substitution syntax.
 - **Host resolution**: Template record names are relative to the applied host/domain. `@` means the apex. Variables `%domain%`, `%host%`, `%fqdn%` are always available.
+- **`compliance_mode`** (#90): optional keyword on `DomainConnect(...)` (stored as `self.compliance_mode`, passed on by `apply_template`), `process_records(...)`, `get_records_variables(...)` and `DomainConnectTemplates.get_variable_names(...)`. Values: `"standard-strict"` (draft-05) and `"legacy"` (pre-draft-05 behaviour wherever a draft-05 fix changes an existing outcome). Default `"legacy"` until the next major release; any other value raises `ValueError`. Constants and the validator `check_compliance_mode()` live in `DomainConnectImpl.py` (`COMPLIANCE_STANDARD_STRICT`, `COMPLIANCE_LEGACY`, `DEFAULT_COMPLIANCE_MODE`). Mode-dependent behaviour is added only by the issues blocked by #90 (#66, #70, #74, #75, #78, #82, #87); new checks that today's behaviour does not contradict (e.g. `crit`, `syncBlock`, numeric ranges) apply in both modes.
 
 ### Module structure
 
@@ -52,8 +53,8 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
   - `.apply_template(zone_records, domain, host, params, ...)` — applies template, mutates zone_records with `_delete` flags and returns new records
   - `.verify_sig(qs, sig, key)` — verifies PKCS1v15/SHA256 signature for async flow
   - `resolve_variables(input_, domain, host, params, recordKey)` — resolves `%var%` substitution
-  - `process_records(template_records, zone_records, domain, host, params)` — standalone function used by `apply_template`
-  - `get_records_variables(template_records, group)` — returns required variable metadata from a template
+  - `process_records(template_records, zone_records, domain, host, params, group_ids, ..., compliance_mode)` — standalone function used by `apply_template`
+  - `get_records_variables(template_records, group, compliance_mode)` — returns required variable metadata from a template
 
 - **[DomainConnectTemplates.py](domainconnectzone/DomainConnectTemplates.py)** — `DomainConnectTemplates(template_path)` class for enumerating/validating all templates in a directory. Validates against `template.schema` if present.
 
@@ -100,7 +101,7 @@ The YAML harnesses scan `standard-strict/` and `legacy/` for `*.yaml` files matc
 
 Known draft-05 failures (issue #85, plan #86): YAML cases listed in `test/known_failures.py` and plain unittest tests marked `@unittest.expectedFailure  # draft-05 #NN` are expected to fail until issue #NN is implemented. An expected failure that passes is an *unexpected success* and fails the run, so an implementation PR must remove its own entries/markers. The plan is complete when `KNOWN_FAILURES` is empty and no `draft-05` marker is left.
 
-Cases whose pre-draft-05 expectation contradicts draft-05 live twice under the same id: the draft-05 expectation in `standard-strict/` (annotated `# draft-05 (#NN): <reason>`, usually in `KNOWN_FAILURES`), today's behaviour in `legacy/` (annotated `# Legacy behaviour. Under draft-05 (#NN) instead: <reason>`). The issues that change such outcomes (#66, #70, #74, #75, #78, #82, #87) are blocked by #90 (`compliance_mode`): they implement draft-05 under `standard-strict` only, and the legacy set must keep passing. Until #90 lands, the harnesses pass `compliance_mode` only if the library accepts it (`harness_utils.compliance_kwargs`); the #90 PR removes that detection. A new test goes into `legacy/` only if it pins down pre-draft-05 behaviour that draft-05 changes; everything else goes into `standard-strict/`.
+Cases whose pre-draft-05 expectation contradicts draft-05 live twice under the same id: the draft-05 expectation in `standard-strict/` (annotated `# draft-05 (#NN): <reason>`, usually in `KNOWN_FAILURES`), today's behaviour in `legacy/` (annotated `# Legacy behaviour. Under draft-05 (#NN) instead: <reason>`). The issues that change such outcomes (#66, #70, #74, #75, #78, #82, #87) are blocked by #90 (`compliance_mode`): they implement draft-05 under `standard-strict` only, and the legacy set must keep passing. The harnesses always pass `compliance_mode` (`"standard-strict"` for the strict set, `"legacy"` for the legacy set). A new test goes into `legacy/` only if it pins down pre-draft-05 behaviour that draft-05 changes; everything else goes into `standard-strict/`.
 
 Prefer YAML for new tests that describe protocol behaviour, so other implementations can reuse them; keep Python tests for Python-API specifics only.
 
