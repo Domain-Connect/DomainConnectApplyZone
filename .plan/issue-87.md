@@ -21,7 +21,7 @@ Implement decision D5 under `compliance_mode="standard-strict"`:
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | done |
+| 1 | Worktree, plan file, draft PR (#94) | done |
 | 2 | Tests: add `d05_dc2_legacy_dc_output`, `d05_dc2_reapply_keeps_record_shared_with_other_instance` (registered as #87 known failures until implemented) | done |
 | 3 | Design questions answered (see BLOCKED) | blocked |
 | 4 | Implement `_dc2` in `process_records` (standard-strict only) | open |
