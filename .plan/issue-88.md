@@ -55,3 +55,8 @@ none
 to #88. I merged the integration branch in (merge, not rebase) and resolved the conflict in
 `known_failures.py` by dropping the whole #88 block, including those two. All 8 #88 cases failed
 before the fix.
+
+## Second integration branch update
+#87 merged (ae26d96) while CI ran. I merged it in. The `known_failures.py` conflict came from
+both PRs removing their own blocks, and I resolved it by keeping both removals. pytest: 573
+passed, 272 xfailed. unittest discover: OK (272 expected failures).
