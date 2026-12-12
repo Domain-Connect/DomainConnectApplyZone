@@ -24,7 +24,7 @@ No behaviour differs between the modes yet: the blocked issues (#66, #70, #74,
 | 5 | Full test suite; known failures unchanged (no YAML entries for #90) | done: 517 passed, 307 xfailed |
 | 6 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed |
 | 7 | CLAUDE.md update (+ test/README.md) | done |
-| 8 | PR ready, CI, merge (`--merge`) | in progress |
+| 8 | PR ready, CI, merge (`--merge`) | done: CI green on final commit, merged with a merge commit |
 
 ## Decisions / notes
 - Worktree is at `/home/vscode/wt-issue-90` instead of `/workspaces/wt-issue-90`:
