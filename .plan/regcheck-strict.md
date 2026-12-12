@@ -25,7 +25,7 @@ Only `tools/pr_regression_check/` (code, README, overrides) and docs that mentio
 | 3 | BLOCKED: design decisions (treatment of differences, default/flag, output, exit code) | done, see Decisions |
 | 4 | Implement per decisions | done (930df48); Q6 applied |
 | 5 | README / CLAUDE.md | done |
-| 6 | Merge target branch (#75 merged as 92e7059), re-run both passes | in progress |
+| 6 | Merge target branch (#75 merged as 92e7059), re-run both passes | done: legacy 2725/2725 OK, standard-strict 2725/2725 OK, exit 0 |
 | 7 | Confirm `--overrides-standard-strict` flag, PR ready, CI, merge (`--merge`) | open |
 
 ## Open questions
@@ -95,3 +95,23 @@ says that corrections of wrong recordings must go into both files.
 
 The flag `--overrides-standard-strict PATH` (my implementation choice) is not yet confirmed by the
 user: kept for now; confirmation needed before `gh pr ready`.
+
+## Run after merging the target branch (92e7059, #75 merged)
+3403 cached PRs, 2725 with test links. legacy: 2725 OK, 0 failed. standard-strict: 2725 OK,
+0 failed (PR #840 now covered by the strict overrides). Exit code 0. #75 caused no strict
+difference in the recorded links (no link keeps an identical record in a way that changes the
+DNS data or the new/deleted/final lists).
+
+## BLOCKED – decision needed
+
+### Q7. Confirm the `--overrides-standard-strict PATH` flag
+I added it as the strict counterpart of `--overrides PATH`, which keeps meaning the legacy file
+(default `overrides.json`), so existing command lines keep working. Options:
+- **(a) Keep it as is** (recommended): two independent path flags, each with a default next to
+  the script.
+- **(b) Drop it:** the strict file is always `overrides.standard-strict.json` next to the script;
+  `--overrides` only affects the legacy pass. Less surface, but no way to point the strict pass at
+  another file.
+- **(c) One flag for the selected mode:** `--overrides` applies to the pass chosen by
+  `--compliance-mode`, and is rejected when both passes run. Changes the meaning of the existing
+  `--overrides` flag.
