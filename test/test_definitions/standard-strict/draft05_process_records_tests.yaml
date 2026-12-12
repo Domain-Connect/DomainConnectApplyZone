@@ -1169,6 +1169,21 @@ tests:
       records:
         - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  - id: d05_srv_target_dot_variable
+    description: SRV target that resolves to '.' after variable substitution is accepted
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%target%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {target: .}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
 
   # ---------------------------------------------------------------------------
   # #72 numeric fields after substitution; TTL policy (D3)
