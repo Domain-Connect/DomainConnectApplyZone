@@ -74,9 +74,10 @@ def get_publickey(domain):
             keys = segments.keys()
             keys = sorted(keys)
 
-            # Concatenate all of the key segments
+            # Concatenate all of the key segments (draft-05 §6.4). Each d value
+            # is taken as given; only surrounding whitespace is removed (#88).
             for key in keys:
-                pembits = pembits + segments[key].strip('\n').strip('\\n').strip()
+                pembits = pembits + segments[key].strip()
 
             return '-----BEGIN PUBLIC KEY-----\n' + pembits + '\n-----END PUBLIC KEY-----\n'
         except DNSException:
