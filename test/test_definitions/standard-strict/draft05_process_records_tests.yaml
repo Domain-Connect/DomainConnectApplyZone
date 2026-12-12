@@ -1106,6 +1106,18 @@ tests:
     expect:
       exception: InvalidData
 
+  - id: d05_srv_protocol_without_underscore_rejected
+    description: SRV protocol 'tcp' without leading underscore is not a dc-srv-protocol -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
   - id: d05_srv_service_without_underscore_rejected
     description: SRV service 'sip' without leading underscore -> InvalidData
     input:

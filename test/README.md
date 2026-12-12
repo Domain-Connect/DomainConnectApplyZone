@@ -6,16 +6,23 @@ This directory contains the test suite for the `domainconnectzone` library.
 
 | File | Purpose |
 |------|---------|
-| `test_definitions/process_records_tests.yaml` | Language-agnostic compliance suite for `process_records` (88 cases) |
-| `test_definitions/apply_template_tests.yaml` | Language-agnostic compliance suite for `apply_template` (12 cases) |
-| `test_process_records.py` | Python harness that loads and runs all `process_records` YAML suites |
-| `test_apply_template.py` | Python harness that loads and runs all `apply_template` YAML suites |
-| `harness_utils.py` | Shared helpers for the two YAML harnesses |
-| `test_DomainConnect.py` | Python-specific API tests (constructor, signatures, …) |
+| `test_definitions/standard-strict/` | **Standard-strict set**: language-agnostic conformance suites for draft-ietf-dconn-domainconnect-05. Reusable by any implementation. |
+| `test_definitions/legacy/` | **Legacy set**: only the cases whose expectation is this library's pre-draft-05 behaviour, which draft-05 changes. Not for other implementations. |
+| `test_definitions/templates/` | Template JSON files used by `apply_template` test cases (shared by both sets) |
+| `test_process_records.py` | Harness for `suite_type: process_records` |
+| `test_apply_template.py` | Harness for `suite_type: apply_template` |
+| `test_process_records_sequence.py` | Harness for `suite_type: process_records_sequence` (several applies in a row on one zone) |
+| `test_template_variables.py` | Harness for `suite_type: template_variables` |
+| `test_validate_template.py` | Harness for `suite_type: validate_template` |
+| `test_query_string.py` | Harness for `suite_type: query_string` |
+| `test_public_key.py` | Harness for `suite_type: public_key` |
+| `test_verify_signature.py` | Harness for `suite_type: verify_signature` |
+| `harness_utils.py` | Shared helpers for the YAML harnesses |
+| `known_failures.py` | `KNOWN_FAILURES`: standard-strict case id → GitHub issue that makes it pass |
+| `test_DomainConnect.py` | Python-specific API tests (constructor, signatures, `compliance_mode`, …) |
 | `test_DomainConnectTemplates.py` | Tests for template enumeration / validation |
 | `test_sigutil.py` | Tests for the signature utility module |
 | `test_qsutils.py` | Tests for the query-string utility module |
-| `test_definitions/templates/` | Template JSON files used by `apply_template` test cases |
 
 ---
 
@@ -23,16 +30,38 @@ This directory contains the test suite for the `domainconnectzone` library.
 
 ### What they are
 
-`test_definitions/process_records_tests.yaml` and `test_definitions/apply_template_tests.yaml` are
-self-contained, language-agnostic test specifications.  Any implementation of
-the Domain Connect zone-apply logic — regardless of programming language — can
-load these files and verify correctness against them.
+The YAML files in `test_definitions/standard-strict/` are self-contained,
+language-agnostic test specifications for
+[draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/draft-ietf-dconn-domainconnect/).
+Any implementation of the Domain Connect zone-apply logic, in any programming
+language, can load these files and check its behaviour against them.
 
-The tests cover the full record-processing rule set defined in the
-[Domain Connect Specification](https://github.com/Domain-Connect/DomainConnectSpecification):
-conflict-deletion rules per record type, variable substitution, group
-filtering, multi-aware / multi-instance semantics, redirect records, and
-input validation.
+The tests cover conflict-deletion rules per record type, variable
+substitution, group filtering, multi-aware / multi-instance semantics,
+redirect records, SPF merging, template validation, query-string handling,
+public-key assembly, signature verification and input validation.
+
+### Two sets: standard-strict and legacy
+
+| Set | Folder | Run with | Expected failures |
+|-----|--------|----------|-------------------|
+| standard-strict | `test_definitions/standard-strict/` | `compliance_mode="standard-strict"` | Cases listed in `known_failures.py`, until their issue is implemented |
+| legacy | `test_definitions/legacy/` | `compliance_mode="legacy"` | None: every case must pass |
+
+Some cases describe behaviour that draft-05 changes, for example SRV service
+names without underscore, deleting and re-adding an identical record, or
+`_dc` ownership metadata.  Such a case exists twice under the **same id**:
+
+- In `standard-strict/` with the draft-05 expectation, annotated
+  `# draft-05 (#NN): <reason>`.
+- In `legacy/`, in a file with the same name, with this library's earlier
+  expectation, annotated `# Legacy behaviour. Under draft-05 (#NN) instead: <reason>`.
+
+The library chooses between the two behaviours with `compliance_mode` (issue
+#90).  Until #90 is implemented, the harnesses pass `compliance_mode` only if
+the library accepts it, and the draft-05 side of these cases is tracked in
+`known_failures.py`.  The harnesses put the legacy cases into separate classes,
+`Legacy*Tests` (e.g. `LegacyProcessRecordsTests`).
 
 ### Suite type
 
@@ -42,17 +71,29 @@ Each YAML file declares its type at the top level:
 suite_type: process_records   # or apply_template
 ```
 
-Test harnesses scan the directory for `*.yaml` files and process only files
-whose `suite_type` matches the harness.  This means you can add extra suite
-files (e.g. `my_custom_records_tests.yaml` with `suite_type: process_records`)
-and they will be picked up automatically.
+Test harnesses scan each set's folder for `*.yaml` files and process only
+files whose `suite_type` matches the harness.  This means you can add extra
+suite files (e.g. `my_custom_records_tests.yaml` with `suite_type:
+process_records`) and they will be picked up automatically.  The harnesses
+reject unknown keys, so a misspelt field fails at load time.
 
 ### Test types
 
 | Suite type | Description |
 |------------|-------------|
 | `process_records` | Calls the low-level record processor with inline `template_records`. No template file required. |
-| `apply_template` | Loads a real template file by `provider_id` / `service_id` from `test/templates/` and applies it via the high-level API. |
+| `apply_template` | Loads a template file by `provider_id` / `service_id` from `test_definitions/templates/` (or takes an inline `template`) and applies it via the high-level API. |
+| `process_records_sequence` | Several `process_records` calls in a row on one zone (re-apply, removal of one owner, SPF merging). |
+| `template_variables` | The variables a caller must supply for the active records of a template. |
+| `validate_template` | Whether a template is syntactically valid (no JSON schema involved). |
+| `query_string` | Query-string parsing and filtering for the signature flow. |
+| `public_key` | Assembly of a public key from its DNS TXT fragments. |
+| `verify_signature` | Signature verification with DNS answers given in the test case. |
+
+The fields of the smaller suite types and the draft-05 additions to
+`process_records` / `apply_template` (`ttl_policy`, `understood_extensions`,
+`mode`, inline `template`, `dns`, `crit`, `vnd.*`, `_dc2`) are documented in
+the header of each `standard-strict/draft05_*_tests.yaml` file.
 
 ### Structure of a test case
 
@@ -101,10 +142,10 @@ When comparing `expect.records` against the actual result, records are sorted
 by `(type, name, ttl, data)`.  Test harnesses must apply the same sort before
 asserting equality.
 
-### Random `_dc.id` values
+### Random instance ids
 
 When `multi_aware: true` and no `unique_id` is given, the implementation
-assigns a random string to `_dc.id`.  Test harnesses **must** normalise these
+assigns a random instance id (`_dc2[].id`; `_dc.id` in the legacy set).  Test harnesses **must** normalise these
 random values to the sentinel string `"<test only: random>"` before comparing
 against `expect.records`.
 
@@ -117,6 +158,8 @@ against `expect.records`.
 | `MissingParameter` | A required `%VARIABLE%` was not supplied |
 | `HostRequired` | Template requires a host label but none was provided |
 | `TypeError` | Unrecognised record type string |
+| `InvalidSignature` | Signature missing or not valid |
+| `ValueError` | Invalid argument value (e.g. unknown apply `mode`) |
 
 ### Zone record fields
 
@@ -127,11 +170,12 @@ against `expect.records`.
 | `data` | string | Record data / rdata |
 | `ttl` | integer | Time-to-live in seconds |
 | `priority` | integer | MX preference / SRV priority |
-| `protocol` | string | SRV: `"UDP"`, `"TCP"`, `"TLS"` |
-| `service` | string | SRV: service host |
+| `protocol` | string | SRV protocol, lowercase without the leading underscore (e.g. `tcp`) |
+| `service` | string | SRV service label with its leading underscore (e.g. `_sip`) |
 | `weight` | integer | SRV weight |
 | `port` | integer | SRV port |
-| `_dc` | mapping | Multi-aware provenance: `id`, `providerId`, `serviceId`, `host`, `essential` (`"Always"` or `"OnApply"`) |
+| `_dc2` | list | Multi-aware ownership entries, one per owning template instance: `id`, `providerId`, `serviceId`, `host`, `essential` (`"Always"` or `"OnApply"`), `groupId` if the record has one |
+| `_dc` | mapping | Legacy single-owner form of `_dc2` (legacy set only; accepted as input in standard-strict and read as a one-entry list) |
 
 ### Template record fields
 
@@ -143,7 +187,7 @@ Template records use `host` (or `name` for SRV) rather than the resolved
 | A / AAAA / CNAME / NS | `host`, `pointsTo`, `ttl` |
 | MX | `host`, `pointsTo`, `ttl`, `priority` |
 | TXT | `host`, `data`, `ttl`, `txtConflictMatchingMode`, `txtConflictMatchingPrefix` |
-| SRV | `name`, `target`, `protocol`, `service`, `priority`, `weight`, `port`, `ttl` |
+| SRV | `name`, `target`, `protocol` (`_tcp`, `_udp`, `_sctp` or `_dccp`, case-insensitive), `service` (one underscore label, e.g. `_sip`), `priority`, `weight`, `port`, `ttl` |
 | SPFM | `host`, `spfRules` |
 | REDIR301 / REDIR302 | `host`, `target` |
 | Custom (CAA, TYPE\<N\>, …) | `host`, `data`, `ttl` |
@@ -164,8 +208,9 @@ The virtualenv `.venv/` in the repository root has all dependencies installed.
 # Run apply_template compliance tests (verbose)
 .venv/bin/python -m pytest test/test_apply_template.py -v
 
-# Run a single compliance test by ID
+# Run a single compliance test by ID (standard-strict, then legacy)
 .venv/bin/python -m pytest test/test_process_records.py::ProcessRecordsTests::test_cname_delete -v
+.venv/bin/python -m pytest test/test_process_records.py::LegacyProcessRecordsTests::test_srv_add -v
 .venv/bin/python -m pytest test/test_apply_template.py::ApplyTemplateTests::test_template_apply_basic -v
 
 # Run Python-API tests only
@@ -180,21 +225,25 @@ The virtualenv `.venv/` in the repository root has all dependencies installed.
 
 ## Porting the compliance suite to another language
 
-1. Copy `test_definitions/process_records_tests.yaml`,
-   `test_definitions/apply_template_tests.yaml`, and the `test_definitions/templates/` directory.
+1. Copy `test_definitions/standard-strict/` and `test_definitions/templates/`.
+   Do **not** copy `test_definitions/legacy/`: it describes this library's
+   pre-draft-05 behaviour.
 2. Parse the YAML in your test framework of choice.
 3. Scan for `*.yaml` files; check the top-level `suite_type` field to
-   determine which harness should handle each file.
+   determine which harness should handle each file.  Skip suite types your
+   implementation does not offer.
 4. For each test case:
    - If `suite_type` is `process_records`: call your record-processor with
      the `input` fields; check `expect.new_count`, `expect.delete_count`, and
      sorted `expect.records` (or catch `expect.exception`).
    - If `suite_type` is `apply_template`: load the template identified by
-     `provider_id` / `service_id` from `templates/`, apply it, and assert the
-     same outputs.  Inject backing redirect records
-     `[{A: 127.0.0.1, ttl: 600}, {AAAA: ::1, ttl: 600}]` on your instance.
-5. For `multi_aware: true` cases without a `unique_id`, replace any random
-   `_dc.id` value with `"<test only: random>"` before comparing.
+     `provider_id` / `service_id` from `templates/` (or use the inline
+     `template`), apply it, and assert the same outputs.  Inject backing
+     redirect records `[{A: 127.0.0.1, ttl: 600}, {AAAA: ::1, ttl: 600}]` on
+     your instance.  Answer DNS TXT lookups from the case's `dns` map.
+   - For the other suite types, follow the header of their YAML file.
+5. For `multi_aware: true` cases without a `unique_id`, replace every random
+   `_dc2[].id` value with `"<test only: random>"` before comparing.
 6. Map the exception names in `expect.exception` to your language's equivalent
    error types.
 

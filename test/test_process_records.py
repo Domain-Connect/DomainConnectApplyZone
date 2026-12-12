@@ -2,9 +2,11 @@
 """
 YAML-driven compliance test harness for process_records tests.
 
-Scans the test directory for *.yaml files whose top-level `suite_type` is
-"process_records", loads all matching files, and synthesises one
-unittest.TestCase method per test case.
+Scans test_definitions/standard-strict/ and test_definitions/legacy/ for
+*.yaml files whose top-level `suite_type` is "process_records", and synthesises
+one unittest.TestCase method per test case: the standard-strict set into
+ProcessRecordsTests (run with compliance_mode "standard-strict"), the legacy set into
+LegacyProcessRecordsTests (run with compliance_mode "legacy").
 
 Usage
 -----
@@ -18,13 +20,13 @@ from domainconnectzone import process_records
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
-        load_suites, sorted_records, validate_common_case,
+        EXCEPTION_MAP, SUITE_DIRS, check_keys, compliance_kwargs,
+        inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
-        load_suites, sorted_records, validate_common_case,
+        EXCEPTION_MAP, SUITE_DIRS, check_keys, compliance_kwargs,
+        inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 
 _DIR = os.path.dirname(os.path.realpath(__file__))
@@ -92,8 +94,8 @@ def _validate_suite(suite, path):
 # ---------------------------------------------------------------------------
 # Test factory
 # ---------------------------------------------------------------------------
-def _make_test(case):
-    """Return a test method that exercises process_records."""
+def _make_test(case, mode):
+    """Return a test method that exercises process_records in compliance *mode*."""
     inp = case["input"]
     exp = case["expect"]
     title = case.get("description", case["id"])
@@ -116,6 +118,7 @@ def _make_test(case):
         for name in _OPTIONAL_KWARGS:
             if name in inp:
                 kwargs[name] = inp[name]
+        kwargs.update(compliance_kwargs(process_records, mode))
 
         zone_records = list(inp.get("zone_records") or [])
 
@@ -160,13 +163,19 @@ def _make_test(case):
 # Load suites, validate, and inject tests
 # ---------------------------------------------------------------------------
 class ProcessRecordsTests(unittest.TestCase):
-    """Compliance tests for process_records, loaded from *.yaml suite files."""
+    """process_records, standard-strict set (compliance_mode "standard-strict")."""
 
 
-for _path, _suite in load_suites(DEFINITIONS_DIR, "process_records"):
-    _validate_suite(_suite, _path)
+class LegacyProcessRecordsTests(unittest.TestCase):
+    """process_records, legacy set (compliance_mode "legacy")."""
 
-inject_tests(ProcessRecordsTests, "process_records", DEFINITIONS_DIR, _make_test)
+
+for _dir in SUITE_DIRS.values():
+    for _path, _suite in load_suites(_dir, "process_records"):
+        _validate_suite(_suite, _path)
+
+inject_suite_sets(ProcessRecordsTests, LegacyProcessRecordsTests,
+                  "process_records", _make_test)
 
 
 if __name__ == "__main__":

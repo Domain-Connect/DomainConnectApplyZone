@@ -15,10 +15,11 @@ import unittest
 from domainconnectzone.DomainConnectImpl import get_records_variables
 
 try:
-    from .harness_utils import DEFINITIONS_DIR, inject_tests, validate_case, validate_suites
+    from .harness_utils import (
+        compliance_kwargs, inject_suite_sets, validate_case, validate_suites)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, inject_tests, validate_case, validate_suites)
+        compliance_kwargs, inject_suite_sets, validate_case, validate_suites)
 
 SUITE_TYPE = "template_variables"
 _INPUT_KEYS = {"template_records", "group_ids"}
@@ -30,7 +31,7 @@ def _validate(case, ctx):
     validate_case(case, _INPUT_KEYS, _EXPECT_KEYS, ctx)
 
 
-def _make_test(case):
+def _make_test(case, mode):
     inp, exp = case["input"], case["expect"]
     title = case.get("description", case["id"])
 
@@ -38,7 +39,8 @@ def _make_test(case):
         args = [inp["template_records"]]
         if inp.get("group_ids"):
             args.append(inp["group_ids"])
-        result = set(get_records_variables(*args)) - _BUILT_INS
+        kwargs = compliance_kwargs(get_records_variables, mode)
+        result = set(get_records_variables(*args, **kwargs)) - _BUILT_INS
         self.assertEqual(result, set(exp["variables"]), title)
 
     test_fn.__doc__ = title
@@ -46,11 +48,16 @@ def _make_test(case):
 
 
 class TemplateVariablesTests(unittest.TestCase):
-    """Template variable extraction tests loaded from *.yaml suites."""
+    """Template variable extraction tests, standard-strict set."""
+
+
+class LegacyTemplateVariablesTests(unittest.TestCase):
+    """Template variable extraction tests, legacy set."""
 
 
 validate_suites(SUITE_TYPE, _validate)
-inject_tests(TemplateVariablesTests, SUITE_TYPE, DEFINITIONS_DIR, _make_test)
+inject_suite_sets(TemplateVariablesTests, LegacyTemplateVariablesTests,
+                  SUITE_TYPE, _make_test)
 
 if __name__ == "__main__":
     unittest.main()

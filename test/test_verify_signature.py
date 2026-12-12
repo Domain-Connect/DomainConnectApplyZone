@@ -17,10 +17,10 @@ from domainconnectzone import DomainConnect, InvalidSignature
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, inject_tests, mock_dns, validate_case, validate_suites)
+        STRICT_DIR, inject_tests, mock_dns, validate_case, validate_suites)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, inject_tests, mock_dns, validate_case, validate_suites)
+        STRICT_DIR, inject_tests, mock_dns, validate_case, validate_suites)
 
 SUITE_TYPE = "verify_signature"
 _INPUT_KEYS = {"sync_pub_key_domain", "dns", "qs", "sig", "key"}
@@ -56,7 +56,7 @@ class VerifySignatureTests(unittest.TestCase):
 
 
 validate_suites(SUITE_TYPE, _validate)
-inject_tests(VerifySignatureTests, SUITE_TYPE, DEFINITIONS_DIR, _make_test)
+inject_tests(VerifySignatureTests, SUITE_TYPE, STRICT_DIR, _make_test)
 
 if __name__ == "__main__":
     unittest.main()

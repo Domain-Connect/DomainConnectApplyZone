@@ -17,10 +17,10 @@ from domainconnectzone.sigutil import get_publickey
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, inject_tests, mock_dns, validate_case, validate_suites)
+        STRICT_DIR, inject_tests, mock_dns, validate_case, validate_suites)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, inject_tests, mock_dns, validate_case, validate_suites)
+        STRICT_DIR, inject_tests, mock_dns, validate_case, validate_suites)
 
 SUITE_TYPE = "public_key"
 _INPUT_KEYS = {"txt_records"}
@@ -58,7 +58,7 @@ class PublicKeyTests(unittest.TestCase):
 
 
 validate_suites(SUITE_TYPE, _validate)
-inject_tests(PublicKeyTests, SUITE_TYPE, DEFINITIONS_DIR, _make_test)
+inject_tests(PublicKeyTests, SUITE_TYPE, STRICT_DIR, _make_test)
 
 if __name__ == "__main__":
     unittest.main()

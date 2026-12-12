@@ -4,7 +4,7 @@ Known failures of the YAML compliance suites against
 draft-ietf-dconn-domainconnect-05 (see issue #85 and the plan in #86).
 
 Maps a YAML test case id to the GitHub issue whose implementation makes it
-pass.  Both YAML harnesses wrap the listed cases in unittest.expectedFailure.
+pass.  All YAML harnesses wrap the listed cases in unittest.expectedFailure.
 An expected failure that starts passing is reported as an unexpected success
 and fails the run, so every implementation PR must remove its own entries.
 
@@ -14,11 +14,9 @@ The conformance plan is complete when this map is empty.
 Plain unittest tests use @unittest.expectedFailure with a "# draft-05 #NN"
 comment instead.
 
-CONTRADICTS_DRAFT05 lists existing YAML cases whose expectation contradicts
-draft-05.  They pass today and are expected to fail once the named issue is
-implemented; the implementation PR then removes them.  Each is annotated in its
-YAML file and has a draft-05 aligned counterpart with the same id plus "_d05"
-(draft05_aligned_*_tests.yaml).
+Known failures apply to the standard-strict set (test_definitions/standard-strict/)
+only.  The legacy set (test_definitions/legacy/) describes today's behaviour
+under compliance_mode "legacy" (issue #90) and must always pass.
 """
 
 KNOWN_FAILURES = {
@@ -69,8 +67,8 @@ KNOWN_FAILURES = {
     "d05_group_no_grouped_records_raises": 66,
     "d05_group_no_match_raises": 66,
     "d05_seq_group_no_match_zone_unchanged": 66,
-    "group_apply_none_matching_d05": 66,
-    "redir301_with_groupid_filtered_out_d05": 66,
+    "group_apply_none_matching": 66,
+    "redir301_with_groupid_filtered_out": 66,
 
     # #67 multi-aware re-apply with groupId (builds on #87)
     "d05_multi_group_entry_has_groupid": 67,
@@ -121,12 +119,13 @@ KNOWN_FAILURES = {
     "d05_srv_protocol_dccp": 70,
     "d05_srv_protocol_sctp": 70,
     "d05_srv_protocol_tls_rejected": 70,
+    "d05_srv_protocol_without_underscore_rejected": 70,
     "d05_srv_service_hostname_rejected": 70,
     "d05_srv_service_multi_label_rejected": 70,
     "d05_srv_service_without_underscore_rejected": 70,
-    "srv_add_d05": 70,
-    "srv_protocol_and_service_variables_d05": 70,
-    "srv_underscore_service_and_protocol_on_apex_d05": 70,
+    "srv_add": 70,
+    "srv_protocol_and_service_variables": 70,
+    "srv_underscore_service_and_protocol_on_apex": 70,
 
     # #71 SRV target "."
     "d05_srv_target_dot": 71,
@@ -203,7 +202,7 @@ KNOWN_FAILURES = {
     "d05_existing_cname_under_srv": 73,
 
     # #74 RRset TTL (D4; builds on #72, #75)
-    "custom_caa_no_conflict_delete_d05": 74,
+    "custom_caa_no_conflict_delete": 74,
     "d05_rrset_ttl_beats_policy": 74,
     "d05_rrset_ttl_custom": 74,
     "d05_rrset_ttl_existing_differ_lowest": 74,
@@ -217,10 +216,10 @@ KNOWN_FAILURES = {
     "d05_rrset_ttl_new_rrset_lowest_txt": 74,
     "d05_rrset_ttl_txt_none_mode": 74,
     "d05_rrset_ttl_txt_prefix_mode": 74,
-    "duplicate_dont_skip_txt_case_diff_d05": 74,
-    "multi_reapply_txt_with_multi_instance_d05": 74,
-    "txt_matching_mode_none_d05": 74,
-    "txt_matching_mode_prefix_d05": 74,
+    "duplicate_dont_skip_txt_case_diff": 74,
+    "multi_reapply_txt_with_multi_instance": 74,
+    "txt_matching_mode_none": 74,
+    "txt_matching_mode_prefix": 74,
 
     # #75 identical records (builds on #87)
     "d05_identical_different_ttl_a": 75,
@@ -241,13 +240,13 @@ KNOWN_FAILURES = {
     "d05_identical_shared_multi_aware_txt": 75,
     "d05_seq_shared_record_remove_one_owner": 75,
     "d05_seq_unowned_record_survives": 75,
-    "duplicate_skip_a_d05": 75,
-    "duplicate_skip_aaaa_d05": 75,
-    "duplicate_skip_cname_d05": 75,
-    "duplicate_skip_mx_d05": 75,
-    "duplicate_skip_ns_d05": 75,
-    "duplicate_skip_srv_case_diff_d05": 75,
-    "duplicate_skip_srv_d05": 75,
+    "duplicate_skip_a": 75,
+    "duplicate_skip_aaaa": 75,
+    "duplicate_skip_cname": 75,
+    "duplicate_skip_mx": 75,
+    "duplicate_skip_ns": 75,
+    "duplicate_skip_srv_case_diff": 75,
+    "duplicate_skip_srv": 75,
 
     # #76 SPFM re-apply
     "d05_seq_spfm_reapply_changed_rules": 76,
@@ -363,14 +362,14 @@ KNOWN_FAILURES = {
     "d05_dc2_conflict_removes_only_that_instance_legacy_dc": 87,
     "d05_dc2_output": 87,
     "d05_dc2_remove_one_owner_keeps_shared_record": 87,
-    "multi_different_template_cascade_delete_d05": 87,
-    "multi_essential_blocks_delete_d05": 87,
-    "multi_reapply_same_template_d05": 87,
-    "multi_reapply_txt_without_multi_instance_d05": 87,
-    "template_multi_aware_reapply_d05": 87,
-    "template_multi_instance_add_no_conflict_d05": 87,
-    "template_multi_simple_d05": 87,
-    "template_multi_simple_no_id_d05": 87,
+    "multi_different_template_cascade_delete": 87,
+    "multi_essential_blocks_delete": 87,
+    "multi_reapply_same_template": 87,
+    "multi_reapply_txt_without_multi_instance": 87,
+    "template_multi_aware_reapply": 87,
+    "template_multi_instance_add_no_conflict": 87,
+    "template_multi_simple": 87,
+    "template_multi_simple_no_id": 87,
 
     # #88 public key fragment data starting with "n" (the test key's second
     # fragment starts with "n")
@@ -380,74 +379,4 @@ KNOWN_FAILURES = {
     "d05_pubkey_full_spec": 88,
     "d05_pubkey_two_fragments": 88,
     "d05_sig_valid": 88,
-}
-
-
-CONTRADICTS_DRAFT05 = {
-    "group_apply_none_matching": 66,
-    "redir301_with_groupid_filtered_out": 66,
-    "param_at_in_target_srv_with_host": 70,
-    "param_at_in_target_srv_without_host": 70,
-    "param_var_in_host_srv_dotted": 70,
-    "param_var_in_host_srv_empty_resolves_to_apex": 70,
-    "param_var_in_host_srv_simple": 70,
-    "param_var_in_host_srv_underscore": 70,
-    "param_var_prefix_in_host_srv_dotted": 70,
-    "param_var_prefix_in_host_srv_simple": 70,
-    "param_var_prefix_in_host_srv_underscore": 70,
-    "srv_add": 70,
-    "srv_at_name_on_apex": 70,
-    "srv_at_name_on_subdomain": 70,
-    "srv_name_absolute_apex_with_host": 70,
-    "srv_name_absolute_domain_root_with_host": 70,
-    "srv_name_absolute_fqdn_var_with_host": 70,
-    "srv_name_absolute_no_host": 70,
-    "srv_name_absolute_other_host_with_host": 70,
-    "srv_name_absolute_scope_root_with_host": 70,
-    "srv_name_absolute_with_host": 70,
-    "srv_name_empty_with_host": 70,
-    "srv_name_fqdn_var_without_dot_is_relative": 70,
-    "srv_name_fqdn_without_dot_is_relative": 70,
-    "srv_name_relative_with_host": 70,
-    "srv_port_as_string": 70,
-    "srv_port_as_variable": 70,
-    "srv_priority_as_string": 70,
-    "srv_priority_as_variable": 70,
-    "srv_protocol_and_service_variables": 70,
-    "srv_remove_underscore_in_protocol": 70,
-    "srv_replace": 70,
-    "srv_underscore_middle_name": 70,
-    "srv_underscore_service_and_protocol_on_apex": 70,
-    "srv_weight_as_string": 70,
-    "srv_weight_as_variable": 70,
-    "ttl_as_string_srv": 70,
-    "ttl_as_variable_srv": 70,
-    "custom_caa_no_conflict_delete": 74,
-    "duplicate_dont_skip_txt_case_diff": 74,
-    "txt_matching_mode_none": 74,
-    "txt_matching_mode_prefix": 74,
-    "duplicate_skip_a": 75,
-    "duplicate_skip_aaaa": 75,
-    "duplicate_skip_cname": 75,
-    "duplicate_skip_mx": 75,
-    "duplicate_skip_ns": 75,
-    "duplicate_skip_srv": 75,
-    "duplicate_skip_srv_case_diff": 75,
-    "spfm_merge_existing": 78,
-    "spfm_merge_keeps_existing_ttl": 78,
-    "spfm_merge_new": 78,
-    "spfm_new_defaults_ttl_6000": 78,
-    "spfm_new_uses_template_ttl": 78,
-    "spfm_rule_already_present": 78,
-    "spfm_underscore_host": 78,
-    "spfm_underscore_middle_host": 78,
-    "multi_different_template_cascade_delete": 87,
-    "multi_essential_blocks_delete": 87,
-    "multi_reapply_same_template": 87,
-    "multi_reapply_txt_with_multi_instance": 87,
-    "multi_reapply_txt_without_multi_instance": 87,
-    "template_multi_aware_reapply": 87,
-    "template_multi_instance_add_no_conflict": 87,
-    "template_multi_simple": 87,
-    "template_multi_simple_no_id": 87,
 }

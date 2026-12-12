@@ -19,11 +19,11 @@ from domainconnectzone import process_records
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
+        EXCEPTION_MAP, check_keys, compliance_kwargs, inject_suite_sets,
         sorted_records, validate_suites, validate_zone_record)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
+        EXCEPTION_MAP, check_keys, compliance_kwargs, inject_suite_sets,
         sorted_records, validate_suites, validate_zone_record)
 
 SUITE_TYPE = "process_records_sequence"
@@ -70,7 +70,7 @@ def _spf_terms(zone, name):
     return set(spf[0]["data"].split()[1:])
 
 
-def _make_test(case):
+def _make_test(case, mode):
     inp = case["input"]
     title = case.get("description", case["id"])
 
@@ -89,6 +89,7 @@ def _make_test(case):
                 "service_id":     step.get("service_id"),
                 "unique_id":      step.get("unique_id"),
             }
+            kwargs.update(compliance_kwargs(process_records, mode))
             if "exception" in exp:
                 before = copy.deepcopy(zone)
                 with self.assertRaises(EXCEPTION_MAP[exp["exception"]], msg=msg):
@@ -110,11 +111,16 @@ def _make_test(case):
 
 
 class ProcessRecordsSequenceTests(unittest.TestCase):
-    """Multi-step process_records tests loaded from *.yaml suites."""
+    """Multi-step process_records tests, standard-strict set."""
+
+
+class LegacyProcessRecordsSequenceTests(unittest.TestCase):
+    """Multi-step process_records tests, legacy set."""
 
 
 validate_suites(SUITE_TYPE, _validate)
-inject_tests(ProcessRecordsSequenceTests, SUITE_TYPE, DEFINITIONS_DIR, _make_test)
+inject_suite_sets(ProcessRecordsSequenceTests, LegacyProcessRecordsSequenceTests,
+                  SUITE_TYPE, _make_test)
 
 if __name__ == "__main__":
     unittest.main()

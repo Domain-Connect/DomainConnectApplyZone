@@ -19,7 +19,7 @@ import tempfile
 import unittest
 
 from domainconnectzone import *
-from domainconnectzone.DomainConnectImpl import get_records_variables
+from domainconnectzone.DomainConnectImpl import get_records_variables, process_records
 
 if sys.version_info >= (3, 3):
     from unittest.mock import patch
@@ -274,7 +274,7 @@ class DomainConnectTests(unittest.TestCase):
 class DomainConnectDraft05Tests(unittest.TestCase):
     """
     draft-05 tests bound to the Python API (#82).  Protocol behaviour is
-    tested in the YAML suites (see test_definitions/draft05_*.yaml).
+    tested in the YAML suites (see test_definitions/standard-strict/).
     """
 
     _RECORDS = [
@@ -296,6 +296,51 @@ class DomainConnectDraft05Tests(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             get_records_variables(self._RECORDS)
         self.assertEqual(out.getvalue(), '')
+
+
+class ComplianceModeTests(unittest.TestCase):
+    """
+    compliance_mode (#90): "standard-strict" follows draft-05, "legacy" keeps
+    the pre-draft-05 behaviour where draft-05 changes an existing outcome.
+    The YAML harnesses run test_definitions/standard-strict/ and
+    test_definitions/legacy/ in these two modes.
+    """
+
+    _TEMPLATE = {'providerId': 'foo.com', 'serviceId': 'bar', 'records': []}
+    _RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '%ip%', 'ttl': 300}]
+    _MODES = ('standard-strict', 'legacy')
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_constructor_accepts_modes(self):
+        for mode in self._MODES:
+            DomainConnect(template=self._TEMPLATE, compliance_mode=mode)
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_constructor_rejects_unknown_mode(self):
+        with self.assertRaises(ValueError):
+            DomainConnect(template=self._TEMPLATE, compliance_mode='strict')
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_process_records_accepts_modes(self):
+        for mode in self._MODES:
+            process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
+                            (), compliance_mode=mode)
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_process_records_rejects_unknown_mode(self):
+        with self.assertRaises(ValueError):
+            process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
+                            (), compliance_mode='strict')
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_get_records_variables_accepts_modes(self):
+        for mode in self._MODES:
+            self.assertIn('ip', get_records_variables(self._RECORDS, compliance_mode=mode))
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_get_records_variables_rejects_unknown_mode(self):
+        with self.assertRaises(ValueError):
+            get_records_variables(self._RECORDS, compliance_mode='strict')
 
 
 if __name__ == '__main__':

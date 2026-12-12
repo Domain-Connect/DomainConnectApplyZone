@@ -69,7 +69,9 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
 
 ### Test layout
 
-Tests live in `test/` and use `unittest`. Test templates are in `test/test_definitions/templates/`. Tests mock DNS lookups (sigutil) with `unittest.mock.patch`.
+Tests live in `test/` and use `unittest`. Test templates are in `test/test_definitions/templates/`. Tests mock DNS lookups (sigutil) with `unittest.mock.patch`. YAML suites are split into two sets:
+- `test/test_definitions/standard-strict/`: draft-05 conformance, reusable by other implementations; run with `compliance_mode="standard-strict"`.
+- `test/test_definitions/legacy/`: only cases whose expectation is this library's pre-draft-05 behaviour; run with `compliance_mode="legacy"` (#90) in `Legacy*Tests` classes.
 
 | File | Purpose |
 |------|---------|
@@ -79,26 +81,26 @@ Tests live in `test/` and use `unittest`. Test templates are in `test/test_defin
 | `test_qsutils.py` | Query-string utility module |
 | `test_process_records.py` | YAML-driven harness — scans for `suite_type: process_records` files |
 | `test_apply_template.py` | YAML-driven harness — scans for `suite_type: apply_template` files |
-| `test_definitions/process_records_tests.yaml` | 265 language-agnostic process_records compliance tests |
-| `test_definitions/process_records_apexcname_tests.yaml` | 7 process_records tests for APEXCNAME |
-| `test_definitions/process_records_redir_tests.yaml` | 7 process_records tests for REDIR301/REDIR302 |
-| `test_definitions/apply_template_tests.yaml` | 12 language-agnostic apply_template compliance tests |
+| `test_definitions/standard-strict/process_records_tests.yaml` | 291 language-agnostic process_records compliance tests |
+| `test_definitions/standard-strict/process_records_apexcname_tests.yaml` | 8 process_records tests for APEXCNAME |
+| `test_definitions/standard-strict/process_records_redir_tests.yaml` | 7 process_records tests for REDIR301/REDIR302 |
+| `test_definitions/standard-strict/apply_template_tests.yaml` | 12 language-agnostic apply_template compliance tests |
 | `test_query_string.py` | YAML-driven harness — `suite_type: query_string` (query-string parsing/filtering, `qsutil`) |
 | `test_public_key.py` | YAML-driven harness — `suite_type: public_key` (public key assembly from TXT records, `sigutil.get_publickey`) |
 | `test_verify_signature.py` | YAML-driven harness — `suite_type: verify_signature` (signature verification with DNS answers from YAML) |
 | `test_validate_template.py` | YAML-driven harness — `suite_type: validate_template` (template syntax validation without schema) |
 | `test_template_variables.py` | YAML-driven harness — `suite_type: template_variables` (variables of active records, `get_records_variables`) |
 | `test_process_records_sequence.py` | YAML-driven harness — `suite_type: process_records_sequence` (several applies in a row on one zone) |
-| `test_definitions/draft05_*_tests.yaml` | draft-05 conformance tests (#85), one file per suite type; each header documents the draft-05 fields (`ttl_policy`, `understood_extensions`, `mode`, inline `template`, `dns`, `crit`, `vnd.*`, `_dc2`) |
-| `test_definitions/draft05_aligned_*_tests.yaml` | draft-05 aligned copies (`<id>_d05`) of existing cases that contradict draft-05 |
-| `harness_utils.py` | Shared helpers for the two YAML harnesses (not a test module) |
-| `known_failures.py` | `KNOWN_FAILURES`: YAML case id → issue number, wrapped in `unittest.expectedFailure` by all YAML harnesses; `CONTRADICTS_DRAFT05`: existing cases expected to fail once the issue is implemented |
+| `test_definitions/standard-strict/draft05_*_tests.yaml` | draft-05 conformance tests (#85), one file per suite type; each header documents the draft-05 fields (`ttl_policy`, `understood_extensions`, `mode`, inline `template`, `dns`, `crit`, `vnd.*`, `_dc2`) |
+| `test_definitions/legacy/*_tests.yaml` | Legacy set: the original cases whose expectation contradicts draft-05, same ids as their standard-strict counterparts, mirroring the source file names |
+| `harness_utils.py` | Shared helpers for the YAML harnesses: set folders, `compliance_kwargs`, `inject_suite_sets`, DNS mock (not a test module) |
+| `known_failures.py` | `KNOWN_FAILURES`: standard-strict YAML case id → issue number, wrapped in `unittest.expectedFailure` by all YAML harnesses (never applied to the legacy set) |
 
-The YAML harnesses scan the test directory for `*.yaml` files matching their `suite_type` and synthesise one `unittest.TestCase` method per case at import time. Adding a new `*.yaml` file with the right `suite_type` is picked up automatically. The harnesses validate all YAML keys at load time and raise `ValueError` on unknown fields.
+The YAML harnesses scan `standard-strict/` and `legacy/` for `*.yaml` files matching their `suite_type` and synthesise one `unittest.TestCase` method per case at import time. Adding a new `*.yaml` file with the right `suite_type` is picked up automatically. The harnesses validate all YAML keys at load time and raise `ValueError` on unknown fields.
 
 Known draft-05 failures (issue #85, plan #86): YAML cases listed in `test/known_failures.py` and plain unittest tests marked `@unittest.expectedFailure  # draft-05 #NN` are expected to fail until issue #NN is implemented. An expected failure that passes is an *unexpected success* and fails the run, so an implementation PR must remove its own entries/markers. The plan is complete when `KNOWN_FAILURES` is empty and no `draft-05` marker is left.
 
-Existing cases whose expectation contradicts draft-05 stay unchanged until their issue is implemented: each is annotated with a `# draft-05: expected to fail once #NN is implemented` comment, listed in `CONTRADICTS_DRAFT05`, and has an aligned copy `<id>_d05` in `draft05_aligned_*_tests.yaml`. The implementation PR removes the original and its map entry.
+Cases whose pre-draft-05 expectation contradicts draft-05 live twice under the same id: the draft-05 expectation in `standard-strict/` (annotated `# draft-05 (#NN): <reason>`, usually in `KNOWN_FAILURES`), today's behaviour in `legacy/` (annotated `# Legacy behaviour. Under draft-05 (#NN) instead: <reason>`). The issues that change such outcomes (#66, #70, #74, #75, #78, #82, #87) are blocked by #90 (`compliance_mode`): they implement draft-05 under `standard-strict` only, and the legacy set must keep passing. Until #90 lands, the harnesses pass `compliance_mode` only if the library accepts it (`harness_utils.compliance_kwargs`); the #90 PR removes that detection. A new test goes into `legacy/` only if it pins down pre-draft-05 behaviour that draft-05 changes; everything else goes into `standard-strict/`.
 
 Prefer YAML for new tests that describe protocol behaviour, so other implementations can reuse them; keep Python tests for Python-API specifics only.
 

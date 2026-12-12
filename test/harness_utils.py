@@ -2,22 +2,39 @@
 """
 Shared utilities for the YAML-driven compliance test harnesses.
 
-Used by test_process_records.py and test_apply_template.py.
+Used by all YAML harnesses (test_process_records.py, test_apply_template.py,
+...).
+
+The YAML suites live in two sets:
+  test_definitions/standard-strict/  conformance with draft-ietf-dconn-domainconnect-05,
+                                     reusable by any implementation; run with
+                                     compliance_mode "standard-strict".
+  test_definitions/legacy/           cases whose expectation is this library's
+                                     pre-draft-05 behaviour; run with
+                                     compliance_mode "legacy" (issue #90).
 """
 import glob
+import inspect
 import os
 import unittest
 
 import yaml
 
 try:
-    from .known_failures import CONTRADICTS_DRAFT05, KNOWN_FAILURES
+    from .known_failures import KNOWN_FAILURES
 except ImportError:
-    from known_failures import CONTRADICTS_DRAFT05, KNOWN_FAILURES  # type: ignore[no-redef]
+    from known_failures import KNOWN_FAILURES  # type: ignore[no-redef]
 
 # Root directory for compliance test assets (YAML suites and template files).
 DEFINITIONS_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "test_definitions")
+STRICT_DIR      = os.path.join(DEFINITIONS_DIR, "standard-strict")
+LEGACY_DIR      = os.path.join(DEFINITIONS_DIR, "legacy")
 TEMPLATE_DIR    = os.path.join(DEFINITIONS_DIR, "templates")
+
+# compliance_mode values (issue #90) and the suite set run with each.
+STRICT = "standard-strict"
+LEGACY = "legacy"
+SUITE_DIRS = {STRICT: STRICT_DIR, LEGACY: LEGACY_DIR}
 
 from domainconnectzone import (
     HostRequired,
@@ -102,10 +119,32 @@ def validate_case(case, input_keys, expect_keys, ctx):
 
 
 def validate_suites(suite_type, validate_fn):
-    """Call *validate_fn(case, ctx)* for every case of every *suite_type* suite."""
-    for path, suite in load_suites(DEFINITIONS_DIR, suite_type):
-        for case in suite.get("tests") or []:
-            validate_fn(case, "test case {!r} in {!r}".format(case.get("id", "?"), path))
+    """
+    Call *validate_fn(case, ctx)* for every case of every *suite_type* suite
+    in both the standard-strict and the legacy set.
+    """
+    for directory in SUITE_DIRS.values():
+        for path, suite in load_suites(directory, suite_type):
+            for case in suite.get("tests") or []:
+                validate_fn(case, "test case {!r} in {!r}".format(case.get("id", "?"), path))
+
+
+# ---------------------------------------------------------------------------
+# compliance_mode (issue #90)
+# ---------------------------------------------------------------------------
+def compliance_kwargs(fn, mode):
+    """
+    Return ``{"compliance_mode": mode}`` if *fn* accepts that parameter, else
+    an empty dict.
+
+    Until #90 is implemented the library has no compliance_mode and behaves as
+    "legacy" for the differences covered by the legacy set; draft-05 fixes are
+    tracked as known failures of the standard-strict set.  The PR for #90
+    removes this detection and always passes the mode.
+    """
+    if "compliance_mode" in inspect.signature(fn).parameters:
+        return {"compliance_mode": mode}
+    return {}
 
 
 # ---------------------------------------------------------------------------
@@ -199,40 +238,37 @@ def load_suites(directory, suite_type):
 # ---------------------------------------------------------------------------
 # Test-injection helper
 # ---------------------------------------------------------------------------
-def check_known_failures(directory):
+def check_known_failures():
     """
-    Raise ValueError if KNOWN_FAILURES or CONTRADICTS_DRAFT05 names a case id
-    that exists in no YAML suite in *directory*, so that stale or misspelt
-    entries cannot pile up, or if a CONTRADICTS_DRAFT05 case has no aligned
-    "_d05" counterpart.
+    Raise ValueError if KNOWN_FAILURES names a case id that exists in no YAML
+    suite of the standard-strict set, so that stale or misspelt entries cannot
+    pile up.  Known failures apply to the standard-strict set only; every
+    legacy case must pass.
     """
     ids = set()
-    for path in glob.glob(os.path.join(directory, "*.yaml")):
+    for path in glob.glob(os.path.join(STRICT_DIR, "*.yaml")):
         with open(path) as f:
             suite = yaml.safe_load(f)
         for case in suite.get("tests") or []:
             ids.add(case.get("id"))
-    for name, mapping in (("KNOWN_FAILURES", KNOWN_FAILURES),
-                          ("CONTRADICTS_DRAFT05", CONTRADICTS_DRAFT05)):
-        unknown = set(mapping) - ids
-        if unknown:
-            raise ValueError(
-                "{} lists unknown test id(s): {}".format(name, sorted(unknown)))
-    missing = {i + "_d05" for i in CONTRADICTS_DRAFT05} - ids
-    if missing:
+    unknown = set(KNOWN_FAILURES) - ids
+    if unknown:
         raise ValueError(
-            "CONTRADICTS_DRAFT05 entries without aligned counterpart: {}".format(sorted(missing)))
+            "KNOWN_FAILURES lists unknown test id(s): {}".format(sorted(unknown)))
 
 
-def inject_tests(test_class, suite_type, directory, make_test_fn):
+def inject_tests(test_class, suite_type, directory, make_test_fn,
+                 known_failures=True):
     """
     Scan *directory* for YAML suites matching *suite_type*, call
     *make_test_fn(case)* for each test case, and attach the returned method
     to *test_class*.  Raises ValueError on duplicate test IDs.
 
-    Cases listed in KNOWN_FAILURES are wrapped in unittest.expectedFailure.
+    With *known_failures* (the standard-strict set), cases listed in
+    KNOWN_FAILURES are wrapped in unittest.expectedFailure.
     """
-    check_known_failures(directory)
+    if known_failures:
+        check_known_failures()
     for path, suite in load_suites(directory, suite_type):
         for case in suite["tests"]:
             test_name = "test_" + case["id"]
@@ -243,6 +279,18 @@ def inject_tests(test_class, suite_type, directory, make_test_fn):
                     )
                 )
             test_fn = make_test_fn(case)
-            if case["id"] in KNOWN_FAILURES:
+            if known_failures and case["id"] in KNOWN_FAILURES:
                 test_fn = unittest.expectedFailure(test_fn)
             setattr(test_class, test_name, test_fn)
+
+
+def inject_suite_sets(strict_class, legacy_class, suite_type, make_test_fn):
+    """
+    Inject the standard-strict set into *strict_class* (with KNOWN_FAILURES)
+    and the legacy set into *legacy_class* (without).  *make_test_fn(case,
+    mode)* receives the compliance_mode to run the case with.
+    """
+    inject_tests(strict_class, suite_type, STRICT_DIR,
+                 lambda case: make_test_fn(case, STRICT))
+    inject_tests(legacy_class, suite_type, LEGACY_DIR,
+                 lambda case: make_test_fn(case, LEGACY), known_failures=False)

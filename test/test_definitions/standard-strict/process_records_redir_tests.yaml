@@ -56,29 +56,25 @@ tests:
         - {type: AAAA,     name: www,  data: "::1",                ttl: 600}
         - {type: REDIR301, name: www,  data: "http://example.com"}
 
-  # draft-05: expected to fail once #66 is implemented: a groupId parameter matching no record is an error (draft-05 §10.3).
-  # Aligned counterpart: redir301_with_groupid_filtered_out_d05 (draft05_aligned_process_records_tests.yaml).
+  # draft-05 (#66): a groupId parameter matching no record is an error (draft-05 §10.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_redir_tests.yaml.
   - id: redir301_with_groupid_filtered_out
-    description: "REDIR301 filtered out by group_ids does nothing"
+    description: 'group_ids matches no record (REDIR301 in another group) -> InvalidData'
     input:
       zone_records:
-        - {type: A, name: bar,          data: abc, ttl: 400}
+        - {type: A, name: bar, data: abc, ttl: 400}
         - {type: A, name: random.value, data: abc, ttl: 400}
       template_records:
-        - {type: REDIR301, host: "@", target: "http://example.com", groupId: b}
+        - {type: REDIR301, host: '@', target: 'http://example.com', groupId: b}
       domain: foo.com
       host: bar
       params: {}
       group_ids: [a]
       redirect_records:
-        - {type: A,    pointsTo: "127.0.0.1", ttl: 600}
-        - {type: AAAA, pointsTo: "::1",       ttl: 600}
+        - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+        - {type: AAAA, pointsTo: '::1', ttl: 600}
     expect:
-      new_count: 0
-      delete_count: 0
-      records:
-        - {type: A, name: bar,          data: abc, ttl: 400}
-        - {type: A, name: random.value, data: abc, ttl: 400}
+      exception: InvalidData
 
   - id: redir302_basic
     description: "REDIR302 replaces A/AAAA/CNAME at host and adds redirect record"

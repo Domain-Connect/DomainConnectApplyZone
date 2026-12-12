@@ -13,10 +13,10 @@ import unittest
 from domainconnectzone.qsutil import qs2dict, qsfilter
 
 try:
-    from .harness_utils import DEFINITIONS_DIR, inject_tests, validate_case, validate_suites
+    from .harness_utils import STRICT_DIR, inject_tests, validate_case, validate_suites
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, inject_tests, validate_case, validate_suites)
+        STRICT_DIR, inject_tests, validate_case, validate_suites)
 
 SUITE_TYPE = "query_string"
 _INPUT_KEYS = {"operation", "qs", "filter"}
@@ -51,7 +51,7 @@ class QueryStringTests(unittest.TestCase):
 
 
 validate_suites(SUITE_TYPE, _validate)
-inject_tests(QueryStringTests, SUITE_TYPE, DEFINITIONS_DIR, _make_test)
+inject_tests(QueryStringTests, SUITE_TYPE, STRICT_DIR, _make_test)
 
 if __name__ == "__main__":
     unittest.main()

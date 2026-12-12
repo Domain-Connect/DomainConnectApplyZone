@@ -19,10 +19,10 @@ import unittest
 from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidTemplate
 
 try:
-    from .harness_utils import DEFINITIONS_DIR, inject_tests, validate_case, validate_suites
+    from .harness_utils import STRICT_DIR, inject_tests, validate_case, validate_suites
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, inject_tests, validate_case, validate_suites)
+        STRICT_DIR, inject_tests, validate_case, validate_suites)
 
 SUITE_TYPE = "validate_template"
 _INPUT_KEYS = {"template"}
@@ -64,7 +64,7 @@ class ValidateTemplateTests(unittest.TestCase):
 
 
 validate_suites(SUITE_TYPE, _validate)
-inject_tests(ValidateTemplateTests, SUITE_TYPE, DEFINITIONS_DIR, _make_test)
+inject_tests(ValidateTemplateTests, SUITE_TYPE, STRICT_DIR, _make_test)
 
 if __name__ == "__main__":
     unittest.main()

@@ -44,10 +44,10 @@
 # When comparing expect.records against actual results, sort records by:
 #   (type, name, ttl, data)
 #
-# RANDOM _dc.id VALUES
-# --------------------
+# RANDOM _dc2[].id VALUES
+# -----------------------
 # When multi_aware: true and no unique_id is given, the implementation
-# assigns a random string to _dc.id.  Harnesses MUST normalise these to the
+# assigns a random string to _dc2[].id.  Harnesses MUST normalise these to the
 # sentinel string "<test only: random>" before comparing against expect.records.
 #
 # EXCEPTION NAMES
@@ -112,16 +112,19 @@
 # data      string   Record data / rdata.
 # ttl       integer  Time-to-live in seconds.
 # priority  integer  MX preference / SRV priority (optional).
-# protocol  string   SRV: "UDP", "TCP", or "TLS" (optional).
-# service   string   SRV: service host (optional).
+# protocol  string   SRV: protocol, lowercase without the leading underscore,
+#                    e.g. "tcp" (optional).
+# service   string   SRV: service label, e.g. "_sip" (optional).
 # weight    integer  SRV weight (optional).
 # port      integer  SRV port (optional).
-# _dc       mapping  Multi-aware provenance metadata:
+# _dc2      list     Multi-aware ownership entries, one per owning instance:
 #                      id         string   Stable unique ID for this instance.
 #                      providerId string   Provider ID.
 #                      serviceId  string   Service ID.
 #                      host       string   Host label at time of apply.
 #                      essential  string   "Always" or "OnApply".
+#                      groupId    string   Only when the record has one.
+#                    A legacy single-owner _dc mapping is accepted as input.
 #
 # =============================================================================
 
@@ -285,17 +288,19 @@ tests:
   # ---------------------------------------------------------------------------
   # Multi-aware / multi-instance tests
   # ---------------------------------------------------------------------------
-  # draft-05: expected to fail once #87 is implemented: multi-aware output carries the _dc2 ownership list (decision D5).
-  # Aligned counterpart: template_multi_simple_d05 (draft05_aligned_apply_template_tests.yaml).
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/apply_template_tests.yaml.
   - id: template_multi_simple
-    description: "Apply multi-instance template with an explicit unique_id"
+    description: 'Apply multi-instance template with an explicit unique_id'
     input:
       provider_id: exampleservice.domainconnect.org
       service_id: testmultiinstance
       zone_records: []
       domain: foo.com
-      host: ""
-      params: {IP: "127.0.0.1", test: foo}
+      host: ''
+      params:
+        IP: 127.0.0.1
+        test: foo
       multi_aware: true
       unique_id: id1
     expect:
@@ -303,90 +308,98 @@ tests:
       delete_count: 0
       records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: foo
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+          _dc2:
+            - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
 
-  # draft-05: expected to fail once #87 is implemented: multi-aware output carries the _dc2 ownership list (decision D5).
-  # Aligned counterpart: template_multi_simple_no_id_d05 (draft05_aligned_apply_template_tests.yaml).
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/apply_template_tests.yaml.
   - id: template_multi_simple_no_id
-    description: "Apply multi-instance template with no unique_id (random id assigned)"
+    description: 'Apply multi-instance template with no unique_id (random id assigned)'
     input:
       provider_id: exampleservice.domainconnect.org
       service_id: testmultiinstance
       zone_records: []
       domain: foo.com
-      host: ""
-      params: {IP: "127.0.0.1", test: foo}
+      host: ''
+      params:
+        IP: 127.0.0.1
+        test: foo
       multi_aware: true
     expect:
       new_count: 1
       delete_count: 0
-      # When multi_aware=true and no unique_id, _dc.id is a random value.
-      # Harnesses MUST normalise random ids to the sentinel "<test only: random>"
-      # before comparing.
       records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: foo
           ttl: 1800
-          _dc: {essential: Always, host: "", id: "<test only: random>", providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+          _dc2:
+            - {essential: Always, host: '', id: '<test only: random>', providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
 
-  # draft-05: expected to fail once #87 is implemented: multi-aware output carries the _dc2 ownership list (decision D5); the identical A record is shared, not replaced (§10.4.1.3).
-  # Aligned counterpart: template_multi_aware_reapply_d05 (draft05_aligned_apply_template_tests.yaml).
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5); the identical A record is shared, not replaced (§10.4.1.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/apply_template_tests.yaml.
   - id: template_multi_aware_reapply
-    description: "Re-applying a multi-aware template with a new unique_id replaces old records"
+    description: 'Re-applying a multi-aware template with a new unique_id replaces old records'
     input:
       provider_id: exampleservice.domainconnect.org
       service_id: template1
       zone_records:
         - type: A
-          name: "@"
-          data: "127.0.0.1"
+          name: '@'
+          data: 127.0.0.1
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1}
+          _dc2:
+            - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1}
         - type: TXT
-          name: "@"
+          name: '@'
           data: foo
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1}
+          _dc2:
+            - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1}
       domain: foo.com
-      host: ""
-      params: {IP: "127.0.0.1", RANDOMTEXT: bar}
+      host: ''
+      params:
+        IP: 127.0.0.1
+        RANDOMTEXT: bar
       multi_aware: true
       unique_id: id2
     expect:
-      new_count: 2
-      delete_count: 2
       records:
         - type: A
-          name: "@"
-          data: "127.0.0.1"
+          name: '@'
+          data: 127.0.0.1
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
+          _dc2:
+            - {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
         - type: TXT
-          name: "@"
+          name: '@'
           data: bar
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
+          _dc2:
+            - {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
 
-  # draft-05: expected to fail once #87 is implemented: multi-aware output carries the _dc2 ownership list (decision D5).
-  # Aligned counterpart: template_multi_instance_add_no_conflict_d05 (draft05_aligned_apply_template_tests.yaml).
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/apply_template_tests.yaml.
   - id: template_multi_instance_add_no_conflict
-    description: "Adding a second multi-instance record with a different unique_id does not conflict"
+    description: 'Adding a second multi-instance record with a different unique_id does not conflict'
     input:
       provider_id: exampleservice.domainconnect.org
       service_id: testmultiinstance
       zone_records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: foo
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+          _dc2:
+            - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
       domain: foo.com
-      host: ""
-      params: {IP: "127.0.0.1", test: bar}
+      host: ''
+      params:
+        IP: 127.0.0.1
+        test: bar
       multi_aware: true
       unique_id: id2
     expect:
@@ -394,12 +407,14 @@ tests:
       delete_count: 0
       records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: foo
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+          _dc2:
+            - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
         - type: TXT
-          name: "@"
+          name: '@'
           data: bar
           ttl: 1800
-          _dc: {essential: Always, host: "", id: id2, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+          _dc2:
+            - {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}

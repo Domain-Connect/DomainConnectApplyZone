@@ -2,9 +2,11 @@
 """
 YAML-driven compliance test harness for apply_template tests.
 
-Scans the test directory for *.yaml files whose top-level `suite_type` is
-"apply_template", loads all matching files, and synthesises one
-unittest.TestCase method per test case.
+Scans test_definitions/standard-strict/ and test_definitions/legacy/ for
+*.yaml files whose top-level `suite_type` is "apply_template", and synthesises
+one unittest.TestCase method per test case: the standard-strict set into
+ApplyTemplateTests (run with compliance_mode "standard-strict"), the legacy set into
+LegacyApplyTemplateTests (run with compliance_mode "legacy").
 
 Usage
 -----
@@ -18,15 +20,15 @@ from domainconnectzone import DomainConnect
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, EXCEPTION_MAP, inject_tests, load_suites, mock_dns,
-        normalise_random_ids, sorted_records, TEMPLATE_DIR,
-        validate_common_case,
+        EXCEPTION_MAP, SUITE_DIRS, compliance_kwargs, inject_suite_sets,
+        load_suites, mock_dns, normalise_random_ids, sorted_records,
+        TEMPLATE_DIR, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, EXCEPTION_MAP, inject_tests, load_suites, mock_dns,
-        normalise_random_ids, sorted_records, TEMPLATE_DIR,
-        validate_common_case,
+        EXCEPTION_MAP, SUITE_DIRS, compliance_kwargs, inject_suite_sets,
+        load_suites, mock_dns, normalise_random_ids, sorted_records,
+        TEMPLATE_DIR, validate_common_case,
     )
 
 _DIR = os.path.dirname(os.path.realpath(__file__))
@@ -73,7 +75,7 @@ def _validate_suite(suite, path):
 # ---------------------------------------------------------------------------
 # Test factory
 # ---------------------------------------------------------------------------
-def _make_test(case):
+def _make_test(case, mode):
     """Return a test method that exercises DomainConnect.apply_template."""
     inp = case["input"]
     exp = case["expect"]
@@ -99,6 +101,7 @@ def _make_test(case):
         for name in _OPTIONAL_CTOR_KWARGS:
             if name in inp:
                 ctor_kwargs[name] = inp[name]
+        ctor_kwargs.update(compliance_kwargs(DomainConnect.__init__, mode))
         if "template" in inp:
             dc = DomainConnect(template=inp["template"], **ctor_kwargs)
         else:
@@ -168,13 +171,19 @@ def _make_test(case):
 # Load suites, validate, and inject tests
 # ---------------------------------------------------------------------------
 class ApplyTemplateTests(unittest.TestCase):
-    """Compliance tests for apply_template, loaded from *.yaml suite files."""
+    """apply_template, standard-strict set (compliance_mode "standard-strict")."""
 
 
-for _path, _suite in load_suites(DEFINITIONS_DIR, "apply_template"):
-    _validate_suite(_suite, _path)
+class LegacyApplyTemplateTests(unittest.TestCase):
+    """apply_template, legacy set (compliance_mode "legacy")."""
 
-inject_tests(ApplyTemplateTests, "apply_template", DEFINITIONS_DIR, _make_test)
+
+for _dir in SUITE_DIRS.values():
+    for _path, _suite in load_suites(_dir, "apply_template"):
+        _validate_suite(_suite, _path)
+
+inject_suite_sets(ApplyTemplateTests, LegacyApplyTemplateTests,
+                  "apply_template", _make_test)
 
 
 if __name__ == "__main__":
