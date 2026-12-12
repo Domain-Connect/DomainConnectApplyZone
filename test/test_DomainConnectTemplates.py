@@ -266,6 +266,9 @@ class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
         result = DomainConnectTemplates.get_variable_names(self.template)
         self.assertEqual(result, {"domain": '', "host": '', "group": '', "d": None, "h": None})
 
+    # draft-05: expected to fail once #82 is implemented: records without
+    # groupId are always active (draft-05 §10.3), so "h" must be included.
+    # Aligned counterpart: TestGetVariableNamesDraft05.
     def test_get_variable_names_with_group(self):
         # Test with group
         result = DomainConnectTemplates.get_variable_names(self.template, group="a")
@@ -488,6 +491,38 @@ class TestDomainConnectTemplatesCreate(unittest.TestCase):
         with self.assertRaises(InvalidTemplate) as context:
             self._dct.create_template(template)
         self.assertEqual(str(context.exception), "Template provider1 / service1 already exists.")
+
+
+class TestGetVariableNamesDraft05(unittest.TestCase):
+    """
+    draft-05 §10.3 for DomainConnectTemplates.get_variable_names (#82).
+    The same rule for get_records_variables is tested in
+    test_definitions/draft05_template_variables_tests.yaml.
+    """
+
+    _GROUPED = {
+        "records": [
+            {"type": "A", "host": "@", "pointsTo": "%h%", "ttl": 300},
+            {"groupId": "a", "type": "CNAME", "host": "foo", "pointsTo": "%d%", "ttl": 300},
+            {"groupId": "b", "type": "TXT", "host": "@", "data": "%t%", "ttl": 300},
+            {"groupId": "c", "type": "TXT", "host": "@", "data": "%u%", "ttl": 300},
+        ]
+    }
+
+    @unittest.expectedFailure  # draft-05 #82
+    def test_get_variable_names_group_includes_ungrouped(self):
+        result = DomainConnectTemplates.get_variable_names(self._GROUPED, group="a")
+        self.assertIn("h", result)
+        self.assertIn("d", result)
+        self.assertNotIn("t", result)
+
+    @unittest.expectedFailure  # draft-05 #82
+    def test_get_variable_names_group_list(self):
+        result = DomainConnectTemplates.get_variable_names(self._GROUPED, group=["a", "b"])
+        self.assertIn("h", result)
+        self.assertIn("d", result)
+        self.assertIn("t", result)
+        self.assertNotIn("u", result)
 
 
 if __name__ == '__main__':

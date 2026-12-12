@@ -1,0 +1,312 @@
+version: "1.0"
+suite_type: process_records_sequence
+description: "draft-ietf-dconn-domainconnect-05 multi-step process_records scenarios"
+
+# =============================================================================
+# Scenarios that span several template applications (draft-05 §9.4, §10.1,
+# §10.3, §10.4.1.3, §10.5; issues #66, #75, #76, #77, #87).
+#
+# The steps are applied one after the other to the same zone: the final zone of
+# a step is the input zone of the next.  A step that expects an exception leaves
+# the zone as it was.  Records are compared without ownership metadata (fields
+# starting with "_"), so the scenarios do not depend on how ownership is stored.
+#
+# TEST CASE
+#   input.domain        the domain
+#   input.zone_records  the zone before the first step
+#   input.steps         list of steps; each step has the process_records inputs
+#                       template_records, host (default ""), params, group_ids,
+#                       multi_aware, multi_instance, provider_id, service_id,
+#                       unique_id, and an optional expect:
+#     exception         the exception the step must raise
+#     zone_unchanged    with exception: the zone must not have been modified
+#     records           the complete zone after the step
+#     contains          records that must be in the zone after the step
+#     spf_terms         owner name -> the terms of the single SPF record there,
+#                       compared as a set (the order of merged terms is not
+#                       specified)
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #66 a groupId parameter matching no record changes nothing
+  # ---------------------------------------------------------------------------
+  - id: d05_seq_group_no_match_zone_unchanged
+    description: The failed apply leaves the zone unchanged
+    input:
+      domain: example.com
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.9, ttl: 300}
+      steps:
+        - template_records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+            - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+          group_ids: [nope]
+          expect:
+            exception: InvalidData
+            zone_unchanged: true
+
+
+  # ---------------------------------------------------------------------------
+  # #76 re-applying an SPFM template keeps the SPF record
+  # ---------------------------------------------------------------------------
+  - id: d05_seq_spfm_reapply_same_rules
+    description: Re-apply with the same rules
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', ~all]
+
+  - id: d05_seq_spfm_reapply_changed_rules
+    description: Re-apply with changed rules drops the old rule
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:b.example', ~all]
+
+
+  # ---------------------------------------------------------------------------
+  # #77 the merged SPF record is non-essential and tracks rules per instance (§9.4)
+  # ---------------------------------------------------------------------------
+  - id: d05_seq_spfm_second_template_keeps_first
+    description: A second SPFM template merging into the SPF record keeps the first template
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p2.example
+          service_id: s2
+          unique_id: '2'
+          expect:
+            contains:
+              - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+
+  - id: d05_seq_spfm_replace_drops_only_own_rules
+    description: Replacing one instance drops only its own rules
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p2.example
+          service_id: s2
+          unique_id: '2'
+          expect:
+            contains:
+              - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:c.example'}
+            - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '3'
+          expect:
+            contains:
+              - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+            spf_terms:
+              '@': ['include:b.example', 'include:c.example', ~all]
+
+  - id: d05_seq_spfm_remove_drops_only_own_rules
+    description: Removing one instance (its essential A conflicts with a CNAME) drops only its own rules
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p2.example
+          service_id: s2
+          unique_id: '2'
+          expect:
+            contains:
+              - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+        - template_records:
+            - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+          multi_aware: true
+          provider_id: p3.example
+          service_id: s3
+          unique_id: '4'
+          expect:
+            spf_terms:
+              '@': ['include:b.example', ~all]
+
+  - id: d05_seq_spfm_pre_existing_rules_kept
+    description: Rules of a pre-existing SPF record survive removal of the contributing template
+    input:
+      domain: example.com
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+          multi_aware: true
+          provider_id: p3.example
+          service_id: s3
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': [mx, -all]
+
+
+  # ---------------------------------------------------------------------------
+  # #75 / #87 shared records survive removal of one owner (§10.4.1.3, §10.5)
+  # ---------------------------------------------------------------------------
+  - id: d05_seq_shared_record_remove_one_owner
+    description: An identical record applied by two templates is shared; removing one owner keeps it
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+            - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+            - {type: TXT, host: '@', data: two=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: two=}
+          multi_aware: true
+          provider_id: p2.example
+          service_id: s2
+          unique_id: '2'
+          expect:
+            records:
+              - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+              - {type: TXT, name: '@', data: one=1, ttl: 300}
+              - {type: TXT, name: '@', data: two=1, ttl: 300}
+        - template_records:
+            - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+          multi_aware: true
+          provider_id: p3.example
+          service_id: s3
+          unique_id: '3'
+          expect:
+            records:
+              - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+              - {type: TXT, name: '@', data: one=new, ttl: 300}
+              - {type: TXT, name: '@', data: two=1, ttl: 300}
+
+  - id: d05_seq_unowned_record_survives
+    description: A pre-existing record without owner that became shared survives removal of its last template owner
+    input:
+      domain: example.com
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      steps:
+        - template_records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+            - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+          multi_aware: true
+          provider_id: p3.example
+          service_id: s3
+          unique_id: '3'
+          expect:
+            records:
+              - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+              - {type: TXT, name: '@', data: one=new, ttl: 300}
+
+  - id: d05_seq_owned_record_removed_with_owner
+    description: A record owned by one template only is removed with that template
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+            - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+          multi_aware: true
+          provider_id: p3.example
+          service_id: s3
+          unique_id: '3'
+          expect:
+            records:
+              - {type: TXT, name: '@', data: one=new, ttl: 300}

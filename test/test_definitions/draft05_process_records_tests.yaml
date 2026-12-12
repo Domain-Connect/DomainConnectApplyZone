@@ -1,0 +1,3492 @@
+version: "1.0"
+suite_type: process_records
+description: "draft-ietf-dconn-domainconnect-05 conformance tests for process_records"
+
+# =============================================================================
+# draft-05 conformance tests (issue #85, plan #86)
+# =============================================================================
+#
+# Each section exposes one finding filed against draft-ietf-dconn-domainconnect-05.
+# The section title names the issue.  The format is that of
+# process_records_tests.yaml (see its header), with these draft-05 additions:
+#
+# INPUT FIELDS
+#   ttl_policy             mapping  Optional TTL policy (decision D3, #72):
+#                                     {min: <int>, max: <int>}  a range, or
+#                                     {raster: [<int>, ...]}    allowed values.
+#                                   A valid TTL outside the policy is moved to
+#                                   the nearest allowed value; on a raster tie
+#                                   the lower value wins.
+#   understood_extensions  list     Optional vendor ("vnd.") field names the
+#                                   caller understands, for "crit" (D8, #63).
+#
+# TEMPLATE RECORD FIELDS
+#   crit       list     Must-understand field names (§6.2.1).
+#   vnd.*      any      Vendor fields (§6.2.1).
+#
+# ZONE RECORD FIELDS
+#   _dc2       list     Ownership entries (decision D5, #87), one per owning
+#                       template instance:
+#                         id, providerId, serviceId, host, essential,
+#                         groupId (only when the record has one).
+#                       Entries are listed in the order the instances were
+#                       applied.  A legacy _dc mapping is accepted as input and
+#                       read as a one-entry list; multi-aware output carries
+#                       _dc2.
+#
+# Unless a section says otherwise, the domain is example.com and the host
+# parameter is empty, so template host "@" gives the zone name "@".
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #63 record-level "crit" (D8): an unknown field listed in crit and present in the record rejects the whole template
+  # ---------------------------------------------------------------------------
+  - id: d05_crit_record_unknown_present_a
+    description: 'A: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_aaaa
+    description: 'AAAA: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_cname
+    description: 'CNAME: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_apexcname
+    description: 'APEXCNAME: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_txt
+    description: 'TXT: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_mx
+    description: 'MX: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_ns
+    description: 'NS: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_srv
+    description: 'SRV: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_unknown_present_caa
+    description: 'CAA: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_defined_field_a
+    description: 'A: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_crit_record_defined_field_aaaa
+    description: 'AAAA: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+
+  - id: d05_crit_record_defined_field_cname
+    description: 'CNAME: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_crit_record_defined_field_apexcname
+    description: 'APEXCNAME: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
+
+  - id: d05_crit_record_defined_field_txt
+    description: 'TXT: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 300}
+
+  - id: d05_crit_record_defined_field_mx
+    description: 'MX: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+
+  - id: d05_crit_record_defined_field_ns
+    description: 'NS: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+
+  - id: d05_crit_record_defined_field_srv
+    description: 'SRV: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_crit_record_defined_field_caa
+    description: 'CAA: record crit lists a field defined in draft-05 (ttl) -> applied'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [ttl]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
+
+  - id: d05_crit_record_unknown_unprefixed_present
+    description: Record crit lists a present, unknown unprefixed field -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [fooBar], fooBar: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_listed_field_absent
+    description: Record crit lists a field that is not present in the record -> understood, applied
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.absent]}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_crit_record_declared_extension
+    description: Record crit lists a vendor field the caller declared as understood -> applied
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      domain: example.com
+      host: ''
+      params: {}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_crit_record_other_extension_declared
+    description: Record crit lists an undeclared vendor field while another one is declared -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.bar], vnd.example.bar: x}
+      domain: example.com
+      host: ''
+      params: {}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_crit_record_inactive_rejects_template
+    description: Record crit failing on a record excluded by group filtering still rejects the whole template (D8, spec#233)
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g2, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g1]
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_vnd_field_without_crit_ignored
+    description: An unknown vendor field not listed in crit is ignored
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, vnd.example.unknown: x}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #66 groupId parameter matching no template record
+  # ---------------------------------------------------------------------------
+  - id: d05_group_no_match_raises
+    description: group_ids matching no record's groupId -> InvalidData, even though ungrouped records exist (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: www, data: keep, ttl: 300}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: A, host: www, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_grouped_records_raises
+    description: group_ids given but the template has no grouped records at all -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g1]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_partial_match_applies
+    description: group_ids with one matching and one unknown group applies the matching group and ungrouped records
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g2}
+        - {type: A, host: www, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g1, nope]
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - {type: A, name: www, data: 192.0.2.2, ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # ---------------------------------------------------------------------------
+  - id: d05_multi_group_reapply_keeps_other_groups
+    description: 'Re-apply with group_ids [verify]: records of group web stay, group verify and ungrouped records of the instance are replaced; the instance keeps its id and entries carry groupId'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}]}
+        - {type: TXT, name: '@', data: verify=1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}]}
+        - {type: TXT, name: '@', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: web}
+        - {type: TXT, host: '@', data: verify=2, ttl: 300, groupId: verify, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: verify=}
+        - {type: TXT, host: '@', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [verify]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+    expect:
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}]}
+        - {type: TXT, name: '@', data: verify=2, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}]}
+        - {type: TXT, name: '@', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_entry_has_groupid
+    description: Multi-aware apply writes the record's groupId into its _dc2 entry
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: web}
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [web]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '7'
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}]}
+        - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+
+  # ---------------------------------------------------------------------------
+  # #68 variable expressions coming from parameter values are not substituted again (§9.2.2)
+  # ---------------------------------------------------------------------------
+  - id: d05_resubst_host_a
+    description: 'A: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '%a%%b%', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_aaaa
+    description: 'AAAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '%a%%b%', pointsTo: '2001:db8::1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_cname
+    description: 'CNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: '%a%%b%', pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_apexcname
+    description: 'APEXCNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '%a%%b%', pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_txt
+    description: 'TXT: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '%a%%b%', data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_mx
+    description: 'MX: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '%a%%b%', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_ns
+    description: 'NS: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: '%a%%b%', pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_srv
+    description: 'SRV: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '%a%%b%', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_host_caa
+    description: 'CAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '%a%%b%', data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_txt_data
+    description: TXT data %a%-%b% with a='%b%', b='x' -> '%b%-x'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: '%a%-%b%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: '%b%-x', ttl: 300}
+
+  - id: d05_resubst_custom_data
+    description: CAA data with a='%b%' keeps the literal %b%
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "%a%-%b%", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "%b%-x", ttl: 300}
+
+  - id: d05_resubst_builtin_domain
+    description: TXT data %a%.%domain% with a='%domain%' -> '%domain%.example.com'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: '%a%.%domain%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%domain%'}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: '%domain%.example.com', ttl: 300}
+
+  - id: d05_resubst_pointsto_cname
+    description: 'CNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: '%a%%b%.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_pointsto_apexcname
+    description: 'APEXCNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: '%a%%b%.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_pointsto_mx
+    description: 'MX: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: '%a%%b%.example.net', priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_pointsto_ns
+    description: 'NS: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: '%a%%b%.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_srv_target
+    description: SRV target %a%%b%.example.net with a='%b%' keeps the literal %b% -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%a%%b%.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+    expect:
+      exception: InvalidData
+
+  - id: d05_resubst_spfrules
+    description: 'spfRules: a value containing a variable expression (here ''%-%-'', also a valid SPF macro-string) is not substituted again'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%a%.%-%.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: '%-%-', '-': x}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 exists:%-%-.x.example.net ~all', ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #69 variable-name grammar and %% escape (D2, spec#232)
+  # ---------------------------------------------------------------------------
+  - id: d05_pct_escape_txt_spf_macro
+    description: 'TXT data: %% is a literal percent (SPF macro)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: 'v=spf1 exists:%%{i}._spf.example.net -all', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 exists:%{i}._spf.example.net -all', ttl: 300}
+
+  - id: d05_pct_escape_txt_uri
+    description: 'TXT data: %% escapes the percent of a percent-encoded URI (DMARC rua)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: _dmarc, data: 'v=DMARC1; p=none; rua=mailto:a%%2Bx%%40example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: _dmarc, data: 'v=DMARC1; p=none; rua=mailto:a%2Bx%40example.net', ttl: 300}
+
+  - id: d05_pct_escape_custom_data
+    description: 'Custom type data: %% is a literal percent'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net; x=100%%", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net; x=100%", ttl: 300}
+
+  - id: d05_pct_escape_spfrules
+    description: 'spfRules: %% is a literal percent, so SPF macros can be written'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%%{i}._spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 exists:%{i}._spf.example.net ~all', ttl: 300}
+
+  - id: d05_pct_escape_then_variable
+    description: '%%%a% is a literal percent followed by the value of a'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: '%%%a%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: x}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: '%x', ttl: 300}
+
+  - id: d05_pct_adjacent_variables
+    description: '%a%%b% is two adjacent variables'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: '%a%%b%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: x, b: y}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: xy, ttl: 300}
+
+  - id: d05_pct_lone_percent_rejected
+    description: A lone % that is neither %% nor a variable -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: pct=100%, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_pct_invalid_variable_name_rejected
+    description: '%a b% is not a valid variable expression -> InvalidTemplate'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: '%a b%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a b: x}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_pct_escape_in_param_value_kept
+    description: '%% inside a parameter value is not unescaped'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: '%a%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {a: 100%%}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 100%%, ttl: 300}
+
+  - id: d05_pct_variable_name_dash_underscore
+    description: Variable names may contain '-' and '_'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: '%my-var_1%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {my-var_1: x}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: x, ttl: 300}
+
+  - id: d05_pct_escape_in_host_a
+    description: 'A: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: a%%b, pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_aaaa
+    description: 'AAAA: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: a%%b, pointsTo: '2001:db8::1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_cname
+    description: 'CNAME: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: a%%b, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_apexcname
+    description: 'APEXCNAME: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: a%%b, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_txt
+    description: 'TXT: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: a%%b, data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_mx
+    description: 'MX: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: a%%b, pointsTo: mx.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_ns
+    description: 'NS: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: a%%b, pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_srv
+    description: 'SRV: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: a%%b, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_host_caa
+    description: 'CAA: %% in host/name gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: a%%b, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_pointsto_cname
+    description: 'CNAME: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: a%%b.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_pointsto_apexcname
+    description: 'APEXCNAME: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: a%%b.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_pointsto_mx
+    description: 'MX: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: a%%b.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_pointsto_ns
+    description: 'NS: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: a%%b.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_pct_escape_in_srv_target
+    description: 'SRV: %% in target gives a literal % in a domain name -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: a%%b.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+
+  # ---------------------------------------------------------------------------
+  # #70 SRV protocol and service grammar, #71 SRV target "."
+  # ---------------------------------------------------------------------------
+  - id: d05_srv_protocol_tcp
+    description: SRV protocol _tcp is accepted (dc-srv-protocol)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_protocol_udp
+    description: SRV protocol _udp is accepted (dc-srv-protocol)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _udp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_protocol_sctp
+    description: SRV protocol _sctp is accepted (dc-srv-protocol)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _sctp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: sctp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_protocol_dccp
+    description: SRV protocol _dccp is accepted (dc-srv-protocol)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _dccp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: dccp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_protocol_tls_rejected
+    description: SRV protocol _tls is not a dc-srv-protocol -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tls, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_service_without_underscore_rejected
+    description: SRV service 'sip' without leading underscore -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_service_multi_label_rejected
+    description: SRV service with several labels -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip._foo, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_service_hostname_rejected
+    description: SRV service that is a host name -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: sip.example.com, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_target_dot
+    description: SRV target '.' (service not available) is accepted
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: ., ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #72 numeric fields after substitution; TTL policy (D3)
+  # ---------------------------------------------------------------------------
+  - id: d05_ttl_negative_a
+    description: 'A: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_aaaa
+    description: 'AAAA: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_cname
+    description: 'CNAME: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_apexcname
+    description: 'APEXCNAME: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_txt
+    description: 'TXT: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_mx
+    description: 'MX: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_ns
+    description: 'NS: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_srv
+    description: 'SRV: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_caa
+    description: 'CAA: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_a
+    description: 'A: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_aaaa
+    description: 'AAAA: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_cname
+    description: 'CNAME: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_apexcname
+    description: 'APEXCNAME: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_txt
+    description: 'TXT: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_mx
+    description: 'MX: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_ns
+    description: 'NS: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_srv
+    description: 'SRV: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_numeric_caa
+    description: 'CAA: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_a
+    description: 'A: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_aaaa
+    description: 'AAAA: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_cname
+    description: 'CNAME: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_apexcname
+    description: 'APEXCNAME: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_txt
+    description: 'TXT: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_mx
+    description: 'MX: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_ns
+    description: 'NS: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_srv
+    description: 'SRV: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_negative_caa
+    description: 'CAA: ttl variable with a negative value -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_policy_range_min_a
+    description: 'A: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_aaaa
+    description: 'AAAA: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+
+  - id: d05_ttl_policy_range_min_cname
+    description: 'CNAME: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_apexcname
+    description: 'APEXCNAME: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_txt
+    description: 'TXT: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_mx
+    description: 'MX: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_ns
+    description: 'NS: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_srv
+    description: 'SRV: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_caa
+    description: 'CAA: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
+
+  - id: d05_ttl_policy_range_max
+    description: TTL above the policy maximum is lowered to the maximum
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 100000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+
+  - id: d05_ttl_policy_range_inside
+    description: TTL inside the policy range is unchanged
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 600}
+
+  - id: d05_ttl_policy_raster_nearest_lower
+    description: TTL is moved to the nearest raster value (1000 -> 300)
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 1000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600, 86400]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_raster_nearest_higher
+    description: TTL is moved to the nearest raster value (2000 -> 3600)
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600, 86400]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_raster_tie_lower
+    description: TTL exactly between two raster values takes the lower one (600 -> 300)
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 900]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_variable
+    description: TTL from a variable is normalised by the policy too
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '60'}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_invalid_still_rejected
+    description: An invalid TTL is rejected even when a TTL policy is set
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_no_policy_unchanged
+    description: Without a policy, TTLs are used as given
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 1}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 1}
+
+  - id: d05_mx_priority_negative
+    description: MX priority -1 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: -1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_65535
+    description: MX priority 65535 is accepted
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 65535, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 65535, ttl: 300}
+
+  - id: d05_mx_priority_65536
+    description: MX priority 65536 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 65536, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_non_numeric
+    description: MX priority variable with a non-numeric value -> InvalidData (not ValueError)
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%p%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {p: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_65536
+    description: MX priority variable 65536 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%p%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {p: '65536'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_negative
+    description: SRV priority -1 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: -1, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_65535
+    description: SRV priority 65535 is accepted
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 65535, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 65535, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_priority_65536
+    description: SRV priority 65536 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 65536, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_non_numeric
+    description: SRV priority variable with a non-numeric value -> InvalidData (not ValueError)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_99999
+    description: SRV priority variable 99999 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '99999'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_negative
+    description: SRV weight -1 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: -1, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_65535
+    description: SRV weight 65535 is accepted
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 65535, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 65535, port: 5060, ttl: 300}
+
+  - id: d05_srv_weight_65536
+    description: SRV weight 65536 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 65536, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_non_numeric
+    description: SRV weight variable with a non-numeric value -> InvalidData (not ValueError)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_99999
+    description: SRV weight variable 99999 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '99999'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_negative
+    description: SRV port -1 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: -1, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_65535
+    description: SRV port 65535 is accepted
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 65535, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 65535, ttl: 300}
+
+  - id: d05_srv_port_65536
+    description: SRV port 65536 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 65536, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_non_numeric
+    description: SRV port variable with a non-numeric value -> InvalidData (not ValueError)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: abc}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_99999
+    description: SRV port variable 99999 -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '99999'}
+    expect:
+      exception: InvalidData
+
+
+  # ---------------------------------------------------------------------------
+  # #73 CNAME exclusivity at the same owner name (§10.4, RFC 2181 §10.1)
+  # ---------------------------------------------------------------------------
+  - id: d05_cname_over_existing_ns
+    description: CNAME template record deletes an existing NS at the same owner name (CNAME conflicts with any other record, §10.4)
+    input:
+      zone_records:
+        - {type: NS, name: www, data: ns1.example.net, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_over_existing_a
+    description: CNAME template record deletes an existing A at the same owner name (CNAME conflicts with any other record, §10.4)
+    input:
+      zone_records:
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_over_existing_aaaa
+    description: CNAME template record deletes an existing AAAA at the same owner name (CNAME conflicts with any other record, §10.4)
+    input:
+      zone_records:
+        - {type: AAAA, name: www, data: '2001:db8::1', ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_over_existing_txt
+    description: CNAME template record deletes an existing TXT at the same owner name (CNAME conflicts with any other record, §10.4)
+    input:
+      zone_records:
+        - {type: TXT, name: www, data: hello, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_over_existing_mx
+    description: CNAME template record deletes an existing MX at the same owner name (CNAME conflicts with any other record, §10.4)
+    input:
+      zone_records:
+        - {type: MX, name: www, data: mx.example.net, priority: 10, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_over_existing_caa
+    description: CNAME template record deletes an existing CAA at the same owner name (CNAME conflicts with any other record, §10.4)
+    input:
+      zone_records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_over_existing_cname
+    description: CNAME template record deletes an existing CNAME at the same owner name (CNAME conflicts with any other record, §10.4)
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: old.example.net, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_over_existing_srv
+    description: CNAME template record at _sip._tcp deletes an existing SRV whose full owner name is _sip._tcp
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: _sip._tcp, data: target.example.net, ttl: 300}
+
+  - id: d05_existing_cname_under_a
+    description: A template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+
+  - id: d05_existing_cname_under_aaaa
+    description: AAAA template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: AAAA, host: www, pointsTo: '2001:db8::1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: AAAA, name: www, data: '2001:db8::1', ttl: 300}
+
+  - id: d05_existing_cname_under_cname
+    description: CNAME template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: old.example.net, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_existing_cname_under_apexcname
+    description: APEXCNAME template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: '@', data: old.example.net, ttl: 300}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
+
+  - id: d05_existing_cname_under_txt
+    description: TXT template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: TXT, host: www, data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: www, data: hello, ttl: 300}
+
+  - id: d05_existing_cname_under_mx
+    description: MX template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: MX, host: www, pointsTo: mx.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: MX, name: www, data: mx.example.net, priority: 10, ttl: 300}
+
+  - id: d05_existing_cname_under_ns
+    description: NS template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: NS, host: www, pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: NS, name: www, data: ns1.example.net, ttl: 300}
+
+  - id: d05_existing_cname_under_srv
+    description: SRV template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: _sip._tcp, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_existing_cname_under_caa
+    description: CAA template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300}
+
+  - id: d05_existing_cname_under_spfm
+    description: SPFM template record deletes an existing CNAME at the same owner name
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: www, data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL
+  # ---------------------------------------------------------------------------
+  - id: d05_rrset_ttl_txt_none_mode
+    description: TXT (mode None) joining an existing TXT RRset adopts the existing TTL; the existing record is unchanged
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+      template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+        - {type: TXT, name: '@', data: new, ttl: 3600}
+
+  - id: d05_rrset_ttl_txt_prefix_mode
+    description: TXT (mode Prefix) joining a surviving TXT RRset adopts the existing TTL
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: b=keep, ttl: 3600}
+        - {type: TXT, name: '@', data: a=old, ttl: 1800}
+      template_records:
+        - {type: TXT, host: '@', data: a=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: a=}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: b=keep, ttl: 3600}
+        - {type: TXT, name: '@', data: a=new, ttl: 3600}
+
+  - id: d05_rrset_ttl_custom
+    description: CAA joining an existing CAA RRset adopts the existing TTL
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "old.example.net", ttl: 3600}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "new.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "old.example.net", ttl: 3600}
+        - {type: CAA, name: '@', data: 0 issue "new.example.net", ttl: 3600}
+
+  - id: d05_rrset_ttl_existing_differ_lowest
+    description: 'Existing RRset already has differing TTLs: the new record takes the lowest; existing ones unchanged'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: a, ttl: 3600}
+        - {type: TXT, name: '@', data: b, ttl: 1800}
+      template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: a, ttl: 3600}
+        - {type: TXT, name: '@', data: b, ttl: 1800}
+        - {type: TXT, name: '@', data: new, ttl: 1800}
+
+  - id: d05_rrset_ttl_multi_instance
+    description: 'multiInstance: the new instance''s TXT joins the other instance''s TXT RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: token=1, ttl: 3600, _dc2: [{id: '1', providerId: example.org, serviceId: multi, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: token=2, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      multi_instance: true
+      provider_id: example.org
+      service_id: multi
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: token=1, ttl: 3600, _dc2: [{id: '1', providerId: example.org, serviceId: multi, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: token=2, ttl: 3600, _dc2: [{id: '2', providerId: example.org, serviceId: multi, host: '', essential: Always}]}
+
+  - id: d05_rrset_ttl_beats_policy
+    description: Adopting the existing RRset TTL takes precedence over the TTL policy
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+      template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 600]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+        - {type: TXT, name: '@', data: new, ttl: 3600}
+
+  - id: d05_rrset_ttl_new_rrset_lowest_a
+    description: 'A: two template records forming a new RRset get the lowest of their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300}
+
+  - id: d05_rrset_ttl_new_rrset_lowest_aaaa
+    description: 'AAAA: two template records forming a new RRset get the lowest of their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::2', ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+        - {type: AAAA, name: '@', data: '2001:db8::2', ttl: 300}
+
+  - id: d05_rrset_ttl_new_rrset_lowest_txt
+    description: 'TXT: two template records forming a new RRset get the lowest of their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+        - {type: TXT, host: '@', data: second, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 300}
+        - {type: TXT, name: '@', data: second, ttl: 300}
+
+  - id: d05_rrset_ttl_new_rrset_lowest_mx
+    description: 'MX: two template records forming a new RRset get the lowest of their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+        - {type: MX, host: '@', pointsTo: second.example.net, priority: 10, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+        - {type: MX, name: '@', data: second.example.net, priority: 10, ttl: 300}
+
+  - id: d05_rrset_ttl_new_rrset_lowest_ns
+    description: 'NS: two template records forming a new RRset get the lowest of their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+        - {type: NS, host: sub, pointsTo: second.example.net, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+        - {type: NS, name: sub, data: second.example.net, ttl: 300}
+
+  - id: d05_rrset_ttl_new_rrset_lowest_srv
+    description: 'SRV: two template records forming a new RRset get the lowest of their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: second.example.net, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: second.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_rrset_ttl_new_rrset_lowest_caa
+    description: 'CAA: two template records forming a new RRset get the lowest of their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "second.example.net", ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
+        - {type: CAA, name: '@', data: 0 issue "second.example.net", ttl: 300}
+
+  - id: d05_rrset_ttl_new_rrset_cname
+    description: 'CNAME: two CNAME template records at the same owner name cannot form an RRset -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: second.example.net, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_rrset_ttl_new_rrset_apexcname
+    description: 'APEXCNAME: two APEXCNAME template records cannot form an RRset -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: second.example.net, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+
+  # ---------------------------------------------------------------------------
+  # #75 byte-identical records are not a conflict (§10.4.1.3)
+  # ---------------------------------------------------------------------------
+  - id: d05_identical_shared_multi_aware_a
+    description: 'A: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_aaaa
+    description: 'AAAA: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_cname
+    description: 'CNAME: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_apexcname
+    description: 'APEXCNAME: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_txt
+    description: 'TXT: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_mx
+    description: 'MX: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_ns
+    description: 'NS: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_srv
+    description: 'SRV: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_shared_multi_aware_caa
+    description: 'CAA: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
+  - id: d05_identical_different_ttl_a
+    description: 'A: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_identical_different_ttl_aaaa
+    description: 'AAAA: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 3600}
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 3600}
+
+  - id: d05_identical_different_ttl_cname
+    description: 'CNAME: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 3600}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 3600}
+
+  - id: d05_identical_different_ttl_apexcname
+    description: 'APEXCNAME: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 3600}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 3600}
+
+  - id: d05_identical_different_ttl_txt
+    description: 'TXT: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: hello, ttl: 3600}
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 3600}
+
+  - id: d05_identical_different_ttl_mx
+    description: 'MX: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 3600}
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 3600}
+
+  - id: d05_identical_different_ttl_ns
+    description: 'NS: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 3600}
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 3600}
+
+  - id: d05_identical_different_ttl_srv
+    description: 'SRV: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 3600}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 3600}
+
+  - id: d05_identical_different_ttl_caa
+    description: 'CAA: an identical record with a different TTL is not a conflict; the existing record is kept'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 3600}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 3600}
+
+  - id: d05_identical_legacy_dc_shared
+    description: 'Multi-aware: an identical record carrying legacy _dc is read as a one-entry _dc2 and shared'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+
+  # ---------------------------------------------------------------------------
+  # #87 _dc2 ownership list (D5); cascade by instance id
+  # ---------------------------------------------------------------------------
+  - id: d05_dc2_conflict_removes_only_that_instance
+    description: A conflict with one instance of a multiInstance template removes only that instance
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: token=1, ttl: 300, _dc2: [{id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: token=2, ttl: 300, _dc2: [{id: inst2, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: token=1-new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: token=1}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: y.example
+      service_id: other
+      unique_id: inst3
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: token=2, ttl: 300, _dc2: [{id: inst2, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: token=1-new, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+
+  - id: d05_dc2_conflict_removes_only_that_instance_legacy_dc
+    description: Same as d05_dc2_conflict_removes_only_that_instance, with legacy _dc input
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: token=1, ttl: 300, _dc: {id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}}
+        - {type: TXT, name: '@', data: token=2, ttl: 300, _dc: {id: inst2, providerId: x.example, serviceId: multi, host: '', essential: Always}}
+      template_records:
+        - {type: TXT, host: '@', data: token=1-new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: token=1}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: y.example
+      service_id: other
+      unique_id: inst3
+    expect:
+      new_count: 1
+      delete_count: 1
+      records: null
+
+  - id: d05_dc2_output
+    description: Multi-aware output carries _dc2 (a list of ownership entries), not _dc
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: hello, ttl: 300, essential: OnApply}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: x.example
+      service_id: multi
+      unique_id: '1'
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{id: '1', providerId: x.example, serviceId: multi, host: '', essential: OnApply}]}
+
+  - id: d05_dc2_remove_one_owner_keeps_shared_record
+    description: Removing one owner of a shared record (cascade) keeps the record with the remaining owner
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: one-token=1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.com.test
+      service_id: three
+      unique_id: '3'
+    expect:
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: one-token=new, ttl: 300, _dc2: [{id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}]}
+
+  - id: d05_dc2_cascade_only_essential_always
+    description: The cascade removes an instance only through entries with essential Always
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: one-token=1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply}]}
+      template_records:
+        - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.com.test
+      service_id: three
+      unique_id: '3'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: one-token=new, ttl: 300, _dc2: [{id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}]}
+
+
+  # ---------------------------------------------------------------------------
+  # #78 spfRules validation and term-level merge (§6.2, §9.4)
+  # ---------------------------------------------------------------------------
+  - id: d05_spfrules_invalid_1
+    description: spfRules 'v=spf1 include:a.example.net' contains the version -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'v=spf1 include:a.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_invalid_2
+    description: spfRules 'include:a.example.net -all' contains an all term -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example.net -all', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_invalid_3
+    description: spfRules 'all' is an all term -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: all, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_invalid_4
+    description: spfRules 'garbage!!' is not an RFC 7208 term -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: garbage!!, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_invalid_5
+    description: spfRules 'include:' has an empty domain-spec -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_invalid_6
+    description: spfRules 'exists:%%{x}.example.net' has an invalid macro letter -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%%{x}.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfm_term_not_substring
+    description: include:a.example is added although include:a.example.net exists (term-level match)
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example.net -all', ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example include:a.example.net -all', ttl: 300}
+
+  - id: d05_spfm_existing_redirect_raises
+    description: An existing SPF record with redirect= cannot be merged -> InvalidData, nothing is dropped silently
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 redirect=_spf.example.net, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfm_existing_invalid_term_raises
+    description: An existing SPF record with an invalid term cannot be merged -> InvalidData
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 garbage!! -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfm_uppercase_version_recognised
+    description: An existing 'V=SPF1' record is recognised as SPF and merged, not duplicated
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: V=SPF1 mx -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records: null
+
+  - id: d05_spfm_macro_merge
+    description: spfRules with an SPF macro (written with %%) is accepted and merged
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%%{i}._spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 exists:%{i}._spf.example.net mx -all', ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #79 IDN U-labels are accepted and kept in the given form (D6)
+  # ---------------------------------------------------------------------------
+  - id: d05_idn_ulabel_host_a
+    description: 'A: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: bücher, pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: bücher, data: 192.0.2.1, ttl: 300}
+
+  - id: d05_idn_ulabel_host_aaaa
+    description: 'AAAA: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: bücher, pointsTo: '2001:db8::1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: AAAA, name: bücher, data: '2001:db8::1', ttl: 300}
+
+  - id: d05_idn_ulabel_host_cname
+    description: 'CNAME: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: bücher, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: bücher, data: target.example.net, ttl: 300}
+
+  - id: d05_idn_ulabel_host_apexcname
+    description: 'APEXCNAME: U-label pointsTo is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: bücher.example, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: bücher.example, ttl: 300}
+
+  - id: d05_idn_ulabel_host_txt
+    description: 'TXT: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: bücher, data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: bücher, data: hello, ttl: 300}
+
+  - id: d05_idn_ulabel_host_mx
+    description: 'MX: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: bücher, pointsTo: mx.example.net, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: bücher, data: mx.example.net, priority: 10, ttl: 300}
+
+  - id: d05_idn_ulabel_host_ns
+    description: 'NS: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: bücher, pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: bücher, data: ns1.example.net, ttl: 300}
+
+  - id: d05_idn_ulabel_host_srv
+    description: 'SRV: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: bücher, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: bücher, data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_ulabel_host_caa
+    description: 'CAA: U-label host/name is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: bücher, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: bücher, data: 0 issue "ca.example.net", ttl: 300}
+
+  - id: d05_idn_ulabel_pointsto_cname
+    description: 'CNAME: U-label pointsTo is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: bücher.example, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: bücher.example, ttl: 300}
+
+  - id: d05_idn_ulabel_pointsto_mx
+    description: 'MX: U-label pointsTo is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: bücher.example, priority: 10, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: bücher.example, priority: 10, ttl: 300}
+
+  - id: d05_idn_ulabel_pointsto_ns
+    description: 'NS: U-label pointsTo is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: bücher.example, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: bücher.example, ttl: 300}
+
+  - id: d05_idn_ulabel_srv_target
+    description: 'SRV: U-label target is accepted and output as given'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: bücher.example, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: bücher.example, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_ulabel_host_param
+    description: U-label host parameter is accepted and output as given
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: bücher
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: bücher, data: 192.0.2.1, ttl: 300}
+
+  - id: d05_idn_ulabel_domain
+    description: U-label domain is accepted; @ in pointsTo resolves to the domain as given
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: '@', ttl: 300}
+      domain: bücher.example
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: bücher.example, ttl: 300}
+
+  - id: d05_idn_alabel_host
+    description: A-label host is accepted and output as given
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: xn--bcher-kva, pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: xn--bcher-kva, data: 192.0.2.1, ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_rejected
+    description: A label that is not valid under IDNA2008 (U+2603) is rejected
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: ☃, pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_ulabel_conflicts_with_alabel
+    description: A U-label template record conflicts with the same name stored as an A-label
+    input:
+      zone_records:
+        - {type: A, name: xn--bcher-kva, data: 192.0.2.9, ttl: 300}
+      template_records:
+        - {type: A, host: bücher, pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: A, name: bücher, data: 192.0.2.1, ttl: 300}
+
+  - id: d05_idn_alabel_conflicts_with_ulabel
+    description: An A-label template record conflicts with the same name stored as a U-label
+    input:
+      zone_records:
+        - {type: A, name: bücher, data: 192.0.2.9, ttl: 300}
+      template_records:
+        - {type: A, host: xn--bcher-kva, pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: A, name: xn--bcher-kva, data: 192.0.2.1, ttl: 300}
+
+  - id: d05_idn_ulabel_identical_to_alabel
+    description: A U-label template TXT is identical to the same TXT stored under the A-label
+    input:
+      zone_records:
+        - {type: TXT, name: xn--bcher-kva, data: hello, ttl: 300}
+      template_records:
+        - {type: TXT, host: bücher, data: hello, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: xn--bcher-kva, data: hello, ttl: 300}
+
+  - id: d05_idn_cname_ulabel_owner_vs_alabel
+    description: CNAME at a U-label owner deletes an A record stored under the A-label
+    input:
+      zone_records:
+        - {type: A, name: xn--bcher-kva, data: 192.0.2.1, ttl: 300}
+      template_records:
+        - {type: CNAME, host: bücher, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: bücher, data: target.example.net, ttl: 300}

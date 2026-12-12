@@ -56,6 +56,8 @@ tests:
         - {type: AAAA,     name: www,  data: "::1",                ttl: 600}
         - {type: REDIR301, name: www,  data: "http://example.com"}
 
+  # draft-05: expected to fail once #66 is implemented: a groupId parameter matching no record is an error (draft-05 §10.3).
+  # Aligned counterpart: redir301_with_groupid_filtered_out_d05 (draft05_aligned_process_records_tests.yaml).
   - id: redir301_with_groupid_filtered_out
     description: "REDIR301 filtered out by group_ids does nothing"
     input:

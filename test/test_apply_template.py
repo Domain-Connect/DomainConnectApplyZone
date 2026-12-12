@@ -18,13 +18,15 @@ from domainconnectzone import DomainConnect
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, EXCEPTION_MAP, inject_tests,
-        load_suites, sorted_records, TEMPLATE_DIR, validate_common_case,
+        DEFINITIONS_DIR, EXCEPTION_MAP, inject_tests, load_suites, mock_dns,
+        normalise_random_ids, sorted_records, TEMPLATE_DIR,
+        validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, EXCEPTION_MAP, inject_tests,
-        load_suites, sorted_records, TEMPLATE_DIR, validate_common_case,
+        DEFINITIONS_DIR, EXCEPTION_MAP, inject_tests, load_suites, mock_dns,
+        normalise_random_ids, sorted_records, TEMPLATE_DIR,
+        validate_common_case,
     )
 
 _DIR = os.path.dirname(os.path.realpath(__file__))
@@ -42,7 +44,17 @@ _INPUT_KEYS = {
     "provider_id", "service_id", "zone_records", "domain", "host", "params",
     "group_ids", "ignore_signature", "multi_aware", "unique_id",
     "qs", "sig", "key",
+    # draft-05 additions, all optional and passed only when present:
+    "template",               # inline template instead of provider_id/service_id
+    "mode",                   # apply_template mode: sync / async (D1, #65)
+    "ttl_policy",             # DomainConnect constructor TTL policy (D3, #72)
+    "understood_extensions",  # DomainConnect constructor, for "crit" (D8, #63)
+    "dns",                    # TXT answers for the public key lookup (mocked)
 }
+
+# Optional DomainConnect constructor / apply_template keyword arguments.
+_OPTIONAL_CTOR_KWARGS  = ("ttl_policy", "understood_extensions")
+_OPTIONAL_APPLY_KWARGS = ("mode",)
 
 
 # ---------------------------------------------------------------------------
@@ -51,7 +63,11 @@ _INPUT_KEYS = {
 def _validate_suite(suite, path):
     for case in suite.get("tests", []):
         ctx = "test case {!r} in {!r}".format(case.get("id", "?"), path)
-        validate_common_case(case, case.get("input", {}), ctx, _INPUT_KEYS)
+        inp = case.get("input", {})
+        validate_common_case(case, inp, ctx, _INPUT_KEYS)
+        if ("template" in inp) == ("provider_id" in inp or "service_id" in inp):
+            raise ValueError(
+                "{}: give either template or provider_id/service_id".format(ctx))
 
 
 # ---------------------------------------------------------------------------
@@ -72,12 +88,26 @@ def _make_test(case):
     unique_id   = inp.get("unique_id")
 
     def test_fn(self):
-        dc = DomainConnect(
-            inp["provider_id"],
-            inp["service_id"],
-            TEMPLATE_DIR,
-            redir_template_records=_REDIR_TEMPLATE_RECORDS,
-        )
+        if "dns" in inp:
+            with mock_dns(inp["dns"]):
+                _run(self)
+        else:
+            _run(self)
+
+    def _run(self):
+        ctor_kwargs = {"redir_template_records": _REDIR_TEMPLATE_RECORDS}
+        for name in _OPTIONAL_CTOR_KWARGS:
+            if name in inp:
+                ctor_kwargs[name] = inp[name]
+        if "template" in inp:
+            dc = DomainConnect(template=inp["template"], **ctor_kwargs)
+        else:
+            dc = DomainConnect(
+                inp["provider_id"],
+                inp["service_id"],
+                TEMPLATE_DIR,
+                **ctor_kwargs
+            )
 
         zone_records = list(inp.get("zone_records") or [])
 
@@ -90,6 +120,9 @@ def _make_test(case):
             "multi_aware":      multi_aware,
             "unique_id":        unique_id,
         }
+        for name in _OPTIONAL_APPLY_KWARGS:
+            if name in inp:
+                apply_kwargs[name] = inp[name]
 
         if expected_exception is not None:
             with self.assertRaises(expected_exception, msg=title):
@@ -110,11 +143,10 @@ def _make_test(case):
             **apply_kwargs,
         )
 
-        # Normalise random _dc.id values when no unique_id was supplied.
+        # Normalise random _dc.id / _dc2[].id values when no unique_id was
+        # supplied.
         if multi_aware and unique_id is None and final_recs is not None:
-            for r in final_recs:
-                if "_dc" in r and "id" in r["_dc"]:
-                    r["_dc"]["id"] = "<test only: random>"
+            normalise_random_ids(final_recs)
 
         if new_count is not None:
             self.assertEqual(len(new_recs), new_count, title)

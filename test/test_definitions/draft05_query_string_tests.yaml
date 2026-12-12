@@ -1,0 +1,140 @@
+version: "1.0"
+suite_type: query_string
+description: "draft-ietf-dconn-domainconnect-05 query-string handling"
+
+# =============================================================================
+# Query-string handling of the asynchronous flow (draft-05 §8.3.2, §8.3.4;
+# issue #84, decision D7).
+#
+# TEST CASE
+#   input.operation  "parse" or "filter"
+#   input.qs         the raw query string as received
+#   input.filter     optional list of parameter names to remove
+#   expect.params    (parse) mapping of decoded names to decoded values; a name
+#                    given twice keeps the last value
+#   expect.filtered  (filter) the raw query string without the filtered
+#                    parameters, never decoded or re-encoded; this is the input
+#                    for signature verification
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #84 parsing: percent-decoding per RFC 3986, '+' is literal, split on the first '='
+  # ---------------------------------------------------------------------------
+  - id: d05_qs_parse_plain
+    description: Plain name/value pairs
+    input:
+      operation: parse
+      qs: a=1&b=2
+    expect:
+      params:
+        a: '1'
+        b: '2'
+
+  - id: d05_qs_parse_empty_value
+    description: An empty value is kept
+    input:
+      operation: parse
+      qs: a=&b=2
+    expect:
+      params:
+        a: ''
+        b: '2'
+
+  - id: d05_qs_parse_percent_decoded
+    description: Values are percent-decoded
+    input:
+      operation: parse
+      qs: a=1&b=x%2By
+    expect:
+      params:
+        a: '1'
+        b: x+y
+
+  - id: d05_qs_parse_percent_space
+    description: '%20 decodes to a space'
+    input:
+      operation: parse
+      qs: a=x%20y
+    expect:
+      params:
+        a: x y
+
+  - id: d05_qs_parse_plus_literal
+    description: '''+'' stays a literal plus (D7)'
+    input:
+      operation: parse
+      qs: a=x+y
+    expect:
+      params:
+        a: x+y
+
+  - id: d05_qs_parse_name_decoded
+    description: Names are percent-decoded
+    input:
+      operation: parse
+      qs: na%6De=v
+    expect:
+      params:
+        name: v
+
+  - id: d05_qs_parse_utf8
+    description: Percent-encoded UTF-8 decodes to Unicode
+    input:
+      operation: parse
+      qs: h=b%C3%BCcher
+    expect:
+      params:
+        h: bücher
+
+  - id: d05_qs_parse_equals_in_value
+    description: '''='' inside a value: split on the first ''='' only'
+    input:
+      operation: parse
+      qs: a=b=c&d=1
+    expect:
+      params:
+        a: b=c
+        d: '1'
+
+  - id: d05_qs_parse_filtered_equals_in_value
+    description: Filtered parse with '=' inside a value
+    input:
+      operation: parse
+      qs: a=b=c&sig=x
+      filter: [sig]
+    expect:
+      params:
+        a: b=c
+
+
+  # ---------------------------------------------------------------------------
+  # #84 filtering: the raw string is kept, without decoding or re-encoding (§8.3.4 step 6)
+  # ---------------------------------------------------------------------------
+  - id: d05_qs_filter_keeps_raw_encoding
+    description: Encoded values and '+' are kept as received
+    input:
+      operation: filter
+      qs: a=x%2By&b=x+y&sig=s
+      filter: [sig]
+    expect:
+      filtered: a=x%2By&b=x+y
+
+  - id: d05_qs_filter_equals_in_value
+    description: '''='' inside a kept value'
+    input:
+      operation: filter
+      qs: a=b=c&sig=x%3D&key=_dck1
+      filter: [sig, key]
+    expect:
+      filtered: a=b=c
+
+  - id: d05_qs_filter_equals_in_filtered_value
+    description: '''='' inside a removed value'
+    input:
+      operation: filter
+      qs: a=1&sig=ab==
+      filter: [sig]
+    expect:
+      filtered: a=1
