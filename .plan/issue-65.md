@@ -26,7 +26,7 @@ Tests: the 14 `d05_at_*` cases mapped to #65 in `test/known_failures.py`
 | 4 | Implement `check_apply_mode`, `check_sync_block` (pre-flight, next to `check_template_spec_version`) and async signature rules | done |
 | 5 | Full test suite (pytest + unittest discover) | done: 545 passed, 294 xfailed; unittest OK |
 | 6 | Regression check `tools/pr_regression_check/` | pending |
-| 7 | CLAUDE.md update (`mode` parameter, syncBlock) | pending |
+| 7 | CLAUDE.md update (`mode` parameter, syncBlock, pre-flight order) | done |
 | 8 | PR ready, CI, merge (`--merge`) | pending |
 
 ## Decisions / notes
