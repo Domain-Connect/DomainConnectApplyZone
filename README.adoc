@@ -245,6 +245,10 @@ a domain/host a fully qualified domain name without a trailing dot must be used.
 that owns the record. Each entry has the fields documented for *_dc* below (*id*, *providerId*,
 *serviceId*, *host*, *essential*). A legacy *_dc* is accepted as input and read as a one-entry list;
 output uses *_dc2*. A record is deleted when its last owning instance is removed.
+A template record identical to an existing record is not a conflict: the existing record is kept
+and shared, and the new instance's entry is appended. A pre-existing record without owner that
+becomes shared gets the entry *{"preExisting": true}* first; it is not an instance, is never removed,
+and when it is the only entry left *_dc2* is dropped (the record is unowned again).
 
 |*_dc*
 |json

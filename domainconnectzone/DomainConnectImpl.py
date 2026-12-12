@@ -65,6 +65,13 @@ An instance is identified by (id, providerId, serviceId, host). Removing an
 instance removes its entry from every record; a record is deleted when its
 last entry is gone.
 
+A template record identical to an existing record (draft-05 §10.4.1.3, issue
+#75) is not a conflict: the existing record is kept and shared, and the new
+instance's entry is appended to its '_dc2'. A pre-existing record without
+owner that becomes shared gets the sentinel entry {"preExisting": true} first.
+The sentinel is not an instance; it is never removed, and when it is the only
+entry left, '_dc2' is dropped and the record is unowned again.
+
 compliance_mode "legacy": '_dc' is a single dictionary with the fields above.
 """
 

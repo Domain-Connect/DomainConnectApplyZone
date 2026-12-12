@@ -23,11 +23,11 @@ Implement draft-05 §10.4.1.3 (identical records) and the shared-record part of
 | 2 | Baseline: full suite 566 passed / 279 xfailed (at ae26d96) | done |
 | 3 | Analyse #75 tests and current code; prototype (uncommitted) to see the impact; collect open questions | done; Q1-Q3 decided |
 | 3b | Tests: sentinel per RR type, re-apply/cascade drop `_dc2` to unowned, id-less instance never matches sentinel, sentinel record conflict; 3b sibling-conflict per RR type; 3a SPFM (failing ones registered as #75 known failures) | done |
-| 4 | Implement (standard-strict only) | in progress |
-| 5 | Remove #75 entries from `known_failures.py`; full suite | open |
-| 6 | Regression check `tools/pr_regression_check/` | open |
-| 7 | Docs: CLAUDE.md conflict rules, module docstring | open |
-| 8 | PR ready, CI, merge (`--merge`) | open |
+| 4 | Implement (standard-strict only): `_share_identical_records` before the cascade; sentinel helpers (`DC2_PRE_EXISTING_KEY`, `_dc2_is_sentinel`), sentinel skipped in `_dc2_instance_key` (returns None), re-apply, cascade, `_dc2_remove_instances`; `process_spfm_record(strict=True)` returns the unchanged SPF record | done |
+| 5 | Remove #75 entries from `known_failures.py`; full suite | done: 616 passed, 254 xfailed |
+| 6 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed (runs legacy mode) |
+| 7 | Docs: CLAUDE.md (ownership + conflict rules), module docstring, README.adoc | done |
+| 8 | PR ready, CI, merge (`--merge`) | waiting for confirmation of the sentinel key name |
 
 ## Open questions
 - Key name `preExisting` for the sentinel: pending confirmation.
@@ -81,3 +81,18 @@ Decided by the user:
   (#78 is paused, so touching the SPFM identical-check part is allowed);
   a zone record identical to any resolved template record is kept even if
   another template record would conflict with it; standard-strict only.
+
+## Notes for follow-up issues
+- #74 (RRset TTL): an identical record is kept with the **existing** TTL; the
+  template TTL is discarded (tests `d05_identical_different_ttl_*`). A kept
+  identical record survives, so it is part of the existing RRset that new
+  records join.
+- #73 (CNAME exclusivity): identical handling runs after all conflict marking,
+  in `_share_identical_records`; it clears `_delete` on the identical zone
+  record regardless of which rule set it (decision 3b).
+- #77 / #76 (SPF): in standard-strict `process_spfm_record(..., strict=True)`
+  returns the existing SPF record unchanged when the rules are already present,
+  so it is kept and (multi-aware) shared. A changed SPF record is still
+  delete + add with only the new owner (provenance is #77). A `_replace`d SPF
+  record whose rules are present still returns None (the #76 bug, untouched).
+- Any code iterating `_dc2` must skip the sentinel (`_dc2_is_sentinel`).
