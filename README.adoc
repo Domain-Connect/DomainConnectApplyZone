@@ -504,6 +504,102 @@ variable_names = templates.get_variable_names(new_template)
 print(variable_names)
 ----
 
+== Template Test Runner
+
+The module `domainconnectzone.templatetest` runs test cases written for one template. Each test case
+applies the template to a zone with given parameters and compares the result with the expected zone,
+or with the expected exception. This lets the author of a template, or a DNS Provider onboarding it,
+check that the template does what is intended without a DNS Provider account and without a real zone.
+
+The test case format is the one of the language-agnostic `apply_template` compliance suite
+(see `test/README.md`), with two differences:
+
+* `provider_id` and `service_id` are optional, since the template is given. When present they must
+name the template.
+* `ignore_signature` defaults to `true`: a test case checks what the template does. Set it to `false`
+together with `qs`, `sig` and `key` to check a signature as well.
+
+Test cases are kept in a JSON or YAML file (YAML needs PyYAML), either as a suite with a `tests` list
+or as just the list. An example covering every record type is
+`test/test_definitions/template_tests/exampleservice.domainconnect.org.alltypes.tests.yaml`.
+
+[source,yaml]
+----
+version: "1.0"
+suite_type: template_test
+tests:
+  - id: subdomain_web_group
+    description: "Sub Domain, web group only"
+    input:
+      zone_records: []
+      domain: example.com
+      host: shop
+      group_ids: [web]
+      params: {ip: "198.51.100.7", ip6: "2001:db8::7"}
+    expect:
+      new_count: 3
+      delete_count: 0
+      records:
+        - {type: A,     name: shop,     data: "198.51.100.7",  ttl: 600}
+        - {type: AAAA,  name: shop,     data: "2001:db8::7",   ttl: 600}
+        - {type: CNAME, name: www.shop, data: shop.example.com, ttl: 600}
+----
+
+=== Command line
+
+[source,shell]
+----
+python -m domainconnectzone.templatetest TEMPLATE.json TESTS.yaml [--show]
+    [--redirect-ipv4 ADDRESS] [--redirect-ipv6 ADDRESS]
+----
+
+It prints `PASS` or `FAIL` for every test case, with what differs, and exits with 0 when every case
+passed, 1 when any failed and 2 on invalid input (an unreadable file, an unknown key, a case for
+another template). `--show` also prints what the template produced for every case, which helps when
+writing the expectations of a new case. `--redirect-ipv4` and `--redirect-ipv6` give the addresses
+used for `REDIR301` and `REDIR302` records.
+
+----
+$ python -m domainconnectzone.templatetest \
+    exampleservice.domainconnect.org.alltypes.json \
+    exampleservice.domainconnect.org.alltypes.tests.yaml
+PASS apex_empty_zone_all_groups - Zone Apex, empty zone, every group but apex
+PASS subdomain_web_group - Sub Domain, web group only
+PASS apex_conflicts_with_existing_zone - Zone Apex over an existing zone: conflicting records replaced, SPF merged, other TXT kept
+PASS apex_apexcname_group - APEXCNAME replaces the A and TXT records at the apex
+PASS missing_variable - A variable of an active record without a value
+5 passed, 0 failed
+----
+
+=== Python
+
+[source,python]
+----
+import json
+from domainconnectzone.templatetest import load_template_tests, run_template_tests
+
+with open('exampleservice.domainconnect.org.alltypes.json') as f:
+    template = json.load(f)
+suite = load_template_tests('exampleservice.domainconnect.org.alltypes.tests.yaml')
+
+for result in run_template_tests(template, suite):
+    print(result.test_id, result.passed, result.problems)
+----
+
+`run_template_tests(template, suite, redir_template_records=None)` returns one `TemplateTestResult`
+per test case, and `run_template_test(template, case, redir_template_records=None)` runs a single
+case. A `TemplateTestResult` has:
+
+* `test_id` and `description`
+* `passed`: true when the result matches the expectation
+* `problems`: what differs, as a list of text (empty when passed)
+* `actual`: what the template produced, in the `expect` format (`new_count`, `delete_count` and
+`records`, or `exception`)
+
+`load_template_tests`, `run_template_test` and `run_template_tests` raise `ValueError` for a
+malformed suite or test case: an unknown key, a missing `id` or `domain`, an unknown exception name,
+two cases with the same `id`, or a case naming another template.
+
 == Query String Utilities
 
 Several helper functions are included for dealing with query strings.
