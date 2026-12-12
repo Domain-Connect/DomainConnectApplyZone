@@ -39,9 +39,11 @@ No behaviour differs between the modes yet: the blocked issues (#66, #70, #74,
 - Pushing uses HTTPS with `gh auth git-credential`: SSH auth to GitHub fails in this environment.
 
 ## Open questions
-See "BLOCKED – decision needed" below.
+none (CI decision resolved, see below)
 
-## BLOCKED – decision needed
+## Resolved – CI decision (was: BLOCKED – decision needed)
+**Decided by user: option 2, separate workflow PR first.**
+
 **Question:** PR #92 has no CI checks. May it be merged on the strength of the local
 results, and should CI be enabled for PRs against the integration branch?
 
