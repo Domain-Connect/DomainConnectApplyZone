@@ -27,7 +27,7 @@ Only `tools/pr_regression_check/` (code, README, overrides) and docs that mentio
 | 5 | README / CLAUDE.md | done |
 | 6 | Merge target branch (#75 merged as 92e7059), re-run both passes | done: legacy 2725/2725 OK, standard-strict 2725/2725 OK, exit 0 |
 | 7 | Q7: rename to `overrides.legacy.json` / `--overrides-legacy` | done |
-| 8 | Re-run both passes, merge target if moved, PR ready, CI, merge (`--merge`) | in progress |
+| 8 | Re-run both passes, merge target if moved, PR ready, CI, merge (`--merge`) | done: legacy 2725/2725, standard-strict 2725/2725, exit 0; target unchanged at 92e7059 |
 
 ## Open questions
 None.
@@ -110,3 +110,12 @@ Both passes run in the same run, so both override flags and files follow one nam
 - constant `DEFAULT_OVERRIDES_FILE` renamed to `DEFAULT_LEGACY_OVERRIDES_FILE`;
 - no alias and no fallback for the old flag or file name.
 README and CLAUDE.md updated. (Older sections of this plan keep the old names as history.)
+
+## Final state
+- Run after Q7 (target at 92e7059): legacy 2725 OK / 0 failed, standard-strict 2725 OK / 0 failed,
+  exit 0. `--overrides` is now rejected by argparse (ambiguous between the two new flags).
+- How to use: run the tool with no mode flag after any change to `apply_template`,
+  `process_records` or `resolve_variables`; both passes must stay green. A strict-only failure
+  caused by an intended draft-05 change is recorded (after the user confirms) with
+  `--pr N --compliance-mode standard-strict --add-to-override-result "..."`, which writes
+  `overrides.standard-strict.json`. Corrections of wrong recordings go into both files.
