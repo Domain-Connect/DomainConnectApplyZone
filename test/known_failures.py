@@ -364,13 +364,4 @@ KNOWN_FAILURES = {
     "template_multi_instance_add_no_conflict": 87,
     "template_multi_simple": 87,
     "template_multi_simple_no_id": 87,
-
-    # #88 public key fragment data starting with "n" (the test key's second
-    # fragment starts with "n")
-    "d05_at_sig_default_mode_valid": 88,
-    "d05_pubkey_fragment_data_starting_with_n": 88,
-    "d05_pubkey_fragments_out_of_order": 88,
-    "d05_pubkey_full_spec": 88,
-    "d05_pubkey_two_fragments": 88,
-    "d05_sig_valid": 88,
 }
