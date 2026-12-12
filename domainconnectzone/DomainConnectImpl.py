@@ -1139,7 +1139,9 @@ def process_records(template_records, zone_records, domain, host, params,
             template_record['target'] = resolve_variables(
                 template_record['target'], domain, host, params, 'target')
 
-            if not is_valid_pointsTo_host(template_record['target']):
+            # "." means "service not available" (draft-05 §6.2, RFC 2782)
+            if (template_record['target'] != '.' and
+                    not is_valid_pointsTo_host(template_record['target'])):
                 raise InvalidData('Invalid data for SRV target: ' +
                                   template_record['target'] +
                                       ' (from ' + orig_target + ')')

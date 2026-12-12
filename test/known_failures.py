@@ -124,9 +124,6 @@ KNOWN_FAILURES = {
     "srv_protocol_and_service_variables": 70,
     "srv_underscore_service_and_protocol_on_apex": 70,
 
-    # #71 SRV target "."
-    "d05_srv_target_dot": 71,
-
     # #72 numeric fields, TTL policy (D3)
     "d05_at_ttl_invalid": 72,
     "d05_at_ttl_policy_range": 72,

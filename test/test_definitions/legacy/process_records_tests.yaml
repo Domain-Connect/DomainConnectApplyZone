@@ -1230,6 +1230,39 @@ tests:
       records:
         - {type: NS, name: "sub", data: "ns1.example.com.", ttl: 300}
 
+  # Not a legacy difference: SRV target '.' is accepted in both compliance modes (#71).
+  # Same expectation as d05_srv_target_dot / d05_srv_target_dot_variable in
+  # ../standard-strict/draft05_process_records_tests.yaml.
+  - id: srv_target_dot
+    description: "SRV target '.' (service not available) is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: ., ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: srv_target_dot_variable
+    description: "SRV target that resolves to '.' after variable substitution is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%target%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {target: .}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
   # Legacy behaviour. Under draft-05 (#87) instead: a legacy _dc is read as a one-entry _dc2 list and output as _dc2 (decision D5).
   # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
   - id: duplicate_skip_txt_dc
