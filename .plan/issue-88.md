@@ -21,7 +21,7 @@ after the first `d=`).
 | 5 | Full test suite (pytest + unittest discover) | done: 556 passed, 286 xfailed; unittest OK (286 expected failures) |
 | 6 | Regression check | done: 2704 PRs OK, 0 failed |
 | 7 | CLAUDE.md update | done: sigutil entry describes fragment assembly |
-| 8 | PR ready, CI, merge (`--merge`) | pending |
+| 8 | PR ready, CI, merge (`--merge`) | done: CI green (3.7–3.12), merged with a merge commit |
 
 ## Decisions / notes
 - Worktree is at `/home/vscode/wt-issue-88` (`/workspaces` is not writable).
