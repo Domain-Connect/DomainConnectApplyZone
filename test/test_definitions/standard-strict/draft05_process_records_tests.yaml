@@ -3049,6 +3049,47 @@ tests:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
         - {type: TXT, name: '@', data: one-token=new, ttl: 300, _dc2: [{id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}]}
 
+  - id: d05_dc2_legacy_dc_output
+    description: A zone record with legacy _dc that is kept is output with _dc2 (a one-entry list), not _dc
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: token=1, ttl: 300, _dc: {id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: y.example
+      service_id: other
+      unique_id: inst3
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: token=1, ttl: 300, _dc2: [{id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+
+  - id: d05_dc2_reapply_keeps_record_shared_with_other_instance
+    description: Re-applying a template removes the previous instance's entry from a shared record; the record is kept with its other owner
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: one-token=1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: one
+      unique_id: '3'
+    expect:
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: one-token=new, ttl: 300, _dc2: [{id: '3', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+
 
   # ---------------------------------------------------------------------------
   # #78 spfRules validation and term-level merge (§6.2, §9.4)

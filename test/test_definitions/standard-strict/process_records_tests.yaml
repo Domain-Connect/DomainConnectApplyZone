@@ -4436,6 +4436,8 @@ tests:
       records:
         - {type: TXT, name: "@", data: '"Hello World"', ttl: 1800}
 
+  # draft-05 (#87): a legacy _dc is read as a one-entry _dc2 list and output as _dc2 (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_txt_dc
     description: "TXT: identical record already in zone is not added again (no conflict rule, existing has _dc)"
     input:
@@ -4450,7 +4452,7 @@ tests:
       new_count: 0
       delete_count: 0
       records:
-        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc: {record_id: '74688294'}}
+        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc2: [{record_id: '74688294'}]}
 
 
 

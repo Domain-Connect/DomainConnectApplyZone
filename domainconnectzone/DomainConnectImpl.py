@@ -45,18 +45,27 @@ TXT: name, data, ttl (int)
 MX: name, data, ttl(int), priority (int)
 SRV: name, data, ttl(int), protocol, service, priority (int), weight (int), port (int)
 
-Zone records passed into the interface have an optional field called '_dc'.
-If present and not null, this contains information about the template that originally 
-set the record. This is useful for DNS Providers that want to remember template state
-with records.
+Zone records passed into the interface have optional ownership metadata.
+If present, this contains information about the template instance(s) that set
+the record. This is useful for DNS Providers that want to remember template
+state with records.
 
-_dc is a dictionary and contains:
+compliance_mode "standard-strict" (draft-05, decision D5, issue #87):
+'_dc2' is a list of ownership entries, one per template instance that owns the
+record. A legacy '_dc' dict is accepted as input and read as a one-entry list;
+output uses '_dc2' only. Each entry contains:
 
-id: A unique id identifying the specific template applied
+id: A unique id identifying the specific template instance
 providerId: The original service providerId of the template
 serviceId: The original serviceId of the template
 host: The original host used when applying the template
 essential: The record was written as an essential record from the template (Always or OnApply)
+
+An instance is identified by (id, providerId, serviceId, host). Removing an
+instance removes its entry from every record; a record is deleted when its
+last entry is gone.
+
+compliance_mode "legacy": '_dc' is a single dictionary with the fields above.
 """
 
 # These are the exceptions raised by various calls to this library
@@ -799,8 +808,87 @@ def _normalise_record(record):
     return result
 
 _RECORD_COMPARE_SKIP = {'_delete', '_replace', 'ttl', "_dc"}
+# standard-strict (#87): the _dc2 ownership list is internal metadata as well.
+_RECORD_COMPARE_SKIP_STRICT = _RECORD_COMPARE_SKIP | {'_dc2'}
 
-def _find_identical_zone_record(new_record, zone_records):
+
+# ---------------------------------------------------------------------------
+# _dc2 ownership list (decision D5, issue #87; standard-strict only)
+#
+# A zone record may carry '_dc2': a list of ownership entries, one per template
+# instance that owns the record.  Each entry is a dict with 'id', 'providerId',
+# 'serviceId', 'host' and 'essential'.  Follow-up issues add fields to the
+# entries (#67 'groupId', #77 the SPF contribution); entries are copied as
+# whole dicts, so unknown fields are carried along unchanged.
+# ---------------------------------------------------------------------------
+
+def _dc2_from_record(record):
+    """Return a deep copy of the ownership list of *record*, or None.
+
+    '_dc2' is used if present; otherwise a non-null legacy '_dc' dict is read
+    as a one-entry list.  A record with neither has no owners (None).
+    """
+    if '_dc2' in record and record['_dc2'] is not None:
+        return copy.deepcopy(list(record['_dc2']))
+    if isinstance(record.get('_dc'), dict):
+        return [copy.deepcopy(record['_dc'])]
+    return None
+
+
+def _convert_dc_to_dc2(record):
+    """Replace a legacy '_dc' of *record* by '_dc2' (in place).
+
+    If the record has both, '_dc2' wins and '_dc' is dropped.  The list is a
+    deep copy, so changes do not reach the caller's records.
+    """
+    owners = _dc2_from_record(record)
+    record.pop('_dc', None)
+    if owners is not None:
+        record['_dc2'] = owners
+    else:
+        record.pop('_dc2', None)
+
+
+def _dc2_instance_key(entry):
+    """Identity of the template instance of an ownership entry.
+
+    With an 'id' this is effectively the id; entries without an id fall back
+    to providerId + serviceId + host.
+    """
+    return (entry.get('id'), entry.get('providerId'),
+            entry.get('serviceId'), entry.get('host'))
+
+
+def _dc2_remove_instances(zone_records, instance_keys, flag):
+    """Remove the entries of the instances *instance_keys* from every record.
+
+    Records already marked '_delete' or '_replace' are left alone.  A record
+    that loses its last entry is marked with *flag* ('_delete' or '_replace')
+    and keeps its '_dc2' as it was in the zone.  A record that keeps at least
+    one entry stays, with the shortened '_dc2'; its DNS data is unchanged, so
+    it is reported in final_records only.  Records without '_dc2' are never
+    touched.
+    """
+    if not instance_keys:
+        return
+    for zone_record in zone_records:
+        if '_delete' in zone_record or '_replace' in zone_record:
+            continue
+        owners = zone_record.get('_dc2')
+        if not owners:
+            continue
+        remaining = [e for e in owners
+                     if _dc2_instance_key(e) not in instance_keys]
+        if len(remaining) == len(owners):
+            continue
+        if remaining:
+            zone_record['_dc2'] = remaining
+        else:
+            zone_record[flag] = 1 if flag == '_delete' else True
+
+
+def _find_identical_zone_record(new_record, zone_records,
+                                skip=_RECORD_COMPARE_SKIP):
     """Return the zone record identical to new_record, or None.
 
     Both new_record and all entries in zone_records are expected to have been
@@ -822,7 +910,7 @@ def _find_identical_zone_record(new_record, zone_records):
     for zr in zone_records:
         if '_delete' in zr or '_replace' in zr:
             continue
-        keys = (set(new_record) | set(zr)) - _RECORD_COMPARE_SKIP
+        keys = (set(new_record) | set(zr)) - skip
         if all(str(new_record.get(k, '')) == str(zr.get(k, ''))
                for k in keys):
             return zr
@@ -925,9 +1013,30 @@ def process_records(template_records, zone_records, domain, host, params,
     # Work on a normalised copy of zone_records so the caller's list is not mutated.
     zone_records = [_normalise_record(zr) for zr in zone_records]
 
+    strict = compliance_mode == COMPLIANCE_STANDARD_STRICT
+
+    # standard-strict (#87, D5): ownership is the _dc2 list; a legacy _dc is
+    # read as a one-entry list and output as _dc2.
+    if strict:
+        for zone_record in zone_records:
+            _convert_dc_to_dc2(zone_record)
+
     # If we are multi aware, we should remove the previous instances of the
     # template
-    if multi_aware and not multi_instance:
+    if strict and multi_aware and not multi_instance:
+        # Remove the previous instance(s) of this template on this host from
+        # every record; records left without an owner are replaced.
+        previous = set()
+        if provider_id and service_id and host is not None:
+            for zone_record in zone_records:
+                for entry in zone_record.get('_dc2') or []:
+                    if (entry.get('providerId') == provider_id and
+                            entry.get('serviceId') == service_id and
+                            'host' in entry and entry['host'] == host):
+                        previous.add(_dc2_instance_key(entry))
+        _dc2_remove_instances(zone_records, previous, '_replace')
+
+    elif multi_aware and not multi_instance:
 
         for zone_record in zone_records:
 
@@ -1188,14 +1297,20 @@ def process_records(template_records, zone_records, domain, host, params,
                 else:
                     essential = 'Always'
 
-                new_record['_dc'] = {'id': unique_id,
-                                    'providerId': provider_id,
-                                    'serviceId': service_id,
-                                    'host': host,
-                                    'essential': essential}
+                owner = {'id': unique_id,
+                         'providerId': provider_id,
+                         'serviceId': service_id,
+                         'host': host,
+                         'essential': essential}
+                if strict:
+                    new_record['_dc2'] = [owner]
+                else:
+                    new_record['_dc'] = owner
 
             new_record = _normalise_record(new_record)
-            if not multi_aware and _find_identical_zone_record(new_record, zone_records):
+            if not multi_aware and _find_identical_zone_record(
+                    new_record, zone_records,
+                    _RECORD_COMPARE_SKIP_STRICT if strict else _RECORD_COMPARE_SKIP):
                 # The record already exists unchanged and is not being removed —
                 # skip the add.
                 pass
@@ -1203,7 +1318,18 @@ def process_records(template_records, zone_records, domain, host, params,
                 new_records.append(new_record)
 
     # If we are multi aware, we need to cascade deletes
-    if multi_aware:
+    if strict and multi_aware:
+        # A deleted record removes exactly the instances that owned it with
+        # essential "Always" (by instance, not by template).
+        cascade = set()
+        for zone_record in zone_records:
+            if '_delete' in zone_record and '_replace' not in zone_record:
+                for entry in zone_record.get('_dc2') or []:
+                    if entry.get('essential') == 'Always':
+                        cascade.add(_dc2_instance_key(entry))
+        _dc2_remove_instances(zone_records, cascade, '_delete')
+
+    elif multi_aware:
 
         for zone_record in zone_records:
 

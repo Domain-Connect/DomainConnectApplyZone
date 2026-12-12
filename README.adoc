@@ -239,9 +239,16 @@ a domain/host a fully qualified domain name without a trailing dot must be used.
 |int
 |This is the port of the SRV record.
 
+|*_dc2*
+|json list
+|(optional, compliance_mode "standard-strict") List of ownership entries, one per template instance
+that owns the record. Each entry has the fields documented for *_dc* below (*id*, *providerId*,
+*serviceId*, *host*, *essential*). A legacy *_dc* is accepted as input and read as a one-entry list;
+output uses *_dc2*. A record is deleted when its last owning instance is removed.
+
 |*_dc*
 |json
-|(optional) This is the json structure representing the template state for applied records. The
+|(optional; legacy, written under compliance_mode "legacy") This is the json structure representing the template state for applied records. The
 DNS Provider should store this by serializing/deserialzing the json, allowing for future extensibility.
 Fields in here are interesting to the DNS Provider and are documented below.
 

@@ -331,22 +331,6 @@ KNOWN_FAILURES = {
     "d05_qs_parse_percent_space": 84,
     "d05_qs_parse_utf8": 84,
 
-    # #87 _dc2 ownership list (D5)
-    "d05_at_dc2_random_id": 87,
-    "d05_dc2_cascade_only_essential_always": 87,
-    "d05_dc2_conflict_removes_only_that_instance": 87,
-    "d05_dc2_conflict_removes_only_that_instance_legacy_dc": 87,
-    "d05_dc2_output": 87,
-    "d05_dc2_remove_one_owner_keeps_shared_record": 87,
-    "multi_different_template_cascade_delete": 87,
-    "multi_essential_blocks_delete": 87,
-    "multi_reapply_same_template": 87,
-    "multi_reapply_txt_without_multi_instance": 87,
-    "template_multi_aware_reapply": 87,
-    "template_multi_instance_add_no_conflict": 87,
-    "template_multi_simple": 87,
-    "template_multi_simple_no_id": 87,
-
     # #88 public key fragment data starting with "n" (the test key's second
     # fragment starts with "n").  The d05_at_sig_mode_* cases use the same key
     # and were moved here from #65.

@@ -1262,3 +1262,21 @@ tests:
       delete_count: 0
       records:
         - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  # Legacy behaviour. Under draft-05 (#87) instead: a legacy _dc is read as a one-entry _dc2 list and output as _dc2 (decision D5).
+  # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
+  - id: duplicate_skip_txt_dc
+    description: "TXT: identical record already in zone is not added again (no conflict rule, existing has _dc)"
+    input:
+      zone_records:
+        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc: {record_id: '74688294'}}
+      template_records:
+        - {type: TXT, host: "@", data: '%RANDOMTEXT%', ttl: 600}
+      domain: example.com
+      host: ""
+      params: { RANDOMTEXT: 'Hello World'}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc: {record_id: '74688294'}}
