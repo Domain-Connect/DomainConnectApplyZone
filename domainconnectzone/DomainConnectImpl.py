@@ -92,6 +92,29 @@ COMPLIANCE_MODES = (COMPLIANCE_STANDARD_STRICT, COMPLIANCE_LEGACY)
 DEFAULT_COMPLIANCE_MODE = COMPLIANCE_LEGACY
 
 
+# Template specification versions (draft-05 §6.1 "templateSpecVersion") this
+# library implements.  An absent templateSpecVersion means version 1 (§6.1.1).
+SUPPORTED_TEMPLATE_SPEC_VERSIONS = (1,)
+
+
+def check_template_spec_version(template):
+    """
+    Reject a template whose templateSpecVersion is not supported (draft-05 §6.1.1).
+
+    The value is a JSON integer (§6.1); an absent property means version 1.
+    Strings, floats and booleans are rejected even if they look like 1.
+
+    :raises: InvalidTemplate if templateSpecVersion is present and not supported.
+    """
+    if 'templateSpecVersion' not in template:
+        return
+    version = template['templateSpecVersion']
+    if (not isinstance(version, int) or isinstance(version, bool)
+            or version not in SUPPORTED_TEMPLATE_SPEC_VERSIONS):
+        raise InvalidTemplate('Unsupported templateSpecVersion {!r}; supported: {}'.format(
+            version, ', '.join(str(v) for v in SUPPORTED_TEMPLATE_SPEC_VERSIONS)))
+
+
 def check_compliance_mode(compliance_mode):
     """
     Validate a compliance_mode value and return it.
@@ -1488,7 +1511,12 @@ class DomainConnect(object):
             - final_records: All records that would be in the zone
         :rtype: tuple
             - elements: list, list, list
+
+        :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
         """
+
+        # Reject an unsupported template specification version (draft-05 §6.1.1)
+        check_template_spec_version(self.data)
 
         # Domain and host should be lower cased
         domain = domain.lower()
