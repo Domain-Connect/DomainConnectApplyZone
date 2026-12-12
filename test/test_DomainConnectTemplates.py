@@ -2,6 +2,11 @@ import json
 import unittest
 from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidTemplate
 
+try:
+    from .harness_utils import LEGACY, STRICT, compliance_kwargs
+except ImportError:
+    from harness_utils import LEGACY, STRICT, compliance_kwargs  # type: ignore[no-redef]
+
 import sys
 if sys.version_info >= (3, 3):
     from unittest.mock import patch, mock_open, call
@@ -266,9 +271,14 @@ class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
         result = DomainConnectTemplates.get_variable_names(self.template)
         self.assertEqual(result, {"domain": '', "host": '', "group": '', "d": None, "h": None})
 
+    # Legacy behaviour (compliance_mode "legacy", #90): contradicts draft-05
+    # §10.3, where records without groupId are always active, so "h" would be
+    # included (#82).  Standard-strict counterpart: TestGetVariableNamesDraft05.
     def test_get_variable_names_with_group(self):
         # Test with group
-        result = DomainConnectTemplates.get_variable_names(self.template, group="a")
+        result = DomainConnectTemplates.get_variable_names(
+            self.template, group="a",
+            **compliance_kwargs(DomainConnectTemplates.get_variable_names, LEGACY))
         self.assertEqual(result, {"d": None})
 
     def test_get_variable_names_with_variables(self):
@@ -490,5 +500,57 @@ class TestDomainConnectTemplatesCreate(unittest.TestCase):
         self.assertEqual(str(context.exception), "Template provider1 / service1 already exists.")
 
 
+class TestGetVariableNamesDraft05(unittest.TestCase):
+    """
+    draft-05 §10.3 for DomainConnectTemplates.get_variable_names (#82).
+    The same rule for get_records_variables is tested in
+    test_definitions/standard-strict/draft05_template_variables_tests.yaml.
+    """
+
+    _GROUPED = {
+        "records": [
+            {"type": "A", "host": "@", "pointsTo": "%h%", "ttl": 300},
+            {"groupId": "a", "type": "CNAME", "host": "foo", "pointsTo": "%d%", "ttl": 300},
+            {"groupId": "b", "type": "TXT", "host": "@", "data": "%t%", "ttl": 300},
+            {"groupId": "c", "type": "TXT", "host": "@", "data": "%u%", "ttl": 300},
+        ]
+    }
+
+    @unittest.expectedFailure  # draft-05 #82 (also needs #90)
+    def test_get_variable_names_group_includes_ungrouped(self):
+        result = DomainConnectTemplates.get_variable_names(
+            self._GROUPED, group="a", compliance_mode=STRICT)
+        self.assertIn("h", result)
+        self.assertIn("d", result)
+        self.assertNotIn("t", result)
+
+    @unittest.expectedFailure  # draft-05 #82
+    def test_get_variable_names_group_list(self):
+        result = DomainConnectTemplates.get_variable_names(self._GROUPED, group=["a", "b"])
+        self.assertIn("h", result)
+        self.assertIn("d", result)
+        self.assertIn("t", result)
+        self.assertNotIn("u", result)
+
+
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestGetVariableNamesComplianceMode(unittest.TestCase):
+    """compliance_mode (#90) for DomainConnectTemplates.get_variable_names."""
+
+    _TEMPLATE = {"records": [{"type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 300}]}
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_accepts_modes(self):
+        for mode in (STRICT, LEGACY):
+            result = DomainConnectTemplates.get_variable_names(
+                self._TEMPLATE, compliance_mode=mode)
+            self.assertIn("ip", result)
+
+    @unittest.expectedFailure  # draft-05 #90
+    def test_rejects_unknown_mode(self):
+        with self.assertRaises(ValueError):
+            DomainConnectTemplates.get_variable_names(
+                self._TEMPLATE, compliance_mode="strict")

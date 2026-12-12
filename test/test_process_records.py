@@ -2,9 +2,11 @@
 """
 YAML-driven compliance test harness for process_records tests.
 
-Scans the test directory for *.yaml files whose top-level `suite_type` is
-"process_records", loads all matching files, and synthesises one
-unittest.TestCase method per test case.
+Scans test_definitions/standard-strict/ and test_definitions/legacy/ for
+*.yaml files whose top-level `suite_type` is "process_records", and synthesises
+one unittest.TestCase method per test case: the standard-strict set into
+ProcessRecordsTests (run with compliance_mode "standard-strict"), the legacy set into
+LegacyProcessRecordsTests (run with compliance_mode "legacy").
 
 Usage
 -----
@@ -18,13 +20,13 @@ from domainconnectzone import process_records
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
-        load_suites, sorted_records, validate_common_case,
+        EXCEPTION_MAP, SUITE_DIRS, check_keys, compliance_kwargs,
+        inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
-        load_suites, sorted_records, validate_common_case,
+        EXCEPTION_MAP, SUITE_DIRS, check_keys, compliance_kwargs,
+        inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 
 _DIR = os.path.dirname(os.path.realpath(__file__))
@@ -36,7 +38,14 @@ _INPUT_KEYS = {
     "zone_records", "template_records", "domain", "host", "params",
     "group_ids", "multi_aware", "multi_instance",
     "provider_id", "service_id", "unique_id", "redirect_records",
+    # draft-05: optional TTL policy (D3, #72) and caller-declared extension
+    # names understood for "crit" (D8, #63).  Passed only when present.
+    "ttl_policy", "understood_extensions",
 }
+
+# Optional process_records keyword arguments that are passed only when the
+# test case sets them, so existing cases do not depend on them.
+_OPTIONAL_KWARGS = ("ttl_policy", "understood_extensions")
 
 _TEMPLATE_RECORD_KEYS = {
     "type", "host", "ttl", "groupId", "essential",
@@ -50,7 +59,20 @@ _TEMPLATE_RECORD_KEYS = {
     "spfRules",
     # REDIR301/REDIR302
     "target",
+    # draft-05 must-understand marker (#63)
+    "crit",
 }
+
+
+def _check_template_record_keys(rec, context):
+    """
+    Like check_keys, but also allow vendor fields ("vnd." prefix, §6.2.1) and
+    fields the record itself lists in "crit" (deliberately unknown fields).
+    """
+    crit = rec.get("crit") if isinstance(rec.get("crit"), list) else []
+    check_keys({k: v for k, v in rec.items()
+                if not k.startswith("vnd.") and k not in crit},
+               _TEMPLATE_RECORD_KEYS, context)
 
 
 # ---------------------------------------------------------------------------
@@ -62,8 +84,8 @@ def _validate_suite(suite, path):
         inp = case.get("input", {})
         validate_common_case(case, inp, ctx, _INPUT_KEYS)
         for i, rec in enumerate(inp.get("template_records") or []):
-            check_keys(rec, _TEMPLATE_RECORD_KEYS,
-                       "template_records[{}] of {}".format(i, ctx))
+            _check_template_record_keys(
+                rec, "template_records[{}] of {}".format(i, ctx))
         for i, rec in enumerate(inp.get("redirect_records") or []):
             check_keys(rec, _TEMPLATE_RECORD_KEYS,
                        "redirect_records[{}] of {}".format(i, ctx))
@@ -72,8 +94,8 @@ def _validate_suite(suite, path):
 # ---------------------------------------------------------------------------
 # Test factory
 # ---------------------------------------------------------------------------
-def _make_test(case):
-    """Return a test method that exercises process_records."""
+def _make_test(case, mode):
+    """Return a test method that exercises process_records in compliance *mode*."""
     inp = case["input"]
     exp = case["expect"]
     title = case.get("description", case["id"])
@@ -93,6 +115,10 @@ def _make_test(case):
             "redirect_records": inp.get("redirect_records"),
             "group_ids":        inp.get("group_ids") or (),
         }
+        for name in _OPTIONAL_KWARGS:
+            if name in inp:
+                kwargs[name] = inp[name]
+        kwargs.update(compliance_kwargs(process_records, mode))
 
         zone_records = list(inp.get("zone_records") or [])
 
@@ -137,13 +163,19 @@ def _make_test(case):
 # Load suites, validate, and inject tests
 # ---------------------------------------------------------------------------
 class ProcessRecordsTests(unittest.TestCase):
-    """Compliance tests for process_records, loaded from *.yaml suite files."""
+    """process_records, standard-strict set (compliance_mode "standard-strict")."""
 
 
-for _path, _suite in load_suites(DEFINITIONS_DIR, "process_records"):
-    _validate_suite(_suite, _path)
+class LegacyProcessRecordsTests(unittest.TestCase):
+    """process_records, legacy set (compliance_mode "legacy")."""
 
-inject_tests(ProcessRecordsTests, "process_records", DEFINITIONS_DIR, _make_test)
+
+for _dir in SUITE_DIRS.values():
+    for _path, _suite in load_suites(_dir, "process_records"):
+        _validate_suite(_suite, _path)
+
+inject_suite_sets(ProcessRecordsTests, LegacyProcessRecordsTests,
+                  "process_records", _make_test)
 
 
 if __name__ == "__main__":

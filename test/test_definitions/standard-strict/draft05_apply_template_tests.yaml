@@ -1,0 +1,717 @@
+version: "1.0"
+suite_type: apply_template
+description: "draft-ietf-dconn-domainconnect-05 conformance tests for apply_template"
+
+# =============================================================================
+# draft-05 conformance tests (issue #85, plan #86)
+# =============================================================================
+#
+# Each section exposes one finding filed against draft-ietf-dconn-domainconnect-05.
+# The section title names the issue.  The format is that of
+# apply_template_tests.yaml (see its header), with these draft-05 additions:
+#
+# INPUT FIELDS
+#   template               mapping  Inline template, instead of provider_id /
+#                                   service_id.  Lets template-level properties
+#                                   (crit, templateSpecVersion, syncBlock, vnd.*)
+#                                   be tested without a template file.
+#   mode                   string   Optional apply mode (decision D1, #65):
+#                                   "sync" (default) or "async".
+#   ttl_policy             mapping  Optional TTL policy given when creating the
+#                                   DomainConnect object (D3, #72):
+#                                     {min: <int>, max: <int>} or
+#                                     {raster: [<int>, ...]}.
+#   understood_extensions  list     Optional vendor ("vnd.") property / field
+#                                   names the caller understands, given when
+#                                   creating the DomainConnect object (D8, #63).
+#
+# EXCEPTION NAMES
+#   ValueError             An invalid argument value (e.g. an unknown mode).
+#
+# ZONE RECORD FIELDS
+#   _dc2                   Ownership entries (D5, #87); see
+#                          draft05_process_records_tests.yaml.  Random ids in
+#                          _dc2 entries are normalised like _dc.id.
+#
+#   dns                    mapping  TXT answers for the public key lookup:
+#                                   owner name -> list of records, each a list
+#                                   of character-strings.  Other names do not
+#                                   exist.  See draft05_verify_signature_tests.yaml.
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #63 template-level and record-level "crit" (D8)
+  # ---------------------------------------------------------------------------
+  - id: d05_at_crit_template_unknown_present
+    description: Template crit lists a present vendor property the caller did not declare -> InvalidTemplate
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit: [vnd.example.unknown]
+        vnd.example.unknown: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_at_crit_template_unknown_unprefixed_present
+    description: Template crit lists a present, unknown unprefixed property -> InvalidTemplate
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit: [fooBar]
+        fooBar: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_at_crit_template_listed_absent
+    description: Template crit lists a property that is not present -> understood, applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit: [vnd.example.absent]
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_crit_template_caller_handled
+    description: Template crit lists draft-05 properties handled by the caller (syncRedirectDomain, logoUrl) -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit: [syncRedirectDomain, logoUrl]
+        syncRedirectDomain: example.org
+        logoUrl: https://example.org/logo.png
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_crit_template_declared_extension
+    description: Template crit lists a vendor property the caller declared as understood -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit: [vnd.example.foo]
+        vnd.example.foo: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_crit_template_undeclared_extension
+    description: Template crit lists a vendor property other than the declared one -> InvalidTemplate
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit: [vnd.example.bar]
+        vnd.example.bar: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_at_crit_record_unknown_present
+    description: Record crit lists a present unknown field -> the whole template is rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+          - {type: TXT, host: '@', data: x, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: 1}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_at_crit_record_inactive
+    description: Record crit failing on a record excluded by group_ids still rejects the template
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+          - {type: TXT, host: '@', data: x, ttl: 300, groupId: g2, crit: [vnd.example.unknown], vnd.example.unknown: 1}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g1]
+    expect:
+      exception: InvalidTemplate
+
+
+  # ---------------------------------------------------------------------------
+  # #64 templateSpecVersion
+  # ---------------------------------------------------------------------------
+  - id: d05_at_template_spec_version_2
+    description: templateSpecVersion 2 is not supported -> InvalidTemplate
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        templateSpecVersion: 2
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_at_template_spec_version_1
+    description: templateSpecVersion 1 is applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        templateSpecVersion: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_template_spec_version_absent
+    description: templateSpecVersion absent means 1 and is applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #65 syncBlock and apply mode (D1)
+  # ---------------------------------------------------------------------------
+  - id: d05_at_syncblock_mode_default
+    description: syncBlock true, mode omitted (sync) -> InvalidTemplate
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: true
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_at_syncblock_mode_sync
+    description: syncBlock true, mode sync -> InvalidTemplate
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: true
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_at_syncblock_mode_async
+    description: syncBlock true, mode async -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: true
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_syncblock_false_mode_sync
+    description: syncBlock false, mode sync -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: false
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_syncblock_false_mode_async
+    description: syncBlock false, mode async -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: false
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_no_syncblock_mode_async
+    description: No syncBlock, mode async -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_mode_unknown
+    description: An unknown mode value is rejected (ValueError)
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: bogus
+    expect:
+      exception: ValueError
+
+  - id: d05_at_sig_mode_sync_missing
+    description: Template with syncPubKeyDomain, mode sync, no sig/key -> InvalidSignature
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      exception: InvalidSignature
+
+  - id: d05_at_sig_mode_sync_valid
+    description: Template with syncPubKeyDomain, mode sync, valid sig/key -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
+      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
+      key: _dck1
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_sig_default_mode_valid
+    description: Template with syncPubKeyDomain, mode omitted, valid sig/key -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
+      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
+      key: _dck1
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_sig_mode_async_missing
+    description: Template with syncPubKeyDomain, mode async, no sig/key -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_sig_mode_async_valid
+    description: Template with syncPubKeyDomain, mode async, valid sig/key -> applied
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
+      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
+      key: _dck1
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_sig_mode_async_invalid
+    description: Template with syncPubKeyDomain, mode async, invalid sig -> InvalidSignature
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
+      sig: Atlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
+      key: _dck1
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      exception: InvalidSignature
+
+  - id: d05_at_sig_mode_async_only_sig
+    description: Template with syncPubKeyDomain, mode async, sig without key -> InvalidSignature
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
+      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      exception: InvalidSignature
+
+  - id: d05_at_sig_mode_async_only_key
+    description: Template with syncPubKeyDomain, mode async, key without sig -> InvalidSignature
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
+      key: _dck1
+      dns:
+        _dck1.keys.example.net: [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
+    expect:
+      exception: InvalidSignature
+
+
+  # ---------------------------------------------------------------------------
+  # #66 groupId parameter matching no template record
+  # ---------------------------------------------------------------------------
+  - id: d05_at_group_no_match_raises
+    description: group_ids matching no record's groupId -> InvalidData
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope]
+    expect:
+      exception: InvalidData
+
+
+  # ---------------------------------------------------------------------------
+  # #72 TTL policy on the DomainConnect constructor (D3)
+  # ---------------------------------------------------------------------------
+  - id: d05_at_ttl_policy_range
+    description: TTL below the constructor policy minimum is raised to the minimum
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 60}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_at_ttl_policy_raster
+    description: TTL is moved to the nearest value of the constructor policy raster
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2000}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600, 86400]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_at_ttl_invalid
+    description: Negative TTL -> InvalidData
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
+      zone_records: []
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+
+  # ---------------------------------------------------------------------------
+  # #87 _dc2 ownership list (D5)
+  # ---------------------------------------------------------------------------
+  - id: d05_at_dc2_random_id
+    description: Multi-aware apply without unique_id writes _dc2 with a random id
+    input:
+      provider_id: exampleservice.domainconnect.org
+      service_id: testmultiinstance
+      zone_records: []
+      domain: foo.com
+      host: ''
+      params: {IP: 127.0.0.1, test: foo}
+      multi_aware: true
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: foo, ttl: 1800, _dc2: [{id: '<test only: random>', providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance, host: '', essential: Always}]}

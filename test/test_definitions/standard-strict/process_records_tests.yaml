@@ -73,19 +73,19 @@ description: "Domain Connect process_records compliance tests"
 #                              whose groupId matches one of these values are
 #                              applied.  Default: [] (all records applied).
 #   multi_aware       boolean  Optional.  When true, the processor tracks
-#                              template provenance via the _dc metadata field
+#                              template provenance via the _dc2 metadata field
 #                              and applies cascade-deletion rules.
 #                              Default: false.
 #   multi_instance    boolean  Optional.  When true (and multi_aware is true),
 #                              multiple independent instances of the same
 #                              template can coexist in the zone.
 #                              Default: false.
-#   provider_id       string   Optional.  Provider identifier written into _dc
+#   provider_id       string   Optional.  Provider identifier written into _dc2
 #                              metadata; required when multi_aware is true.
-#   service_id        string   Optional.  Service identifier written into _dc
+#   service_id        string   Optional.  Service identifier written into _dc2
 #                              metadata; required when multi_aware is true.
 #   unique_id         string   Optional.  Instance identifier written into
-#                              _dc.id.  When omitted with multi_aware=true the
+#                              _dc2[].id.  When omitted with multi_aware=true the
 #                              implementation assigns a random value.
 #   redirect_records  list     Optional.  Template records used to provision
 #                              the A/AAAA backing records for REDIR301/REDIR302
@@ -130,11 +130,13 @@ description: "Domain Connect process_records compliance tests"
 #   data      string   Record data / rdata value.
 #   ttl       integer  Time-to-live in seconds.
 #   priority  integer  (MX, SRV) Priority / preference value.
-#   protocol  string   (SRV) Protocol, e.g. "UDP", "TCP", "TLS".
-#   service   string   (SRV) Service host.
+#   protocol  string   (SRV) Protocol, lowercase without the leading
+#                      underscore, e.g. "tcp".
+#   service   string   (SRV) Service label, e.g. "_sip".
 #   weight    integer  (SRV) Weight value.
 #   port      integer  (SRV) Port number.
-#   _dc       mapping  (multi-aware) Template provenance metadata:
+#   _dc2      list     (multi-aware) Ownership entries, one per template
+#                      instance that owns the record:
 #               id          string  Instance identifier.
 #               providerId  string  Template provider ID.
 #               serviceId   string  Template service ID.
@@ -142,6 +144,9 @@ description: "Domain Connect process_records compliance tests"
 #               essential   string  "Always" or "OnApply" — controls whether
 #                                   the record survives cascade deletion when a
 #                                   different template is applied later.
+#               groupId     string  Only when the template record has one.
+#             A legacy single-owner _dc mapping is accepted as input and read
+#             as a one-entry list.  See draft05_process_records_tests.yaml.
 #
 # =============================================================================
 # TEMPLATE RECORD STRUCTURE
@@ -161,7 +166,7 @@ description: "Domain Connect process_records compliance tests"
 #                       For SRV records use "name" instead.
 #   ttl        integer  Time-to-live in seconds.
 #   groupId    string   Optional group identifier for selective application.
-#   essential  string   Optional.  "Always" or "OnApply" — stored in _dc
+#   essential  string   Optional.  "Always" or "OnApply" — stored in _dc2
 #                       metadata when multi_aware is true.
 #
 # Type-specific fields
@@ -180,8 +185,9 @@ description: "Domain Connect process_records compliance tests"
 #   SRV
 #     name      string   Owner name (use instead of host).
 #     target    string   Target host.
-#     protocol  string   "UDP", "TCP", or "TLS" (leading _ stripped if present).
-#     service   string   Service host.
+#     protocol  string   "_tcp", "_udp", "_sctp" or "_dccp" (case-insensitive;
+#                        draft-05 dc-srv-protocol).
+#     service   string   One underscore label, e.g. "_sip" (dc-srv-service).
 #     priority  integer
 #     weight    integer
 #     port      integer
@@ -285,208 +291,234 @@ tests:
   # ---------------------------------------------------------------------------
   # SRV
   # ---------------------------------------------------------------------------
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_add
-    description: "SRV records are added; protocol prefix underscore stripped"
+    description: 'SRV records are added; protocol prefix underscore stripped'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: UDP, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
-        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: TCP, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
-        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: TLS, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _sctp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
-      params: {v1: "1"}
+      params:
+        v1: '1'
     expect:
       new_count: 3
       delete_count: 0
       records:
-        - {type: SRV, name: _abc.bar, data: "127.0.0.1", protocol: udp, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
-        - {type: SRV, name: _abc.bar, data: "127.0.0.1", protocol: tcp, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
-        - {type: SRV, name: _abc.bar, data: "127.0.0.1", protocol: tls, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: tcp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: sctp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_remove_underscore_in_protocol
-    description: "SRV protocol leading underscore is stripped"
+    description: 'SRV protocol leading underscore is stripped'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: _UDP, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _UDP, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
-      params: {v1: "1"}
+      params:
+        v1: '1'
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _abc.bar, data: "127.0.0.1", protocol: udp, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_at_name_on_subdomain
-    description: "SRV with @ name resolves to host subdomain"
+    description: 'SRV with @ name resolves to host subdomain'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "@", target: "127.0.0.1", protocol: UDP, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: '@', target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
-      params: {v1: "1"}
+      params:
+        v1: '1'
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: bar, data: "127.0.0.1", protocol: udp, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: bar, data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_underscore_service_and_protocol_on_apex
-    description: "SRV at apex with underscore-prefixed service and protocol labels (_sip._tls) is added (from PR #44)"
+    description: 'SRV at apex with underscore-prefixed service and protocol labels (_sip._tls) is added (from PR #44)'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "@", service: "_sip", protocol: "_tls",
-           target: "sip.example.net", priority: 10, weight: 20, port: 443, ttl: 3600}
+        - {type: SRV, name: '@', service: _sip, protocol: _sctp, target: sip.example.net, priority: 10, weight: 20, port: 443, ttl: 3600}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "@", service: "_sip", protocol: tls,
-           data: "sip.example.net", priority: 10, weight: 20, port: 443, ttl: 3600}
+        - {type: SRV, name: '@', service: _sip, protocol: sctp, data: sip.example.net, priority: 10, weight: 20, port: 443, ttl: 3600}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_protocol_and_service_variables
-    description: "SRV protocol and service support %variable% substitution (from PR #44)"
+    description: 'SRV protocol and service support %variable% substitution (from PR #44)'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "@", service: "_%srvservice%", protocol: "%srvproto%",
-           target: "srv.example.com", priority: 0, weight: 20, port: 443, ttl: 3600}
+        - {type: SRV, name: '@', service: _%srvservice%, protocol: '%srvproto%', target: srv.example.com, priority: 0, weight: 20, port: 443, ttl: 3600}
       domain: example.com
-      host: ""
-      params: {srvservice: sip, srvproto: "_tls"}
+      host: ''
+      params:
+        srvservice: sip
+        srvproto: _sctp
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "@", service: "_sip", protocol: tls,
-           data: "srv.example.com", priority: 0, weight: 20, port: 443, ttl: 3600}
+        - {type: SRV, name: '@', service: _sip, protocol: sctp, data: srv.example.com, priority: 0, weight: 20, port: 443, ttl: 3600}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_replace
-    description: "SRV record replaces existing SRV at same host/protocol/service"
+    description: 'SRV record replaces existing SRV at same host/protocol/service'
     input:
       zone_records:
-        - {type: SRV, name: _abc.bar, data: "127.0.0.1", protocol: UDP, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: UDP, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
       template_records:
-        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: UDP, service: bar.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: _bar, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
-      params: {v1: "1"}
+      params:
+        v1: '1'
     expect:
       new_count: 1
       delete_count: 1
       records:
-        - {type: SRV, name: _abc.bar, data: "127.0.0.1", protocol: udp, service: bar.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: udp, service: _bar, priority: 10, weight: 10, port: 5, ttl: 400}
 
   # ---------------------------------------------------------------------------
   # SPFM
   # ---------------------------------------------------------------------------
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_merge_new
-    description: "SPFM creates a new SPF TXT record when none exists"
+    description: 'SPFM creates a new SPF TXT record when none exists'
     input:
       zone_records:
-        - {type: A,    name: "@", data: old.old.old.old, ttl: 500}
-        - {type: AAAA, name: "@", data: bog.bog.bog.bog, ttl: 200}
+        - {type: A, name: '@', data: old.old.old.old, ttl: 500}
+        - {type: AAAA, name: '@', data: bog.bog.bog.bog, ttl: 200}
       template_records:
-        - {type: SPFM, host: "@", spfRules: foo}
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: A,    name: "@", data: old.old.old.old, ttl: 500}
-        - {type: AAAA, name: "@", data: bog.bog.bog.bog, ttl: 200}
-        - {type: TXT,  name: "@", data: "v=spf1 foo ~all", ttl: 6000}
+        - {type: A, name: '@', data: old.old.old.old, ttl: 500}
+        - {type: AAAA, name: '@', data: bog.bog.bog.bog, ttl: 200}
+        - {type: TXT, name: '@', data: 'v=spf1 include:foo.example ~all', ttl: 6000}
 
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_merge_existing
-    description: "SPFM merges rules into an existing SPF TXT record"
+    description: 'SPFM merges rules into an existing SPF TXT record'
     input:
       zone_records:
-        - {type: A,   name: "@", data: old.old.old.old, ttl: 500}
-        - {type: TXT, name: "@", data: "v=spf1 bar -all", ttl: 5000}
-        - {type: AAAA, name: "@", data: bog.bog.bog.bog, ttl: 200}
+        - {type: A, name: '@', data: old.old.old.old, ttl: 500}
+        - {type: TXT, name: '@', data: 'v=spf1 include:bar.example -all', ttl: 5000}
+        - {type: AAAA, name: '@', data: bog.bog.bog.bog, ttl: 200}
       template_records:
-        - {type: SPFM, host: "@", spfRules: foo}
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 1
       records:
-        - {type: A,    name: "@", data: old.old.old.old, ttl: 500}
-        - {type: AAAA, name: "@", data: bog.bog.bog.bog, ttl: 200}
-        - {type: TXT,  name: "@", data: "v=spf1 foo bar -all", ttl: 5000}
+        - {type: A, name: '@', data: old.old.old.old, ttl: 500}
+        - {type: AAAA, name: '@', data: bog.bog.bog.bog, ttl: 200}
+        - {type: TXT, name: '@', data: 'v=spf1 include:foo.example include:bar.example -all', ttl: 5000}
 
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_rule_already_present
-    description: "SPFM does nothing when the rule is already present"
+    description: 'SPFM does nothing when the rule is already present'
     input:
       zone_records:
-        - {type: TXT, name: "@", data: "v=spf1 foo -all", ttl: 5000}
+        - {type: TXT, name: '@', data: 'v=spf1 include:foo.example -all', ttl: 5000}
       template_records:
-        - {type: SPFM, host: "@", spfRules: foo}
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 0
       delete_count: 0
       records:
-        - {type: TXT, name: "@", data: "v=spf1 foo -all", ttl: 5000}
+        - {type: TXT, name: '@', data: 'v=spf1 include:foo.example -all', ttl: 5000}
 
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_new_uses_template_ttl
-    description: "SPFM uses the template ttl when creating a new SPF record"
+    description: 'SPFM uses the template ttl when creating a new SPF record'
     input:
       zone_records: []
       template_records:
-        - {type: SPFM, host: "@", spfRules: foo, ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example', ttl: 300}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: TXT, name: "@", data: "v=spf1 foo ~all", ttl: 300}
+        - {type: TXT, name: '@', data: 'v=spf1 include:foo.example ~all', ttl: 300}
 
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_new_defaults_ttl_6000
-    description: "SPFM falls back to ttl 6000 when template has no ttl and no existing record"
+    description: 'SPFM falls back to ttl 6000 when template has no ttl and no existing record'
     input:
       zone_records: []
       template_records:
-        - {type: SPFM, host: "@", spfRules: foo}
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: TXT, name: "@", data: "v=spf1 foo ~all", ttl: 6000}
+        - {type: TXT, name: '@', data: 'v=spf1 include:foo.example ~all', ttl: 6000}
 
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_merge_keeps_existing_ttl
-    description: "SPFM merge keeps the ttl from the existing SPF record, ignoring any template ttl"
+    description: 'SPFM merge keeps the ttl from the existing SPF record, ignoring any template ttl'
     input:
       zone_records:
-        - {type: TXT, name: "@", data: "v=spf1 bar -all", ttl: 1800}
+        - {type: TXT, name: '@', data: 'v=spf1 include:bar.example -all', ttl: 1800}
       template_records:
-        - {type: SPFM, host: "@", spfRules: foo, ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example', ttl: 300}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 1
       records:
-        - {type: TXT, name: "@", data: "v=spf1 foo bar -all", ttl: 1800}
+        - {type: TXT, name: '@', data: 'v=spf1 include:foo.example include:bar.example -all', ttl: 1800}
 
   # ---------------------------------------------------------------------------
   # NS
@@ -730,26 +762,28 @@ tests:
         - {type: TXT, name: "@",  data: abc123, ttl: 500}
         - {type: TXT, name: foo,  data: abcnew, ttl: 600}
 
+  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: txt_matching_mode_none
-    description: "TXT with txtConflictMatchingMode=None adds without deleting existing TXTs"
+    description: 'TXT with txtConflictMatchingMode=None adds without deleting existing TXTs'
     input:
       zone_records:
-        - {type: TXT, name: "@", data: abc456, ttl: 500}
-        - {type: TXT, name: "@", data: abc123, ttl: 500}
-        - {type: TXT, name: "@", data: "789",  ttl: 500}
+        - {type: TXT, name: '@', data: abc456, ttl: 500}
+        - {type: TXT, name: '@', data: abc123, ttl: 500}
+        - {type: TXT, name: '@', data: '789', ttl: 500}
       template_records:
-        - {type: TXT, host: "@", data: abcnew, ttl: 600, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: abcnew, ttl: 600, txtConflictMatchingMode: None}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: TXT, name: "@", data: abc456, ttl: 500}
-        - {type: TXT, name: "@", data: abc123, ttl: 500}
-        - {type: TXT, name: "@", data: "789",  ttl: 500}
-        - {type: TXT, name: "@", data: abcnew, ttl: 600}
+        - {type: TXT, name: '@', data: abc456, ttl: 500}
+        - {type: TXT, name: '@', data: abc123, ttl: 500}
+        - {type: TXT, name: '@', data: '789', ttl: 500}
+        - {type: TXT, name: '@', data: abcnew, ttl: 500}
 
   - id: txt_matching_mode_all
     description: "TXT with txtConflictMatchingMode=All deletes all TXTs at the same host"
@@ -771,26 +805,28 @@ tests:
         - {type: TXT, name: "@",  data: xyz456, ttl: 500}
         - {type: TXT, name: foo,  data: abcnew, ttl: 600}
 
+  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: txt_matching_mode_prefix
-    description: "TXT with txtConflictMatchingMode=Prefix deletes TXTs starting with specified prefix"
+    description: 'TXT with txtConflictMatchingMode=Prefix deletes TXTs starting with specified prefix'
     input:
       zone_records:
-        - {type: TXT, name: "@",  data: abc789, ttl: 500}
-        - {type: TXT, name: foo,  data: abc456, ttl: 500}
-        - {type: TXT, name: foo,  data: abc123, ttl: 500}
-        - {type: TXT, name: foo,  data: "789",  ttl: 500}
+        - {type: TXT, name: '@', data: abc789, ttl: 500}
+        - {type: TXT, name: foo, data: abc456, ttl: 500}
+        - {type: TXT, name: foo, data: abc123, ttl: 500}
+        - {type: TXT, name: foo, data: '789', ttl: 500}
       template_records:
         - {type: TXT, host: foo, data: abcnew, ttl: 600, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: abc}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 2
       records:
-        - {type: TXT, name: "@",  data: abc789, ttl: 500}
-        - {type: TXT, name: foo,  data: "789",  ttl: 500}
-        - {type: TXT, name: foo,  data: abcnew, ttl: 600}
+        - {type: TXT, name: '@', data: abc789, ttl: 500}
+        - {type: TXT, name: foo, data: '789', ttl: 500}
+        - {type: TXT, name: foo, data: abcnew, ttl: 500}
 
   # ---------------------------------------------------------------------------
   # A
@@ -1161,7 +1197,7 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "@", target: "", protocol: tcp, service: foo.com,
+        - {type: SRV, name: "@", target: "", protocol: _tcp, service: _foo,
            priority: 10, weight: 10, port: 80, ttl: 400}
       domain: foo.com
       host: bar
@@ -1169,13 +1205,14 @@ tests:
     expect:
       exception: InvalidData
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_at_in_target_srv_with_host
-    description: "@ in SRV target resolves to fqdn when host is set"
+    description: '@ in SRV target resolves to fqdn when host is set'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "@", target: "@", protocol: tcp, service: foo.com,
-           priority: 10, weight: 10, port: 80, ttl: 400}
+        - {type: SRV, name: '@', target: '@', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
       domain: foo.com
       host: bar
       params: {}
@@ -1183,25 +1220,24 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: bar, data: bar.foo.com, protocol: tcp,
-           service: foo.com, priority: 10, weight: 10, port: 80, ttl: 400}
+        - {type: SRV, name: bar, data: bar.foo.com, protocol: tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_at_in_target_srv_without_host
-    description: "@ in SRV name and target with no host resolve to apex / domain (issue #29)"
+    description: '@ in SRV name and target with no host resolve to apex / domain (issue #29)'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "@", target: "@", protocol: tcp, service: foo.com,
-           priority: 10, weight: 10, port: 80, ttl: 400}
+        - {type: SRV, name: '@', target: '@', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "@", data: foo.com, protocol: tcp,
-           service: foo.com, priority: 10, weight: 10, port: 80, ttl: 400}
+        - {type: SRV, name: '@', data: foo.com, protocol: tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
 
   - id: param_at_in_data_txt_with_host
     description: "@ in TXT data is stored as a literal string — TXT content is opaque"
@@ -1392,23 +1428,22 @@ tests:
       records:
         - {type: A, name: bar, data: "127.0.0.1", ttl: 600}
 
+  # draft-05 (#66): a groupId parameter matching no record is an error (draft-05 §10.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: group_apply_none_matching
-    description: "No records applied when group_ids contains no matching group"
+    description: 'group_ids contains no matching group -> InvalidData, no changes'
     input:
       zone_records:
         - {type: A, name: bar, data: abc, ttl: 400}
       template_records:
-        - {type: A,   host: "@", pointsTo: "127.0.0.1", ttl: 600, groupId: "1"}
-        - {type: TXT, host: "@", data: testdata,         ttl: 600, groupId: "2"}
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600, groupId: '1'}
+        - {type: TXT, host: '@', data: testdata, ttl: 600, groupId: '2'}
       domain: foo.com
       host: bar
       params: {}
-      group_ids: ["3"]
+      group_ids: ['3']
     expect:
-      new_count: 0
-      delete_count: 0
-      records:
-        - {type: A, name: bar, data: abc, ttl: 400}
+      exception: InvalidData
 
   - id: group_apply_two
     description: "Records from multiple groups can be applied together"
@@ -1432,19 +1467,22 @@ tests:
   # ---------------------------------------------------------------------------
   # Multi-aware / multi-instance
   # ---------------------------------------------------------------------------
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: multi_reapply_same_template
-    description: "Re-applying the same template replaces old records"
+    description: 'Re-applying the same template replaces old records'
     input:
       zone_records:
         - type: A
-          name: "@"
-          data: "127.0.0.1"
+          name: '@'
+          data: 127.0.0.1
           ttl: 400
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
       template_records:
-        - {type: A, host: "@", pointsTo: "127.0.0.2", ttl: 500}
+        - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
       multi_aware: true
       multi_instance: false
@@ -1456,24 +1494,28 @@ tests:
       delete_count: 1
       records:
         - type: A
-          name: "@"
-          data: "127.0.0.2"
+          name: '@'
+          data: 127.0.0.2
           ttl: 500
-          _dc: {id: def, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
 
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: multi_reapply_txt_without_multi_instance
-    description: "Re-applying TXT without multi-instance replaces old TXT record"
+    description: 'Re-applying TXT without multi-instance replaces old TXT record'
     input:
       zone_records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: dataold
           ttl: 400
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
       template_records:
-        - {type: TXT, host: "@", data: datanew, ttl: 500, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: datanew, ttl: 500, txtConflictMatchingMode: None}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
       multi_aware: true
       multi_instance: false
@@ -1485,24 +1527,28 @@ tests:
       delete_count: 1
       records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: datanew
           ttl: 500
-          _dc: {id: def, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
 
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5); a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: multi_reapply_txt_with_multi_instance
-    description: "Re-applying TXT with multi-instance keeps old TXT and adds new one"
+    description: 'Re-applying TXT with multi-instance keeps old TXT and adds new one'
     input:
       zone_records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: olddata
           ttl: 400
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
       template_records:
-        - {type: TXT, host: "@", data: newdata, ttl: 500, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: newdata, ttl: 500, txtConflictMatchingMode: None}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
       multi_aware: true
       multi_instance: true
@@ -1514,33 +1560,39 @@ tests:
       delete_count: 0
       records:
         - type: TXT
-          name: "@"
+          name: '@'
           data: newdata
-          ttl: 500
-          _dc: {id: def, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          ttl: 400
+          _dc2:
+            - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
         - type: TXT
-          name: "@"
+          name: '@'
           data: olddata
-          ttl: 400          
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          ttl: 400
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: multi_different_template_cascade_delete
-    description: "Applying a different template cascades to delete all records from old template"
+    description: 'Applying a different template cascades to delete all records from old template'
     input:
       zone_records:
         - type: A
-          name: "@"
-          data: "127.0.0.1"
+          name: '@'
+          data: 127.0.0.1
           ttl: 400
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
         - type: CNAME
           name: www
-          data: "@"
+          data: '@'
           ttl: 500
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
       template_records:
-        - {type: A, host: "@", pointsTo: "127.0.0.2", ttl: 500}
+        - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
       multi_aware: true
       multi_instance: false
@@ -1552,29 +1604,34 @@ tests:
       delete_count: 2
       records:
         - type: A
-          name: "@"
-          data: "127.0.0.2"
+          name: '@'
+          data: 127.0.0.2
           ttl: 500
-          _dc: {id: def, providerId: e.d.org, serviceId: t2, host: "", essential: Always}
+          _dc2:
+            - {id: def, providerId: e.d.org, serviceId: t2, host: '', essential: Always}
 
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: multi_essential_blocks_delete
-    description: "Record with essential=Always is not deleted when a different template is applied"
+    description: 'Record with essential=Always is not deleted when a different template is applied'
     input:
       zone_records:
         - type: A
-          name: "@"
-          data: "127.0.0.1"
+          name: '@'
+          data: 127.0.0.1
           ttl: 400
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: OnApply}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: OnApply}
         - type: CNAME
           name: www
-          data: "@"
+          data: '@'
           ttl: 500
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
       template_records:
-        - {type: A, host: "@", pointsTo: "127.0.0.2", ttl: 500, essential: OnApply}
+        - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500, essential: OnApply}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
       multi_aware: true
       multi_instance: false
@@ -1586,15 +1643,17 @@ tests:
       delete_count: 1
       records:
         - type: A
-          name: "@"
-          data: "127.0.0.2"
+          name: '@'
+          data: 127.0.0.2
           ttl: 500
-          _dc: {id: def, providerId: e.d.org, serviceId: t2, host: "", essential: OnApply}
+          _dc2:
+            - {id: def, providerId: e.d.org, serviceId: t2, host: '', essential: OnApply}
         - type: CNAME
           name: www
-          data: "@"
+          data: '@'
           ttl: 500
-          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
 
   # ---------------------------------------------------------------------------
   # Exception / validation
@@ -1767,8 +1826,8 @@ tests:
         - type: SRV
           name: "1223456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789"
           target: "127.0.0.1"
-          protocol: UDP
-          service: foo.com
+          protocol: _udp
+          service: _foo
           priority: 10
           weight: 10
           port: 5
@@ -1784,34 +1843,38 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "foo.", target: "127.0.0.1", protocol: UDP, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: "foo.", target: "127.0.0.1", protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: ""
       params: {}
     expect:
       exception: InvalidData
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_at_name_on_apex
-    description: "SRV with @ name at apex (no host) resolves to apex (issue #29)"
+    description: 'SRV with @ name at apex (no host) resolves to apex (issue #29)'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "@", target: "127.0.0.1", protocol: UDP, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: '@', target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "@", data: "127.0.0.1", protocol: udp, service: foo.com, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: '@', data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_empty_with_host
-    description: "SRV with empty name resolves to the root of the applied scope (host.domain.)"
+    description: 'SRV with empty name resolves to the root of the applied scope (host.domain.)'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1819,14 +1882,16 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: bar, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_relative_with_host
-    description: "SRV name without trailing dot is relative and prepended to host.domain"
+    description: 'SRV name without trailing dot is relative and prepended to host.domain'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1834,29 +1899,33 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp.bar, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_no_host
-    description: "SRV name with trailing dot is absolute and used as-is (no host)"
+    description: 'SRV name with trailing dot is absolute and used as-is (no host)'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.foo.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_with_host
-    description: "SRV name with trailing dot is absolute and used as-is, not qualified with host"
+    description: 'SRV name with trailing dot is absolute and used as-is, not qualified with host'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.bar.foo.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.bar.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1864,14 +1933,16 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp.bar, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_scope_root_with_host
-    description: "SRV name equal to absolute host.domain. resolves to the root of the applied scope"
+    description: 'SRV name equal to absolute host.domain. resolves to the root of the applied scope'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "bar.foo.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: bar.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1879,14 +1950,16 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: bar, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_fqdn_var_with_host
-    description: "SRV name '_sip._tcp.%fqdn%.' with trailing dot is absolute and resolves under host"
+    description: 'SRV name ''_sip._tcp.%fqdn%.'' with trailing dot is absolute and resolves under host'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.%fqdn%.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.%fqdn%., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1894,14 +1967,16 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp.bar, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_apex_with_host
-    description: "SRV absolute name at the zone apex is placed relative to apex even when host is set"
+    description: 'SRV absolute name at the zone apex is placed relative to apex even when host is set'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.foo.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1909,14 +1984,16 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_domain_root_with_host
-    description: "SRV absolute name equal to domain. resolves to apex (@) even when host is set"
+    description: 'SRV absolute name equal to domain. resolves to apex (@) even when host is set'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "foo.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1924,14 +2001,16 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "@", data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_other_host_with_host
-    description: "SRV absolute name under another host of the domain is placed there even when host is set"
+    description: 'SRV absolute name under another host of the domain is placed there even when host is set'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.baz.foo.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.baz.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1939,14 +2018,14 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp.baz, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.baz, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
   - id: exception_srv_name_absolute_outside_domain_with_host
     description: "SRV absolute name outside the domain raises InvalidData (host set)"
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.other.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: "_sip._tcp.other.com.", target: "sip.example.com", protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -1958,7 +2037,7 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.other.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: "_sip._tcp.other.com.", target: "sip.example.com", protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: ""
       params: {}
@@ -1970,7 +2049,7 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.notfoo.com.", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: "_sip._tcp.notfoo.com.", target: "sip.example.com", protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: ""
       params: {}
@@ -2073,12 +2152,14 @@ tests:
     expect:
       exception: InvalidData
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_fqdn_without_dot_is_relative
-    description: "SRV name spelling out host.domain without trailing dot is relative and gets host.domain appended"
+    description: 'SRV name spelling out host.domain without trailing dot is relative and gets host.domain appended'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.bar.foo.com", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.bar.foo.com, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -2086,14 +2167,16 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp.bar.foo.com.bar, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.bar.foo.com.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_fqdn_var_without_dot_is_relative
-    description: "SRV name '_sip._tcp.%fqdn%' without trailing dot is relative and gets host.domain appended"
+    description: 'SRV name ''_sip._tcp.%fqdn%'' without trailing dot is relative and gets host.domain appended'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip._tcp.%fqdn%", target: "sip.example.com", protocol: TCP, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.%fqdn%, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: bar
       params: {}
@@ -2101,7 +2184,7 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: _sip._tcp.bar.foo.com.bar, data: "sip.example.com", protocol: tcp, service: sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp.bar.foo.com.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
   - id: exception_a_empty_pointsto
     description: "A record with empty pointsTo raises InvalidData"
@@ -2175,20 +2258,22 @@ tests:
     expect:
       exception: InvalidTemplate
 
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_underscore_host
-    description: "SPFM with leading-underscore host is allowed"
+    description: 'SPFM with leading-underscore host is allowed'
     input:
       zone_records: []
       template_records:
-        - {type: SPFM, host: "_underscore", spfRules: foo}
+        - {type: SPFM, host: _underscore, spfRules: 'include:foo.example'}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: TXT, name: "_underscore", data: "v=spf1 foo ~all", ttl: 6000}
+        - {type: TXT, name: _underscore, data: 'v=spf1 include:foo.example ~all', ttl: 6000}
 
   # ---------------------------------------------------------------------------
   # Underscore in host — all core record types
@@ -2358,28 +2443,31 @@ tests:
       records:
         - {type: TXT, name: "tinkermail_verify", data: somevalue, ttl: 300}
 
+  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: spfm_underscore_middle_host
-    description: "SPFM with underscore in the middle of host is allowed"
+    description: 'SPFM with underscore in the middle of host is allowed'
     input:
       zone_records: []
       template_records:
-        - {type: SPFM, host: "mail_sub", spfRules: foo}
+        - {type: SPFM, host: mail_sub, spfRules: 'include:foo.example'}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: TXT, name: "mail_sub", data: "v=spf1 foo ~all", ttl: 6000}
+        - {type: TXT, name: mail_sub, data: 'v=spf1 include:foo.example ~all', ttl: 6000}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_underscore_middle_name
-    description: "SRV record with underscore in the middle of name is allowed"
+    description: 'SRV record with underscore in the middle of name is allowed'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip_old", target: "127.0.0.1", protocol: UDP, service: foo.com,
-           priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _sip_old, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
       params: {}
@@ -2387,8 +2475,7 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip_old.bar", data: "127.0.0.1", protocol: udp, service: foo.com,
-           priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _sip_old.bar, data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
   - id: exception_txt_host_with_space
     description: "TXT with a host containing a space raises InvalidData"
@@ -2407,7 +2494,7 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: UDP, service: "this is invalid host",
+        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: _udp, service: "this is invalid host",
            priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
@@ -2420,7 +2507,7 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: _abc, target: "this is invalid", protocol: UDP, service: foo.com,
+        - {type: SRV, name: _abc, target: "this is invalid", protocol: _udp, service: _foo,
            priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
@@ -2459,7 +2546,7 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: bla, service: foo.com,
+        - {type: SRV, name: _abc, target: "127.0.0.1", protocol: bla, service: _foo,
            priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
       host: bar
@@ -2485,14 +2572,16 @@ tests:
       records:
         - {type: CAA, name: bar, data: '0 issue "letsencrypt.org"', ttl: 3600}
 
+  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: custom_caa_no_conflict_delete
-    description: "Applying a custom record does NOT delete existing records of the same type/host"
+    description: 'Applying a custom record does NOT delete existing records of the same type/host'
     input:
       zone_records:
-        - {type: CAA, name: bar,   data: '0 issue "old.com"', ttl: 300}
-        - {type: CAA, name: other, data: '0 issue "old.com"', ttl: 300}
+        - {type: CAA, name: bar, data: 0 issue "old.com", ttl: 300}
+        - {type: CAA, name: other, data: 0 issue "old.com", ttl: 300}
       template_records:
-        - {type: CAA, host: "@", data: '0 issue "new.com"', ttl: 3600}
+        - {type: CAA, host: '@', data: 0 issue "new.com", ttl: 3600}
       domain: foo.com
       host: bar
       params: {}
@@ -2500,9 +2589,9 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: CAA, name: bar,   data: '0 issue "new.com"', ttl: 3600}
-        - {type: CAA, name: bar,   data: '0 issue "old.com"', ttl: 300}
-        - {type: CAA, name: other, data: '0 issue "old.com"', ttl: 300}
+        - {type: CAA, name: bar, data: 0 issue "new.com", ttl: 300}
+        - {type: CAA, name: bar, data: 0 issue "old.com", ttl: 300}
+        - {type: CAA, name: other, data: 0 issue "old.com", ttl: 300}
 
   - id: custom_caa_variable_substitution
     description: "Custom record type supports %variable% substitution in data"
@@ -3037,141 +3126,145 @@ tests:
       records:
         - {type: MX, name: "@", data: "mail.example.com", ttl: 400, priority: 30}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: ttl_as_string_srv
-    description: "SRV record with ttl supplied as a string renders as int"
+    description: 'SRV record with ttl supplied as a string renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: "500"}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: '500'}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 500}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 500}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: ttl_as_variable_srv
-    description: "SRV record with ttl supplied as a single %variable% renders as int"
+    description: 'SRV record with ttl supplied as a single %variable% renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: "%myttl%"}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: '%myttl%'}
       domain: foo.com
-      host: ""
-      params: {myttl: "500"}
+      host: ''
+      params:
+        myttl: '500'
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 500}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 500}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_priority_as_string
-    description: "SRV record with priority supplied as a string renders as int"
+    description: 'SRV record with priority supplied as a string renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: "10", weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '10', weight: 20, port: 5060, ttl: 400}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_priority_as_variable
-    description: "SRV record with priority supplied as a single %variable% renders as int"
+    description: 'SRV record with priority supplied as a single %variable% renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: "%prio%", weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '%prio%', weight: 20, port: 5060, ttl: 400}
       domain: foo.com
-      host: ""
-      params: {prio: "10"}
+      host: ''
+      params:
+        prio: '10'
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_weight_as_string
-    description: "SRV record with weight supplied as a string renders as int"
+    description: 'SRV record with weight supplied as a string renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: "20", port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '20', port: 5060, ttl: 400}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_weight_as_variable
-    description: "SRV record with weight supplied as a single %variable% renders as int"
+    description: 'SRV record with weight supplied as a single %variable% renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: "%w%", port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '%w%', port: 5060, ttl: 400}
       domain: foo.com
-      host: ""
-      params: {w: "20"}
+      host: ''
+      params:
+        w: '20'
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_port_as_string
-    description: "SRV record with port supplied as a string renders as int"
+    description: 'SRV record with port supplied as a string renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: 20, port: "5060", ttl: 400}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '5060', ttl: 400}
       domain: foo.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_port_as_variable
-    description: "SRV record with port supplied as a single %variable% renders as int"
+    description: 'SRV record with port supplied as a single %variable% renders as int'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: 20, port: "%port%", ttl: 400}
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '%port%', ttl: 400}
       domain: foo.com
-      host: ""
-      params: {port: "5060"}
+      host: ''
+      params:
+        port: '5060'
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: udp,
-           service: "sip.example.com", priority: 10, weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
   # ---------------------------------------------------------------------------
   # Negative: int fields (ttl, priority, weight, port) must be a plain integer
@@ -3255,8 +3348,8 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: "%a%%b%", weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: _udp,
+           service: _sip, priority: "%a%%b%", weight: 20, port: 5060, ttl: 400}
       domain: foo.com
       host: ""
       params: {a: "1", b: "0"}
@@ -3268,8 +3361,8 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: "1%v%", weight: 20, port: 5060, ttl: 400}
+        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: _udp,
+           service: _sip, priority: "1%v%", weight: 20, port: 5060, ttl: 400}
       domain: foo.com
       host: ""
       params: {v: "0"}
@@ -3281,8 +3374,8 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: "%a%%b%", port: 5060, ttl: 400}
+        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: _udp,
+           service: _sip, priority: 10, weight: "%a%%b%", port: 5060, ttl: 400}
       domain: foo.com
       host: ""
       params: {a: "2", b: "0"}
@@ -3294,8 +3387,8 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: "%v%0", port: 5060, ttl: 400}
+        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: _udp,
+           service: _sip, priority: 10, weight: "%v%0", port: 5060, ttl: 400}
       domain: foo.com
       host: ""
       params: {v: "2"}
@@ -3307,8 +3400,8 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: 20, port: "%a%%b%", ttl: 400}
+        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: _udp,
+           service: _sip, priority: 10, weight: 20, port: "%a%%b%", ttl: 400}
       domain: foo.com
       host: ""
       params: {a: "50", b: "60"}
@@ -3320,8 +3413,8 @@ tests:
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: UDP,
-           service: "sip.example.com", priority: 10, weight: 20, port: "1%v%", ttl: 400}
+        - {type: SRV, name: "_sip", target: "sip.example.com", protocol: _udp,
+           service: _sip, priority: 10, weight: 20, port: "1%v%", ttl: 400}
       domain: foo.com
       host: ""
       params: {v: "0"}
@@ -4066,137 +4159,144 @@ tests:
         - {type: NS, name: "_ns.subdomain", data: "ns1.example.com", ttl: 300}
 
   # --- SRV (uses 'name' field instead of 'host') ---
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_empty_resolves_to_apex
-    description: "SRV: name '%var%' with var='' resolves to apex (@) (issue #29)"
+    description: 'SRV: name ''%var%'' with var='''' resolves to apex (@) (issue #29)'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%", target: "sip.example.com", protocol: TCP,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
-      params: {var: ""}
+      host: ''
+      params:
+        var: ''
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "@", data: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_simple
-    description: "SRV: name '%var%' with a simple label produces a subdomain SRV"
+    description: 'SRV: name ''%var%'' with a simple label produces a subdomain SRV'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%", target: "sip.example.com", protocol: TCP,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
-      params: {var: "_sip"}
+      host: ''
+      params:
+        var: _sip
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip", data: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_dotted
-    description: "SRV: name '%var%' with a multi-label value produces nested SRV name"
+    description: 'SRV: name ''%var%'' with a multi-label value produces nested SRV name'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%", target: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
-      params: {var: "_sip._tcp"}
+      host: ''
+      params:
+        var: _sip._tcp
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip._tcp", data: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_underscore
-    description: "SRV: name '%var%' with an underscore label is accepted"
+    description: 'SRV: name ''%var%'' with an underscore label is accepted'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%", target: "sip.example.com", protocol: TCP,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
-      params: {var: "_xmpp"}
+      host: ''
+      params:
+        var: _xmpp
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_xmpp", data: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _xmpp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
   - id: param_var_prefix_in_host_srv_empty_raises
     description: "SRV: name '%var%._tcp' with var='' produces empty leading label → InvalidData"
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%._tcp", target: "sip.example.com", protocol: TCP,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: "%var%._tcp", target: "sip.example.com", protocol: _tcp,
+           service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
       host: ""
       params: {var: ""}
     expect:
       exception: InvalidData
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_prefix_in_host_srv_simple
-    description: "SRV: name '%var%._tcp' with a simple label produces a nested SRV name"
+    description: 'SRV: name ''%var%._tcp'' with a simple label produces a nested SRV name'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%._tcp", target: "sip.example.com", protocol: TCP,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
-      params: {var: "_sip"}
+      host: ''
+      params:
+        var: _sip
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip._tcp", data: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_prefix_in_host_srv_dotted
-    description: "SRV: name '%var%._tcp' with a multi-label value produces deeper nesting"
+    description: 'SRV: name ''%var%._tcp'' with a multi-label value produces deeper nesting'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%._tcp", target: "sip.example.com", protocol: TCP,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
-      params: {var: "_sip.sub"}
+      host: ''
+      params:
+        var: _sip.sub
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_sip.sub._tcp", data: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _sip.sub._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_prefix_in_host_srv_underscore
-    description: "SRV: name '%var%._tcp' with an underscore label is accepted"
+    description: 'SRV: name ''%var%._tcp'' with an underscore label is accepted'
     input:
       zone_records: []
       template_records:
-        - {type: SRV, name: "%var%._tcp", target: "sip.example.com", protocol: TCP,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
       domain: foo.com
-      host: ""
-      params: {var: "_xmpp"}
+      host: ''
+      params:
+        var: _xmpp
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: "_xmpp._tcp", data: "sip.example.com", protocol: tcp,
-           service: sip.example.com, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: _xmpp._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
   # --- Custom type (CAA) ---
   - id: param_var_in_host_caa_empty_resolves_to_apex
@@ -4386,134 +4486,150 @@ tests:
       records:
         - {type: TXT, name: "@", data: '"Hello World"', ttl: 1800}
         
+  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_dont_skip_txt_case_diff
-    description: "TXT: Record with case difference in content is added."
+    description: 'TXT: Record with case difference in content is added.'
     input:
       zone_records:
-        - {type: TXT, name: "@", data: '"Hello World"', ttl: 1800}
+        - {type: TXT, name: '@', data: '"Hello World"', ttl: 1800}
       template_records:
-        - {type: TXT, host: "@", data: '"Hello WORLD"', ttl: 600}
+        - {type: TXT, host: '@', data: '"Hello WORLD"', ttl: 600}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
       new_count: 1
       delete_count: 0
       records:
-        - {type: TXT, name: "@", data: '"Hello World"', ttl: 1800}
-        - {type: TXT, name: "@", data: '"Hello WORLD"', ttl: 600}
+        - {type: TXT, name: '@', data: '"Hello World"', ttl: 1800}
+        - {type: TXT, name: '@', data: '"Hello WORLD"', ttl: 1800}
 
+  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_a
-    description: "A: identical A record is replaced (conflict rule deletes old, new is added)"
+    description: 'A: an identical record already in the zone is not a conflict; it is kept and not re-added'
     input:
       zone_records:
-        - {type: A, name: "@", data: "1.2.3.4", ttl: 300}
+        - {type: A, name: '@', data: 1.2.3.4, ttl: 300}
       template_records:
-        - {type: A, host: "@", pointsTo: "1.2.3.4", ttl: 300}
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: 300}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 0
+      delete_count: 0
       records:
-        - {type: A, name: "@", data: "1.2.3.4", ttl: 300}
+        - {type: A, name: '@', data: 1.2.3.4, ttl: 300}
 
+  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_aaaa
-    description: "AAAA: identical AAAA record is replaced (conflict rule deletes old, new is added)"
+    description: 'AAAA: an identical record already in the zone is not a conflict; it is kept and not re-added'
     input:
       zone_records:
-        - {type: AAAA, name: "@", data: "2001:db8::1", ttl: 300}
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
       template_records:
-        - {type: AAAA, host: "@", pointsTo: "2001:db8::1", ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 0
+      delete_count: 0
       records:
-        - {type: AAAA, name: "@", data: "2001:db8::1", ttl: 300}
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
 
+  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_cname
-    description: "CNAME: identical CNAME record is replaced (conflict rule deletes old, new is added)"
+    description: 'CNAME: an identical record already in the zone is not a conflict; it is kept and not re-added'
     input:
       zone_records:
-        - {type: CNAME, name: "www", data: "example.com.", ttl: 300}
+        - {type: CNAME, name: www, data: example.com., ttl: 300}
       template_records:
-        - {type: CNAME, host: "www", pointsTo: "example.com.", ttl: 300}
+        - {type: CNAME, host: www, pointsTo: example.com., ttl: 300}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 0
+      delete_count: 0
       records:
-        - {type: CNAME, name: "www", data: "example.com.", ttl: 300}
+        - {type: CNAME, name: www, data: example.com., ttl: 300}
 
+  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_mx
-    description: "MX: identical MX record is replaced (conflict rule deletes old, new is added)"
+    description: 'MX: an identical record already in the zone is not a conflict; it is kept and not re-added'
     input:
       zone_records:
-        - {type: MX, name: "@", data: "mail.example.com.", ttl: 300, priority: 10}
+        - {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
       template_records:
-        - {type: MX, host: "@", pointsTo: "mail.example.com.", ttl: 300, priority: 10}
+        - {type: MX, host: '@', pointsTo: mail.example.com., ttl: 300, priority: 10}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 0
+      delete_count: 0
       records:
-        - {type: MX, name: "@", data: "mail.example.com.", ttl: 300, priority: 10}
+        - {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
 
+  # draft-05 (#75): a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_srv
-    description: "SRV: identical SRV record is replaced (conflict rule deletes old, new is added)"
+    description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added'
     input:
       zone_records:
-        - {type: SRV, name: "_sip._tcp", data: "sip.example.com.", ttl: 300, priority: 10, weight: 20, port: 5060}
+        - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
       template_records:
-        - {type: SRV, name: "_sip._tcp", target: "sip.example.com.", ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: sip}
+        - {type: SRV, name: '@', target: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: _tcp, service: _sip}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 0
+      delete_count: 0
       records:
-        - {type: SRV, name: "_sip._tcp", data: "sip.example.com.", ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: sip}
+        - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
 
+  # draft-05 (#75): a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_srv_case_diff
-    description: "SRV: identical SRV record is replaced (conflict rule deletes old, new is added, case diff)"
+    description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added (case difference)'
     input:
       zone_records:
-        - {type: SRV, name: "_sip._tcp", data: "sip.example.com.", ttl: 300, priority: 10, weight: 20, port: 5060}
+        - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
       template_records:
-        - {type: SRV, name: "_SIP._TCP", target: "SIP.EXAMPLE.COM.", ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: sip}
+        - {type: SRV, name: '@', target: SIP.EXAMPLE.COM., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: _TCP, service: _SIP}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 0
+      delete_count: 0
       records:
-        - {type: SRV, name: "_sip._tcp", data: "sip.example.com.", ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: sip}
+        - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
 
+  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: duplicate_skip_ns
-    description: "NS: identical NS record is replaced (conflict rule deletes old, new is added)"
+    description: 'NS: an identical record already in the zone is not a conflict; it is kept and not re-added'
     input:
       zone_records:
-        - {type: NS, name: "sub", data: "ns1.example.com.", ttl: 300}
+        - {type: NS, name: sub, data: ns1.example.com., ttl: 300}
       template_records:
-        - {type: NS, host: "sub", pointsTo: "ns1.example.com.", ttl: 300}
+        - {type: NS, host: sub, pointsTo: ns1.example.com., ttl: 300}
       domain: example.com
-      host: ""
+      host: ''
       params: {}
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 0
+      delete_count: 0
       records:
-        - {type: NS, name: "sub", data: "ns1.example.com.", ttl: 300}
+        - {type: NS, name: sub, data: ns1.example.com., ttl: 300}
 
   - id: duplicate_skip_caa
     description: "CAA (custom): identical record already in zone is not added again"

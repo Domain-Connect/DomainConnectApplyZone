@@ -1,0 +1,70 @@
+version: "1.0"
+suite_type: template_variables
+description: "draft-ietf-dconn-domainconnect-05 variables of a template"
+
+# =============================================================================
+# The variables a caller has to supply to apply template records with a given
+# groupId parameter: those of all active records (draft-05 §9.1, §10.3;
+# issue #82).  Built-in variables (domain, host, fqdn) are not listed.
+#
+# TEST CASE
+#   input.template_records  the template records
+#   input.group_ids         optional groupId parameter (list of groups)
+#   expect.variables        the variable names, compared as a set
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #82 variables of the active records (§10.3)
+  # ---------------------------------------------------------------------------
+  - id: d05_vars_no_group
+    description: Without groupId all records are active
+    input:
+      template_records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+        - {type: TXT, host: '@', data: '%v3%', ttl: 300, groupId: g3}
+    expect:
+      variables: [ip, v1, v2, v3]
+
+  - id: d05_vars_group_includes_ungrouped
+    description: With groupId g1, ungrouped records stay active
+    input:
+      template_records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+        - {type: TXT, host: '@', data: '%v3%', ttl: 300, groupId: g3}
+      group_ids: [g1]
+    expect:
+      variables: [ip, v1]
+
+  - id: d05_vars_group_list
+    description: groupId is a list of groups
+    input:
+      template_records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+        - {type: TXT, host: '@', data: '%v3%', ttl: 300, groupId: g3}
+      group_ids: [g1, g2]
+    expect:
+      variables: [ip, v1, v2]
+
+  - id: d05_vars_all_fields
+    description: Variables in host, pointsTo and ttl are listed
+    input:
+      template_records:
+        - {type: CNAME, host: '%sub%', pointsTo: '%target%', ttl: '%t%'}
+    expect:
+      variables: [sub, target, t]
+
+  - id: d05_vars_escaped_percent_is_not_a_variable
+    description: '%% is a literal percent, not a variable (D2)'
+    input:
+      template_records:
+        - {type: TXT, host: '@', data: 100%% %a%, ttl: 300}
+    expect:
+      variables: [a]
