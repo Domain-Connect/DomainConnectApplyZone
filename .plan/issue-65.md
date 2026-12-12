@@ -21,7 +21,7 @@ Tests: the 14 `d05_at_*` cases mapped to #65 in `test/known_failures.py`
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
-| 2 | Clarify open points (see BLOCKED section) | blocked |
+| 2 | Clarify open points | done (see Decisions) |
 | 3 | Tests: remove #65 entries from known failures; add unittest cases (constructor-independent API: default mode, unknown mode, ignore_signature in async); see them fail | pending |
 | 4 | Implement `mode` validation, `syncBlock` check (pre-flight, next to `check_template_spec_version`) and async signature rules | pending |
 | 5 | Full test suite (pytest + unittest discover) | pending |
@@ -38,47 +38,15 @@ Tests: the 14 `d05_at_*` cases mapped to #65 in `test/known_failures.py`
   says `d05_at_sig_mode_sync_valid` and `d05_at_sig_mode_async_valid` also need #88's fix
   (same key as `d05_at_sig_default_mode_valid`, which is mapped to #88).
 
+## Decisions (user, after BLOCKED round 1)
+- Q1: `syncBlock: true` with `mode="sync"` raises `InvalidTemplate`.
+- Q2: an unknown `mode` raises `ValueError`.
+- Q3: pre-flight order: `mode` validation, `templateSpecVersion`, `syncBlock`, then the
+  existing `hostRequired` and signature checks.
+- Q4: only the JSON boolean `true` blocks (`is True`); other values are left to #81.
+- Q5: `d05_at_sig_mode_sync_valid` and `d05_at_sig_mode_async_valid` are re-mapped from 65
+  to 88 in `known_failures.py`.
+- Confirmed: the `syncBlock` check applies in both compliance modes.
+
 ## Open questions
-See BLOCKED section.
-
-## BLOCKED – decision needed
-
-### Q1. Exception type for `syncBlock: true` in `mode="sync"`
-D1 says "raises (proposal: `InvalidTemplate`)"; neither issue comment confirms the proposal.
-The #85 YAML cases already merged (`d05_at_syncblock_mode_default`, `d05_at_syncblock_mode_sync`)
-expect `InvalidTemplate`.
-- (a) `InvalidTemplate` — matches the merged tests and the `templateSpecVersion` check (#64).
-  Slightly odd semantically: the template is valid, it is just not allowed in this flow.
-- (b) A new exception (e.g. `SyncBlocked`, possibly subclassing `InvalidTemplate`) — clearer
-  for callers; a subclass keeps the merged tests passing; adds public API.
-- Recommendation: (a), or (b) as an `InvalidTemplate` subclass if you want callers to tell
-  the cases apart.
-
-### Q2. Exception type for an unknown `mode` value
-D1 only says "rejected". The merged case `d05_at_mode_unknown` expects `ValueError`,
-consistent with `check_compliance_mode` (#90), which raises `ValueError`.
-- Recommendation: `ValueError`.
-
-### Q3. Order of checks in the pre-flight
-When several apply, which exception wins? Proposed order: (1) `mode` validation (caller
-argument error), (2) `templateSpecVersion` (#64), (3) `syncBlock`, then the existing
-`hostRequired` and signature checks. Alternative: `syncBlock` after `templateSpecVersion` but
-`mode` validation also after it. No current test depends on the order.
-- Recommendation: the proposed order.
-
-### Q4. What counts as `syncBlock: true`
-- (a) Truthiness, like the existing `hostRequired` / `syncPubKeyDomain` checks
-  (`"false"` as a string would block).
-- (b) Only the JSON boolean `true` (`is True`); non-boolean values are left to template
-  validation (#81).
-- Recommendation: (b)? It mirrors how #64 handled the type strictly; (a) is the
-  more defensive "block if in doubt" choice. Please pick.
-
-### Q5. The two `*_valid` signature cases that also need #88
-`d05_at_sig_mode_sync_valid` and `d05_at_sig_mode_async_valid` will still fail after this
-fix because of #88. Options:
-- (a) Re-map them in `known_failures.py` from 65 to 88 (and update the comment), so #88's
-  PR removes them.
-- (b) Leave them mapped to 65 and wait for #88 before merging #65.
-- (c) Fix #88 in this PR (scope creep, not recommended).
-- Recommendation: (a).
+none
