@@ -115,7 +115,7 @@ When applying a template, existing zone records are marked `_delete=1` based on 
 - **CNAME**: deletes all non-NS records at that host
 - **APEXCNAME**: always targets apex (`@`); deletes A, AAAA, CNAME, MX, TXT, REDIR301, REDIR302 at `@`; uses `pointsTo` field (not `data`) in template records
 - **TXT**: deletes based on `txtConflictMatchingMode` (None/All/Prefix)
-- **MX/SRV**: deletes same-host records of same type
+- **MX/SRV**: deletes same-host records of same type. An SRV `target` of `.` ("service not available"), literal or after substitution, is accepted and emitted as `data: .` in both compliance modes (draft-05 §6.2, #71)
 - **NS**: conflicts with all records of same host or hosts below the delegation point (zone cut)
 - **Custom/unknown types** (CAA, TYPE256, etc.): no conflict deletion — record is simply added; `data` supports `%variable%` substitution and `@`/empty resolves to fqdn
 
