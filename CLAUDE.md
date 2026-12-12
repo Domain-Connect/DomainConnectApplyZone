@@ -52,6 +52,8 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
   - `DomainConnect(template=...)` — loads from a dict directly
   - `.apply_template(zone_records, domain, host, params, ...)` — applies template, mutates zone_records with `_delete` flags and returns new records
     - pre-flight: raises `InvalidTemplate` if `templateSpecVersion` is present and not a supported version (only the JSON integer `1`; absent means `1`, draft-05 §6.1.1, #64). Checked by `check_template_spec_version()` against `SUPPORTED_TEMPLATE_SPEC_VERSIONS`, in both compliance modes; the constructor does not check it
+    - `mode` (#65, decision D1): optional keyword, `"sync"` (default) or `"async"` (constants `APPLY_MODE_SYNC`, `APPLY_MODE_ASYNC`, `APPLY_MODES`); any other value raises `ValueError` (`check_apply_mode()`). With `mode="sync"` a template with `syncBlock` set to the JSON boolean `true` raises `InvalidTemplate` (`check_sync_block()`; other values do not block). With `mode="async"` `syncBlock` is ignored. Signatures for a template with `syncPubKeyDomain`: `"sync"` requires a valid `sig`/`key`; `"async"` requires none, but if `sig` or `key` is passed both must be present and valid, else `InvalidSignature`. `ignore_signature=True` skips verification in both modes. Applies in both compliance modes
+    - pre-flight order: `mode` validation, `templateSpecVersion`, `syncBlock`, `hostRequired`, signature
   - `.verify_sig(qs, sig, key)` — verifies PKCS1v15/SHA256 signature for async flow
   - `resolve_variables(input_, domain, host, params, recordKey)` — resolves `%var%` substitution
   - `process_records(template_records, zone_records, domain, host, params, group_ids, ..., compliance_mode)` — standalone function used by `apply_template`
