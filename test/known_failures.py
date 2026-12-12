@@ -309,14 +309,15 @@ KNOWN_FAILURES = {
     # #83 public key / signature (D7)
     # d05_pubkey_each_fragment_split_over_strings, d05_sig_percent_encoded,
     # d05_sig_form_decoded and d05_sig_key_record_split_over_strings also need
-    # the fix of #88 (fragment data starting with "n").
-    # d05_sig_key_with_dot_rejected passes today only because of #88; the #88
-    # PR registers it here unless #83 is already fixed.
+    # the fix of #88 (fragment data starting with "n"), which is merged.
+    # d05_sig_key_with_dot_rejected passed before #88 only because the key was
+    # assembled wrongly; it needs the key-label check of #83.
     "d05_pubkey_duplicate_index": 83,
     "d05_pubkey_each_fragment_split_over_strings": 83,
     "d05_pubkey_fragment_split_over_strings": 83,
     "d05_pubkey_malformed_index": 83,
     "d05_sig_form_decoded": 83,
+    "d05_sig_key_with_dot_rejected": 83,
     "d05_sig_key_record_split_over_strings": 83,
     "d05_sig_malformed_key_record": 83,
     "d05_sig_percent_encoded": 83,
@@ -330,16 +331,4 @@ KNOWN_FAILURES = {
     "d05_qs_parse_percent_decoded": 84,
     "d05_qs_parse_percent_space": 84,
     "d05_qs_parse_utf8": 84,
-
-    # #88 public key fragment data starting with "n" (the test key's second
-    # fragment starts with "n").  The d05_at_sig_mode_* cases use the same key
-    # and were moved here from #65.
-    "d05_at_sig_default_mode_valid": 88,
-    "d05_at_sig_mode_async_valid": 88,
-    "d05_at_sig_mode_sync_valid": 88,
-    "d05_pubkey_fragment_data_starting_with_n": 88,
-    "d05_pubkey_fragments_out_of_order": 88,
-    "d05_pubkey_full_spec": 88,
-    "d05_pubkey_two_fragments": 88,
-    "d05_sig_valid": 88,
 }
