@@ -32,7 +32,7 @@ merged record from per-instance terms stored in `_dc2`.
 | 5 | Full test suite (pytest + unittest discover) | done: pytest 649 passed, 263 xfailed; unittest OK (263 expected failures) |
 | 6 | Regression check (`tools/pr_regression_check/`, legacy mode) | done: 2725 PRs OK, 0 failed (before and after merging #75) |
 | 7 | CLAUDE.md update (SPFM conflict/merge rules) | done: SPFM rule + `test_spf.py` row |
-| 8 | Merge target if moved (#75 in flight), PR ready, CI, merge (`--merge`) | target merged (#75, 92e7059); tests green (699 passed, 238 xfailed); blocked on empty spfRules before `gh pr ready` |
+| 8 | Merge target if moved, PR ready, CI, merge (`--merge`) | target merged (#75, #101); blocked: Q11 legacy details, Q12 strict regression failures |
 
 ## Findings
 - #85 cases for #78: `d05_spfrules_invalid_1..6`, `d05_spfm_term_not_substring`,
@@ -99,3 +99,61 @@ merged record from per-instance terms stored in `_dc2`.
 ## Open questions
 see BLOCKED
 
+
+## BLOCKED – decision needed
+
+State: target merged (#101, 9545b62); Q10 implemented and tested (pytest 702 passed, 238 xfailed).
+Regression tool (both passes, no mode flag): **legacy 2725/2725 OK; standard-strict 2720 OK,
+5 PRs FAILED**. All 5 are new failures caused by #78's `spfRules` validation. The legacy term-by-term
+fix is not implemented yet (it waits on Q11), so the legacy pass will need a re-run.
+
+### Q12. Standard-strict regression failures (no overrides added)
+Each failure is a recorded editor result whose `spfRules` (after substitution) is not valid under
+draft-05 §6.2. The recorded result was a merged/created SPF record; #78 now raises `InvalidData`.
+
+Cause A: `spfRules` contains an `all` term (parameter value `... ~all`) — 3 PRs:
+- https://github.com/Domain-Connect/Templates/pull/1289 (nexudo.email.mail, `spfRules` = `%spfRules%`,
+  param `include:mail.nexudo.email ~all`; hosts `''` and `www`)
+- https://github.com/Domain-Connect/Templates/pull/1278 (domainemaildoctor.com.email-spf, param
+  `include:_spf.google.com ~all`; hosts `''` and `mail`)
+- https://github.com/Domain-Connect/Templates/pull/3093 (inbox.sarl.email-authentication, param
+  `include:zohomail.com ~all`; host `''`. The other recorded runs of this PR match.)
+
+Cause B: a parameter value that is not a plain domain makes an invalid term — 2 PRs:
+- https://github.com/Domain-Connect/Templates/pull/1086 (leadprospecting.ai.email, `include:%spfInclude%`
+  with param `spfInclude: _spf.google.com`, so the rules are `include:spfInclude: _spf.google.com`
+  and `_spf.google.com` is not a term; hosts `''` and `mail`)
+- https://github.com/Domain-Connect/Templates/pull/3050 (infigo.net.storefront-email, `include:%spfinclude%`
+  and `include:%mailfromspf%` with params ` amazonses.com` (leading space), so the rules are
+  `include: amazonses.com` and `include:` has an empty argument; hosts `demo` and `''`)
+
+Options:
+- (a) Intended draft-05 behaviour: you (or the coordinator) record these 5 PRs in
+  `overrides.standard-strict.json` as expected `InvalidData`. I add no overrides myself.
+- (b) Relax something for Cause A, e.g. strip a trailing `all` from `spfRules` instead of raising.
+  This contradicts the issue and §6.2 ("excluding ... the terminating all").
+- (c) Relax Cause B (e.g. trim parameter values): out of scope for #78, since it is about
+  substitution, not SPF.
+**Recommendation: (a).** All 5 are malformed inputs, and that is exactly what §6.2 asks to reject.
+
+### Q11. Which strict details carry over to the legacy term-by-term merge?
+Decided: in legacy each `spfRules` term is checked on its own against the existing record's terms,
+and only the missing ones are added. There is no validation in legacy. Open:
+- **Q11a, term comparison in legacy:**
+  - (a1) exact string comparison;
+  - (a2) the Q5 normalised key (`spf_term_key`) for terms that parse, and exact comparison for
+    terms that don't parse (legacy accepts terms like `foo` and has to compare them somehow).
+- **Q11b, output of a legacy merge:**
+  - (b1) old placement: `v=spf1 ` + the missing terms (joined by single spaces) + ` ` + the rest
+    of the existing data unchanged (its version case and spacing kept apart from the version);
+  - (b2) Q6 rebuild: `v=spf1` + missing terms + existing terms, single spaces (normalises
+    `V=SPF1` and extra spaces).
+- **Q11c, repeated terms within `spfRules`** (e.g. `foo foo`, both missing): (c1) add once, as in
+  strict; (c2) add as written. Also a new record (no SPF record yet) in legacy: keep
+  `'v=spf1 ' + spfRules + ' ~all'` as written, or build it from the de-duplicated terms with
+  single spaces (today an empty `spfRules` gives `v=spf1  ~all`).
+**Recommendation:** (a2), (b2), (c1) with the new record built from de-duplicated terms. Legacy and
+strict then share one merge path, and the only differences are validation, the unmergeable-raises
+rule and Q10. The existing legacy YAML cases (`v=spf1 foo bar -all` etc.) give the same result
+under every option. Some legacy outputs with odd spacing or case would change under (b2); the
+legacy regression pass will show whether any recorded result is affected.
