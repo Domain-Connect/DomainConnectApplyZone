@@ -41,24 +41,6 @@ KNOWN_FAILURES = {
     "d05_crit_record_unknown_present_txt": 63,
     "d05_crit_record_unknown_unprefixed_present": 63,
 
-    # #65 syncBlock / apply mode (D1)
-    # d05_at_sig_mode_sync_valid and d05_at_sig_mode_async_valid also need the
-    # fix of #88 (fragment data starting with "n").
-    "d05_at_mode_unknown": 65,
-    "d05_at_no_syncblock_mode_async": 65,
-    "d05_at_sig_mode_async_invalid": 65,
-    "d05_at_sig_mode_async_missing": 65,
-    "d05_at_sig_mode_async_only_key": 65,
-    "d05_at_sig_mode_async_only_sig": 65,
-    "d05_at_sig_mode_async_valid": 65,
-    "d05_at_sig_mode_sync_missing": 65,
-    "d05_at_sig_mode_sync_valid": 65,
-    "d05_at_syncblock_false_mode_async": 65,
-    "d05_at_syncblock_false_mode_sync": 65,
-    "d05_at_syncblock_mode_async": 65,
-    "d05_at_syncblock_mode_default": 65,
-    "d05_at_syncblock_mode_sync": 65,
-
     # #66 groupId matching no record
     "d05_at_group_no_match_raises": 66,
     "d05_group_no_grouped_records_raises": 66,

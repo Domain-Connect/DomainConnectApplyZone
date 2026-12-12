@@ -387,6 +387,10 @@ def replay_payload(payload):
             group_ids=payload.get("group_ids") or None,
             ignore_signature=payload.get("ignore_signature", False),
             multi_aware=payload.get("multi_aware", False),
+            # The online editor applies templates regardless of flow; replay
+            # syncBlock templates in the async flow so the default "sync" mode
+            # does not refuse them (issue #65).
+            mode="async" if template.get("syncBlock") is True else "sync",
         )
         return actual, None
     except Exception as e:
