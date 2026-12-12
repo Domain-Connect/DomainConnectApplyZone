@@ -23,7 +23,7 @@ Implement decision D5 under `compliance_mode="standard-strict"`:
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR (#94) | done |
 | 2 | Tests: add `d05_dc2_legacy_dc_output`, `d05_dc2_reapply_keeps_record_shared_with_other_instance` (registered as #87 known failures until implemented) | done |
-| 3 | Design questions answered (Q1–Q4, see below); target branch merged (#64, later #71: one mechanical conflict in legacy/process_records_tests.yaml, both appended cases kept) | done |
+| 3 | Design questions answered (Q1–Q4, see below); target branch merged (#64, later #71: one mechanical conflict in legacy/process_records_tests.yaml, both appended cases kept; then #65: clean merge, suite 566 passed / 279 xfailed, regression check again 2704 OK) | done |
 | 4 | Implement `_dc2` in `process_records` (standard-strict only) | done |
 | 5 | Remove #87 entries from `known_failures.py`; full suite | done: 543 passed, 291 xfailed (after Q4 test change and merge of #71) |
 | 6 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed (the tool runs apply_template in the default mode, legacy) |
