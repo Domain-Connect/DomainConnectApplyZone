@@ -243,6 +243,77 @@ tests:
       records:
         - {type: TXT, name: "@", data: "v=spf1 foo bar -all", ttl: 1800}
 
+  # Bug fix in both modes (#78, decision Q1): "already present" is matched on
+  # whole terms, not as a substring.
+  - id: spfm_term_not_substring
+    description: "SPFM adds include:a.example although include:a.example.net exists (whole-term match)"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example.net -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example include:a.example.net -all", ttl: 300}
+
+  # Bug fix in both modes (#78, decision Q1): multi-term spfRules already
+  # present as a whole-term sequence -> no change.
+  - id: spfm_multi_term_rule_already_present
+    description: "SPFM does nothing when the spfRules terms are already present in sequence"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 foo bar -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo bar"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 foo bar -all", ttl: 300}
+
+  # Bug fix in both modes (#78, decisions Q1/Q7): SPF detection is
+  # case-insensitive.
+  - id: spfm_uppercase_version_recognised
+    description: "SPFM recognises an existing 'V=SPF1' record and merges into it"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "V=SPF1 mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example mx -all", ttl: 300}
+
+  # Bug fix in both modes (#78, decision Q7): a bare 'v=spf1' is an SPF record.
+  - id: spfm_bare_version_recognised
+    description: "SPFM recognises an existing bare 'v=spf1' record and merges into it"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example", ttl: 300}
+
   # Legacy behaviour. Under draft-05 (#74) instead: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
   # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
   - id: txt_matching_mode_none

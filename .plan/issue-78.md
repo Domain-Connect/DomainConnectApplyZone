@@ -26,8 +26,8 @@ merged record from per-instance terms stored in `_dc2`.
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done: PR #100 |
-| 2 | Open questions answered | done: Q1–Q9 decided (see Decisions); Q4 (iii) awaits confirmation |
-| 3 | Tests: remove #78 entries from `known_failures.py`, see them fail; add parser unit tests (failing) | todo |
+| 2 | Open questions answered | done: Q1–Q9 decided (see Decisions), Q4 (iii) confirmed |
+| 3 | Tests: remove #78 entries from `known_failures.py`, see them fail; add parser unit tests (failing) | done: interface stubs + `test/test_spf.py`; new strict and legacy YAML cases; the 2 `%%` cases moved to #69; all new and unregistered cases fail as expected before the fix |
 | 4 | Implement parser + merge helper, wire into `process_spfm_record` (strict only) | todo |
 | 5 | Full test suite (pytest + unittest discover) | todo |
 | 6 | Regression check (`tools/pr_regression_check/`, legacy mode) | todo |
@@ -65,8 +65,7 @@ merged record from per-instance terms stored in `_dc2`.
   mergeable.
   (iii) `all` not the last mechanism: mergeable, built as Q6(a) implies. Example: `v=spf1 a -all mx`
   + `include:x.example` gives `v=spf1 include:x.example a -all mx`. A test covers it.
-  **Not yet confirmed by the user: stop with BLOCKED before `gh pr ready` unless the coordinator
-  confirms.**
+  **Confirmed by the user** (coordinator message).
 - **Q5 (b):** terms compare normalised: names case-insensitive, `+` the same as no qualifier,
   domain case-insensitive outside macros, macro letters case-sensitive.
 - **Q6 (a):** rebuild as `v=spf1` + new terms (in `spfRules` order, without duplicates or terms
@@ -82,4 +81,4 @@ merged record from per-instance terms stored in `_dc2`.
   target branch in when #75 lands; ask if a conflict is not mechanical.
 
 ## Open questions
-- Q4 (iii) result awaits user confirmation (see above).
+none yet

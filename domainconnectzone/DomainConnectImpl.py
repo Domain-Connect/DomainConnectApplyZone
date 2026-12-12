@@ -446,6 +446,102 @@ def process_redir_record(template_record, zone_records):
     return new_record
 
 
+# ---------------------------------------------------------------------------
+# SPF term parser and term-level merge (issue #78, draft-05 §6.2, RFC 7208).
+#
+# These helpers know nothing about zone records, so they can be reused to
+# recompute a merged SPF record from per-instance rule terms (#77).
+#
+# Syntax check (decision Q2 in #78, the "lighter" check): a term is a known
+# mechanism or modifier name with a non-empty argument where one is needed,
+# and every domain-spec / modifier value is a valid RFC 7208 §7.1
+# macro-string.  IP addresses, CIDR lengths and domain-end are not checked.
+# ---------------------------------------------------------------------------
+
+SPF_VERSION = 'v=spf1'
+
+
+def is_spf_record(data):
+    """
+    Return True if TXT *data* is an SPF record: exactly "v=spf1" or starting
+    with "v=spf1 ", compared case-insensitively (RFC 7208 §4.5).
+    """
+    raise NotImplementedError
+
+
+def parse_spf_term(term):
+    """
+    Validate a single SPF term and return its parts.
+
+    :param term: one whitespace-free term, e.g. "-include:_spf.example.net",
+        "a/24", "exp=explain.%{d}" (macros already unescaped, i.e. "%{i}",
+        not "%%{i}").
+    :return: SpfTerm(qualifier, name, sep, value): *qualifier* is "" or one of
+        "+-~?" (mechanisms only), *name* is the mechanism or modifier name
+        lower-cased, *sep* is "" (no argument), ":" or "/" for mechanisms and
+        "=" for modifiers, *value* is the argument text as written.
+    :raises: InvalidData if the term is not valid syntax, or is a version
+        modifier ("v=...").
+    """
+    raise NotImplementedError
+
+
+def spf_term_key(term):
+    """
+    Return the comparison key of a (valid) SPF term for de-duplication
+    (decision Q5 in #78): names case-insensitive, "+" equal to no qualifier,
+    domain text case-insensitive outside macros (macro letters keep their
+    case, an upper-case letter means URL-encoding).  Values of unknown
+    modifiers are compared as written.
+    """
+    raise NotImplementedError
+
+
+def parse_spf_rules(rules):
+    """
+    Parse and validate the spfRules of an SPFM template record (after variable
+    substitution).
+
+    :param rules: whitespace-separated terms.
+    :return: list of term strings, in the given order.
+    :raises: InvalidData if a term is invalid, is the version, an "all"
+        mechanism or a "redirect=" modifier.
+    """
+    raise NotImplementedError
+
+
+def parse_spf_record(data):
+    """
+    Parse the TXT data of an existing SPF record.
+
+    :param data: TXT data for which is_spf_record() is True.
+    :return: list of term strings without the version, in record order.
+    :raises: InvalidData if *data* is not an SPF record or a term is invalid.
+    """
+    raise NotImplementedError
+
+
+def merge_spf_terms(existing_terms, new_terms):
+    """
+    Merge *new_terms* into *existing_terms* on term level (decision Q6 in #78).
+
+    The result is the new terms not already present (by spf_term_key, in their
+    given order, repeated ones once) followed by the existing terms in their
+    original order and text.  The result is deterministic; if nothing is added
+    it is equal to *existing_terms*.
+
+    :raises: InvalidData if the existing terms cannot be merged (contain
+        "redirect=" or more than one "exp="), or the merged terms would
+        contain two different "exp=" modifiers.
+    """
+    raise NotImplementedError
+
+
+def build_spf_record(terms):
+    """Return the TXT data "v=spf1 <terms...>" joined by single spaces."""
+    raise NotImplementedError
+
+
 def process_spfm_record(template_record, zone_records):
     """
     Will process an spfm record from a template.

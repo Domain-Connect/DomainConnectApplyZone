@@ -3240,6 +3240,255 @@ tests:
         - {type: TXT, name: '@', data: 'v=spf1 exists:%{i}._spf.example.net mx -all', ttl: 300}
 
 
+  - id: d05_spfm_bare_version_recognised
+    description: An existing bare 'v=spf1' record is recognised as SPF and merged
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example', ttl: 300}
+
+  - id: d05_spfm_rebuilt_normalised
+    description: The merged record is rebuilt from terms (version lower-cased, single spaces, existing term text kept)
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: 'V=SPF1  MX   +a  -all', ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example MX +a -all', ttl: 300}
+
+  - id: d05_spfm_existing_no_all_mergeable
+    description: An existing SPF record without an all term is mergeable
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example mx', ttl: 300}
+
+  - id: d05_spfm_existing_all_not_last_mergeable
+    description: An existing SPF record whose all term is not the last mechanism is mergeable; new terms are prepended
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 a -all mx, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:x.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:x.example a -all mx', ttl: 300}
+
+  - id: d05_spfm_multiple_spf_records_raises
+    description: More than one SPF record at the host cannot be merged -> InvalidData
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+        - {type: TXT, name: '@', data: v=spf1 a -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfm_existing_two_exp_raises
+    description: An existing SPF record with two exp= modifiers cannot be merged -> InvalidData
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx exp=a.example exp=b.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_redirect_rejected
+    description: spfRules containing a redirect= modifier -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'redirect=_spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_version_modifier_rejected
+    description: spfRules containing a v= term (in any case) -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example V=SPF1', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_unknown_modifier_accepted
+    description: spfRules with an unknown modifier is valid RFC 7208 syntax and accepted
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'foo=bar.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 foo=bar.example ~all', ttl: 300}
+
+  - id: d05_spfm_exp_added
+    description: spfRules with exp= is merged when the existing record has none
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example exp=explain.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example exp=explain.example mx -all', ttl: 300}
+
+  - id: d05_spfm_exp_same_unchanged
+    description: An identical exp= (compared normalised) is already present -> no change
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx exp=explain.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'exp=Explain.Example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 mx exp=explain.example -all, ttl: 300}
+
+  - id: d05_spfm_exp_different_raises
+    description: Merging a different exp= would give two exp= modifiers -> InvalidData
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx exp=a.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'exp=b.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfm_partial_terms_present
+    description: Only the terms not yet present are added
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example include:b.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example -all', ttl: 300}
+
+  - id: d05_spfm_normalised_duplicate_unchanged
+    description: A term present with different case and a '+' qualifier counts as present -> no change
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 +Include:A.Example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 +Include:A.Example -all, ttl: 300}
+
+  - id: d05_spfm_new_record_terms_deduplicated
+    description: A new SPF record lists repeated spfRules terms once
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example Include:A.example mx', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example mx ~all', ttl: 300}
+
+  - id: d05_spfrules_validated_after_substitution
+    description: spfRules are validated after variable substitution; a variable may expand to several terms
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: '%rules%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {rules: 'include:a.example ip4:192.0.2.1'}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example ip4:192.0.2.1 ~all', ttl: 300}
+
+  - id: d05_spfrules_invalid_after_substitution
+    description: A variable expanding to an invalid term -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example %rules%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {rules: '-all'}
+    expect:
+      exception: InvalidData
+
   # ---------------------------------------------------------------------------
   # #79 IDN U-labels are accepted and kept in the given form (D6)
   # ---------------------------------------------------------------------------

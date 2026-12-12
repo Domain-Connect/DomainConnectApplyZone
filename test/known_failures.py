@@ -91,6 +91,9 @@ KNOWN_FAILURES = {
     "d05_pct_escape_then_variable": 69,
     "d05_pct_escape_txt_spf_macro": 69,
     "d05_pct_escape_txt_uri": 69,
+    # The #78 parser accepts macros (test_spf.py); these two use %% in spfRules.
+    "d05_spfm_macro_merge": 69,
+    "d05_spfrules_invalid_6": 69,
     "d05_pct_invalid_variable_name_rejected": 69,
     "d05_vars_escaped_percent_is_not_a_variable": 69,
 
@@ -233,20 +236,6 @@ KNOWN_FAILURES = {
     "d05_seq_spfm_remove_drops_only_own_rules": 77,
     "d05_seq_spfm_replace_drops_only_own_rules": 77,
     "d05_seq_spfm_second_template_keeps_first": 77,
-
-    # #78 spfRules validation and merge
-    # d05_spfm_macro_merge and d05_spfrules_invalid_6 also need the %% escape (#69).
-    "d05_spfm_existing_invalid_term_raises": 78,
-    "d05_spfm_existing_redirect_raises": 78,
-    "d05_spfm_macro_merge": 78,
-    "d05_spfm_term_not_substring": 78,
-    "d05_spfm_uppercase_version_recognised": 78,
-    "d05_spfrules_invalid_1": 78,
-    "d05_spfrules_invalid_2": 78,
-    "d05_spfrules_invalid_3": 78,
-    "d05_spfrules_invalid_4": 78,
-    "d05_spfrules_invalid_5": 78,
-    "d05_spfrules_invalid_6": 78,
 
     # #79 IDN U-labels (D6)
     "d05_idn_alabel_conflicts_with_ulabel": 79,
