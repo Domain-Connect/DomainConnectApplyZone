@@ -23,8 +23,8 @@ Only `tools/pr_regression_check/` (code, README, overrides) and docs that mentio
 | 1 | Worktree, plan file, draft PR | done: PR #101 (draft) |
 | 2 | Experiment: local strict pass, count and group differences by cause | done, see Experiment |
 | 3 | BLOCKED: design decisions (treatment of differences, default/flag, output, exit code) | done, see Decisions |
-| 4 | Implement per decisions | in progress |
-| 5 | README / CLAUDE.md | open |
+| 4 | Implement per decisions | done (930df48), except Q6 (PR #840 in the strict pass) |
+| 5 | README / CLAUDE.md | done |
 | 6 | PR ready, CI, merge (`--merge`) | open |
 
 ## Open questions
@@ -75,3 +75,33 @@ everything else unchanged (same cache, same `overrides.json`, `_dc` still the on
 - `--overrides PATH` keeps its meaning (legacy overrides file, default `overrides.json`);
   `--overrides-standard-strict PATH` is the strict counterpart (default
   `overrides.standard-strict.json`). Keeps existing command lines working.
+- `overrides.standard-strict.json` committed as `{}`.
+- Each PR report in `report.json` also carries `compliance_mode`.
+
+## Run on the target branch (e65be52) with the implementation
+Cache refreshed: 3403 merged PRs, 2725 with test links.
+- legacy: 2725 OK, 0 failed.
+- standard-strict: 2724 OK, **1 failed: PR #840**. Its recorded result is wrong (online editor
+  bug: an APEXCNAME template applied on host `sub` recorded `www`/`api` instead of
+  `www.sub`/`api.sub`). The correction is an `override_expected` entry in `overrides.json`, which
+  the strict pass does not read (each mode reads only its own file, Q1/B2). My experiment had
+  applied `overrides.json` to the strict pass, so it did not show this. The library output for
+  #840 is the same in both modes.
+
+## BLOCKED – decision needed
+
+### Q6. How does the strict pass get the PR #840 correction?
+The #840 entry is not a mode-specific difference: it corrects a wrong recording, so it is valid
+for both modes. Options:
+- **(a) Copy the entry into `overrides.standard-strict.json`.** Matches Q1/B2 as decided (each
+  mode reads only its own file). Cost: one duplicated entry; any future "recording is wrong"
+  entry must be added to both files (the README would say so).
+- **(b) The strict pass reads `overrides.json` as a base, and entries in
+  `overrides.standard-strict.json` replace matching ones.** No duplication; corrections of wrong
+  recordings live in one place. But a legacy-only entry would also apply to the strict pass
+  unless replaced there, and the loader and README get more complex. Changes B2's "used only by
+  the strict pass" model.
+- **(c) Leave the strict pass failing on #840** until someone adds an entry. The run would exit
+  non-zero from the start.
+
+**Recommendation: (a)**, one entry, keeps the decided model simple.
