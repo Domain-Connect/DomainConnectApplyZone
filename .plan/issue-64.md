@@ -16,9 +16,9 @@ means version 1. `DomainConnect.apply_template` raises `InvalidTemplate` when
 | 2 | Tests: remove `d05_at_template_spec_version_2` from known failures; add unittest cases (both modes, type edge cases); see them fail | done (3 failing before impl.) |
 | 3 | Implement check in `apply_template` pre-flight | done (`check_template_spec_version()`) |
 | 4 | Full test suite (pytest + unittest discover) | done: 522 passed, 306 xfailed; unittest OK (306 expected failures) |
-| 5 | Regression check `tools/pr_regression_check/` | running |
+| 5 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed |
 | 6 | CLAUDE.md update | done |
-| 7 | PR ready, CI, merge (`--merge`) | todo |
+| 7 | PR ready, CI, merge (`--merge`) | in progress |
 
 ## Decisions / notes
 - Worktree is at `/home/vscode/wt-issue-64` (`/workspaces` is not writable).
