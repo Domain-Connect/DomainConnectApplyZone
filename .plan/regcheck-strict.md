@@ -22,20 +22,13 @@ Only `tools/pr_regression_check/` (code, README, overrides) and docs that mentio
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done: PR #101 (draft) |
 | 2 | Experiment: local strict pass, count and group differences by cause | done, see Experiment |
-| 3 | BLOCKED: design decisions (treatment of differences, default/flag, output, exit code) | waiting for user |
-| 4 | Implement per decisions | open |
+| 3 | BLOCKED: design decisions (treatment of differences, default/flag, output, exit code) | done, see Decisions |
+| 4 | Implement per decisions | in progress |
 | 5 | README / CLAUDE.md | open |
 | 6 | PR ready, CI, merge (`--merge`) | open |
 
 ## Open questions
-- How strict differences are treated (compare DNS data only / ignore `_dc`/`_dc2` / info-only /
-  per-mode overrides / ...).
-- Strict pass by default or behind a flag.
-- Output format (console + report.json).
-- Whether a strict failure fails the run (exit code).
-
-## Decisions
-(none yet)
+None.
 
 ## Notes
 - Worktree: `/home/vscode/wt-regcheck-strict` (`/workspaces` not writable). Cache copied from
@@ -64,74 +57,21 @@ everything else unchanged (same cache, same `overrides.json`, `_dc` still the on
   #66, #70.
 - Runtime: a full pass over the cache takes about 1 s, so a second pass costs nothing noticeable.
 
-## BLOCKED – decision needed
+## Decisions (user, after the experiment; all recommendations accepted)
+- **Q1: A1 + B2.** Both passes ignore `_dc` and `_dc2` (DNS data only). A separate
+  `overrides.standard-strict.json`, same format as `overrides.json`, is used only by the strict
+  pass; `overrides.json` only by the legacy pass. The strict pass can fail the run.
+- **Q2: (a).** Both passes run by default; `--compliance-mode legacy|standard-strict` runs only one.
+- **Q3: (a).** One `report.json` with `modes: {legacy: {...}, standard-strict: {...}}`, each
+  section in today's shape (`checked`, `ok`, `failed`, `reports`). Console: one summary block per
+  mode; each FAIL line names its mode.
+- **Q4: (a).** Exit non-zero if either pass fails.
+- **Q5:** `--add-to-override-ignore/--add-to-override-result` require `--compliance-mode`.
+- General rule from the user: legacy mode is NOT bug-preserving.
+- Later strict-only fixes (#75, #78, ...): if the strict pass fails because of their intended
+  changes, that is reported as BLOCKED to the user; no overrides are added by this PR.
 
-### Q1. How are the recorded (legacy) results compared in the strict pass?
-Two parts: (a) what to do with ownership metadata, (b) how to handle intended DNS-data
-differences that #75/#78/#74 will introduce.
-
-(a) Metadata:
-- **A1. Ignore `_dc` and `_dc2` (compare DNS data only).** One-line change (`VOLATILE_KEYS`).
-  Strict pass matches 6500/6500 today. Same coverage as the legacy pass, which already ignores
-  `_dc` fully. Ownership bugs in `_dc2` are not detected by this tool (they are covered by YAML
-  tests).
-- **A2. Normalised ownership comparison:** read a recorded `_dc` as a one-entry `_dc2` list and
-  compare entries without `id`. Matches 6499/6500 today; the PR #840 override has no `_dc`, so it
-  needs a rule ("no recorded metadata = don't compare") or a regenerated override. Detects
-  ownership regressions on real templates. But #67 adds `groupId` and #77 the SPF contribution to
-  entries, which recorded `_dc` never has, so it needs a field whitelist or more special cases.
-  More code; it would have to evolve with every `_dc2` change.
-
-(b) Intended differences from later strict-only fixes:
-- **B1. Strict pass is information only:** reported (console + report), never fails the run.
-  No maintenance. But a real strict regression is easy to overlook, so a strict-only fix (#75)
-  gets little protection from the tool.
-- **B2. Separate overrides per mode:** a second file `overrides.standard-strict.json`, same
-  format as `overrides.json`, used only by the strict pass; the legacy pass keeps using
-  `overrides.json`. `--add-to-override-*` gets a mode selector. The strict pass fails like the
-  legacy one. Each strict-only fix reviews its diffs and records them (the PR diff shows them).
-  Clean and strict. But #75 may change hundreds or thousands of links (all are multi-aware), so
-  the file could grow big with `override_expected` entries whose content is generated.
-- **B3. Mode level inside `overrides.json`:** like B2, but one file with an optional
-  `compliance_mode` per entry (default: both modes). Same consequences as B2; one file, but the
-  format and loader change.
-
-**Recommendation: A1 + B2.** A1 makes the strict pass green today with a trivial change and keeps
-both passes comparable. B2 makes a strict regression fail the run, like a legacy one, and keeps
-the two modes' exceptions apart. If #75 turns out to touch too many links, that PR can propose a
-smarter rule then (e.g. a known-difference classifier) instead of us guessing it now.
-
-### Q2. Does the strict pass run by default?
-- **(a) Both passes by default**, with `--compliance-mode legacy|standard-strict` to run only one.
-  Everyone who runs the tool after a library change (CLAUDE.md, #86 definition of done) sees
-  both modes. Cost about 1 s.
-- **(b) Legacy by default, strict behind a flag** (`--strict` or `--compliance-mode`). Output stays
-  as it is today; strict regressions are seen only if someone asks for them.
-
-**Recommendation: (a).**
-
-### Q3. Output format
-- Console: one `Checked ... / OK / FAILED` block per mode, headed by the mode; each `FAIL` line
-  carries the mode. (Same in all options.)
-- Report:
-  - **(a)** one `report.json` with a top-level `modes` object, `{"legacy": {checked, ok, failed,
-    reports}, "standard-strict": {...}}`. Structure change for anyone reading `report.json` (only
-    humans/agents today).
-  - **(b)** separate files: `report.json` (legacy, unchanged) and `report.standard-strict.json`.
-    No structure change.
-  - **(c)** one `report.json`, unchanged top level, plus a `compliance_mode` field in each
-    PR report, and per-mode counts.
-
-**Recommendation: (a)**, one place to look, and each section keeps today's shape.
-
-### Q4. Exit code
-- **(a)** Non-zero if any pass fails.
-- **(b)** Non-zero only if the legacy pass fails (strict informational), which goes with B1.
-
-**Recommendation: (a)** (follows from B2).
-
-### Q5. Override CLI with two modes
-With B2/B3, `--add-to-override-ignore/--add-to-override-result` must know which mode's overrides
-to write. Options: require `--compliance-mode` together with them (error otherwise), or default to
-legacy. **Recommendation:** require it when both passes run, so nobody writes to the wrong file by
-accident.
+## Implementation notes
+- `--overrides PATH` keeps its meaning (legacy overrides file, default `overrides.json`);
+  `--overrides-standard-strict PATH` is the strict counterpart (default
+  `overrides.standard-strict.json`). Keeps existing command lines working.
