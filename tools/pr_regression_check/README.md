@@ -46,9 +46,9 @@ unit test — stop and ask the user whether it's an intended behavior change
 # Include PRs/results that matched in the JSON report too (default: errors only)
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --full-report
 
-# Use different overrides files (defaults: overrides.json for the legacy pass,
+# Use different overrides files (defaults: overrides.legacy.json for the legacy pass,
 # overrides.standard-strict.json for the standard-strict pass, next to this script)
-.venv/bin/python tools/pr_regression_check/check_pr_regressions.py --overrides /path/to/overrides.json \
+.venv/bin/python tools/pr_regression_check/check_pr_regressions.py --overrides-legacy /path/to/overrides.legacy.json \
     --overrides-standard-strict /path/to/overrides.standard-strict.json
 ```
 
@@ -124,7 +124,7 @@ behaviour. Draft-05 fixes that change outcomes only under
 `standard-strict` (e.g. identical records kept, #75) are therefore expected
 to make the strict pass differ from the recording. Such intended
 differences are recorded in the strict pass's own overrides file,
-`overrides.standard-strict.json`, never in `overrides.json`; each mode
+`overrides.standard-strict.json`, never in `overrides.legacy.json`; each mode
 reads only its own file. Like any other new failure, ask the user before
 recording one.
 
@@ -148,9 +148,9 @@ GitHub on the next run.
 Some flagged discrepancies are known and not worth re-litigating on every
 run — e.g. a bug in the online editor's own test tool rather than a real
 library regression, or an expected result you know is stale for reasons
-unrelated to `apply_template()`. These go in `overrides.json` (legacy pass)
+unrelated to `apply_template()`. These go in `overrides.legacy.json` (legacy pass)
 or `overrides.standard-strict.json` (standard-strict pass), sitting next to
-the script and committed to git (pass `--overrides` /
+the script and committed to git (pass `--overrides-legacy` /
 `--overrides-standard-strict` to use a different path). Both files have the
 same format.
 
@@ -223,7 +223,7 @@ for a specific PR's currently-failing link(s):
 
 ```bash
 # Add an "ignore" entry (with reason) for every mismatching/erroring link in PR #840,
-# legacy pass (writes overrides.json)
+# legacy pass (writes overrides.legacy.json)
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --pr 840 \
     --compliance-mode legacy \
     --add-to-override-ignore "Editor tool bug, not a library regression: see PR discussion"

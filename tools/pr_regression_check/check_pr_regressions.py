@@ -53,7 +53,8 @@ from domainconnectzone.DomainConnectImpl import (  # noqa: E402
 REPO = "Domain-Connect/Templates"
 CACHE_DIR = os.path.join(os.path.dirname(__file__), '.cache')
 PR_CACHE_FILE = os.path.join(CACHE_DIR, 'prs.jsonl')
-DEFAULT_OVERRIDES_FILE = os.path.join(os.path.dirname(__file__), 'overrides.json')
+DEFAULT_LEGACY_OVERRIDES_FILE = os.path.join(os.path.dirname(__file__),
+                                             'overrides.legacy.json')
 DEFAULT_STRICT_OVERRIDES_FILE = os.path.join(os.path.dirname(__file__),
                                              'overrides.standard-strict.json')
 
@@ -570,9 +571,9 @@ def main():
     parser.add_argument("--full-report", action="store_true",
                          help="Include PRs/results that matched in the JSON report "
                               "(default: only PRs with a mismatch or error are written)")
-    parser.add_argument("--overrides", default=DEFAULT_OVERRIDES_FILE,
+    parser.add_argument("--overrides-legacy", default=DEFAULT_LEGACY_OVERRIDES_FILE,
                          help="Path to the overrides file of the legacy pass "
-                              "(default: overrides.json next to this script)")
+                              "(default: overrides.legacy.json next to this script)")
     parser.add_argument("--overrides-standard-strict", default=DEFAULT_STRICT_OVERRIDES_FILE,
                          help="Path to the overrides file of the standard-strict pass "
                               "(default: overrides.standard-strict.json next to this script)")
@@ -603,7 +604,7 @@ def main():
         return 1
 
     overrides_paths = {
-        COMPLIANCE_LEGACY: args.overrides,
+        COMPLIANCE_LEGACY: args.overrides_legacy,
         COMPLIANCE_STANDARD_STRICT: args.overrides_standard_strict,
     }
     modes = [args.compliance_mode] if args.compliance_mode else list(COMPLIANCE_MODES)

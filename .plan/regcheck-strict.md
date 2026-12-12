@@ -26,7 +26,8 @@ Only `tools/pr_regression_check/` (code, README, overrides) and docs that mentio
 | 4 | Implement per decisions | done (930df48); Q6 applied |
 | 5 | README / CLAUDE.md | done |
 | 6 | Merge target branch (#75 merged as 92e7059), re-run both passes | done: legacy 2725/2725 OK, standard-strict 2725/2725 OK, exit 0 |
-| 7 | Confirm `--overrides-standard-strict` flag, PR ready, CI, merge (`--merge`) | open |
+| 7 | Q7: rename to `overrides.legacy.json` / `--overrides-legacy` | done |
+| 8 | Re-run both passes, merge target if moved, PR ready, CI, merge (`--merge`) | in progress |
 
 ## Open questions
 None.
@@ -73,9 +74,8 @@ everything else unchanged (same cache, same `overrides.json`, `_dc` still the on
   changes, that is reported as BLOCKED to the user; no overrides are added by this PR.
 
 ## Implementation notes
-- `--overrides PATH` keeps its meaning (legacy overrides file, default `overrides.json`);
-  `--overrides-standard-strict PATH` is the strict counterpart (default
-  `overrides.standard-strict.json`). Keeps existing command lines working.
+- (Superseded by Q7.) `--overrides PATH` kept its meaning (legacy overrides file, default
+  `overrides.json`); `--overrides-standard-strict PATH` was added as the strict counterpart.
 - `overrides.standard-strict.json` committed as `{}`.
 - Each PR report in `report.json` also carries `compliance_mode`.
 
@@ -102,16 +102,11 @@ user: kept for now; confirmation needed before `gh pr ready`.
 difference in the recorded links (no link keeps an identical record in a way that changes the
 DNS data or the new/deleted/final lists).
 
-## BLOCKED – decision needed
-
-### Q7. Confirm the `--overrides-standard-strict PATH` flag
-I added it as the strict counterpart of `--overrides PATH`, which keeps meaning the legacy file
-(default `overrides.json`), so existing command lines keep working. Options:
-- **(a) Keep it as is** (recommended): two independent path flags, each with a default next to
-  the script.
-- **(b) Drop it:** the strict file is always `overrides.standard-strict.json` next to the script;
-  `--overrides` only affects the legacy pass. Less surface, but no way to point the strict pass at
-  another file.
-- **(c) One flag for the selected mode:** `--overrides` applies to the pass chosen by
-  `--compliance-mode`, and is rejected when both passes run. Changes the meaning of the existing
-  `--overrides` flag.
+## Decision Q7 (user)
+Both passes run in the same run, so both override flags and files follow one naming scheme:
+- file `overrides.json` renamed to `overrides.legacy.json` (`git mv`, history kept);
+  `overrides.standard-strict.json` stays;
+- flag `--overrides` renamed to `--overrides-legacy`; `--overrides-standard-strict` stays;
+- constant `DEFAULT_OVERRIDES_FILE` renamed to `DEFAULT_LEGACY_OVERRIDES_FILE`;
+- no alias and no fallback for the old flag or file name.
+README and CLAUDE.md updated. (Older sections of this plan keep the old names as history.)
