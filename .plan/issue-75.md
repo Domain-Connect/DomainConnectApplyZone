@@ -27,10 +27,10 @@ Implement draft-05 §10.4.1.3 (identical records) and the shared-record part of
 | 5 | Remove #75 entries from `known_failures.py`; full suite | done: 616 passed, 254 xfailed |
 | 6 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed (runs legacy mode) |
 | 7 | Docs: CLAUDE.md (ownership + conflict rules), module docstring, README.adoc | done |
-| 8 | PR ready, CI, merge (`--merge`) | waiting for confirmation of the sentinel key name |
+| 8 | Merged target branch (#88: clean, suite 623 passed / 247 xfailed); PR ready, CI, merge (`--merge`) | in progress |
 
 ## Open questions
-- Key name `preExisting` for the sentinel: pending confirmation.
+none
 
 ## Analysis
 - Why the tests fail today: the type-specific conflict functions
@@ -72,15 +72,19 @@ Decided by the user:
     re-apply / cascade matching and every other loop over `_dc2` skip it
     explicitly; an instance without an id (key (None, None, None, None)) never
     matches it. Tests cover both points.
-  - Key name `preExisting` is **not yet confirmed** by the user. It lives in a
-    single constant. Before `gh pr ready` / merge: stop with BLOCKED on this
-    point unless the coordinator has confirmed the name.
+  - Key name `preExisting` **confirmed** by the user. It lives in the single
+    constant `DC2_PRE_EXISTING_KEY`.
 - **Q2 - option 2a.** Non-multiInstance re-apply producing an identical record
   whose only owner is gone (`_replace`): delete + add (as today).
 - **Q3 - yes to 3a, 3b, 3c.** SPFM merged record is compared like any record
   (#78 is paused, so touching the SPFM identical-check part is allowed);
   a zone record identical to any resolved template record is kept even if
   another template record would conflict with it; standard-strict only.
+
+- General user rule: legacy is not a bug-preserving mode; plain bug fixes go
+  into both modes. Q3c (sharing strict-only) stands: identical-record sharing
+  is a draft-05 behaviour change. No part of #75 was found that is a plain bug
+  independent of draft-05 (the SPFM `_replace` loss is #76's, untouched).
 
 ## Notes for follow-up issues
 - #74 (RRset TTL): an identical record is kept with the **existing** TTL; the
