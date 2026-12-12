@@ -39,4 +39,30 @@ No behaviour differs between the modes yet: the blocked issues (#66, #70, #74,
 - Pushing uses HTTPS with `gh auth git-credential`: SSH auth to GitHub fails in this environment.
 
 ## Open questions
-none
+See "BLOCKED – decision needed" below.
+
+## BLOCKED – decision needed
+**Question:** PR #92 has no CI checks. May it be merged on the strength of the local
+results, and should CI be enabled for PRs against the integration branch?
+
+**Context:** `.github/workflows/test_and_publish.yaml` triggers only on `push` and
+`pull_request` for `branches: [ master ]` (plus tags and a weekly cron). PRs against
+`spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial` therefore get no checks
+(`gh pr checks 92`: "no checks reported"). PR #89 had checks only because its run was
+triggered while it targeted `master`. This affects every PR of plan #86.
+Local results for #92: pytest 517 passed, 307 xfailed; `unittest discover` OK
+(307 expected failures); regression check 2704 PRs OK, 0 failed.
+
+**Options:**
+1. Merge #92 now on the local results; leave CI as is. Fast; every later plan PR
+   also merges without CI (only one local Python version tested).
+2. Add the integration branch to the workflow's `pull_request` (and `push`) branches,
+   in this PR or a separate small PR first, then wait for green CI and merge.
+   Gives CI on 3.7–3.12 for all plan PRs; touches the workflow (outside #90's scope
+   if done here).
+3. Retarget #92 to `master` temporarily to get a CI run, then back. Hacky; risks
+   a wrong merge target.
+
+**Recommendation:** option 2 as a separate one-line PR against the integration
+branch (adds `spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial` to the
+`push`/`pull_request` branch lists), then re-run/push #92 and merge when green.
