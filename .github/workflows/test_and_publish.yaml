@@ -2,11 +2,11 @@ name: Python package
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial ]
     tags:
       - '*'
   pull_request:
-    branches: [ master ]
+    branches: [ master, spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial ]
   schedule:
     - cron: '30 7 * * 0'
 
