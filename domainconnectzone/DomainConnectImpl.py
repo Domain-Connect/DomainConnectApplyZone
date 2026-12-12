@@ -446,7 +446,7 @@ def process_redir_record(template_record, zone_records):
     return new_record
 
 
-def process_spfm_record(template_record, zone_records):
+def process_spfm_record(template_record, zone_records, strict=False):
     """
     Will process an spfm record from a template.
 
@@ -464,6 +464,12 @@ def process_spfm_record(template_record, zone_records):
     :type zone_records: list
         - elements: dict
         - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
+
+    :param strict: compliance_mode "standard-strict" (#75): if the rules are
+        already in the existing SPF record, that record's content is returned
+        unchanged (instead of None), so process_records keeps it as an
+        identical record and, multi-aware, records the new owner on it.
+    :type strict: bool
 
     :return: The new SPF record if one was processed, otherwise None.
         - type: dict or None
@@ -500,6 +506,14 @@ def process_spfm_record(template_record, zone_records):
                 new_record = {'type': 'TXT',
                               'name': template_record['host'],
                               'data': spfData,
+                              'ttl': int(zone_record.get('ttl', 6000))}
+
+            elif strict and '_replace' not in zone_record:
+                # Rules already present: the SPF record stays as it is; it is
+                # returned so that it is handled as an identical record.
+                new_record = {'type': 'TXT',
+                              'name': template_record['host'],
+                              'data': zone_record['data'],
                               'ttl': int(zone_record.get('ttl', 6000))}
 
             found_spf = True
@@ -822,6 +836,24 @@ _RECORD_COMPARE_SKIP_STRICT = _RECORD_COMPARE_SKIP | {'_dc2'}
 # whole dicts, so unknown fields are carried along unchanged.
 # ---------------------------------------------------------------------------
 
+# Sentinel entry (issue #75, decision Q1/1a): a pre-existing record without
+# owner that becomes shared with a template instance gets this entry first in
+# its '_dc2'.  It is not an instance: it is never removed by re-apply or
+# cascade, never matched by an instance key, and when it is the only entry
+# left, '_dc2' is dropped so the record is unowned again.
+DC2_PRE_EXISTING_KEY = 'preExisting'
+
+
+def _dc2_sentinel():
+    """Return a new sentinel entry for a pre-existing, unowned record."""
+    return {DC2_PRE_EXISTING_KEY: True}
+
+
+def _dc2_is_sentinel(entry):
+    """True if *entry* is the pre-existing sentinel, not an instance."""
+    return isinstance(entry, dict) and entry.get(DC2_PRE_EXISTING_KEY) is True
+
+
 def _dc2_from_record(record):
     """Return a deep copy of the ownership list of *record*, or None.
 
@@ -853,8 +885,12 @@ def _dc2_instance_key(entry):
     """Identity of the template instance of an ownership entry.
 
     With an 'id' this is effectively the id; entries without an id fall back
-    to providerId + serviceId + host.
+    to providerId + serviceId + host.  The pre-existing sentinel is not an
+    instance and has no key (None), so it never equals the key of an
+    instance, not even of one without id.
     """
+    if _dc2_is_sentinel(entry):
+        return None
     return (entry.get('id'), entry.get('providerId'),
             entry.get('serviceId'), entry.get('host'))
 
@@ -868,6 +904,10 @@ def _dc2_remove_instances(zone_records, instance_keys, flag):
     one entry stays, with the shortened '_dc2'; its DNS data is unchanged, so
     it is reported in final_records only.  Records without '_dc2' are never
     touched.
+
+    The pre-existing sentinel (#75) is never removed.  A record whose only
+    remaining entry is the sentinel is kept, and its '_dc2' is dropped: it is
+    unowned again.
     """
     if not instance_keys:
         return
@@ -878,11 +918,15 @@ def _dc2_remove_instances(zone_records, instance_keys, flag):
         if not owners:
             continue
         remaining = [e for e in owners
-                     if _dc2_instance_key(e) not in instance_keys]
+                     if _dc2_is_sentinel(e) or
+                     _dc2_instance_key(e) not in instance_keys]
         if len(remaining) == len(owners):
             continue
-        if remaining:
+        if any(not _dc2_is_sentinel(e) for e in remaining):
             zone_record['_dc2'] = remaining
+        elif remaining:
+            # only the sentinel is left: the record is unowned again
+            del zone_record['_dc2']
         else:
             zone_record[flag] = 1 if flag == '_delete' else True
 
@@ -915,6 +959,48 @@ def _find_identical_zone_record(new_record, zone_records,
                for k in keys):
             return zr
     return None
+
+
+def _share_identical_records(new_records, zone_records, multi_aware):
+    """standard-strict (#75, draft-05 §10.4.1.3): keep identical records.
+
+    Each new record that is identical (_RECORD_COMPARE_SKIP_STRICT: ttl and
+    ownership metadata ignored) to a zone record not flagged '_replace' is not
+    a conflict, regardless of the conflict rules: the zone record's conflict
+    '_delete' flag is cleared, the existing record (with its TTL) is kept and
+    the new record is dropped.  Multi-aware, the new owner entry is appended
+    to the record's '_dc2' (once per instance); an unowned record first gets
+    the pre-existing sentinel.
+
+    Must run before the essential cascade, so that a shared record does not
+    cascade its previous owner.  Returns the new records still to be added.
+    """
+    kept = []
+    for new_record in new_records:
+        match = None
+        for zone_record in zone_records:
+            if '_replace' in zone_record:
+                continue
+            keys = (set(new_record) | set(zone_record)) - \
+                _RECORD_COMPARE_SKIP_STRICT
+            if all(str(new_record.get(k, '')) == str(zone_record.get(k, ''))
+                   for k in keys):
+                match = zone_record
+                break
+        if match is None:
+            kept.append(new_record)
+            continue
+        match.pop('_delete', None)
+        if multi_aware:
+            owners = match.get('_dc2') or [_dc2_sentinel()]
+            present = set(_dc2_instance_key(e) for e in owners
+                          if not _dc2_is_sentinel(e))
+            for entry in new_record.get('_dc2') or []:
+                if _dc2_instance_key(entry) not in present:
+                    owners.append(entry)
+                    present.add(_dc2_instance_key(entry))
+            match['_dc2'] = owners
+    return kept
 
 
 def process_records(template_records, zone_records, domain, host, params,
@@ -1030,6 +1116,8 @@ def process_records(template_records, zone_records, domain, host, params,
         if provider_id and service_id and host is not None:
             for zone_record in zone_records:
                 for entry in zone_record.get('_dc2') or []:
+                    if _dc2_is_sentinel(entry):
+                        continue
                     if (entry.get('providerId') == provider_id and
                             entry.get('serviceId') == service_id and
                             'host' in entry and entry['host'] == host):
@@ -1247,7 +1335,8 @@ def process_records(template_records, zone_records, domain, host, params,
 
         # Handle the proper processing for each template record type
         if template_record_type in ['SPFM']:
-            new_record = process_spfm_record(template_record, zone_records)
+            new_record = process_spfm_record(template_record, zone_records,
+                                             strict=strict)
         elif template_record_type in ['TXT']:
             new_record = process_txt_record(template_record, zone_records)
         elif template_record_type in ['SRV']:
@@ -1308,14 +1397,22 @@ def process_records(template_records, zone_records, domain, host, params,
                     new_record['_dc'] = owner
 
             new_record = _normalise_record(new_record)
-            if not multi_aware and _find_identical_zone_record(
-                    new_record, zone_records,
-                    _RECORD_COMPARE_SKIP_STRICT if strict else _RECORD_COMPARE_SKIP):
+            if strict:
+                # identical records are handled after the loop (#75)
+                new_records.append(new_record)
+            elif not multi_aware and _find_identical_zone_record(
+                    new_record, zone_records, _RECORD_COMPARE_SKIP):
                 # The record already exists unchanged and is not being removed —
                 # skip the add.
                 pass
             else:
                 new_records.append(new_record)
+
+    # standard-strict (#75, §10.4.1.3): an identical record is not a conflict;
+    # it is kept (and shared, multi-aware) instead of deleted and re-added.
+    if strict:
+        new_records = _share_identical_records(new_records, zone_records,
+                                               multi_aware)
 
     # If we are multi aware, we need to cascade deletes
     if strict and multi_aware:
@@ -1325,6 +1422,8 @@ def process_records(template_records, zone_records, domain, host, params,
         for zone_record in zone_records:
             if '_delete' in zone_record and '_replace' not in zone_record:
                 for entry in zone_record.get('_dc2') or []:
+                    if _dc2_is_sentinel(entry):
+                        continue
                     if entry.get('essential') == 'Always':
                         cascade.add(_dc2_instance_key(entry))
         _dc2_remove_instances(zone_records, cascade, '_delete')
