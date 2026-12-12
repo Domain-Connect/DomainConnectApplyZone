@@ -27,7 +27,7 @@ Implement draft-05 §10.4.1.3 (identical records) and the shared-record part of
 | 5 | Remove #75 entries from `known_failures.py`; full suite | done: 616 passed, 254 xfailed |
 | 6 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed (runs legacy mode) |
 | 7 | Docs: CLAUDE.md (ownership + conflict rules), module docstring, README.adoc | done |
-| 8 | Merged target branch (#88: clean, suite 623 passed / 247 xfailed); PR ready, CI, merge (`--merge`) | in progress |
+| 8 | Merged target branch (#88: clean, suite 623 passed / 247 xfailed); PR ready, CI green, merged with `--merge` | done |
 
 ## Open questions
 none
