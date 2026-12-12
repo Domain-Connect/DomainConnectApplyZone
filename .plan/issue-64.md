@@ -18,7 +18,7 @@ means version 1. `DomainConnect.apply_template` raises `InvalidTemplate` when
 | 4 | Full test suite (pytest + unittest discover) | done: 522 passed, 306 xfailed; unittest OK (306 expected failures) |
 | 5 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed |
 | 6 | CLAUDE.md update | done |
-| 7 | PR ready, CI, merge (`--merge`) | in progress |
+| 7 | PR ready, CI, merge (`--merge`) | done: CI green, merged with a merge commit |
 
 ## Decisions / notes
 - Worktree is at `/home/vscode/wt-issue-64` (`/workspaces` is not writable).
