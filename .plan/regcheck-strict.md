@@ -23,9 +23,10 @@ Only `tools/pr_regression_check/` (code, README, overrides) and docs that mentio
 | 1 | Worktree, plan file, draft PR | done: PR #101 (draft) |
 | 2 | Experiment: local strict pass, count and group differences by cause | done, see Experiment |
 | 3 | BLOCKED: design decisions (treatment of differences, default/flag, output, exit code) | done, see Decisions |
-| 4 | Implement per decisions | done (930df48), except Q6 (PR #840 in the strict pass) |
+| 4 | Implement per decisions | done (930df48); Q6 applied |
 | 5 | README / CLAUDE.md | done |
-| 6 | PR ready, CI, merge (`--merge`) | open |
+| 6 | Merge target branch (#75 merged as 92e7059), re-run both passes | in progress |
+| 7 | Confirm `--overrides-standard-strict` flag, PR ready, CI, merge (`--merge`) | open |
 
 ## Open questions
 None.
@@ -88,20 +89,9 @@ Cache refreshed: 3403 merged PRs, 2725 with test links.
   applied `overrides.json` to the strict pass, so it did not show this. The library output for
   #840 is the same in both modes.
 
-## BLOCKED – decision needed
+## Decision Q6 (user): (a)
+The PR #840 `override_expected` entry is copied into `overrides.standard-strict.json`. The README
+says that corrections of wrong recordings must go into both files.
 
-### Q6. How does the strict pass get the PR #840 correction?
-The #840 entry is not a mode-specific difference: it corrects a wrong recording, so it is valid
-for both modes. Options:
-- **(a) Copy the entry into `overrides.standard-strict.json`.** Matches Q1/B2 as decided (each
-  mode reads only its own file). Cost: one duplicated entry; any future "recording is wrong"
-  entry must be added to both files (the README would say so).
-- **(b) The strict pass reads `overrides.json` as a base, and entries in
-  `overrides.standard-strict.json` replace matching ones.** No duplication; corrections of wrong
-  recordings live in one place. But a legacy-only entry would also apply to the strict pass
-  unless replaced there, and the loader and README get more complex. Changes B2's "used only by
-  the strict pass" model.
-- **(c) Leave the strict pass failing on #840** until someone adds an entry. The run would exit
-  non-zero from the start.
-
-**Recommendation: (a)**, one entry, keeps the decided model simple.
+The flag `--overrides-standard-strict PATH` (my implementation choice) is not yet confirmed by the
+user: kept for now; confirmation needed before `gh pr ready`.

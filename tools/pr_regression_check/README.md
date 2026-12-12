@@ -154,6 +154,11 @@ the script and committed to git (pass `--overrides` /
 `--overrides-standard-strict` to use a different path). Both files have the
 same format.
 
+Each pass reads only its own file. An entry that corrects a wrong
+recording (e.g. an online-editor bug, like PR #840) is valid in both modes,
+so it must go into **both** files; an intended draft-05 difference goes
+only into `overrides.standard-strict.json`.
+
 The file is keyed `<pr_number> -> <providerId> -> <serviceId> -> <host> -> [entries]`.
 PR number stays the top-level key because different PRs can carry different
 versions of "the same" template (by providerId/serviceId) with legitimately
