@@ -12,8 +12,8 @@ means version 1. `DomainConnect.apply_template` raises `InvalidTemplate` when
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | in progress |
-| 2 | Tests: remove `d05_at_template_spec_version_2` from known failures; add unittest cases (both modes, type edge cases); see them fail | todo |
+| 1 | Worktree, plan file, draft PR | done (PR #95) |
+| 2 | Tests: remove `d05_at_template_spec_version_2` from known failures; add unittest cases (both modes, type edge cases); see them fail | done (3 failing before impl.) |
 | 3 | Implement check in `apply_template` pre-flight | todo |
 | 4 | Full test suite (pytest + unittest discover) | todo |
 | 5 | Regression check `tools/pr_regression_check/` | todo |
