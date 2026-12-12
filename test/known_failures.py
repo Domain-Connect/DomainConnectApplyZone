@@ -41,9 +41,6 @@ KNOWN_FAILURES = {
     "d05_crit_record_unknown_present_txt": 63,
     "d05_crit_record_unknown_unprefixed_present": 63,
 
-    # #64 templateSpecVersion
-    "d05_at_template_spec_version_2": 64,
-
     # #65 syncBlock / apply mode (D1)
     # d05_at_sig_mode_sync_valid and d05_at_sig_mode_async_valid also need the
     # fix of #88 (fragment data starting with "n").

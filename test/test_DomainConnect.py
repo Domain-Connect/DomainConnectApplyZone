@@ -337,5 +337,50 @@ class ComplianceModeTests(unittest.TestCase):
             get_records_variables(self._RECORDS, compliance_mode='strict')
 
 
+class TemplateSpecVersionTests(unittest.TestCase):
+    """
+    templateSpecVersion (#64, draft-05 §6.1.1): an unsupported version is
+    rejected by apply_template in both compliance modes; absent means 1.
+    The only supported version is the JSON integer 1 (§6.1: Integer,
+    dc-version syntax).
+    """
+
+    _MODES = ('standard-strict', 'legacy')
+    _RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}]
+
+    def _template(self, **extra):
+        template = {'providerId': 'example.org', 'serviceId': 'svc',
+                    'records': [dict(r) for r in self._RECORDS]}
+        template.update(extra)
+        return template
+
+    def _apply(self, template, mode):
+        dc = DomainConnect(template=template, compliance_mode=mode)
+        return dc.apply_template([], 'example.com', '', {})
+
+    def test_version_1_applied(self):
+        for mode in self._MODES:
+            new, deleted, final = self._apply(self._template(templateSpecVersion=1), mode)
+            self.assertEqual(1, len(new), mode)
+
+    def test_version_absent_applied(self):
+        for mode in self._MODES:
+            new, deleted, final = self._apply(self._template(), mode)
+            self.assertEqual(1, len(new), mode)
+
+    def test_unsupported_versions_rejected(self):
+        for value in (2, 0, -1, '1', '2', 1.0, True, None, [1]):
+            for mode in self._MODES:
+                with self.assertRaises(InvalidTemplate, msg='{!r} {}'.format(value, mode)):
+                    self._apply(self._template(templateSpecVersion=value), mode)
+
+    def test_unsupported_version_does_not_touch_zone(self):
+        zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}]
+        dc = DomainConnect(template=self._template(templateSpecVersion=2))
+        with self.assertRaises(InvalidTemplate):
+            dc.apply_template(zone, 'example.com', '', {})
+        self.assertNotIn('_delete', zone[0])
+
+
 if __name__ == '__main__':
     unittest.main()

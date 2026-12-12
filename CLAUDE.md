@@ -51,6 +51,7 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
   - `DomainConnect(provider_id, service_id, template_path)` — loads a template from a file
   - `DomainConnect(template=...)` — loads from a dict directly
   - `.apply_template(zone_records, domain, host, params, ...)` — applies template, mutates zone_records with `_delete` flags and returns new records
+    - pre-flight: raises `InvalidTemplate` if `templateSpecVersion` is present and not a supported version (only the JSON integer `1`; absent means `1`, draft-05 §6.1.1, #64). Checked by `check_template_spec_version()` against `SUPPORTED_TEMPLATE_SPEC_VERSIONS`, in both compliance modes; the constructor does not check it
   - `.verify_sig(qs, sig, key)` — verifies PKCS1v15/SHA256 signature for async flow
   - `resolve_variables(input_, domain, host, params, recordKey)` — resolves `%var%` substitution
   - `process_records(template_records, zone_records, domain, host, params, group_ids, ..., compliance_mode)` — standalone function used by `apply_template`
