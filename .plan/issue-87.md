@@ -24,8 +24,8 @@ Implement decision D5 under `compliance_mode="standard-strict"`:
 | 1 | Worktree, plan file, draft PR (#94) | done |
 | 2 | Tests: add `d05_dc2_legacy_dc_output`, `d05_dc2_reapply_keeps_record_shared_with_other_instance` (registered as #87 known failures until implemented) | done |
 | 3 | Design questions answered (Q1–Q3, see below); target branch merged (#64) | done |
-| 4 | Implement `_dc2` in `process_records` (standard-strict only) | open |
-| 5 | Remove #87 entries from `known_failures.py`; full suite | open |
+| 4 | Implement `_dc2` in `process_records` (standard-strict only) | done (pending Q4) |
+| 5 | Remove #87 entries from `known_failures.py`; full suite | done: 1 failed (`duplicate_skip_txt_dc`, see BLOCKED), 537 passed, 292 xfailed |
 | 6 | Regression check `tools/pr_regression_check/` | open |
 | 7 | Docs: CLAUDE.md, module docstring, README.adoc | open |
 | 8 | PR ready, CI, merge (`--merge`) | open |
@@ -41,7 +41,7 @@ Implement decision D5 under `compliance_mode="standard-strict"`:
   in `known_failures.py`.
 
 ## Open questions
-none
+Q4, see BLOCKED section.
 
 ## Resolved – design decisions (were: BLOCKED – decision needed)
 Decided by the user (all recommendations accepted):
@@ -57,3 +57,35 @@ Decided by the user (all recommendations accepted):
 Further user rules: decide nothing yourself (including which compliance modes a
 change applies to); merge the target branch (no rebase) before continuing and
 before finishing; merge PRs with `gh pr merge --merge` once CI is green.
+
+## BLOCKED – decision needed
+
+### Q4: existing strict test `duplicate_skip_txt_dc` fails because of the Q2 decision
+**Context:** All 16 #87 known failures (incl. the 2 new cases) now pass. One
+existing standard-strict case fails unexpectedly:
+`test/test_definitions/standard-strict/process_records_tests.yaml`,
+`duplicate_skip_txt_dc` (added for #36, no legacy counterpart). It is a
+**non-multi-aware** call; the zone record carries
+`_dc: {record_id: '74688294'}` and the test expects the record to come back
+unchanged with `_dc`. With Q2 option 1 (convert in every standard-strict call)
+it comes back as `_dc2: [{record_id: '74688294'}]`. The identical-record skip
+itself still works (new_count 0, delete_count 0); only the metadata form differs.
+Note that this `_dc` is not template ownership but provider data (a
+`record_id`), i.e. some callers may use `_dc` for their own data.
+
+**Options:**
+1. **Keep Q2 option 1; change the test**: strict expectation becomes
+   `_dc2: [{record_id: '74688294'}]`, and the original (with `_dc`) moves to
+   `legacy/process_records_tests.yaml` under the same id (annotated as legacy
+   behaviour, per test/README.md). Uniform output; provider data in `_dc` is
+   carried inside the `_dc2` entry.
+2. **Revise Q2 to option 2** (convert only in multi-aware calls): the test passes
+   unchanged; non-multi-aware calls pass `_dc` through. Multi-aware output still
+   uses `_dc2` only.
+3. Keep option 1 for multi-aware output but only convert `_dc` dicts that look
+   like ownership entries (have `providerId`/`serviceId`) — a heuristic, not
+   recommended.
+
+**Recommendation:** option 1 (follows D5 "output uses `_dc2`" and the decision
+already taken), unless you prefer to leave non-multi-aware output untouched, in
+which case option 2.
