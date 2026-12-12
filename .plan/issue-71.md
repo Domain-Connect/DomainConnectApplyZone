@@ -16,9 +16,9 @@ resolved value MUST conform to `domain-name` or be `.`. Today `process_records` 
 | 2 | Tests: remove `d05_srv_target_dot` from known failures; add cases (target via variable); see them fail | done: `d05_srv_target_dot`, new `d05_srv_target_dot_variable`, legacy `srv_target_dot`, `srv_target_dot_variable` all failed with `InvalidData` before the fix |
 | 3 | Implement in the SRV target check of `process_records` | done (unconditional `.` exception) |
 | 4 | Full test suite (pytest + unittest discover) | done: 526 passed, 305 xfailed; unittest OK (305 expected failures) |
-| 5 | Regression check `tools/pr_regression_check/` | open |
+| 5 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed |
 | 6 | CLAUDE.md update | done |
-| 7 | PR ready, CI, merge (`--merge`) | open |
+| 7 | PR ready, CI, merge (`--merge`) | done: CI green, merged with a merge commit |
 
 ## Decisions / notes
 - Worktree is at `/home/vscode/wt-issue-71` (`/workspaces` is not writable).
