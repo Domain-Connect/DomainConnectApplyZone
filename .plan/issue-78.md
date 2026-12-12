@@ -25,7 +25,7 @@ merged record from per-instance terms stored in `_dc2`.
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | done |
+| 1 | Worktree, plan file, draft PR | done: PR #100 |
 | 2 | Open questions answered (see BLOCKED) | blocked |
 | 3 | Tests: remove #78 entries from `known_failures.py`, see them fail; add parser unit tests (failing) | todo |
 | 4 | Implement parser + merge helper, wire into `process_spfm_record` (strict only) | todo |
