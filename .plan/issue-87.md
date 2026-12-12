@@ -28,7 +28,7 @@ Implement decision D5 under `compliance_mode="standard-strict"`:
 | 5 | Remove #87 entries from `known_failures.py`; full suite | done: 543 passed, 291 xfailed (after Q4 test change and merge of #71) |
 | 6 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed (the tool runs apply_template in the default mode, legacy) |
 | 7 | Docs: CLAUDE.md, module docstring, README.adoc | done |
-| 8 | PR ready, CI, merge (`--merge`) | open |
+| 8 | PR ready, CI, merge (`--merge`) | done: ready, CI green, merged with a merge commit |
 
 ## Decisions / notes
 - `groupId` in the entry is left to #67 (its test `d05_multi_group_entry_has_groupid`
