@@ -14,7 +14,6 @@ The YAML suites live in two sets:
                                      compliance_mode "legacy" (issue #90).
 """
 import glob
-import inspect
 import os
 import unittest
 
@@ -127,24 +126,6 @@ def validate_suites(suite_type, validate_fn):
         for path, suite in load_suites(directory, suite_type):
             for case in suite.get("tests") or []:
                 validate_fn(case, "test case {!r} in {!r}".format(case.get("id", "?"), path))
-
-
-# ---------------------------------------------------------------------------
-# compliance_mode (issue #90)
-# ---------------------------------------------------------------------------
-def compliance_kwargs(fn, mode):
-    """
-    Return ``{"compliance_mode": mode}`` if *fn* accepts that parameter, else
-    an empty dict.
-
-    Until #90 is implemented the library has no compliance_mode and behaves as
-    "legacy" for the differences covered by the legacy set; draft-05 fixes are
-    tracked as known failures of the standard-strict set.  The PR for #90
-    removes this detection and always passes the mode.
-    """
-    if "compliance_mode" in inspect.signature(fn).parameters:
-        return {"compliance_mode": mode}
-    return {}
 
 
 # ---------------------------------------------------------------------------

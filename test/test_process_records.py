@@ -20,12 +20,12 @@ from domainconnectzone import process_records
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, SUITE_DIRS, check_keys, compliance_kwargs,
+        EXCEPTION_MAP, SUITE_DIRS, check_keys,
         inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, SUITE_DIRS, check_keys, compliance_kwargs,
+        EXCEPTION_MAP, SUITE_DIRS, check_keys,
         inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 
@@ -118,7 +118,7 @@ def _make_test(case, mode):
         for name in _OPTIONAL_KWARGS:
             if name in inp:
                 kwargs[name] = inp[name]
-        kwargs.update(compliance_kwargs(process_records, mode))
+        kwargs["compliance_mode"] = mode
 
         zone_records = list(inp.get("zone_records") or [])
 

@@ -20,13 +20,13 @@ from domainconnectzone import DomainConnect
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, SUITE_DIRS, compliance_kwargs, inject_suite_sets,
+        EXCEPTION_MAP, SUITE_DIRS, inject_suite_sets,
         load_suites, mock_dns, normalise_random_ids, sorted_records,
         TEMPLATE_DIR, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, SUITE_DIRS, compliance_kwargs, inject_suite_sets,
+        EXCEPTION_MAP, SUITE_DIRS, inject_suite_sets,
         load_suites, mock_dns, normalise_random_ids, sorted_records,
         TEMPLATE_DIR, validate_common_case,
     )
@@ -101,7 +101,7 @@ def _make_test(case, mode):
         for name in _OPTIONAL_CTOR_KWARGS:
             if name in inp:
                 ctor_kwargs[name] = inp[name]
-        ctor_kwargs.update(compliance_kwargs(DomainConnect.__init__, mode))
+        ctor_kwargs["compliance_mode"] = mode
         if "template" in inp:
             dc = DomainConnect(template=inp["template"], **ctor_kwargs)
         else:

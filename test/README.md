@@ -58,9 +58,9 @@ names without underscore, deleting and re-adding an identical record, or
   expectation, annotated `# Legacy behaviour. Under draft-05 (#NN) instead: <reason>`.
 
 The library chooses between the two behaviours with `compliance_mode` (issue
-#90).  Until #90 is implemented, the harnesses pass `compliance_mode` only if
-the library accepts it, and the draft-05 side of these cases is tracked in
-`known_failures.py`.  The harnesses put the legacy cases into separate classes,
+#90).  The harnesses always pass it: `"standard-strict"` for the strict set,
+`"legacy"` for the legacy set.  Until the issue that changes an outcome is
+implemented, the draft-05 side of the case is tracked in `known_failures.py`.  The harnesses put the legacy cases into separate classes,
 `Legacy*Tests` (e.g. `LegacyProcessRecordsTests`).
 
 ### Suite type
