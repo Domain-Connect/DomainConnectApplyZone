@@ -1,5 +1,6 @@
 import json
 import os
+import collections
 import copy
 import uuid
 
@@ -460,13 +461,70 @@ def process_redir_record(template_record, zone_records):
 
 SPF_VERSION = 'v=spf1'
 
+SpfTerm = collections.namedtuple('SpfTerm', ['qualifier', 'name', 'sep', 'value'])
+
+_SPF_MECHANISMS = ('all', 'include', 'a', 'mx', 'ptr', 'ip4', 'ip6', 'exists')
+_SPF_MACRO_LETTERS = 'slodiphv'
+_SPF_EXP_MACRO_LETTERS = 'slodiphvcrt'     # c, r, t only in exp= (RFC 7208 §7.2)
+_SPF_TERM_RE = _re.compile(r'([+\-~?]?)([A-Za-z][A-Za-z0-9\-_.]*)(.*)\Z', _re.S)
+_SPF_MACRO_EXPAND_RE = _re.compile(r'%\{([A-Za-z])[0-9]*[rR]?[.\-+,/_=]*\}|%[%_\-]')
+_SPF_MACRO_SPLIT_RE = _re.compile(r'(%\{[^}]*\})')
+
+
+def _spf_invalid(term, why):
+    return InvalidData('Invalid SPF term {!r}: {}'.format(term, why))
+
+
+def _check_spf_macro_string(term, value, letters):
+    """Check *value* is a non-empty RFC 7208 §7.1 macro-string."""
+    if not value:
+        raise _spf_invalid(term, 'empty argument')
+    i = 0
+    while i < len(value):
+        c = value[i]
+        if c == '%':
+            m = _SPF_MACRO_EXPAND_RE.match(value, i)
+            if not m:
+                raise _spf_invalid(term, 'invalid macro')
+            if m.group(1) is not None and m.group(1).lower() not in letters:
+                raise _spf_invalid(term, 'invalid macro letter {!r}'.format(m.group(1)))
+            i = m.end()
+        elif '\x21' <= c <= '\x7e':
+            i += 1
+        else:
+            raise _spf_invalid(term, 'invalid character {!r}'.format(c))
+
+
+def _check_spf_visible(term, value):
+    """Check *value* is non-empty visible ASCII (no further checks, decision Q2)."""
+    if not value:
+        raise _spf_invalid(term, 'empty argument')
+    if any(not '\x21' <= c <= '\x7e' for c in value):
+        raise _spf_invalid(term, 'invalid character')
+
+
+def _split_spf_cidr(value):
+    """Split "domain-spec/cidr" at the first "/" outside a %{...} macro."""
+    depth = False
+    for i, c in enumerate(value):
+        if c == '{' and i > 0 and value[i - 1] == '%':
+            depth = True
+        elif c == '}':
+            depth = False
+        elif c == '/' and not depth:
+            return value[:i], value[i:]
+    return value, ''
+
 
 def is_spf_record(data):
     """
     Return True if TXT *data* is an SPF record: exactly "v=spf1" or starting
     with "v=spf1 ", compared case-insensitively (RFC 7208 §4.5).
     """
-    raise NotImplementedError
+    if not isinstance(data, str):
+        return False
+    head = data[:len(SPF_VERSION) + 1].lower()
+    return head == SPF_VERSION or head == SPF_VERSION + ' '
 
 
 def parse_spf_term(term):
@@ -483,7 +541,61 @@ def parse_spf_term(term):
     :raises: InvalidData if the term is not valid syntax, or is a version
         modifier ("v=...").
     """
-    raise NotImplementedError
+    if not isinstance(term, str):
+        raise _spf_invalid(term, 'not a string')
+    m = _SPF_TERM_RE.match(term)
+    if not m:
+        raise _spf_invalid(term, 'not a mechanism or modifier')
+    qualifier, name, rest = m.group(1), m.group(2).lower(), m.group(3)
+    sep, value = rest[:1], rest[1:]
+
+    if sep == '=':
+        # modifier: redirect=, exp= or unknown-modifier (name "=" macro-string)
+        if qualifier:
+            raise _spf_invalid(term, 'a modifier takes no qualifier')
+        if name == 'v':
+            raise _spf_invalid(term, 'the version is not a term')
+        _check_spf_macro_string(term, value,
+                                _SPF_EXP_MACRO_LETTERS if name == 'exp' else _SPF_MACRO_LETTERS)
+        return SpfTerm(qualifier, name, sep, value)
+
+    if name not in _SPF_MECHANISMS:
+        raise _spf_invalid(term, 'unknown mechanism')
+
+    if name == 'all':
+        if rest:
+            raise _spf_invalid(term, '"all" takes no argument')
+    elif name in ('include', 'exists'):
+        if sep != ':':
+            raise _spf_invalid(term, 'domain-spec required')
+        _check_spf_macro_string(term, value, _SPF_MACRO_LETTERS)
+    elif name in ('ip4', 'ip6'):
+        if sep != ':':
+            raise _spf_invalid(term, 'address required')
+        _check_spf_visible(term, value)
+    elif name == 'ptr':
+        if sep == ':':
+            _check_spf_macro_string(term, value, _SPF_MACRO_LETTERS)
+        elif rest:
+            raise _spf_invalid(term, 'invalid argument')
+    else:  # a, mx: [":" domain-spec] [dual-cidr-length]
+        if sep == ':':
+            domain, cidr = _split_spf_cidr(value)
+            _check_spf_macro_string(term, domain, _SPF_MACRO_LETTERS)
+        elif sep == '/':
+            cidr = rest
+        elif rest:
+            raise _spf_invalid(term, 'invalid argument')
+        else:
+            cidr = ''
+        if cidr:
+            _check_spf_visible(term, cidr[1:])
+    return SpfTerm(qualifier, name, sep, value)
+
+
+def _spf_lower_outside_macros(value):
+    return ''.join(part if part.startswith('%{') else part.lower()
+                   for part in _SPF_MACRO_SPLIT_RE.split(value))
 
 
 def spf_term_key(term):
@@ -493,8 +605,16 @@ def spf_term_key(term):
     domain text case-insensitive outside macros (macro letters keep their
     case, an upper-case letter means URL-encoding).  Values of unknown
     modifiers are compared as written.
+
+    :raises: InvalidData if *term* is not valid syntax.
     """
-    raise NotImplementedError
+    t = parse_spf_term(term)
+    qualifier = '' if t.qualifier == '+' else t.qualifier
+    if t.sep == '=' and t.name not in ('redirect', 'exp'):
+        value = t.value
+    else:
+        value = _spf_lower_outside_macros(t.value)
+    return (qualifier, t.name, t.sep, value)
 
 
 def parse_spf_rules(rules):
@@ -507,7 +627,16 @@ def parse_spf_rules(rules):
     :raises: InvalidData if a term is invalid, is the version, an "all"
         mechanism or a "redirect=" modifier.
     """
-    raise NotImplementedError
+    if not isinstance(rules, str):
+        raise InvalidData('Invalid spfRules {!r}'.format(rules))
+    terms = rules.split()
+    for term in terms:
+        t = parse_spf_term(term)
+        if t.name == 'all' and t.sep != '=':
+            raise _spf_invalid(term, 'spfRules must not contain an "all" term')
+        if t.name == 'redirect' and t.sep == '=':
+            raise _spf_invalid(term, 'spfRules must not contain "redirect="')
+    return terms
 
 
 def parse_spf_record(data):
@@ -518,7 +647,17 @@ def parse_spf_record(data):
     :return: list of term strings without the version, in record order.
     :raises: InvalidData if *data* is not an SPF record or a term is invalid.
     """
-    raise NotImplementedError
+    if not is_spf_record(data):
+        raise InvalidData('Not an SPF record: {!r}'.format(data))
+    terms = data.split()[1:]
+    for term in terms:
+        parse_spf_term(term)
+    return terms
+
+
+def _spf_is_modifier(term, name):
+    t = parse_spf_term(term)
+    return t.sep == '=' and t.name == name
 
 
 def merge_spf_terms(existing_terms, new_terms):
@@ -528,21 +667,45 @@ def merge_spf_terms(existing_terms, new_terms):
     The result is the new terms not already present (by spf_term_key, in their
     given order, repeated ones once) followed by the existing terms in their
     original order and text.  The result is deterministic; if nothing is added
-    it is equal to *existing_terms*.
+    it is equal to *existing_terms*.  The inputs are not modified.
 
-    :raises: InvalidData if the existing terms cannot be merged (contain
-        "redirect=" or more than one "exp="), or the merged terms would
-        contain two different "exp=" modifiers.
+    :raises: InvalidData if a term is invalid, the existing terms cannot be
+        merged (contain "redirect=" or more than one "exp="), or the merged
+        terms would contain two different "exp=" modifiers.
     """
-    raise NotImplementedError
+    existing_terms = list(existing_terms)
+    if any(_spf_is_modifier(t, 'redirect') for t in existing_terms):
+        raise InvalidData('SPF record with "redirect=" cannot be merged')
+    if sum(1 for t in existing_terms if _spf_is_modifier(t, 'exp')) > 1:
+        raise InvalidData('SPF record with more than one "exp=" cannot be merged')
+
+    keys = set(spf_term_key(t) for t in existing_terms)
+    added = []
+    for term in new_terms:
+        key = spf_term_key(term)
+        if key not in keys:
+            keys.add(key)
+            added.append(term)
+    merged = added + existing_terms
+
+    if len(set(spf_term_key(t) for t in merged if _spf_is_modifier(t, 'exp'))) > 1:
+        raise InvalidData('Merged SPF record would contain two different "exp=" modifiers')
+    return merged
 
 
 def build_spf_record(terms):
     """Return the TXT data "v=spf1 <terms...>" joined by single spaces."""
-    raise NotImplementedError
+    return ' '.join([SPF_VERSION] + list(terms))
 
 
-def process_spfm_record(template_record, zone_records):
+def _spf_tokens_contain(record_tokens, rule_tokens):
+    """True if *rule_tokens* occur as a contiguous sequence in *record_tokens*."""
+    n = len(rule_tokens)
+    return any(record_tokens[i:i + n] == rule_tokens
+               for i in range(len(record_tokens) - n + 1))
+
+
+def process_spfm_record(template_record, zone_records, strict=False):
     """
     Will process an spfm record from a template.
 
@@ -551,6 +714,20 @@ def process_spfm_record(template_record, zone_records):
 
     An spfm record in the template will merge the data in with existing spf TXT
     records, or will create a new spf TXT record.
+
+    An existing SPF record is a TXT record at the host whose data is exactly
+    "v=spf1" or starts with "v=spf1 ", compared case-insensitively (both modes).
+
+    standard-strict (draft-05 §6.2, §9.4, issue #78): spfRules are validated as
+    RFC 7208 terms (parse_spf_rules) and merged on term level
+    (merge_spf_terms); the merged record is rebuilt with build_spf_record.
+    InvalidData is raised for invalid spfRules and for an existing SPF record
+    that cannot be merged (invalid term, "redirect=", more than one "exp=",
+    more than one SPF record at the host).
+
+    legacy: no validation; the rules count as present when their terms occur
+    as a contiguous whole-term sequence in the existing record, otherwise
+    spfRules is inserted after the version.
 
     :param template_record: The record from the template to process.
     :type template_record: dict
@@ -561,54 +738,82 @@ def process_spfm_record(template_record, zone_records):
         - elements: dict
         - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
 
+    :param strict: True for compliance_mode "standard-strict".
+    :type strict: bool
+
     :return: The new SPF record if one was processed, otherwise None.
         - type: dict or None
         - keys: 'type', 'name', 'data', 'ttl' (if provided in the template_record)
 
     :raises: KeyError if a required key is missing from the provided template_record.
-             IndexError if zone_records is empty or indexing goes out of bounds.
+             InvalidData (standard-strict) as described above.
     """
 
-    found_spf = False
-    new_record = None
+    host = template_record['host']
+    rules = template_record['spfRules']
 
-    for zone_record in zone_records:
+    spf_records = [zone_record for zone_record in zone_records
+                   if zone_record['type'].upper() == 'TXT' and
+                   zone_record['name'].lower() == host.lower() and
+                   is_spf_record(zone_record['data'])]
 
-        # See if we have an spf record
-        if (zone_record['type'].upper() == 'TXT' and
-            zone_record['name'].lower() == template_record['host'].lower() and
-            zone_record['data'].startswith('v=spf1 ')):
+    if strict:
+        rule_terms = parse_spf_rules(rules)
+        if len(spf_records) > 1:
+            raise InvalidData('More than one SPF record at {!r} cannot be merged'.format(host))
 
-            # If our rule is not already in the spf rules, merge it in
-            if (zone_record['data'].find(template_record['spfRules']) == -1 and
-                '_replace' not in zone_record):
+        if not spf_records:
+            # No SPF record yet: create one using the template TTL
+            return {'type': 'TXT',
+                    'name': host,
+                    'data': build_spf_record(merge_spf_terms([], rule_terms) + ['~all']),
+                    'ttl': int(template_record.get('ttl', 6000))}
 
-                # We will delete the old record for spf
-                zone_record['_delete'] = 1
+        zone_record = spf_records[0]
+        if '_replace' in zone_record:
+            return None
+        existing_terms = parse_spf_record(zone_record['data'])
+        merged = merge_spf_terms(existing_terms, rule_terms)
+        if merged == existing_terms:
+            # Every rule is already present
+            return None
 
-                # Calculate the new spf data
-                spfData = zone_record['data']
-                spfData = spfData[7:]
-                spfData = ('v=spf1 ' + template_record['spfRules'] + ' ' +
-                           spfData)
+        zone_record['_delete'] = 1
+        # Keep the existing record's TTL
+        return {'type': 'TXT',
+                'name': host,
+                'data': build_spf_record(merged),
+                'ttl': int(zone_record.get('ttl', 6000))}
 
-                # Store the new record, keeping the existing record's TTL
-                new_record = {'type': 'TXT',
-                              'name': template_record['host'],
-                              'data': spfData,
-                              'ttl': int(zone_record.get('ttl', 6000))}
+    # legacy
+    if not spf_records:
+        # If we didn't have an spf record, create one using the template TTL
+        return {'type': 'TXT',
+                'name': host,
+                'data': 'v=spf1 ' + rules + ' ~all',
+                'ttl': int(template_record.get('ttl', 6000))}
 
-            found_spf = True
-            break
+    zone_record = spf_records[0]
+    record_tokens = zone_record['data'].split()[1:]
 
-    # If we didn't have an spf record, create one using the template TTL
-    if not found_spf:
-        new_record = {'type': 'TXT',
-                      'name': template_record['host'],
-                      'data': 'v=spf1 ' + template_record['spfRules'] + ' ~all',
-                      'ttl': int(template_record.get('ttl', 6000))}
-        
-    return new_record
+    # If our rule is not already in the spf rules, merge it in
+    if (not _spf_tokens_contain(record_tokens, rules.split()) and
+            '_replace' not in zone_record):
+
+        # We will delete the old record for spf
+        zone_record['_delete'] = 1
+
+        # Calculate the new spf data: insert the rules after the version
+        rest = zone_record['data'][len(SPF_VERSION) + 1:]
+        spfData = 'v=spf1 ' + rules + (' ' + rest if rest else '')
+
+        # Store the new record, keeping the existing record's TTL
+        return {'type': 'TXT',
+                'name': host,
+                'data': spfData,
+                'ttl': int(zone_record.get('ttl', 6000))}
+
+    return None
 
 
 def process_srv_record(template_record, zone_records):
@@ -1343,7 +1548,7 @@ def process_records(template_records, zone_records, domain, host, params,
 
         # Handle the proper processing for each template record type
         if template_record_type in ['SPFM']:
-            new_record = process_spfm_record(template_record, zone_records)
+            new_record = process_spfm_record(template_record, zone_records, strict)
         elif template_record_type in ['TXT']:
             new_record = process_txt_record(template_record, zone_records)
         elif template_record_type in ['SRV']:

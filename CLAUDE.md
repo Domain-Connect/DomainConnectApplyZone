@@ -84,6 +84,7 @@ Tests live in `test/` and use `unittest`. Test templates are in `test/test_defin
 | `test_DomainConnectTemplates.py` | Template enumeration / validation |
 | `test_sigutil.py` | Signature utility module |
 | `test_qsutils.py` | Query-string utility module |
+| `test_spf.py` | SPF term parser and term-level merge helpers (#78) |
 | `test_process_records.py` | YAML-driven harness — scans for `suite_type: process_records` files |
 | `test_apply_template.py` | YAML-driven harness — scans for `suite_type: apply_template` files |
 | `test_definitions/standard-strict/process_records_tests.yaml` | 291 language-agnostic process_records compliance tests |
@@ -118,6 +119,7 @@ When applying a template, existing zone records are marked `_delete=1` based on 
 - **CNAME**: deletes all non-NS records at that host
 - **APEXCNAME**: always targets apex (`@`); deletes A, AAAA, CNAME, MX, TXT, REDIR301, REDIR302 at `@`; uses `pointsTo` field (not `data`) in template records
 - **TXT**: deletes based on `txtConflictMatchingMode` (None/All/Prefix)
+- **SPFM**: merges `spfRules` into the SPF TXT record at the host (TXT data exactly `v=spf1` or starting with `v=spf1 `, case-insensitive, both modes) and marks the old one `_delete`; with no SPF record it creates `v=spf1 <rules> ~all` (template TTL, default 6000); a merge keeps the existing TTL; nothing changes if all rules are already present (#78). Under `standard-strict` (draft-05 §6.2, §9.4): `spfRules` are validated after substitution as RFC 7208 terms (light check: known mechanism/modifier name, non-empty argument, valid macro syntax; no IP/CIDR/domain-end checks); `v=...`, `all` and `redirect=` are rejected; unknown modifiers and one `exp=` are accepted. The merge is term-level: new terms not already present (normalised: names case-insensitive, `+` = no qualifier, domain case-insensitive outside macros) are prepended in order, and the record is rebuilt as `v=spf1` + new terms + existing terms (original order/text, single spaces). `InvalidData` for invalid `spfRules` and for an unmergeable existing record (invalid term, `redirect=`, two `exp=`, more than one SPF record at the host) or a merge giving two different `exp=`. A missing `all` or an `all` that is not last is mergeable. Under `legacy`: no validation; rules count as present when their whitespace-split tokens occur as a contiguous whole-term sequence, otherwise `spfRules` is inserted after the version. Helpers (reused by #77): `is_spf_record`, `parse_spf_term`, `spf_term_key`, `parse_spf_rules`, `parse_spf_record`, `merge_spf_terms`, `build_spf_record` in `DomainConnectImpl.py`
 - **MX/SRV**: deletes same-host records of same type. An SRV `target` of `.` ("service not available"), literal or after substitution, is accepted and emitted as `data: .` in both compliance modes (draft-05 §6.2, #71)
 - **NS**: conflicts with all records of same host or hosts below the delegation point (zone cut)
 - **Custom/unknown types** (CAA, TYPE256, etc.): no conflict deletion — record is simply added; `data` supports `%variable%` substitution and `@`/empty resolves to fqdn
