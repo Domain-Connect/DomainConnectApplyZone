@@ -14,10 +14,10 @@ means version 1. `DomainConnect.apply_template` raises `InvalidTemplate` when
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done (PR #95) |
 | 2 | Tests: remove `d05_at_template_spec_version_2` from known failures; add unittest cases (both modes, type edge cases); see them fail | done (3 failing before impl.) |
-| 3 | Implement check in `apply_template` pre-flight | todo |
-| 4 | Full test suite (pytest + unittest discover) | todo |
-| 5 | Regression check `tools/pr_regression_check/` | todo |
-| 6 | CLAUDE.md update | todo |
+| 3 | Implement check in `apply_template` pre-flight | done (`check_template_spec_version()`) |
+| 4 | Full test suite (pytest + unittest discover) | done: 522 passed, 306 xfailed; unittest OK (306 expected failures) |
+| 5 | Regression check `tools/pr_regression_check/` | running |
+| 6 | CLAUDE.md update | done |
 | 7 | PR ready, CI, merge (`--merge`) | todo |
 
 ## Decisions / notes
