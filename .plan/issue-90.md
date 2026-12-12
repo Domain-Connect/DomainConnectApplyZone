@@ -24,7 +24,7 @@ No behaviour differs between the modes yet: the blocked issues (#66, #70, #74,
 | 5 | Full test suite; known failures unchanged (no YAML entries for #90) | done: 517 passed, 307 xfailed |
 | 6 | Regression check `tools/pr_regression_check/` | done: 2704 PRs OK, 0 failed |
 | 7 | CLAUDE.md update (+ test/README.md) | done |
-| 8 | PR ready, CI, merge | in progress |
+| 8 | PR ready, CI, merge (`--merge`) | in progress |
 
 ## Decisions / notes
 - Worktree is at `/home/vscode/wt-issue-90` instead of `/workspaces/wt-issue-90`:
@@ -76,8 +76,10 @@ publish jobs are skipped, since they only run for tag pushes). The user merged #
 merge commit (d352109). The integration branch was merged into this branch (no force-push)
 so that CI runs on #92.
 
-## BLOCKED – decision needed
-**Question (still open; do not merge #92 until answered):** `gh pr merge --squash` is refused:
+## Resolved – merge method (was: BLOCKED – decision needed)
+**Decided by user: use merge commits (`gh pr merge --merge`) for all plan PRs.**
+
+**Question:** `gh pr merge --squash` is refused:
 "Squash merges are not allowed on this repository." How should #92 and later plan PRs be merged?
 
 **Context:** the repository settings allow merge commits only (`allow_squash_merge=false`,
