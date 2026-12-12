@@ -68,3 +68,27 @@ Local results for #92: pytest 517 passed, 307 xfailed; `unittest discover` OK
 **Recommendation:** option 2 as a separate one-line PR against the integration
 branch (adds `spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial` to the
 `push`/`pull_request` branch lists), then re-run/push #92 and merge when green.
+
+## CI workflow PR
+PR #93 (`chore/ci-integration-branch`) adds the integration branch to the workflow's
+`push`/`pull_request` branch lists. CI on #93 is green (tests 3.7–3.12 pass; the
+publish jobs are skipped, since they only run for tag pushes). Not merged yet: see below.
+
+## BLOCKED – decision needed
+**Question:** `gh pr merge --squash` is refused: "Squash merges are not allowed on this
+repository." How should #93 and #92 be merged?
+
+**Context:** the repository settings allow merge commits only (`allow_squash_merge=false`,
+`allow_rebase_merge=false`, `allow_merge_commit=true`). #89 was also merged with a merge
+commit (9c8b8f3, two parents). #92 has 8 small commits (plan updates, tests, implementation, docs).
+
+**Options:**
+1. Use `gh pr merge --merge` (merge commit) for #93, #92 and every later plan PR. Matches
+   #89 and the repo settings. All branch commits, including the plan-file commits, end up
+   in the integration branch history.
+2. Same as 1, but squash each branch into one commit locally first (`git reset --soft` +
+   force-push), then `--merge`. Gives a clean history, but rewrites the pushed PR branch.
+3. A repo admin enables squash merges in the settings, and we keep `--squash`.
+
+**Recommendation:** option 1 (it matches how #89 was merged and needs no settings change
+or force-push).
