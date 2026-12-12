@@ -71,12 +71,14 @@ branch (adds `spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial` to the
 
 ## CI workflow PR
 PR #93 (`chore/ci-integration-branch`) adds the integration branch to the workflow's
-`push`/`pull_request` branch lists. CI on #93 is green (tests 3.7–3.12 pass; the
-publish jobs are skipped, since they only run for tag pushes). Not merged yet: see below.
+`push`/`pull_request` branch lists. CI on #93 was green (tests 3.7–3.12 pass; the
+publish jobs are skipped, since they only run for tag pushes). The user merged #93 with a
+merge commit (d352109). The integration branch was merged into this branch (no force-push)
+so that CI runs on #92.
 
 ## BLOCKED – decision needed
-**Question:** `gh pr merge --squash` is refused: "Squash merges are not allowed on this
-repository." How should #93 and #92 be merged?
+**Question (still open; do not merge #92 until answered):** `gh pr merge --squash` is refused:
+"Squash merges are not allowed on this repository." How should #92 and later plan PRs be merged?
 
 **Context:** the repository settings allow merge commits only (`allow_squash_merge=false`,
 `allow_rebase_merge=false`, `allow_merge_commit=true`). #89 was also merged with a merge
