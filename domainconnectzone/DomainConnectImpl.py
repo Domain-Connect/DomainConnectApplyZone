@@ -45,18 +45,27 @@ TXT: name, data, ttl (int)
 MX: name, data, ttl(int), priority (int)
 SRV: name, data, ttl(int), protocol, service, priority (int), weight (int), port (int)
 
-Zone records passed into the interface have an optional field called '_dc'.
-If present and not null, this contains information about the template that originally 
-set the record. This is useful for DNS Providers that want to remember template state
-with records.
+Zone records passed into the interface have optional ownership metadata.
+If present, this contains information about the template instance(s) that set
+the record. This is useful for DNS Providers that want to remember template
+state with records.
 
-_dc is a dictionary and contains:
+compliance_mode "standard-strict" (draft-05, decision D5, issue #87):
+'_dc2' is a list of ownership entries, one per template instance that owns the
+record. A legacy '_dc' dict is accepted as input and read as a one-entry list;
+output uses '_dc2' only. Each entry contains:
 
-id: A unique id identifying the specific template applied
+id: A unique id identifying the specific template instance
 providerId: The original service providerId of the template
 serviceId: The original serviceId of the template
 host: The original host used when applying the template
 essential: The record was written as an essential record from the template (Always or OnApply)
+
+An instance is identified by (id, providerId, serviceId, host). Removing an
+instance removes its entry from every record; a record is deleted when its
+last entry is gone.
+
+compliance_mode "legacy": '_dc' is a single dictionary with the fields above.
 """
 
 # These are the exceptions raised by various calls to this library
