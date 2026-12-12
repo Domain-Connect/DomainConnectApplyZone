@@ -631,12 +631,15 @@ def parse_spf_rules(rules):
 
     :param rules: whitespace-separated terms.
     :return: list of term strings, in the given order.
-    :raises: InvalidData if a term is invalid, is the version, an "all"
-        mechanism or a "redirect=" modifier.
+    :raises: InvalidData if *rules* has no term, or a term is invalid, is the
+        version, an "all" mechanism or a "redirect=" modifier.
     """
     if not isinstance(rules, str):
         raise InvalidData('Invalid spfRules {!r}'.format(rules))
     terms = rules.split()
+    if not terms:
+        # decision Q10 in #78: an SPFM record must contribute at least one term
+        raise InvalidData('Empty spfRules')
     for term in terms:
         t = parse_spf_term(term)
         if t.name == 'all' and t.sep != '=':

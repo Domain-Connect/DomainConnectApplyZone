@@ -152,7 +152,7 @@ class TestParseSpfRules(unittest.TestCase):
     def test_rejected(self):
         for rules in ['v=spf1 include:a.example', 'include:a.example -all', 'all', '?all',
                       'redirect=_spf.example', 'include:a.example garbage!!', 'include:',
-                      'exists:%{x}.example', 'V=SPF1']:
+                      'exists:%{x}.example', 'V=SPF1', '', '   ']:
             with self.subTest(rules=rules):
                 with self.assertRaises(InvalidData):
                     parse_spf_rules(rules)

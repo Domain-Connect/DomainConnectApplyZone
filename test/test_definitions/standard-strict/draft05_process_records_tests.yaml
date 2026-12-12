@@ -3956,6 +3956,44 @@ tests:
       records:
         - {type: TXT, name: '@', data: 'v=spf1 include:a.example mx ~all', ttl: 300}
 
+  - id: d05_spfrules_empty_raises
+    description: Empty spfRules -> InvalidData (an SPFM record must contribute at least one term)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: '', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_whitespace_only_raises
+    description: spfRules with only whitespace -> InvalidData, also when an SPF record exists
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: '   ', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_spfrules_empty_after_substitution_raises
+    description: spfRules that is empty after variable substitution -> InvalidData
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: '%rules%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {rules: ''}
+    expect:
+      exception: InvalidData
+
   - id: d05_spfrules_validated_after_substitution
     description: spfRules are validated after variable substitution; a variable may expand to several terms
     input:

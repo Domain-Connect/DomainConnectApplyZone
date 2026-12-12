@@ -52,10 +52,11 @@ merged record from per-instance terms stored in `_dc2`.
   The substring fix and the case-insensitive `v=spf1` detection apply in BOTH modes.
   The user's general rule: legacy is NOT a bug-preserving mode; plain bug fixes go into both
   modes. Add or adjust legacy YAML cases to match.
-  - My interpretation of the legacy fix (no parser, no validation in legacy): "already present"
-    means the whitespace-split `spfRules` tokens appear as a contiguous token sequence in the
-    existing record. This is the token-boundary analogue of the old `str.find`. Otherwise the
-    merge works as today (prepend the whole `spfRules`). Flagged to the coordinator in the report.
+  - **Legacy fix, user decision (overrides my earlier "contiguous token sequence" reading):**
+    term by term in legacy too. Each `spfRules` term is checked on its own against the
+    existing record's terms, and only the missing ones are added. Validation,
+    "unmergeable raises" and Q10 stay strict-only. Still open, see Q11: whether Q5
+    (normalised comparison) and Q6 (rebuilt record) carry over to legacy.
 - **Q2 (b), lighter check:** known mechanism/modifier name, non-empty argument where one is
   required, valid macro syntax. No IP, CIDR or domain-end checks.
 - **Q3:** reject `redirect=` in `spfRules`. Accept `exp=`, but raise `InvalidData` if the merged
@@ -86,28 +87,15 @@ merged record from per-instance terms stored in `_dc2`.
   #75 handles it as an identical record and, multi-aware, adds the new owner. A `_replace`d SPF
   record still returns None (that is the #76 territory).
 
+- **Q10 (a):** an empty `spfRules` (empty or only whitespace after substitution) raises
+  `InvalidData` under standard-strict. Done: `parse_spf_rules` raises; YAML cases
+  `d05_spfrules_empty_raises`, `d05_spfrules_whitespace_only_raises`,
+  `d05_spfrules_empty_after_substitution_raises`.
+- Target moved: #101 (9545b62) changed the regression tool. It now runs a legacy pass and a
+  standard-strict pass by default, and both must be green. The overrides files are
+  `overrides.legacy.json` and `overrides.standard-strict.json`. Merged in cleanly; run with no
+  mode flag. A new failure in either pass means BLOCKED; never add overrides myself.
+
 ## Open questions
 see BLOCKED
 
-## BLOCKED – decision needed
-
-### Q10. Empty `spfRules` (empty or only whitespace after substitution) under standard-strict
-Context: §6.2 says the value "MUST contain only mechanism and modifier terms". An empty value has
-no terms, so it is not clearly invalid. No test or decision covers it. What the code does now
-(it follows from the parser, nobody chose it):
-- with no SPF record at the host it creates `v=spf1 ~all`;
-- with an SPF record it changes nothing (the record is returned as identical, #75).
-Legacy today: creates `v=spf1  ~all` (two spaces), or changes nothing.
-Options:
-- (a) Raise `InvalidData` in standard-strict: an SPFM record must contribute at least one term.
-  A template variable that resolves to empty then makes the apply fail.
-- (b) Keep the current behaviour (no-op merge; a new record `v=spf1 ~all`).
-- (c) No-op in both cases: no SPF record is created from empty rules.
-**Recommendation: (a).** An empty spfRules is almost certainly a template or parameter error,
-and creating a bare `v=spf1 ~all` record can change mail delivery.
-Whatever the answer, I add YAML cases for it.
-
-Also please confirm my interpretation of the legacy substring fix (Q1): in legacy "already
-present" means the whitespace-split `spfRules` tokens occur as a contiguous token sequence in the
-existing record (the token-boundary version of the old `str.find`). If not present, the whole
-`spfRules` is inserted after the version, as before. Legacy does no term-level partial merge.
