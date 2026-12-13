@@ -814,6 +814,22 @@ class GroupIdTests(unittest.TestCase):
         self.assertEqual({'1'}, {e['id'] for r in final for e in r['_dc2']})
         self.assertIn(('TXT', '@'), {(r['type'], r['name']) for r in final})
 
+    def test_apply_template_legacy_group_reapply_keeps_instance_id(self):
+        # #67 follow-up (user decision 2026-12-13): legacy keeps the id too;
+        # apply_template's generated uuid is not used.
+        owner = {'id': '1', 'providerId': 'example.org', 'serviceId': 'groups',
+                 'host': '', 'essential': 'Always'}
+        zone = [dict(type='TXT', name='@', data='hello', ttl=300,
+                     _dc=dict(owner, groupId='g2')),
+                dict(type='A', name='www', data='192.0.2.2', ttl=300,
+                     _dc=dict(owner))]
+        dc = DomainConnect(template=self._template(), compliance_mode='legacy')
+        new, deleted, final = dc.apply_template(zone, 'example.com', '', {},
+                                                group_ids=['g1'], multi_aware=True)
+        self.assertTrue(new)
+        self.assertEqual({'1'}, {r['_dc']['id'] for r in final})
+        self.assertIn(('TXT', '@'), {(r['type'], r['name']) for r in final})
+
 
 if __name__ == '__main__':
     unittest.main()
