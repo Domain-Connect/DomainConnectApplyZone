@@ -196,9 +196,12 @@ class DomainConnectTemplates(object):
         :param variables: A dictionary of variable values to override the extracted ones.
         :type variables: dict or None
             - If not provided, it defaults to an empty dictionary.
-        :param group: The group ID to filter records by.
-        :type group: str or None
-            - If not provided, it defaults to None.
+        :param group: The groupId parameter: a list of group ids or a single
+            group id.  Only variables of active records are returned (records
+            without groupId are always active, draft-05 §10.3); see
+            get_records_variables.
+        :type group: list, str or None
+            - If not provided, it defaults to None (all records).
         :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
             behaviour where draft-05 changes an existing outcome).
         :type compliance_mode: str
@@ -206,6 +209,8 @@ class DomainConnectTemplates(object):
         :return: A dictionary of variable names for the template.
         :rtype: dict
         :raises: ValueError if compliance_mode is invalid.
+        :raises: InvalidGroupId (standard-strict only) if group matches no
+            record's groupId.
         """
         params = get_records_variables(template['records'], group,
                                        compliance_mode=compliance_mode)

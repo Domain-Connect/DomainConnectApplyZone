@@ -22,10 +22,10 @@ Known failures / expected failures to remove:
 | 1 | Worktree from target (f6fcd96), plan file, draft PR | done |
 | 2 | Collect design questions, BLOCKED | done (answered) |
 | 3 | Failing tests: 11 RR types x strict+legacy, edge cases, harness `exception`, unit tests (32 new failures, all expected) | done |
-| 4 | Implement in `get_records_variables` / `get_variable_names` | todo |
-| 5 | Remove known failures / expectedFailure decorators, full test run | todo |
-| 6 | Regression check (not required: apply_template/process_records/resolve_variables untouched; run anyway if cheap) | todo |
-| 7 | CLAUDE.md + docstrings; PR ready, CI, merge | todo |
+| 4 | Implement: str -> [str], strict `check_group_ids_match`, `get_active_records(..., compliance_mode)`, print removed | done |
+| 5 | Known failures + 4 expectedFailure markers removed; pytest 954 passed, 170 xfailed; unittest discover OK | done |
+| 6 | Regression check: not run, apply_template/process_records/resolve_variables untouched | done (n/a) |
+| 7 | CLAUDE.md + docstrings updated; PR ready, CI, merge | done |
 
 ## Decisions (user, on the BLOCKED questions: all recommendations)
 - Q1 (a): ungrouped records are active in both modes (plain bug fix).

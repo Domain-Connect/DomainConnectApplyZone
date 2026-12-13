@@ -516,7 +516,6 @@ class TestGetVariableNamesDraft05(unittest.TestCase):
         ]
     }
 
-    @unittest.expectedFailure  # draft-05 #82
     def test_get_variable_names_group_includes_ungrouped(self):
         result = DomainConnectTemplates.get_variable_names(
             self._GROUPED, group="a", compliance_mode=STRICT)
@@ -524,7 +523,6 @@ class TestGetVariableNamesDraft05(unittest.TestCase):
         self.assertIn("d", result)
         self.assertNotIn("t", result)
 
-    @unittest.expectedFailure  # draft-05 #82
     def test_get_variable_names_group_list(self):
         result = DomainConnectTemplates.get_variable_names(self._GROUPED, group=["a", "b"])
         self.assertIn("h", result)

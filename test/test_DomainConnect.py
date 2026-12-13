@@ -394,13 +394,11 @@ class DomainConnectDraft05Tests(unittest.TestCase):
         {'type': 'TXT', 'host': '@', 'data': '%v1%', 'ttl': 300, 'groupId': 'g1'},
     ]
 
-    @unittest.expectedFailure  # draft-05 #82
     def test_get_records_variables_single_group_string(self):
         # A single group as a string stays accepted for compatibility.
         params = get_records_variables(self._RECORDS, 'g1')
         self.assertEqual(set(params), {'ip', 'v1'})
 
-    @unittest.expectedFailure  # draft-05 #82
     def test_get_records_variables_prints_nothing(self):
         import contextlib
         import io

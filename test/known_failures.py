@@ -197,10 +197,6 @@ KNOWN_FAILURES = {
     "d05_vt_variable_name_reserved_state": 81,
     "d05_vt_version_leading_zero": 81,
 
-    # #82 variables per group
-    "d05_vars_group_includes_ungrouped": 82,
-    "d05_vars_group_list": 82,
-
     # #83 public key / signature (D7)
     # d05_pubkey_each_fragment_split_over_strings, d05_sig_percent_encoded,
     # d05_sig_form_decoded and d05_sig_key_record_split_over_strings also need
