@@ -1530,9 +1530,10 @@ tests:
       records:
         - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 6000, _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_a
-    description: 'A: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'A: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: A, name: 'k', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1555,12 +1556,13 @@ tests:
       delete_count: 2
       records:
         - {type: A, name: 'k', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: A, name: 'g', data: 192.0.2.3, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: A, name: 'g', data: 192.0.2.3, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_aaaa
-    description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: AAAA, name: 'k', data: '2001:db8::1', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1583,12 +1585,13 @@ tests:
       delete_count: 2
       records:
         - {type: AAAA, name: 'k', data: '2001:db8::1', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: AAAA, name: 'g', data: '2001:db8::3', ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: AAAA, name: 'g', data: '2001:db8::3', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_cname
-    description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: CNAME, name: 'k', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1611,12 +1614,13 @@ tests:
       delete_count: 2
       records:
         - {type: CNAME, name: 'k', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: CNAME, name: 'g', data: new.example.net, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: CNAME, name: 'g', data: new.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_apexcname
-    description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the TXT record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the TXT record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: APEXCNAME, name: '@', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1639,12 +1643,13 @@ tests:
       delete_count: 2
       records:
         - {type: APEXCNAME, name: '@', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: TXT, name: 'g', data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: TXT, name: 'g', data: new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_txt
-    description: 'TXT: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'TXT: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: TXT, name: 'k', data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1667,12 +1672,13 @@ tests:
       delete_count: 2
       records:
         - {type: TXT, name: 'k', data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: TXT, name: 'g', data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: TXT, name: 'g', data: new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_mx
-    description: 'MX: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'MX: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: MX, name: 'k', data: mx1.example.net, priority: 10, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1695,12 +1701,13 @@ tests:
       delete_count: 2
       records:
         - {type: MX, name: 'k', data: mx1.example.net, priority: 10, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: MX, name: 'g', data: mx3.example.net, priority: 10, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: MX, name: 'g', data: mx3.example.net, priority: 10, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_ns
-    description: 'NS: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'NS: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: NS, name: 'k', data: ns1.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1723,12 +1730,13 @@ tests:
       delete_count: 2
       records:
         - {type: NS, name: 'k', data: ns1.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: NS, name: 'g', data: ns3.example.net, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: NS, name: 'g', data: ns3.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_srv
-    description: 'SRV: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'SRV: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: SRV, name: 'k', data: keep.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1751,12 +1759,13 @@ tests:
       delete_count: 2
       records:
         - {type: SRV, name: 'k', data: keep.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: SRV, name: 'g', data: new.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: SRV, name: 'g', data: new.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
-  # #67 (decision Q2(b)): the legacy group re-apply is additive as well.
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
   - id: multi_group_reapply_caa
-    description: 'CAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId'
+    description: 'CAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
     input:
       zone_records:
         - {type: CAA, name: 'k', data: '0 issue "keep.example.net"', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
@@ -1779,8 +1788,8 @@ tests:
       delete_count: 2
       records:
         - {type: CAA, name: 'k', data: '0 issue "keep.example.net"', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: CAA, name: 'g', data: '0 issue "new.example.net"', ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
-        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+        - {type: CAA, name: 'g', data: '0 issue "new.example.net"', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
 
   # #67 (decision Q6(b)): on a legacy group re-apply a deleted record of the template does not cascade into the template.
   - id: multi_group_reapply_conflict_no_cascade_into_template
@@ -1806,7 +1815,7 @@ tests:
       delete_count: 1
       records:
         - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
 
   # #67 (decision Q2(b)): a replaced record that is also deleted by a conflict does not cascade into the kept groups.
   - id: multi_group_reapply_replaced_conflict_no_cascade
@@ -1831,7 +1840,158 @@ tests:
       delete_count: 1
       records:
         - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
-        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision 2026-12-13): as in standard-strict (Q4 a), a
+  # group apply without an existing instance of the template uses unique_id.
+  - id: multi_group_reapply_new_instance_uses_unique_id
+    description: 'Legacy group apply without an existing instance of the template on the host: the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: other, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: s, data: sub, ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: groups, host: 'sub', essential: Always, groupId: g}}
+      template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: other, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: s, data: sub, ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: groups, host: 'sub', essential: Always, groupId: g}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision 2026-12-13): the id is taken from any record of
+  # the template on the host, also from a record of a group that is not re-applied.
+  - id: multi_group_reapply_id_from_kept_group
+    description: 'Legacy group apply of a new group g: the only existing record of the template (group keep) stays, the new _dc takes its id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up: only a group re-apply keeps the id; a full re-apply (no
+  # group_ids) still writes unique_id, in both modes.
+  - id: multi_full_reapply_uses_unique_id
+    description: 'Legacy re-apply without group_ids replaces all records of the template; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: g, data: old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+      template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision Q1 a, as in standard-strict): several different
+  # ids among the template's records on the host -> unique_id.
+  - id: multi_group_reapply_several_ids_uses_unique_id
+    description: 'Legacy group re-apply: the template records on the host carry ids 1 and 2; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: old, ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision Q2 a): a missing id counts as None; None only
+  # -> unique_id.
+  - id: multi_group_reapply_previous_without_id_uses_unique_id
+    description: 'Legacy group re-apply: the only template record on the host has no id; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision Q2 a): id null plus a real id counts as several
+  # ids -> unique_id.
+  - id: multi_group_reapply_null_and_real_id_uses_unique_id
+    description: 'Legacy group re-apply: template records on the host with id null and id 1; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: null, providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: k2, data: keep2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: null, providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: k2, data: keep2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
 
   # #76 (decisions Q3a, Q4a, Q5a): a plain bug fix, also in legacy: several
   # SPFM records at one host in one call give ONE SPF record; rules joined in

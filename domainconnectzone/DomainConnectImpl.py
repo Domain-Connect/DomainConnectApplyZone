@@ -1961,20 +1961,34 @@ def process_records(template_records, zone_records, domain, host, params,
 
     elif multi_aware and not multi_instance:
 
+        # #67 follow-up: ids of the template's records on this host (any
+        # group); a missing id counts as None, as in standard-strict.
+        previous_ids = set()
+
         for zone_record in zone_records:
 
             if '_dc' in zone_record:
-                
+
                 if (provider_id and 'providerId' in zone_record['_dc'] and
                     service_id and 'serviceId' in zone_record['_dc'] and
                     host is not None and 'host' in zone_record['_dc'] and
                     provider_id == zone_record['_dc']['providerId'] and
                     service_id == zone_record['_dc']['serviceId'] and
-                    host == zone_record['_dc']['host'] and
-                    (not group_reapply or
-                     _in_reapplied_groups(zone_record['_dc']))):
+                    host == zone_record['_dc']['host']):
 
-                    zone_record['_replace'] = True
+                    previous_ids.add(zone_record['_dc'].get('id'))
+
+                    if (not group_reapply or
+                            _in_reapplied_groups(zone_record['_dc'])):
+                        zone_record['_replace'] = True
+
+        # #67 follow-up (user decision 2026-12-13, as strict Q4 a): a group
+        # re-apply keeps the id of the single existing instance; with several
+        # ids, or only a missing one, unique_id is used.
+        if group_reapply and len(previous_ids) == 1:
+            previous_id = next(iter(previous_ids))
+            if previous_id is not None:
+                unique_id = previous_id
 
 
     # This will contain the new records
@@ -2407,7 +2421,6 @@ def get_record_variables(template_record, value, params):
         (see tokenize_template_string()).
     """
 
-    leading = False
     field = 'value of {} {}'.format(
         template_record['type'].upper(),
         template_record.get('host', template_record.get('name')))
@@ -2417,10 +2430,6 @@ def get_record_variables(template_record, value, params):
 
         if (name not in ['fqdn', 'domain', 'host'] and
                 name not in params):
-            if not leading:
-                print(template_record)
-                leading = True
-
             params[name] = None
 
 
@@ -2439,8 +2448,14 @@ def get_records_variables(template_records, group=None,
         - elements: dict
         - keys: 'type', 'host', 'pointsTo', 'data', 'spfRules', 'name', 'target', 'protocol', 'service', 'groupId' (optional)
 
-    :param group: The group to filter template records by.
-    :type group: str (optional)
+    :param group: The groupId parameter: a list of group ids, or a single
+        group id as a string.  None (or empty) means all records.  Only the
+        variables of active records are returned (draft-05 §10.3, the same
+        rule as process_records, see is_active_record): records without
+        groupId are always active, grouped records only if their groupId is
+        given.  Under standard-strict an empty-string id counts as not
+        supplied.
+    :type group: list or str (optional)
 
     :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
         behaviour where draft-05 changes an existing outcome).
@@ -2451,15 +2466,21 @@ def get_records_variables(template_records, group=None,
     :rtype: dict
 
     :raises: ValueError if compliance_mode is invalid
+    :raises: InvalidGroupId (standard-strict only) if group has a non-empty id
+        and none matches a record's groupId (see check_group_ids_match).
     :raises: Exception if template_records is not a valid list of dictionaries.
     """
     check_compliance_mode(compliance_mode)
 
+    if isinstance(group, str):
+        group = [group]
+    if compliance_mode == COMPLIANCE_STANDARD_STRICT:
+        check_group_ids_match(template_records, group)
+
     params = {}
 
-    for template_record in template_records:
-        if group is not None and ('groupId' not in template_record or template_record['groupId'] != group):
-            continue
+    for template_record in get_active_records(template_records, group,
+                                              compliance_mode=compliance_mode):
         template_record_type = template_record['type']
 
         if template_record_type in ['A', 'AAAA', 'MX', 'CNAME', 'NS', 'TXT', 'SPFM', 'REDIR301', 'REDIR302']:
