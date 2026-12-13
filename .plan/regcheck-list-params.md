@@ -22,7 +22,7 @@ decides). No library code.
 | 4 | BLOCKED: migration of existing truncated entries, key format | done: all recommendations accepted |
 | 5 | Implement per decision; README | done |
 | 6 | Both regression passes green; unit tests green | done: 2725 PRs OK in both passes; 3050/3093 links `expected_error` (the old truncated entries would now fail); 3573/3433 unchanged |
-| 7 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | pending |
+| 7 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | done: target unchanged at 5bdf5d8, no merge needed |
 
 ## Findings
 - `normalize_params()` (check_pr_regressions.py) maps `{key: [v0, v1, ...]}` to `{key: v0}`
