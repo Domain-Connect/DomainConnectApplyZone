@@ -33,7 +33,7 @@ Today: `qs2dict('a=1&b=x%2By')` -> `{'a': '1', 'b': 'x%2By'}`; `qs2dict('a=b=c')
 | 5 | Implement in `qsutil.py` | done: strict `_percent_decode` helper; pytest 856 passed, 184 xfailed; unittest OK |
 | 6 | Docstrings, README, CLAUDE.md | done: qsutil module/function docstrings, `verify_sig` `qs` param docstring, README query-string section + changed-behaviour note (double decoding), CLAUDE.md qsutil entry |
 | 7 | Full test suite (pytest + unittest discover), regression check sanity run | done: pytest 856 passed, 184 xfailed; unittest OK (184 expected failures); regression check 2725 PRs OK in both passes, 0 failed |
-| 8 | PR ready, CI, merge (`--merge`) | in progress |
+| 8 | PR ready, CI, merge (`--merge`) | done: PR #107, CI green (3.7–3.12), merged with a merge commit |
 
 ## Decisions / notes
 - Duplicate names: last value wins. Already fixed by the existing test
