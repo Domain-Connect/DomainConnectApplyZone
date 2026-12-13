@@ -55,8 +55,13 @@ merged record from per-instance terms stored in `_dc2`.
   - **Legacy fix, user decision (overrides my earlier "contiguous token sequence" reading):**
     term by term in legacy too. Each `spfRules` term is checked on its own against the
     existing record's terms, and only the missing ones are added. Validation,
-    "unmergeable raises" and Q10 stay strict-only. Still open, see Q11: whether Q5
-    (normalised comparison) and Q6 (rebuilt record) carry over to legacy.
+    "unmergeable raises" and Q10 stay strict-only.
+  - **Q11 (user decision):** (a2) legacy compares terms with `spf_term_key` for terms that parse
+    and with an exact string match for terms that don't; (b2) a legacy merge outputs the Q6
+    rebuild; (c1) repeated `spfRules` terms are added once, and new legacy records are built from
+    the de-duplicated terms with single spaces. Legacy and strict share one merge path
+    (`merge_spf_terms(..., strict=False)`). The only differences are validation,
+    unmergeable-raises and Q10.
 - **Q2 (b), lighter check:** known mechanism/modifier name, non-empty argument where one is
   required, valid macro syntax. No IP, CIDR or domain-end checks.
 - **Q3:** reject `redirect=` in `spfRules`. Accept `exp=`, but raise `InvalidData` if the merged
@@ -96,16 +101,16 @@ merged record from per-instance terms stored in `_dc2`.
   `overrides.legacy.json` and `overrides.standard-strict.json`. Merged in cleanly; run with no
   mode flag. A new failure in either pass means BLOCKED; never add overrides myself.
 
+- #69 (PR #102) will remove `d05_spfm_macro_merge` from `known_failures.py`. Merge the target branch
+  in when it lands; the conflict there is expected and mechanical.
+
 ## Open questions
-see BLOCKED
+see BLOCKED (Q12)
 
 
 ## BLOCKED – decision needed
 
-State: target merged (#101, 9545b62); Q10 implemented and tested (pytest 702 passed, 238 xfailed).
-Regression tool (both passes, no mode flag): **legacy 2725/2725 OK; standard-strict 2720 OK,
-5 PRs FAILED**. All 5 are new failures caused by #78's `spfRules` validation. The legacy term-by-term
-fix is not implemented yet (it waits on Q11), so the legacy pass will need a re-run.
+Q11 is decided (see Decisions). Q12 is still open with the user. Regression results are updated after Q11.
 
 ### Q12. Standard-strict regression failures (no overrides added)
 Each failure is a recorded editor result whose `spfRules` (after substitution) is not valid under
@@ -135,25 +140,3 @@ Options:
 - (c) Relax Cause B (e.g. trim parameter values): out of scope for #78, since it is about
   substitution, not SPF.
 **Recommendation: (a).** All 5 are malformed inputs, and that is exactly what §6.2 asks to reject.
-
-### Q11. Which strict details carry over to the legacy term-by-term merge?
-Decided: in legacy each `spfRules` term is checked on its own against the existing record's terms,
-and only the missing ones are added. There is no validation in legacy. Open:
-- **Q11a, term comparison in legacy:**
-  - (a1) exact string comparison;
-  - (a2) the Q5 normalised key (`spf_term_key`) for terms that parse, and exact comparison for
-    terms that don't parse (legacy accepts terms like `foo` and has to compare them somehow).
-- **Q11b, output of a legacy merge:**
-  - (b1) old placement: `v=spf1 ` + the missing terms (joined by single spaces) + ` ` + the rest
-    of the existing data unchanged (its version case and spacing kept apart from the version);
-  - (b2) Q6 rebuild: `v=spf1` + missing terms + existing terms, single spaces (normalises
-    `V=SPF1` and extra spaces).
-- **Q11c, repeated terms within `spfRules`** (e.g. `foo foo`, both missing): (c1) add once, as in
-  strict; (c2) add as written. Also a new record (no SPF record yet) in legacy: keep
-  `'v=spf1 ' + spfRules + ' ~all'` as written, or build it from the de-duplicated terms with
-  single spaces (today an empty `spfRules` gives `v=spf1  ~all`).
-**Recommendation:** (a2), (b2), (c1) with the new record built from de-duplicated terms. Legacy and
-strict then share one merge path, and the only differences are validation, the unmergeable-raises
-rule and Q10. The existing legacy YAML cases (`v=spf1 foo bar -all` etc.) give the same result
-under every option. Some legacy outputs with odd spacing or case would change under (b2); the
-legacy regression pass will show whether any recorded result is affected.

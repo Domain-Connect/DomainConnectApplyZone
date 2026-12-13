@@ -268,6 +268,44 @@ class TestMergeSpfTerms(unittest.TestCase):
         self.assertEqual(new, ['include:a.example'])
 
 
+class TestMergeSpfTermsLegacy(unittest.TestCase):
+    """merge_spf_terms(..., strict=False): legacy mode (decision Q11 in #78)."""
+
+    def test_unparsable_terms_exact(self):
+        self.assertEqual(merge_spf_terms(['foo', '-all'], ['foo', 'bar'], strict=False),
+                         ['bar', 'foo', '-all'])
+
+    def test_unparsable_terms_case_sensitive(self):
+        self.assertEqual(merge_spf_terms(['Foo', '-all'], ['foo'], strict=False),
+                         ['foo', 'Foo', '-all'])
+
+    def test_parsable_terms_normalised(self):
+        existing = ['+Include:A.Example', '-all']
+        self.assertEqual(merge_spf_terms(existing, ['include:a.example'], strict=False), existing)
+
+    def test_substring_is_not_present(self):
+        self.assertEqual(
+            merge_spf_terms(['include:a.example.net', '-all'], ['include:a.example'], strict=False),
+            ['include:a.example', 'include:a.example.net', '-all'])
+
+    def test_new_terms_deduplicated(self):
+        self.assertEqual(merge_spf_terms([], ['foo', 'foo', 'bar'], strict=False), ['foo', 'bar'])
+
+    def test_redirect_does_not_raise(self):
+        self.assertEqual(
+            merge_spf_terms(['redirect=_spf.example'], ['include:a.example'], strict=False),
+            ['include:a.example', 'redirect=_spf.example'])
+
+    def test_exp_does_not_raise(self):
+        self.assertEqual(
+            merge_spf_terms(['exp=a.example', 'exp=b.example'], ['exp=c.example'], strict=False),
+            ['exp=c.example', 'exp=a.example', 'exp=b.example'])
+
+    def test_all_and_version_terms_not_rejected(self):
+        self.assertEqual(merge_spf_terms(['mx'], ['v=spf1', '-all'], strict=False),
+                         ['v=spf1', '-all', 'mx'])
+
+
 class TestBuildSpfRecord(unittest.TestCase):
 
     def test_build(self):
