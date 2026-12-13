@@ -30,13 +30,13 @@ No library code.
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done: PR #104 (draft) |
 | 2 | BLOCKED: design questions Q1-Q7 | done: all recommendations accepted, see Decisions |
-| 3 | Tests first (Q7), then implement per decisions | in progress |
+| 3 | Tests first (Q7), then implement per decisions | tests 1644a35, implementation committed; 3 tests fail, see BLOCKED Q8 |
 | 4 | README / CLAUDE.md | |
 | 5 | Verify with a temporary local entry; both passes green on target | |
 | 6 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | |
 
 ## Open questions
-None.
+Q8, see BLOCKED below.
 
 ## Decisions
 User accepted all recommendations (Q1-Q7 A, Q5 B):
@@ -77,3 +77,29 @@ User accepted all recommendations (Q1-Q7 A, Q5 B):
 - CI runs plain `pytest` from the repo root (no `testpaths`), so a `test_*.py` under
   `tools/pr_regression_check/` would also be collected. `run_unittests_with_coverage.sh` only
   discovers `./test`.
+
+## BLOCKED – decision needed
+
+### Q8. Three newly written tests fail: test fixture error?
+After implementing, 31/34 tool tests pass. These 3 fail:
+- `CheckPrOverallTests::test_pr_with_only_expected_errors_is_ok` (status `skipped`, expected
+  `expected_error`)
+- `AddOverrideErrorEntriesTests::test_wrong_exception_link_is_rerecorded_with_actual_exception`
+  (status `skipped`, expected `error`)
+- `AddOverrideErrorEntriesTests::test_error_link_gets_expect_error_entry_with_exception_and_message`
+  (stored `params` has `ip: not-an-ip`, test expects `ip: 192.0.2.1`)
+
+Cause, as I read it: the test helper `expect_error_entry()` defaults its `params` to the
+**valid-IP** payload's params (`ip=192.0.2.1`), while these tests use an `ip=not-an-ip` link.
+Overrides match on params, so the override never applies to the link (-> `skipped`, since the
+link has no recorded result), and the third test compares the written params against the wrong
+payload. Checked ad hoc (no file change): with the override keyed by the `not-an-ip` link's
+params, the first case gives `expected_error` / PR `ok`, and an entry naming `MissingParameter`
+gives `error` with `expected MissingParameter, got InvalidData: Invalid data for A pointsTo:
+not-an-ip (from %ip%)`.
+
+- **A (recommended):** fixture error in the test. Fix the 3 tests to key the override by (and
+  compare against) the link's own params, e.g. pass
+  `params=cpr.normalize_params(make_payload(ip="not-an-ip")["params"])`. No expectation changes.
+- B: treat it as an implementation bug. I don't see which behaviour would be wrong: matching on
+  params is the existing, documented override key.
