@@ -1617,3 +1617,17 @@ tests:
         - {type: SRV, name: '@', data: other.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
+  # Bug fix in both modes (#73, decisions Q5/Q10): owner names are compared
+  # case-insensitively in the template-internal conflict check (Templates PR 1531).
+  - id: self_cname_owner_case_diff_conflict
+    description: 'Two CNAMEs of one template whose owner names differ only in case (%k1%=EXAMPLE, %k2%=example) conflict: InvalidData (DNS names are case-insensitive)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: '%k1%._domainkey', pointsTo: '%k1%.dkim.example.net', ttl: 300}
+        - {type: CNAME, host: '%k2%._domainkey', pointsTo: '%k2%.dkim.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {k1: EXAMPLE, k2: example}
+    expect:
+      exception: InvalidData

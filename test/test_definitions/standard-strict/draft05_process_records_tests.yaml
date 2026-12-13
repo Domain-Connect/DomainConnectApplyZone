@@ -5813,6 +5813,20 @@ tests:
     expect:
       exception: InvalidData
 
+  # #73 Q5/Q10: owner names are compared case-insensitively (Templates PR 1531).
+  - id: d05_self_cname_owner_case_diff_conflict
+    description: 'Two CNAMEs of one template whose owner names differ only in case (%k1%=EXAMPLE, %k2%=example) conflict: InvalidData (DNS names are case-insensitive)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: '%k1%._domainkey', pointsTo: '%k1%.dkim.example.net', ttl: 300}
+        - {type: CNAME, host: '%k2%._domainkey', pointsTo: '%k2%.dkim.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {k1: EXAMPLE, k2: example}
+    expect:
+      exception: InvalidData
+
   - id: d05_self_cname_spfm_conflict
     description: 'A template with a CNAME and an SPFM at the same owner name raises InvalidData'
     input:

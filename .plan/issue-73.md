@@ -25,9 +25,10 @@ and SRV never delete an existing CNAME. Known failures (5, #73):
 | 4 | Tests (YAML strict, every RR type incl. custom; legacy both-mode cases) failing first | done |
 | 5 | Implementation (owner-name helper, per-type conflict marking) | done |
 | 6 | Remove #73 known failures; full test run | done (pytest 1517 passed, 44 xfailed) |
-| 7 | Regression tool (both passes), corpus impact | BLOCKED (1 PR, Q10) |
+| 7 | Regression tool (both passes), corpus impact | done: legacy 2725 OK, strict 2725 OK (with Q10 overrides) |
 | 8 | CLAUDE.md conflict rules, docs | done |
-| 9 | Finish: merge target, PR ready, CI, merge | todo |
+| 9 | Old-style SRV owner name (decision 2026-12-13) | BLOCKED (Q11) |
+| 10 | Finish: merge target, PR ready, CI, merge | todo |
 
 ## Baseline (be7d0d5)
 pytest: 1467 passed, 49 xfailed. Regression tool: legacy 2725 OK, standard-strict 2725 OK.
@@ -107,7 +108,7 @@ User, via coordinator, 2026-12-13: all recommendations accepted except Q9.
   keep the record, so the zone service is now `_bar` (and its target
   127.0.0.2, otherwise it is an identical record, #75).
 
-## BLOCKED – decision needed (Q10)
+## Q10 (decided: (a))
 Regression tool after the implementation: legacy 2724/2725, standard-strict
 2724/2725. One new failure, the same in both passes:
 
@@ -142,6 +143,39 @@ Regression tool after the implementation: legacy 2724/2725, standard-strict
     recorded 3, so it still needs a result override; also changes today's
     `InvalidData` for lowercase input. Scope beyond #73.
 - Recommendation: (a).
+- Decision (user, 2026-12-13): (a). Both links recorded as `expect_error`
+  in `overrides.legacy.json` and `overrides.standard-strict.json`; YAML pins:
+  `d05_self_cname_owner_case_diff_conflict` (strict) and
+  `self_cname_owner_case_diff_conflict` (legacy). The #79 agent hits the same
+  links and picks the overrides up by merging the target.
+- `srv_replace` change: accepted by the user.
+
+## BLOCKED – decision needed (Q11)
+Decision (user, 2026-12-13): an existing SRV without service/protocol is
+matched by its full owner name = its `name` as given (no name-only fallback);
+the user expects this to change the legacy case `duplicate_skip_srv`, and
+asked to stop if anything else changes.
+
+Measured with the patch (scratchpad `srv-nofallback.patch`, not committed):
+- Regression tool: legacy 2725 OK, standard-strict 2725 OK (no change).
+- Tests: two legacy cases change, not one:
+  - `duplicate_skip_srv`: zone SRV `name: _sip._tcp`, no service/protocol;
+    template SRV `name: _sip._tcp`, service `_sip`, protocol `tcp` (owner
+    `_sip._tcp._sip._tcp`). Expected new 1 / delete 1; now delete 0 (the
+    zone record is kept next to the new one).
+  - `duplicate_skip_srv_case_diff`: the same case with the template name and
+    target in upper case (`_SIP._TCP`, `SIP.EXAMPLE.COM.`). Same change,
+    same cause (delete 0 instead of 1).
+- Options:
+  - (a) Apply the decision to both cases: set `delete_count: 0` and add the
+    kept zone record to `records` in both (or alternatively change their zone
+    record to `name: '@'` + `service: _sip` + `protocol: tcp`, which keeps
+    their expectation but no longer tests the old-style record).
+  - (b) Only `duplicate_skip_srv` as decided, and something else for
+    `_case_diff`.
+- Recommendation: (a), updating the expectations (delete 0, both records in
+  `records`), since `_case_diff` is the same case with different letter case.
+  Each case gets a comment noting #73.
 
 ## Questions asked (decided, see Decisions)
 
