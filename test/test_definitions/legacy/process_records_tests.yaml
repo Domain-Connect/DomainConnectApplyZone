@@ -1431,3 +1431,189 @@ tests:
       delete_count: 1
       records:
         - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_over_existing_caa
+    description: 'CNAME template record deletes an existing CAA at the same owner name'
+    input:
+      zone_records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: existing_cname_under_caa
+    description: 'CAA template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: existing_cname_under_spfm
+    description: 'SPFM template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: www, data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_over_existing_srv
+    description: 'CNAME template record at _sip._tcp deletes an existing SRV whose full owner name is _sip._tcp'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: _sip._tcp, data: target.example.net, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: existing_cname_under_srv
+    description: 'SRV template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: _sip._tcp, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_keeps_existing_rrsig
+    description: 'CNAME template record keeps an existing RRSIG at the same owner name'
+    input:
+      zone_records:
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: self_cname_srv_name_ok
+    description: 'A template with CNAME www and SRV _sip/_tcp/www is accepted (different owner names)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: self_cname_srv_owner_conflict
+    description: 'A template with CNAME _sip._tcp and SRV _sip/_tcp/@ (same owner name) raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_deleted_by_caa_cascades
+    description: 'Multi-aware: a CAA deletes a CNAME owned with essential Always by another template, which cascades'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}}
+        - {type: TXT, name: other, data: hello, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}}
+      template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: svc
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: svc, host: '', essential: Always}}
+
+  # Bug fix in both modes (#73, decision Q9): an SRV conflicts only with SRV records at
+  # the same full owner name (service + protocol + name).
+  - id: srv_keeps_other_service
+    description: 'SRV template record _sip/_tcp/@ keeps an existing SRV _xmpp/tcp/@ (different owner name)'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+

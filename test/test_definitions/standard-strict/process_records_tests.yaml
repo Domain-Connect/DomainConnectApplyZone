@@ -381,7 +381,7 @@ tests:
     description: 'SRV record replaces existing SRV at same host/protocol/service'
     input:
       zone_records:
-        - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: UDP, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc.bar, data: 127.0.0.2, protocol: UDP, service: _bar, priority: 10, weight: 10, port: 5, ttl: 400}
       template_records:
         - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: _bar, priority: 10, weight: 10, port: 5, ttl: 400}
       domain: foo.com
