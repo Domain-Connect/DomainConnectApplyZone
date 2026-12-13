@@ -41,7 +41,7 @@ missing `ttl` field (`KeyError` today; required fields are #81).
 | 4 | Implement `resolve_numeric_field`, `check_ttl_policy`, `apply_ttl_policy`, SPFM default ttl in main loop | done |
 | 5 | 62 known failures removed; pytest 1261 passed, 99 xfailed; unittest discover OK | done |
 | 6 | Regression check: legacy 2725/2725, standard-strict 2725/2725 OK | done |
-| 7 | CLAUDE.md, docstrings; #81 comment posted; PR ready, CI, merge | in progress |
+| 7 | CLAUDE.md, docstrings; #81 comment posted; target b7d2741 merged; PR ready, CI, merge | done |
 
 ## Design questions (answered, see Decisions)
 
