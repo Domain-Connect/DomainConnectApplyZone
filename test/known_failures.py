@@ -61,11 +61,6 @@ KNOWN_FAILURES = {
     "d05_idn_ulabel_pointsto_ns": 79,
     "d05_idn_ulabel_srv_target": 79,
 
-    # #80 syncPubKeyDomain / syncRedirectDomain
-    "d05_vt_pubkey_domain_alabel_tld": 80,
-    "d05_vt_pubkey_domain_underscore_label": 80,
-    "d05_vt_redirect_domain_ulabel": 80,
-
     # #81 validate_template syntax rules
     "d05_vt_at_in_a_points_to": 81,
     "d05_vt_at_in_ns_points_to": 81,

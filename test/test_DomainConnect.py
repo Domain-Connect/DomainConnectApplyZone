@@ -22,6 +22,8 @@ from domainconnectzone import *
 from domainconnectzone.DomainConnectImpl import get_records_variables, process_records, \
     tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE, \
     is_active_record, get_active_records, check_group_ids_match
+from domainconnectzone.validate import is_valid_underscore_label, is_valid_domain_name, \
+    is_valid_pubkey_domain, is_valid_host_list
 
 if sys.version_info >= (3, 3):
     from unittest.mock import patch
@@ -589,6 +591,86 @@ class ApplyModeTests(unittest.TestCase):
         new, deleted, final = self._apply(template, 'legacy', mode='sync',
                                           ignore_signature=True)
         self.assertEqual(1, len(new))
+
+
+class SyncPubKeyDomainTests(unittest.TestCase):
+    """
+    #80: syncPubKeyDomain (dc-pubkey-domain) / syncRedirectDomain (dc-host-list)
+    helpers in validate.py, and the apply_template pre-flight check of
+    syncPubKeyDomain (user decision Q5): InvalidTemplate whenever a signature is
+    verified, immediately before signature verification, in both compliance
+    modes; not with ignore_signature, not in async without sig/key.
+    """
+
+    _COMPLIANCE_MODES = ('standard-strict', 'legacy')
+
+    def _template(self, **extra):
+        template = {'providerId': 'example.org', 'serviceId': 'svc',
+                    'records': [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}]}
+        template.update(extra)
+        return template
+
+    def _apply(self, template, compliance_mode, host='', **kwargs):
+        dc = DomainConnect(template=template, compliance_mode=compliance_mode)
+        return dc.apply_template([], 'example.com', host, {}, **kwargs)
+
+    def test_helpers_accept(self):
+        self.assertTrue(is_valid_underscore_label('_dck'))
+        self.assertTrue(is_valid_underscore_label('_' + 'a' * 62))
+        self.assertTrue(is_valid_domain_name('example.com'))
+        self.assertTrue(is_valid_domain_name('bücher.de'))
+        self.assertTrue(is_valid_domain_name('example.xn--p1ai'))
+        self.assertTrue(is_valid_pubkey_domain('_a._dck.example.com'))
+        self.assertTrue(is_valid_pubkey_domain('keys.example.com'))
+        self.assertTrue(is_valid_host_list('example.org'))
+        self.assertTrue(is_valid_host_list('example.org , bücher.de,example.net'))
+
+    def test_helpers_reject(self):
+        for label in ('_', '_a_b', 'dck', '_' + 'a' * 63, '', None, 5):
+            self.assertFalse(is_valid_underscore_label(label), repr(label))
+        for name in ('_dck.example.com', 'localhost', 'example.com.', '192.0.2.1',
+                     'Bücher.de', 'xn--zz.com', '', None, 5, b'example.com'):
+            self.assertFalse(is_valid_domain_name(name), repr(name))
+        for name in ('keys._dck.example.com', '_dck.com', '', None, 5):
+            self.assertFalse(is_valid_pubkey_domain(name), repr(name))
+        for value in ('', 'a.org,', 'a.org,,b.org', ' a.org', 'a.org\t,b.org',
+                      '_x.a.org', None, 5, ['a.org']):
+            self.assertFalse(is_valid_host_list(value), repr(value))
+
+    def test_invalid_pubkey_domain_rejected_before_signature(self):
+        for cm in self._COMPLIANCE_MODES:
+            template = self._template(syncPubKeyDomain='keys..example.net')
+            with self.assertRaises(InvalidTemplate, msg=cm):
+                self._apply(template, cm)
+            with self.assertRaises(InvalidTemplate, msg=cm):
+                self._apply(template, cm, mode='async', qs='a=b', sig='bogus', key='_dck1')
+
+    def test_non_string_pubkey_domain_rejected(self):
+        for value in (5, ['keys.example.net'], True):
+            for cm in self._COMPLIANCE_MODES:
+                with self.assertRaises(InvalidTemplate, msg='{!r} {}'.format(value, cm)):
+                    self._apply(self._template(syncPubKeyDomain=value), cm)
+
+    def test_invalid_pubkey_domain_not_checked_without_verification(self):
+        for cm in self._COMPLIANCE_MODES:
+            template = self._template(syncPubKeyDomain='keys..example.net')
+            new, deleted, final = self._apply(template, cm, ignore_signature=True)
+            self.assertEqual(1, len(new), cm)
+            new, deleted, final = self._apply(template, cm, mode='async')
+            self.assertEqual(1, len(new), cm)
+
+    def test_invalid_pubkey_domain_no_dns_query(self):
+        template = self._template(syncPubKeyDomain='keys.example.net.')
+        with patch('domainconnectzone.DomainConnectImpl.get_publickey') as gp:
+            with self.assertRaises(InvalidTemplate):
+                self._apply(template, 'legacy', qs='a=b', sig='bogus', key='_dck1')
+            gp.assert_not_called()
+
+    def test_order_host_required_before_pubkey_domain(self):
+        for cm in self._COMPLIANCE_MODES:
+            template = self._template(syncPubKeyDomain='keys..example.net', hostRequired=True)
+            with self.assertRaises(HostRequired, msg=cm):
+                self._apply(template, cm)
 
 
 class CritTests(unittest.TestCase):

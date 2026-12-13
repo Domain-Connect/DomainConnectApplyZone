@@ -58,6 +58,7 @@ setup(
     long_description=LONG_DESCRIPTION,
     packages=find_packages(exclude=["test", "test.*"]),
     install_requires=[
+        'idna>=3.0',
         'ipy>=1.1',
     ],
     extras_require={

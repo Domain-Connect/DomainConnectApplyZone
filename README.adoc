@@ -340,7 +340,10 @@ or hyphens, at most 63 octets in total, so `_dck_1` is invalid). Any other key,
 e.g. one containing a dot, raises `InvalidSignature` before any DNS lookup.
 
 The public key is read from the TXT records at `<key>.<syncPubKeyDomain>`
-(draft-05 §6.4). The character-strings of each record are concatenated, and
+(draft-05 §6.4). Before the lookup, `apply_template` checks that
+`syncPubKeyDomain` is a valid `dc-pubkey-domain` and raises `InvalidTemplate`
+otherwise (only when a signature is verified, i.e. not with
+`ignore_signature=True`). The character-strings of each record are concatenated, and
 the `d` fragments are joined in ascending order of `p`. A `p` that is not plain
 digits, a duplicate `p`, a record that is not valid UTF-8, or an `a`/`t`
 other than `RS256`/`x509` makes verification fail. These rules apply regardless
@@ -440,6 +443,17 @@ templates.validate_template(template)
 
 If the template is invalid, it raises an `InvalidTemplate` or `InvalidData` exception.
 
+`syncPubKeyDomain` must be a `dc-pubkey-domain` and `syncRedirectDomain` a
+`dc-host-list` (draft-05 §3); otherwise, or if the value is not a string,
+`InvalidTemplate` is raised. A domain name may use A-labels (`xn--...`) or
+U-labels (validated per IDNA2008, without mapping, so `Bücher.de` is rejected);
+it needs at least two labels, its last label must not be all digits, it must not
+end with a dot, and it may have at most 63 octets per label and 253 octets in
+total (A-label form). `syncPubKeyDomain` may start with underscore labels
+(`_dck.example.com`). `syncRedirectDomain` is a comma-separated list; only
+spaces are allowed around the commas, and empty elements are rejected. Names
+are not converted to A-labels.
+
 ===== update_template(template)
 
 Updates an existing template in the template directory after validating it. The template is identified by its `providerId` and `serviceId`.
@@ -514,7 +528,7 @@ group_ids = templates.get_group_ids(template)
 The following exceptions can be raised by the `DomainConnectTemplates` class:
 
 * `InvalidTemplate` - Raised when a template is invalid or when certain operations fail.
-* `InvalidData` - Raised when invalid data (e.g., domain names) are detected within a template.
+* `InvalidData` - Raised when invalid data (e.g., an invalid `providerId` or `serviceId`) is detected within a template.
 * `EnvironmentError` - Raised when the template directory is not writable.
 
 ==== Example Usage

@@ -9,6 +9,8 @@ from cryptography.hazmat.backends import default_backend
 
 from base64 import b64decode, b64encode
 
+from domainconnectzone.validate import UNDERSCORE_LABEL_RE
+
 from dns.exception import (
     DNSException
 )
@@ -17,7 +19,7 @@ from dns.exception import (
 # end; xn-- A-labels included) or an RFC 8552 underscore label ("_" followed
 # by letters, digits or hyphens, at most 63 octets in total).
 _LDH_LABEL = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\Z')
-_UNDERSCORE_LABEL = re.compile(r'_[A-Za-z0-9-]{1,62}\Z')
+_UNDERSCORE_LABEL = UNDERSCORE_LABEL_RE
 
 # dc-frag-index (draft-05 §6.4): plain ASCII digits only.
 _FRAG_INDEX = re.compile(r'[0-9]+\Z')
