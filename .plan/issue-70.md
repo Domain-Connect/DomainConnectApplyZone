@@ -40,7 +40,7 @@ Today `process_records` accepts protocol `tcp`/`udp`/`tls` with or without
 
 ## Steps
 1. [x] Worktree, plan, draft PR
-2. [ ] Decisions (see BLOCKED)
+2. [x] Decisions
 3. [ ] Tests (YAML strict/legacy per decisions; extra cases: case, length, hyphen, variable resolving to bad value)
 4. [ ] Helpers in `validate.py` (`is_valid_srv_protocol`, `is_valid_srv_service`), reusable by #81
 5. [ ] `process_records` change, remove #70 entries from `known_failures.py`
@@ -48,50 +48,44 @@ Today `process_records` accepts protocol `tcp`/`udp`/`tls` with or without
 7. [ ] CLAUDE.md, test/README.md
 8. [ ] Merge target, ready, CI, merge
 
-## Decisions
-(none yet)
+## Decisions (user, via coordinator)
+- Q1 (a): standard-strict rejects a protocol without "_" (`tcp`); legacy keeps
+  accepting `tcp`/`udp`/`sctp`/`dccp` without "_" (the only legacy-specific part).
+- Q2 (a): any case accepted (`_TCP`, `_SIP`); output stays lowercase as today
+  (protocol without "_", service with "_").
+- Q3 (b): service = "_" + RFC 6335 service name: 1-15 characters of
+  `[A-Za-z0-9-]`, at least one letter, no leading/trailing/double hyphen.
+  (Stricter than draft-05's dc-underscore-label; spec finding recorded by
+  the orchestrator.)
+- Q4 (a): variables stay supported in both fields; the resolved value is
+  checked at apply time. Shared helpers `is_valid_srv_protocol` /
+  `is_valid_srv_service` in validate.py for #81. validate_template untouched.
+- Q5 (changed): `_sctp`/`_dccp` accepted in BOTH modes; all new rejections
+  (`_tls`/`tls`, service without "_", host-name / multi-label service, too
+  long, RFC 6335 rules) apply in BOTH modes. Only the Q1 leniency is legacy.
+- Q6 (changed): `InvalidTemplate` for a bad literal template value.
 
-## BLOCKED – decision needed
+## Pending confirmation
+- Error type for a bad value that comes from a variable (e.g.
+  `protocol: "%p%"` with `p=_tls`, `service: "_%s%"` with `s=-x`).
+  Implemented for now as `InvalidData` (like other resolved-value checks,
+  e.g. #72 numeric fields): the literal is checked before substitution
+  (`InvalidTemplate`) only when it contains no variable; a value with a
+  variable is checked after substitution (`InvalidData`). Tests
+  `d05_srv_protocol_variable_invalid` / `d05_srv_service_variable_invalid`
+  pin this and flip to `InvalidTemplate` if the user says so.
+  DO NOT MERGE until confirmed.
 
-Q1. Protocol without leading underscore (`tcp`).
-  - (a) standard-strict rejects it (`InvalidData`), legacy accepts it. This is
-    what the existing #85 test `d05_srv_protocol_without_underscore_rejected` expects.
-  - (b) accepted in both modes as a documented leniency (the issue text allows
-    this); the #85 test is changed to expect success.
-  - Corpus: 0 links affected either way. Recommendation: (a).
-
-Q2. Case of protocol and service.
-  ABNF quoted strings are case-insensitive (RFC 5234), DNS labels too.
-  - (a) accept any case (`_TCP`, `_SIP`); output stays lowercased as today.
-  - (b) lowercase only in strict.
-  - Recommendation: (a) (test/README.md already says "case-insensitive").
-
-Q3. Service grammar details.
-  - (a) exactly the ABNF: `_` + 1..62 of `[A-Za-z0-9-]` (63 octets total);
-    hyphens anywhere, e.g. `_-x-` accepted.
-  - (b) (a) plus RFC 6335 service-name rules (1-15 chars, at least one letter,
-    no leading/trailing/double hyphen). Stricter than the draft.
-  - Recommendation: (a).
-
-Q4. Variables and timing of the check.
-  - (a) keep variable support in both fields as a documented extension; check
-    the resolved value at apply time (what the #85 test
-    `srv_protocol_and_service_variables` expects).
-  - (b) reject variables in these fields in standard-strict (`InvalidTemplate`);
-    the #85 test changes.
-  - Recommendation: (a). Template-load checks of literal values in
-    `validate_template` are left to #81; #70 adds the shared helpers in
-    `validate.py` so #81 can reuse them.
-
-Q5. Mode split.
-  - Accepting `_sctp`/`_dccp` (today `InvalidData`): (a) both modes, as a
-    bug fix (nothing that works today changes); (b) strict only.
-    Recommendation: (a).
-  - Rejecting `_tls`/`tls`, a service without `_`, a host-name or multi-label
-    service, an over-long service: strict only (users may rely on it today);
-    legacy unchanged. Recommendation: strict only.
-
-Q6. Error type: `InvalidData` (resolved value, as in the #85 tests).
-  Recommendation: `InvalidData`. Alternative: `InvalidTemplate` when the
-  bad value is a template literal and `InvalidData` only when it came from a
-  variable (more work, splits one rule in two).
+## Legacy copies (proposal, applied since mechanical)
+The 36 legacy copies of #70-annotated cases in
+`legacy/process_records_tests.yaml` differ from their strict counterparts
+only in SRV service/protocol values (`foo.com`, `sip`, `sip.example.com`,
+`TLS`, `UDP`, ...). Under Q5 most of them would now raise in legacy too, and
+with valid values they equal the strict cases, so they no longer pin
+behaviour that draft-05 changes. Deleted, together with the
+"Legacy counterpart" lines in the strict file and the header note. The Q1
+leniency is pinned by a new legacy case with the strict id
+`d05_srv_protocol_without_underscore_rejected` in
+`legacy/draft05_process_records_tests.yaml` (expects success). The legacy
+rejections are covered by Python tests in `test_DomainConnect.py`
+(both modes), since they are not draft-05 differences.
