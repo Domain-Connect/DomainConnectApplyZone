@@ -27,7 +27,8 @@ and SRV never delete an existing CNAME. Known failures (5, #73):
 | 6 | Remove #73 known failures; full test run | done (pytest 1517 passed, 44 xfailed) |
 | 7 | Regression tool (both passes), corpus impact | done: legacy 2725 OK, strict 2725 OK (with Q10 overrides) |
 | 8 | CLAUDE.md conflict rules, docs | done |
-| 9 | Old-style SRV owner name (decision 2026-12-13) | BLOCKED (Q11) |
+| 9 | Old-style SRV owner name (Q11 decided; zone rewrite fails, Q12) | BLOCKED (Q12) |
+| 9b | Merge target with #79 (54b4431); `_name_key` calls `validate.domain_name_key` | done: pytest 1723 passed / 25 xfailed; regression legacy 2725 OK, strict 2725 OK |
 | 10 | Finish: merge target, PR ready, CI, merge | todo |
 
 ## Baseline (be7d0d5)
@@ -150,7 +151,7 @@ Regression tool after the implementation: legacy 2724/2725, standard-strict
   links and picks the overrides up by merging the target.
 - `srv_replace` change: accepted by the user.
 
-## BLOCKED – decision needed (Q11)
+## Q11 (decided)
 Decision (user, 2026-12-13): an existing SRV without service/protocol is
 matched by its full owner name = its `name` as given (no name-only fallback);
 the user expects this to change the legacy case `duplicate_skip_srv`, and
@@ -176,6 +177,42 @@ Measured with the patch (scratchpad `srv-nofallback.patch`, not committed):
 - Recommendation: (a), updating the expectations (delete 0, both records in
   `records`), since `_case_diff` is the same case with different letter case.
   Each case gets a comment noting #73.
+- Decision (user, 2026-12-13): apply the no-fallback patch and rewrite the
+  zone records of both cases to `name: '@'`, `service: _sip`, `protocol: tcp`,
+  keeping their expectations, with a comment on each.
+
+## Merge with #79 (54b4431)
+- Conflicts in the per-type name comparisons, `check_conflict_with_self`,
+  `process_ns`, `process_srv_record`, `_delete_ns_above` (both sides changed
+  the same `.lower()` compares: #79 to `domain_name_key`, #73 to
+  `_name_key`/`_owner_name`): resolved mechanically to the #73 side;
+  `_name_key` now calls `validate.domain_name_key`.
+- `known_failures.py`: both sides removed their own entries.
+- Overrides: taken from the target; #79 had recorded both PR 1531 links with
+  the #73 reason, so the #73 entries were duplicates.
+
+## BLOCKED – decision needed (Q12)
+The Q11 rewrite fails. With the zone SRV as `name: '@'` + `_sip`/`tcp`, its
+owner name is `_sip._tcp`, but the template SRV of both cases is `name:
+_sip._tcp` + `_sip`/`tcp`, owner `_sip._tcp._sip._tcp`. Different owner
+names, so (correctly, Q9) the zone record is kept: delete 0 instead of the
+expected 1, and the final records would have 2 SRVs instead of the expected
+one with `name: _sip._tcp`. Both cases fail the same way. (Not committed;
+the branch keeps the name-only fallback until this is decided, so it is
+green.)
+- Options:
+  - (a) Rewrite the zone record to `name: "_sip._tcp"` + `service: _sip` +
+    `protocol: tcp` (the same owner name as the template record,
+    `_sip._tcp._sip._tcp`), keeping the expectations. Measured with the
+    no-fallback patch: all tests pass (1723 passed, 25 xfailed); patch in
+    the scratchpad `q11-alt.patch`.
+  - (b) Rewrite both zone record and template record to `name: '@'` (owner
+    `_sip._tcp`); the expected record then has `name: '@'`, i.e. the
+    expectation changes.
+  - (c) Keep `name: '@'` in the zone as decided and change the expectation
+    to "kept + added" (delete 0, two SRV records).
+- Recommendation: (a): smallest change, the expectations stay as they are,
+  and the cases still test a delete-and-re-add of an identical SRV in legacy.
 
 ## Questions asked (decided, see Decisions)
 
