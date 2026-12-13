@@ -1813,7 +1813,7 @@ def _spf_absorb(record_terms, entries):
 
 
 def _spf_recompute(zone_records, new_records, removed, contributions,
-                   owner):
+                   owner, kept=None):
     """Recompute SPF records (standard-strict, multi-aware; issue #77).
 
     :param removed: predicate on an ownership entry: True for the entries
@@ -1824,6 +1824,8 @@ def _spf_recompute(zone_records, new_records, removed, contributions,
         ungrouped records) to the terms.  Each group gets its own entry
         (#67, decision Q1 a).
     :param owner: the ownership entry of the instance being applied.
+    :param kept: optional dict; every record rebuilt from an existing SPF
+        record (with its TTL) is added as id -> record (#74, Q3 a).
 
     A record whose data or '_dc2' changes is replaced: the zone record is
     flagged '_delete' and the recomputed record is appended to *new_records*
@@ -1912,7 +1914,94 @@ def _spf_recompute(zone_records, new_records, removed, contributions,
                           'ttl': int(zone_record.get('ttl', 6000))}
             if entries is not None:
                 new_record['_dc2'] = entries
-            new_records.append(_normalise_record(new_record))
+            new_record = _normalise_record(new_record)
+            if kept is not None:
+                kept[id(new_record)] = new_record
+            new_records.append(new_record)
+
+
+# ---------------------------------------------------------------------------
+# RRset TTL reconciliation (issue #74, draft-05 §10.2 step 8.b.i, decision D4;
+# standard-strict only)
+# ---------------------------------------------------------------------------
+
+# REDIR301/REDIR302 records have no TTL and form no RRset (#74, Q4); the
+# records expanded from redirect_records are ordinary records.
+_RRSET_TTL_EXCLUDED_TYPES = ('REDIR301', 'REDIR302')
+
+
+def _rrset_key(record):
+    """Return the RRset identity of a (normalised) record.
+
+    Type and owner name, both case-insensitive.  For SRV the service and the
+    protocol are part of the DNS owner name (_service._proto.name), so they
+    are part of the key.
+    """
+    rtype = str(record.get('type', '')).upper()
+    key = (rtype, str(record.get('name', '')).lower())
+    if rtype == 'SRV':
+        key += (str(record.get('service', '')).lower(),
+                str(record.get('protocol', '')).lower().lstrip('_'))
+    return key
+
+
+def _record_ttl(record):
+    """The record's TTL as int, or None if it has no usable TTL (#74, Q6)."""
+    ttl = record.get('ttl')
+    if isinstance(ttl, bool):
+        return None
+    try:
+        return int(ttl)
+    except (TypeError, ValueError):
+        return None
+
+
+def _reconcile_rrset_ttls(new_records, zone_records, kept):
+    """Give every RRset touched by the apply a single TTL (#74, D4).
+
+    Existing members of an RRset are the zone records that survive the apply
+    (no '_delete'/'_replace' flag, after identical-record sharing, the
+    cascade and the SPF recompute) and the new records in *kept* (an SPF
+    record rebuilt from an existing SPF record keeps that record's TTL, #74
+    Q3 a).  Existing members are never changed.
+
+    The other new records (rendered from the template) of an RRset with an
+    existing member take the lowest TTL of the existing members, as is (it
+    takes precedence over the TTL policy); rendered records forming an RRset
+    on their own get the lowest of their TTLs (already moved by the policy).
+    Records without a usable TTL are ignored (Q6); REDIR301/REDIR302 records
+    form no RRset (Q4).
+
+    :param kept: dict id(record) -> record of the new records that count as
+        existing members.
+    """
+    existing = {}
+
+    def _add_existing(record):
+        ttl = _record_ttl(record)
+        if ttl is None or record['type'].upper() in _RRSET_TTL_EXCLUDED_TYPES:
+            return
+        key = _rrset_key(record)
+        existing[key] = min(existing.get(key, ttl), ttl)
+
+    for zone_record in zone_records:
+        if '_delete' not in zone_record and '_replace' not in zone_record:
+            _add_existing(zone_record)
+
+    rendered = {}
+    for new_record in new_records:
+        if id(new_record) in kept:
+            _add_existing(new_record)
+        elif (_record_ttl(new_record) is not None and
+              new_record['type'].upper() not in _RRSET_TTL_EXCLUDED_TYPES):
+            rendered.setdefault(_rrset_key(new_record), []).append(new_record)
+
+    for key, records in rendered.items():
+        ttl = existing.get(key)
+        if ttl is None:
+            ttl = min(_record_ttl(r) for r in records)
+        for record in records:
+            record['ttl'] = ttl
 
 
 def _delete_ns_above(name, zone_records):
@@ -2080,7 +2169,9 @@ def process_records(template_records, zone_records, domain, host, params,
     :param ttl_policy: Optional TTL policy (decision D3, #72), see
         check_ttl_policy(): {'min': int, 'max': int} or {'raster': [int, ...]}.
         Valid TTLs of the template records are moved to the nearest allowed
-        value; existing records are not changed.
+        value; existing records are not changed.  standard-strict (#74, D4):
+        a new record joining a surviving RRset adopts its TTL even outside
+        the policy.
     :type ttl_policy: dict or None
 
     :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
@@ -2089,6 +2180,12 @@ def process_records(template_records, zone_records, domain, host, params,
     :type understood_extensions: iterable of str | None
 
     :return: A tuple containing the new records, deleted records, and final records.
+        standard-strict (#74, draft-05 §10.2 step 8.b.i, decision D4): every
+        RRset (type and owner name; SRV also service and protocol) gets one
+        TTL.  A new record joining an RRset that survives the apply adopts
+        the lowest TTL of its surviving records; new records forming an RRset
+        on their own get the lowest of their TTLs.  Existing records are
+        never changed.  REDIR301/REDIR302 records form no RRset.
     :rtype: tuple
 
     :raises: ValueError if compliance_mode, ttl_policy or understood_extensions is invalid
@@ -2237,6 +2334,10 @@ def process_records(template_records, zone_records, domain, host, params,
     # 'record': the SPF record added for them}; one SPF record per host.
     spfm_seen = {}
     spf_provenance = strict and multi_aware
+    # #74 (Q3 a): new records whose TTL is that of an existing record (SPF
+    # records rebuilt from an existing SPF record), id -> record; the records
+    # are kept referenced so that their ids stay unique
+    ttl_kept = {}
 
     # Process each record in the template
     for template_record in template_records:
@@ -2464,6 +2565,10 @@ def process_records(template_records, zone_records, domain, host, params,
                         del new_records[i]
                         break
                 seen['record'] = None
+            # #74 (Q3 a): a record rebuilt from an existing SPF record keeps
+            # its TTL and counts as an existing member of the TXT RRset
+            had_spf = any(r['name'] == spf_name and _is_spf_txt(r)
+                          for r in zone_records)
             new_record = process_spfm_record(template_record, zone_records,
                                              strict=strict)
         elif template_record_type in ['TXT']:
@@ -2522,6 +2627,8 @@ def process_records(template_records, zone_records, domain, host, params,
                     new_record['_dc'] = owner
 
             new_record = _normalise_record(new_record)
+            if template_record_type == 'SPFM' and had_spf:
+                ttl_kept[id(new_record)] = new_record
             if strict:
                 # identical records are handled after the loop (#75)
                 new_records.append(new_record)
@@ -2568,7 +2675,7 @@ def process_records(template_records, zone_records, domain, host, params,
         _spf_recompute(zone_records, new_records,
                        lambda e: removed_entry(e) or
                        _dc2_instance_key(e) in cascade,
-                       spf_contributions, owner)
+                       spf_contributions, owner, ttl_kept)
 
     elif multi_aware:
 
@@ -2594,6 +2701,12 @@ def process_records(template_records, zone_records, domain, host, params,
                         zone_record['_dc']['host'] == zone_record2['_dc']['host']):
                         
                         zone_record2['_delete'] = 1
+
+    # standard-strict (#74, draft-05 §10.2 step 8.b.i, D4): a new record that
+    # joins a surviving RRset adopts its (lowest) TTL; a new-only RRset gets
+    # the lowest of its TTLs.  Existing records are never changed.
+    if strict:
+        _reconcile_rrset_ttls(new_records, zone_records, ttl_kept)
 
     # Now compute the final list of records in the zone, and the records to be
     # deleted
