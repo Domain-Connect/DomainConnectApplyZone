@@ -27,7 +27,7 @@ Known failures of #77 (test/known_failures.py):
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Baseline: full suite 795 passed / 198 xfailed (at c566760) | done |
-| 3 | Analyse tests and code; collect design questions | done; BLOCKED, see below |
+| 3 | Analyse tests and code; collect design questions | done; Q1-Q7 decided (Q5(2) scope pending) |
 | 4 | Tests for the decided design (failing first) | pending |
 | 5 | Implement (standard-strict; legacy per Q4) | pending |
 | 6 | Remove #77 entries from `known_failures.py` (and #76 per Q7); full suite | pending |
@@ -58,7 +58,37 @@ Known failures of #77 (test/known_failures.py):
 ## Open questions
 See BLOCKED section.
 
-## BLOCKED – decision needed
+## Resolved – design decisions (were: BLOCKED – decision needed)
+Decided by the user:
+- **Q1 – 1c.** New field, a list of terms. Name: **`spfTerms`** (proposed here):
+  `spfTerms: ["include:a.example", ...]`, the terms of `parse_spf_rules`
+  after variable substitution. Several SPFM records of one instance at the
+  same host go into its single entry (concatenated, de-duplicated by term key).
+- **Q2 – 2a with (i) and (ii).** The base terms go in the `preExisting`
+  sentinel, same field: `{"preExisting": true, "spfTerms": [...]}`.
+- **Q3 – 3b.** Absorb hand edits.
+- **Q4 – 4a.** Legacy too: the SPF record written by SPFM gets
+  `_dc.essential = OnApply`. Provenance and recompute stay strict-only.
+- **Q5:** (1) data changes -> delete + add: yes. (2) only `_dc2` changes:
+  **delete + add as well** (not final_records only). (3) only the order
+  differs -> keep the record: yes. (4) last contribution gone, no base ->
+  delete: yes. (5) keep the existing TTL: yes. (6) non-multi-aware unchanged: yes.
+- **Q6:** change `d05_identical_spfm_unchanged_shared_multi_aware` as proposed
+  (with `spfTerms`), add the new tests.
+- **Q7 – 7a.** Remove #76's two known failures if they pass; #76 verifies and closes.
+
+### Pending scope point (coordinator, Q5(2))
+Q5(2) contradicts #87 Q1 (owners-only change -> final_records only) and #75
+Q3a (identical SPF record kept, owner appended, delete_count 0). The user is
+asked whether Q5(2) applies to SPF records only or to all records. Until
+confirmed: implement Q5(2) for SPF records only, leave other records as they
+are, do not change the expectations of tests affected by Q5(2) (list them
+below), and stop BLOCKED before `gh pr ready`.
+
+Tests whose expectation would change because of Q5(2): see "Q5(2) affected
+tests" below (filled in during implementation).
+
+## Questions as asked (answered, see Resolved)
 
 ### Q1 – shape of the SPF contribution in the `_dc2` entry
 Context: D5 says "the SPF contribution on SPF records"; the #77 comment says
