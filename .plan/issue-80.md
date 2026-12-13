@@ -23,12 +23,12 @@ reject values outside it. Known failures to remove (all #80):
 | 1 | Worktree, plan file, draft PR (#116) | done |
 | 2 | Read issues, spec, tests, #63/#83 plans; corpus scan; collect design questions | done |
 | 3 | Design decisions from the user | done |
-| 4 | Tests (YAML validate_template suite + Python API specifics), see them fail | todo |
-| 5 | Implement shared helper(s) + validate_template | todo |
-| 6 | Remove #80 known failures; full test run | todo |
-| 7 | Corpus check with the final rule | todo |
-| 8 | CLAUDE.md (+ README if relevant) | todo |
-| 9 | Finish: merge target, ready, CI, merge | todo |
+| 4 | Tests: 54 YAML `d05_vt_*` cases (draft05_validate_template_tests.yaml), 9 YAML `d05_at_pubkey_domain_*` cases (draft05_apply_template_tests.yaml), `SyncPubKeyDomainTests` (test_DomainConnect.py), 2 new + 2 updated tests in test_DomainConnectTemplates.py; failing before impl. as expected | done |
+| 5 | `validate.py`: `is_valid_underscore_label`, `is_valid_domain_name`, `is_valid_pubkey_domain`, `is_valid_host_list` (`UNDERSCORE_LABEL_RE` shared with sigutil); `DomainConnectImpl.py`: `check_sync_pub_key_domain`, `check_sync_redirect_domain`, apply pre-flight; `validate_template` uses them; `idna>=3.0` in setup.py, requirements.txt, requirements-test.txt | done |
+| 6 | Removed 3 #80 known failures; pytest 1469 passed / 59 xfailed; unittest discover 1528 OK (59 expected failures) | done |
+| 7 | Corpus: 0 of 3641 template versions rejected; regression tool legacy 2725/2725, standard-strict 2725/2725 OK | done |
+| 8 | CLAUDE.md, README.adoc | done |
+| 9 | Finish: merge target, ready, CI, merge | in progress |
 
 ## Findings
 - Current check: `_validate_domain_name` with
@@ -51,6 +51,17 @@ reject values outside it. Known failures to remove (all #80):
   empty list element, no single-label or numeric-TLD name; max length 62; 7
   values have spaces around commas. So none of the options below changes the
   outcome of any real template.
+
+## Implementation notes
+- Apply-time check position: inside the existing signature block of
+  `apply_template`, after `hostRequired`, immediately before `verify_sig`, and
+  only if `not ignore_signature`. `verify_sig` itself is unchanged (direct callers
+  are not affected). A falsy syncPubKeyDomain (`""`, `0`, `[]`) still means "no
+  signature required" at apply time (unchanged); `validate_template` rejects it.
+- `idna.encode` is not used for whole names: per-label `idna.alabel` /
+  `idna.ulabel`, so ASCII uppercase stays accepted and our own length rules apply.
+- For #79: reuse `validate._domain_name_alabels` / `is_valid_domain_name` (D6).
+- For #81: `check_sync_*` already raise `InvalidTemplate`.
 
 ## Decisions (user, via coordinator, 2026-12-13)
 - Q1 (a): IDNA2008 via `idna`, strict, no UTS46 mapping. Q1.1 last label not
