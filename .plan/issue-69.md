@@ -28,7 +28,7 @@ Implement decision D2 (issue #69, Domain-Connect/spec#232):
 | 6 | Remove #69, #68 and `d05_spfm_macro_merge` entries from `known_failures.py`; full suite | done except Q5: 678 passed, 208 xfailed, 1 unexpected success |
 | 7 | Regression check, both passes | done: legacy 2725 OK, standard-strict 2725 OK |
 | 8 | Docs: CLAUDE.md (`%variable%` syntax), docstrings | done |
-| 9 | Comment on #81 (Q4) | pending |
+| 9 | Comment on #81 (Q4): issuecomment-7668154874 | done |
 | 10 | Merge target, PR ready, CI green, merge | pending |
 
 ## Analysis (prototype, not committed)
