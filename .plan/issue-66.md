@@ -21,7 +21,7 @@ records (or nothing).
 | 6 | Full test suite (pytest + unittest discover) | done: after merge and Q3, pytest 838 passed, 192 xfailed; unittest OK (192 expected failures) |
 | 7 | Regression check `tools/pr_regression_check/` (legacy + standard-strict) | done: after Q3 (B) and overrides, legacy 2725/2725 ok, standard-strict 2725/2725 ok |
 | 8 | CLAUDE.md update | done (Groups bullet, Exceptions) |
-| 9 | PR ready, CI, merge (`--merge`) | open |
+| 9 | PR ready, CI, merge (`--merge`) | done: CI green, merged with a merge commit |
 
 ## Existing tests (from #85, known failures for #66)
 - `d05_group_no_match_raises`, `d05_group_no_grouped_records_raises` (draft05_process_records_tests)
