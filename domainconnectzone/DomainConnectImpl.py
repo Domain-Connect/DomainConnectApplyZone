@@ -1955,20 +1955,34 @@ def process_records(template_records, zone_records, domain, host, params,
 
     elif multi_aware and not multi_instance:
 
+        # #67 follow-up: ids of the template's records on this host (any
+        # group); a missing id counts as None, as in standard-strict.
+        previous_ids = set()
+
         for zone_record in zone_records:
 
             if '_dc' in zone_record:
-                
+
                 if (provider_id and 'providerId' in zone_record['_dc'] and
                     service_id and 'serviceId' in zone_record['_dc'] and
                     host is not None and 'host' in zone_record['_dc'] and
                     provider_id == zone_record['_dc']['providerId'] and
                     service_id == zone_record['_dc']['serviceId'] and
-                    host == zone_record['_dc']['host'] and
-                    (not group_reapply or
-                     _in_reapplied_groups(zone_record['_dc']))):
+                    host == zone_record['_dc']['host']):
 
-                    zone_record['_replace'] = True
+                    previous_ids.add(zone_record['_dc'].get('id'))
+
+                    if (not group_reapply or
+                            _in_reapplied_groups(zone_record['_dc'])):
+                        zone_record['_replace'] = True
+
+        # #67 follow-up (user decision 2026-12-13, as strict Q4 a): a group
+        # re-apply keeps the id of the single existing instance; with several
+        # ids, or only a missing one, unique_id is used.
+        if group_reapply and len(previous_ids) == 1:
+            previous_id = next(iter(previous_ids))
+            if previous_id is not None:
+                unique_id = previous_id
 
 
     # This will contain the new records

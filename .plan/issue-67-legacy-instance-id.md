@@ -10,9 +10,9 @@ legacy writes the caller's `unique_id` (or a new uuid) into the new `_dc`.
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree from b0e4711, plan file, draft PR #112 | done |
-| 2 | Failing tests (legacy YAML + 1 Python apply_template test): 13 fail as expected | done (cases for Q1/Q2 wait for the answers) |
-| 3 | Implement in the legacy re-apply branch of `process_records` | open |
-| 4 | CLAUDE.md, full test run, regression check (both passes) | open |
+| 2 | Failing tests (legacy YAML + 1 Python apply_template test): 13 fail as expected; Q1/Q2 cases added after the answers (pass already, pins) | done |
+| 3 | Implement in the legacy re-apply branch of `process_records` (`previous_ids`) | done |
+| 4 | CLAUDE.md, full test run (994 passed, 161 xfailed), regression check (both passes green, 2725 OK each, no overrides) | done |
 | 5 | PR ready, CI, merge | open |
 
 ## Tests written
@@ -20,6 +20,9 @@ legacy writes the caller's `unique_id` (or a new uuid) into the new `_dc`.
   `multi_group_reapply_conflict_no_cascade_into_template` +
   `multi_group_reapply_replaced_conflict_no_cascade`): the new `_dc` gets the
   existing id `'1'` instead of `unique_id` `'9'`.
+- New after the answers: `multi_group_reapply_several_ids_uses_unique_id` (Q1),
+  `multi_group_reapply_previous_without_id_uses_unique_id`,
+  `multi_group_reapply_null_and_real_id_uses_unique_id` (Q2).
 - New: `multi_group_reapply_id_from_kept_group` (fails today),
   `multi_group_reapply_new_instance_uses_unique_id` and
   `multi_full_reapply_uses_unique_id` (pins, pass today).
@@ -28,7 +31,9 @@ legacy writes the caller's `unique_id` (or a new uuid) into the new `_dc`.
 
 ## Questions
 
-## BLOCKED – decision needed
+## Answered questions (were BLOCKED)
+
+
 
 The decision says "as standard-strict already does". Strict (PR #108, Q4 a):
 collect the instance keys of all `_dc2` entries of this template on this host
@@ -74,5 +79,11 @@ Recommendation: (a), parity with strict.
 Recommendation: confirm as listed.
 
 ## Decisions
+- User (2026-12-13), Q1 (a): as standard-strict; several different ids among the
+  template's records on the host -> caller's `unique_id` (new uuid in apply_template).
+- User, Q2 (a): as standard-strict; a missing id or `id: null` counts as None;
+  None only -> `unique_id`; None plus a real id = several ids.
+- User, Q3: scope confirmed: ids collected from every record of the template on
+  the host (any group); only the id value in the new `_dc` changes.
 - Legacy is not bug-preserving (user rule).
 - Keep away from the SPFM code paths (`process_spfm_record`, `_spf_*`), #76 is pending.
