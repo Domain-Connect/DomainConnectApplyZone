@@ -57,7 +57,7 @@ fail. Needs a fixture change (Q7).
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR (#120) | done |
 | 2 | Read issue, comments, spec, plans; corpus scan with prototype rules (scratchpad, not committed) | done |
-| 3 | Design decisions from the user | BLOCKED |
+| 3 | Design decisions from the user | done |
 | 4 | Tests (YAML standard-strict validate_template, Python unit tests where needed), failing first | open |
 | 5 | Implementation in `DomainConnectTemplates.py` / `validate.py` | open |
 | 6 | Remove #81 known failures; full suite | open |
@@ -85,12 +85,27 @@ fail. Needs a fixture change (Q7).
   - Table 1 has no APEXCNAME/REDIR rows (library extensions).
 
 ## Open questions
-See "BLOCKED – decision needed".
+None.
 
-## Decisions
-(none yet)
+## Decisions (user, via coordinator, 2026-12-13)
+- Q1: R1-R9, R11, R12, R14-R16, R19, R21 as listed.
+- Q2 (b) changed: variables named after any dc-predefined-param except
+  domain/host are rejected, matched case-insensitively. PR 2638 (outflare.ai/dkim) fails.
+- Q3 (a): TXT requires host, data, ttl; mode optional; prefix required only with Prefix.
+- Q4 (b): prefix is %x20-7E, non-empty; sub-question changed: '%' allowed in the
+  prefix (grammar), so txtConflictMatchingPrefix leaves `_NO_VAR_FIELDS`.
+- Q5 (a): essential only Always/OnApply. PR 779 (mailaura.io) fails.
+- Q6 (a): type-specific checks only on types defining the field.
+- Q7 (a): strict SRV literals; fixture protocol '_udp', service '_foo'.
+- Q8: in X1, X3, X4, X5, X6; out X2, X7.
+- Q9 (b): unsupported templateSpecVersion refused (check_template_spec_version).
+- Q10 (b): InvalidTemplate for everything incl. providerId/serviceId.
+- Q11 (a): first error, message names record index and field.
+- Q12 (a): code checks always run; schema first when present.
+- Q13 (a): no compliance_mode; validate/create/update_template only.
+- Spec findings recorded by the orchestrator.
 
-## BLOCKED – decision needed
+## Questions asked (answered above)
 Corpus = 3641 distinct real template versions from the regression cache. All pass `validate_template` today. With every rule as recommended below, 6 would be rejected (Q2, Q4, Q5). Each question gives options and a recommendation (**R**).
 
 **Q1. Rules with no corpus impact: accept as listed?** These are R1-R9, R11, R12, R14-R16, R19 and R21 in the rule table. The interpretation details are:
