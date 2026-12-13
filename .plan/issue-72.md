@@ -35,14 +35,15 @@ missing `ttl` field (`KeyError` today; required fields are #81).
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree from target (b16a133), plan file, draft PR | done |
-| 2 | Collect design questions, BLOCKED | in progress |
+| 2 | Collect design questions, BLOCKED | done (answered) |
+| 2b | Merged target b7d2741 (#76) | done |
 | 3 | Failing tests per decisions (all RR types; legacy set where needed) | todo |
 | 4 | Implement numeric check + TTL policy | todo |
 | 5 | Remove known failures; full test run | todo |
 | 6 | Regression check (both passes) | todo |
 | 7 | CLAUDE.md, docstrings; PR ready, CI, merge | todo |
 
-## BLOCKED – decision needed
+## Design questions (answered, see Decisions)
 
 Q1. Modes. Which modes get the new checks? Legacy outcomes that change: negative
 TTL/priority/weight/port, values > 65535, `'+300'`, `' 300'`, `'1_000'`,
@@ -128,5 +129,22 @@ Q10. Exception for a bad literal at apply time: `InvalidData` (existing tests,
 e.g. `ttl: -5` literal) rather than `InvalidTemplate`. Recommendation:
 `InvalidData` for all (same as today's `'abc'` literal).
 
-## Decisions
-(none yet)
+## Decisions (user, 2026-12-13: all recommendations except Q3)
+- Q1 (a): both modes, full grammar.
+- Q2: invalid TTL -> `InvalidData`, both modes (legacy included).
+- Q3 (c): leading zeros rejected for ttl/priority/weight/port; a single `0` is
+  valid; `0300`, `00080` rejected. (Grammar raised as spec issue by the user.)
+- Q4 (a): ASCII digits only, nothing stripped.
+- Q5: template literal: JSON int (not bool) or digit string; float/bool/negative
+  rejected. Param value: Python int (not bool) accepted as decimal form;
+  bool/float rejected.
+- Q6 (c): TTL clamped to 2147483647; 0 is valid.
+- Q7: `ttl_policy` dict on `DomainConnect(...)` (self.ttl_policy, passed by
+  apply_template) and `process_records(...)`; `{min,max}` (either alone) or
+  `{raster:[...]}`; invalid policy -> `ValueError`; raster tie -> lower.
+- Q8 (b): policy applied once in the main loop after TTL validation; an SPFM
+  record without ttl gets 6000 set in the main loop before the policy (#76
+  merged b7d2741 kept: existing SPF keeps its TTL, new takes first SPFM's TTL,
+  default 6000).
+- Q9 (a): apply time only; literal grammar check added to #81 as a comment.
+- Q10: `InvalidData` in all cases.
