@@ -23,7 +23,7 @@ Known failures to remove: the 18 entries tagged 74 in `test/known_failures.py`.
 | 4 | Implement `_rrset_key`, `_record_ttl`, `_reconcile_rrset_ttls` at the end of process_records (strict); `ttl_kept` for rebuilt SPF records (`_spf_recompute(kept=)`) | done |
 | 5 | 18 known failures removed; pytest 1307 passed, 81 xfailed; unittest discover OK | done |
 | 6 | Regression: legacy 2725/2725; strict diff exactly the 40 PRs / 90 links, TTL-only; recorded as overrides (2 existing #77 entries of PR 3721 got the #74 reason appended); re-run 2725/2725 both | done |
-| 7 | CLAUDE.md, docstrings; merge target; PR ready, CI, merge | in progress |
+| 7 | CLAUDE.md, docstrings; merged target e2367bc (#63, clean; pytest 1393 passed, 62 xfailed; regression both 2725/2725); PR ready, CI, merge | done |
 
 ## Prototype (uncommitted; patch saved outside the repo)
 At the end of `process_records`, standard-strict only, after sharing (#75), the
