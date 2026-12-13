@@ -32,7 +32,7 @@ merged record from per-instance terms stored in `_dc2`.
 | 5 | Full test suite (pytest + unittest discover) | done: pytest 649 passed, 263 xfailed; unittest OK (263 expected failures) |
 | 6 | Regression check (`tools/pr_regression_check/`, legacy mode) | done: 2725 PRs OK, 0 failed (before and after merging #75) |
 | 7 | CLAUDE.md update (SPFM conflict/merge rules) | done: SPFM rule + `test_spf.py` row |
-| 8 | Merge target if moved, PR ready, CI, merge (`--merge`) | target merged (#75, #101); Q11 done; blocked: Q13 (tool can't record expected InvalidData) |
+| 8 | Merge target if moved, PR ready, CI, merge (`--merge`) | target merged (#75, #101); Q11 done; waiting for the tools PR (expect_error), then the 5 overrides, both passes, merge #69 if landed |
 
 ## Findings
 - #85 cases for #78: `d05_spfrules_invalid_1..6`, `d05_spfm_term_not_substring`,
@@ -114,31 +114,13 @@ merged record from per-instance terms stored in `_dc2`.
   passed, 238 xfailed; unittest OK. Regression after Q11: legacy 2725/2725 OK; standard-strict
   2720 OK, 5 failed. These are the same 5 PRs and causes as Q12, so Q11 adds no new failure.
 
+- **Q13 (user decision): (a) as a separate tools PR.** A separate agent is adding an
+  `expect_error` override action and a flag that writes it to `tools/pr_regression_check/`
+  (branch `tools/regcheck-expect-error`). #78 does not change the tool and writes no overrides
+  until that PR is merged. The coordinator will then give the exact command for recording the
+  5 approved entries.
+
 ## Open questions
-see BLOCKED (Q13)
+none. Waiting for the tools PR (`tools/regcheck-expect-error`).
 
 
-## BLOCKED – decision needed
-
-### Q13. The regression tool cannot record an expected exception
-Checked in `tools/pr_regression_check/check_pr_regressions.py` and its README:
-- the only override actions are `ignore` and `override_expected`, and the loader rejects any
-  other action at startup;
-- `override_expected` needs a `dc_apply_result`, which is compared with the actual result, so it
-  has no way to say "expect `InvalidData`";
-- `--add-to-override-result` explicitly skips `error` links ("there is no actual result to
-  store"). All 5 links are `error` (InvalidData), so that command would write nothing.
-
-So the approved entries cannot be written as "expected `InvalidData`". No override is added.
-
-Options:
-- (a) Extend the tool: a new action, e.g. `expect_error` with `"exception": "InvalidData"` (and
-  optionally a message substring). The link counts as OK only if `apply_template` raises that
-  exception. A CLI flag `--add-to-override-error "<reason>"` writes it for the PR's `error` links,
-  storing the exception class name it currently raises. README updated. Either in this PR, or in a
-  separate small tools PR (#86 tools work) that #78 then merges in.
-- (b) Use the existing `--add-to-override-ignore "<reason>"`. It does accept `error` links, but
-  the link is then skipped without checking that it still raises `InvalidData`.
-**Recommendation: (a), in a separate tools PR.** It keeps #78 focused and other issues can use it
-too (#72/#81 will produce similar expected rejections). If you want #78 finished sooner,
-(a) in this PR is also fine. It is a small, isolated change to the tool.
