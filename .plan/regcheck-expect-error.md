@@ -33,7 +33,7 @@ No library code.
 | 3 | Tests first (Q7), then implement per decisions | done: tests 1644a35, implementation fbfa644, Q8 fixture fix |
 | 4 | README / CLAUDE.md | done |
 | 5 | Verify with a temporary local entry; both passes green on target | done, see Verification |
-| 6 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | in progress |
+| 6 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | done: target unchanged at 18e4d3a, no merge needed |
 
 ## Open questions
 None.
