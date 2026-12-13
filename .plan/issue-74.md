@@ -19,11 +19,11 @@ Known failures to remove: the 18 entries tagged 74 in `test/known_failures.py`.
 | 1 | Worktree from target (e7ee6ff), plan file, draft PR #115 | done |
 | 2 | Read D4, tests, code; uncommitted prototype to measure impact; collect design questions | done (answered) |
 | 2b | Decisions recorded | done |
-| 3 | Failing tests for open edge cases (per RR type) | |
-| 4 | Implement (end of process_records, standard-strict) | |
-| 5 | Remove known failures; full suite | |
-| 6 | Regression check (both passes) | |
-| 7 | CLAUDE.md, docstrings; merge target; PR ready, CI, merge | |
+| 3 | Failing tests: 25 draft05 cases (identical kept per RR type, SPF, SRV, policy, missing ttl, case, _replace, shared) + 3 REDIR cases; 20 failed as expected | done |
+| 4 | Implement `_rrset_key`, `_record_ttl`, `_reconcile_rrset_ttls` at the end of process_records (strict); `ttl_kept` for rebuilt SPF records (`_spf_recompute(kept=)`) | done |
+| 5 | 18 known failures removed; pytest 1307 passed, 81 xfailed; unittest discover OK | done |
+| 6 | Regression: legacy 2725/2725; strict diff exactly the 40 PRs / 90 links, TTL-only; recorded as overrides (2 existing #77 entries of PR 3721 got the #74 reason appended); re-run 2725/2725 both | done |
+| 7 | CLAUDE.md, docstrings; merge target; PR ready, CI, merge | in progress |
 
 ## Prototype (uncommitted; patch saved outside the repo)
 At the end of `process_records`, standard-strict only, after sharing (#75), the
