@@ -230,14 +230,4 @@ KNOWN_FAILURES = {
     "d05_sig_key_record_split_over_strings": 83,
     "d05_sig_malformed_key_record": 83,
     "d05_sig_percent_encoded": 83,
-
-    # #84 query-string decoding (D7)
-    "d05_qs_filter_equals_in_filtered_value": 84,
-    "d05_qs_filter_equals_in_value": 84,
-    "d05_qs_parse_equals_in_value": 84,
-    "d05_qs_parse_filtered_equals_in_value": 84,
-    "d05_qs_parse_name_decoded": 84,
-    "d05_qs_parse_percent_decoded": 84,
-    "d05_qs_parse_percent_space": 84,
-    "d05_qs_parse_utf8": 84,
 }
