@@ -55,7 +55,7 @@ fail. Needs a fixture change (Q7).
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | done |
+| 1 | Worktree, plan file, draft PR (#120) | done |
 | 2 | Read issue, comments, spec, plans; corpus scan with prototype rules (scratchpad, not committed) | done |
 | 3 | Design decisions from the user | BLOCKED |
 | 4 | Tests (YAML standard-strict validate_template, Python unit tests where needed), failing first | open |
