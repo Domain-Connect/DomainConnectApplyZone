@@ -2604,7 +2604,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2625,7 +2625,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2646,7 +2646,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2667,7 +2667,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2688,7 +2688,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2709,7 +2709,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2730,7 +2730,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: NS, name: sub, data: ns1.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2751,7 +2751,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2772,7 +2772,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2936,7 +2936,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -2962,8 +2962,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -2982,8 +2982,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3002,8 +3002,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3022,8 +3022,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3042,8 +3042,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3062,8 +3062,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3082,8 +3082,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: NS, name: sub, data: ns1.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3102,8 +3102,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3122,8 +3122,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3142,8 +3142,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 0
+      new_count: 2
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: TXT, name: '@', data: two=1, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
@@ -3164,8 +3164,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 2
+      delete_count: 2
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
@@ -3186,8 +3186,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 2
+      delete_count: 2
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
@@ -3207,8 +3207,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3399,8 +3399,8 @@ tests:
   # #75 (decision Q3/3a): an SPFM merge that yields exactly the existing SPF
   # record keeps that record (no delete + add); multi-aware, the owner is shared.
   # #77 (D5, Q6): the SPF entries carry spfTerms and essential OnApply.
-  # NOTE #77 Q5(2) (scope pending): an owner-only change of an SPF record is
-  # delete + add, which would make the counts of the multi-aware case 1/1.
+  # #77 Q5(2): a record whose _dc2 changes is deleted and re-added (standard-
+  # strict), so the multi-aware case counts 1/1.
   - id: d05_identical_spfm_unchanged_kept
     description: 'SPFM: rules already present in the SPF record; the existing record is kept, not deleted and re-added'
     input:
@@ -3432,8 +3432,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
 

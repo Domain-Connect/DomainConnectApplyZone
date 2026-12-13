@@ -1752,6 +1752,10 @@ def process_records(template_records, zone_records, domain, host, params,
     if strict:
         for zone_record in zone_records:
             _convert_dc_to_dc2(zone_record)
+    # #77 (Q5(2)): the ownership list of each zone record as received (after
+    # the _dc conversion), to detect records whose '_dc2' changes.
+    original_dc2 = [copy.deepcopy(zr.get('_dc2')) for zr in zone_records] \
+        if strict else None
 
     # If we are multi aware, we should remove the previous instances of the
     # template
@@ -2131,14 +2135,28 @@ def process_records(template_records, zone_records, domain, host, params,
     for new_record in new_records:
         final_records.append(new_record)
 
-    for zone_record in zone_records:
+    for i, zone_record in enumerate(zone_records):
         if  '_replace' in zone_record:
            deleted_records.append(zone_record)
         elif '_delete' in zone_record:
             deleted_records.append(zone_record)
+        elif strict and zone_record.get('_dc2') != original_dc2[i]:
+            # standard-strict (#77, decision Q5(2)): a record whose '_dc2'
+            # changes is replaced even if its DNS data is the same, so the
+            # caller's stored ownership is updated: the record as received
+            # is deleted and the updated record is added.
+            old = dict(zone_record)
+            if original_dc2[i] is None:
+                old.pop('_dc2', None)
+            else:
+                old['_dc2'] = original_dc2[i]
+            old['_delete'] = 1
+            deleted_records.append(old)
+            new_records.append(zone_record)
+            final_records.append(zone_record)
         else:
             final_records.append(zone_record)
-            
+
     return new_records, deleted_records, final_records
 
 
