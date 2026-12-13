@@ -189,6 +189,37 @@ def check_sync_block(template, mode):
                               'in the synchronous flow (mode={!r})'.format(mode))
 
 
+def check_sync_pub_key_domain(template):
+    """
+    Check the template's syncPubKeyDomain, if present, against dc-pubkey-domain
+    (draft-05 §3, §6.1, issue #80): optional leading underscore labels, then an
+    IDNA2008 domain name (see validate.is_valid_pubkey_domain).  A value that is
+    not a string is invalid too.  Used by validate_template and by the
+    apply_template pre-flight whenever a signature is verified; both modes.
+
+    :raises: InvalidTemplate if syncPubKeyDomain is present and invalid.
+    """
+    if 'syncPubKeyDomain' in template and \
+            not is_valid_pubkey_domain(template['syncPubKeyDomain']):
+        raise InvalidTemplate('syncPubKeyDomain is not a valid dc-pubkey-domain: '
+                              '{!r}'.format(template['syncPubKeyDomain']))
+
+
+def check_sync_redirect_domain(template):
+    """
+    Check the template's syncRedirectDomain, if present, against dc-host-list
+    (draft-05 §3, §6.1, issue #80): IDNA2008 domain names separated by a comma
+    with optional spaces (SP only); no empty element.  A value that is not a
+    string is invalid too.  Used by validate_template; both modes.
+
+    :raises: InvalidTemplate if syncRedirectDomain is present and invalid.
+    """
+    if 'syncRedirectDomain' in template and \
+            not is_valid_host_list(template['syncRedirectDomain']):
+        raise InvalidTemplate('syncRedirectDomain is not a valid dc-host-list: '
+                              '{!r}'.format(template['syncRedirectDomain']))
+
+
 # "crit" must-understand markers (draft-05 §6.1.1, §6.2.1, issue #63, D8).
 # Names understood by the library: every template property (§6.1) and every
 # template record field (§6.2) defined in draft-05, including properties a
@@ -3102,6 +3133,10 @@ class DomainConnect(object):
             in "crit" a name that is present and not understood (draft-05 §6.1.1, §6.2.1),
             or has a "crit" that is not a list of strings.
         :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
+        :raises: InvalidTemplate: If a signature is verified (not ignore_signature; mode
+            "sync", or "async" with sig or key) and syncPubKeyDomain is not a valid
+            dc-pubkey-domain (draft-05 §3, #80).  Checked after hostRequired, immediately
+            before signature verification.
         :raises: InvalidGroupId: compliance_mode "standard-strict" only: if group_ids is
             non-empty and matches no template record's groupId (draft-05 §10.3).
         """
@@ -3135,6 +3170,11 @@ class DomainConnect(object):
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
             if mode == APPLY_MODE_SYNC or sig is not None or key is not None:
+                # syncPubKeyDomain must be a dc-pubkey-domain before it is used
+                # for the key lookup (draft-05 §6.1, #80, Q5); not checked when
+                # the signature is not verified.
+                if not ignore_signature:
+                    check_sync_pub_key_domain(self.data)
                 self.verify_sig(qs, sig, key, ignore_signature)
 
         # If we are mulit-template aware, generate a unique id for application of this template
