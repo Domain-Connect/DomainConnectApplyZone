@@ -30,13 +30,13 @@ No library code.
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done: PR #104 (draft) |
 | 2 | BLOCKED: design questions Q1-Q7 | done: all recommendations accepted, see Decisions |
-| 3 | Tests first (Q7), then implement per decisions | tests 1644a35, implementation committed; 3 tests fail, see BLOCKED Q8 |
-| 4 | README / CLAUDE.md | |
-| 5 | Verify with a temporary local entry; both passes green on target | |
-| 6 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | |
+| 3 | Tests first (Q7), then implement per decisions | done: tests 1644a35, implementation fbfa644, Q8 fixture fix |
+| 4 | README / CLAUDE.md | done |
+| 5 | Verify with a temporary local entry; both passes green on target | done, see Verification |
+| 6 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | in progress |
 
 ## Open questions
-Q8, see BLOCKED below.
+None.
 
 ## Decisions
 User accepted all recommendations (Q1-Q7 A, Q5 B):
@@ -51,6 +51,9 @@ User accepted all recommendations (Q1-Q7 A, Q5 B):
 - Q6: expected exception raised -> new status `expected_error`, counted as OK. Nothing raised ->
   `mismatch` with `actual_result` kept. Different exception -> `error`, detail
   `expected X, got Y: msg`. No recorded `dc_apply_result` needed.
+- Q8: the 3 tests failing after implementation had a fixture error (override keyed by the
+  valid-IP payload's params, not the replayed link's). Fixed the fixtures only, no expectation
+  changed.
 - Q7: unit tests in `tools/pr_regression_check/test_check_pr_regressions.py`, collected by CI's
   `pytest`.
 
@@ -78,28 +81,24 @@ User accepted all recommendations (Q1-Q7 A, Q5 B):
   `tools/pr_regression_check/` would also be collected. `run_unittests_with_coverage.sh` only
   discovers `./test`.
 
-## BLOCKED – decision needed
+## Verification
+- `pytest` (whole repo): 713 passed, 208 xfailed; includes the 34 tool tests.
+- Regression check on the target (18e4d3a) with the new code: legacy 2725/2725, standard-strict
+  2725/2725, exit 0.
+- Temporary local entry (scratch copy of the strict overrides, `--overrides-standard-strict`):
+  `expect_error InvalidData` on PR 1289's host `''` link -> `mismatch`, "expected InvalidData,
+  but apply_template() raised nothing", exit 1.
+- Dry run on PR #100's head (4f0ca35, temporary detached worktree with this script copied in,
+  scratch overrides copy): `--add-to-override-error` for 1289, 1278, 3093, 1086, 3050 wrote
+  exactly the 9 expected `InvalidData` entries; full strict pass then 2725/2725 OK. Changing one
+  entry to `MissingParameter` -> `error`, "expected MissingParameter, got InvalidData: ...".
+  Nothing was committed to the overrides files.
 
-### Q8. Three newly written tests fail: test fixture error?
-After implementing, 31/34 tool tests pass. These 3 fail:
-- `CheckPrOverallTests::test_pr_with_only_expected_errors_is_ok` (status `skipped`, expected
-  `expected_error`)
-- `AddOverrideErrorEntriesTests::test_wrong_exception_link_is_rerecorded_with_actual_exception`
-  (status `skipped`, expected `error`)
-- `AddOverrideErrorEntriesTests::test_error_link_gets_expect_error_entry_with_exception_and_message`
-  (stored `params` has `ip: not-an-ip`, test expects `ip: 192.0.2.1`)
-
-Cause, as I read it: the test helper `expect_error_entry()` defaults its `params` to the
-**valid-IP** payload's params (`ip=192.0.2.1`), while these tests use an `ip=not-an-ip` link.
-Overrides match on params, so the override never applies to the link (-> `skipped`, since the
-link has no recorded result), and the third test compares the written params against the wrong
-payload. Checked ad hoc (no file change): with the override keyed by the `not-an-ip` link's
-params, the first case gives `expected_error` / PR `ok`, and an entry naming `MissingParameter`
-gives `error` with `expected MissingParameter, got InvalidData: Invalid data for A pointsTo:
-not-an-ip (from %ip%)`.
-
-- **A (recommended):** fixture error in the test. Fix the 3 tests to key the override by (and
-  compare against) the link's own params, e.g. pass
-  `params=cpr.normalize_params(make_payload(ip="not-an-ip")["params"])`. No expectation changes.
-- B: treat it as an implementation bug. I don't see which behaviour would be wrong: matching on
-  params is the existing, documented override key.
+## Command for #78 (after this PR is merged)
+```bash
+for pr in 1289 1278 3093 1086 3050; do
+  .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --pr $pr \
+      --compliance-mode standard-strict \
+      --add-to-override-error "Intended draft-05 rejection (#78): invalid spfRules"
+done
+```

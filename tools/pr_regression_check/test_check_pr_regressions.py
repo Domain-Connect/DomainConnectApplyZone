@@ -81,6 +81,11 @@ def recorded_result_for(payload):
     return [cpr.strip_volatile(recs) for recs in actual]
 
 
+def link_params(payload):
+    """The params an override entry for this replayed link is keyed by."""
+    return cpr.normalize_params(payload["params"])
+
+
 def expect_error_entry(exception="InvalidData", message=None, params=None):
     entry = {
         "params": params if params is not None else cpr.normalize_params(make_payload()["params"]),
@@ -256,9 +261,10 @@ class CompareOtherActionsUnchangedTests(unittest.TestCase):
 class CheckPrOverallTests(TempDirMixin, unittest.TestCase):
 
     def test_pr_with_only_expected_errors_is_ok(self):
-        path = self.write_overrides([expect_error_entry("InvalidData")])
-        report = cpr.check_pr(make_pr(make_payload(ip="not-an-ip")),
-                              overrides=cpr.load_overrides(path))
+        payload = make_payload(ip="not-an-ip")
+        path = self.write_overrides([expect_error_entry("InvalidData",
+                                                        params=link_params(payload))])
+        report = cpr.check_pr(make_pr(payload), overrides=cpr.load_overrides(path))
         self.assertEqual(report["results"][0]["status"], "expected_error")
         self.assertEqual(report["overall"], "ok")
 
@@ -275,7 +281,8 @@ class AddOverrideErrorEntriesTests(TempDirMixin, unittest.TestCase):
 
     def test_error_link_gets_expect_error_entry_with_exception_and_message(self):
         path = os.path.join(self.tmpdir, "overrides.json")
-        results = self.results_for(make_payload(ip="not-an-ip", dc_apply_result=[[], [], []]))
+        payload = make_payload(ip="not-an-ip", dc_apply_result=[[], [], []])
+        results = self.results_for(payload)
         written = cpr.add_override_entries(path, PR_NUMBER, "expect_error", "why", results)
         self.assertEqual(len(written), 1)
         with open(path) as f:
@@ -289,7 +296,7 @@ class AddOverrideErrorEntriesTests(TempDirMixin, unittest.TestCase):
         self.assertIsInstance(entry["message"], str)
         self.assertTrue(entry["message"])
         self.assertNotIn("InvalidData:", entry["message"])
-        self.assertEqual(entry["params"], cpr.normalize_params(make_payload()["params"]))
+        self.assertEqual(entry["params"], link_params(payload))
         self.assertNotIn("dc_apply_result", entry)
 
     def test_written_entry_makes_link_ok(self):
@@ -323,8 +330,10 @@ class AddOverrideErrorEntriesTests(TempDirMixin, unittest.TestCase):
                          ["InvalidData", "MissingParameter"])
 
     def test_wrong_exception_link_is_rerecorded_with_actual_exception(self):
-        path = self.write_overrides([expect_error_entry("MissingParameter")])
-        pr = make_pr(make_payload(ip="not-an-ip"))
+        payload = make_payload(ip="not-an-ip")
+        path = self.write_overrides([expect_error_entry("MissingParameter",
+                                                        params=link_params(payload))])
+        pr = make_pr(payload)
         results = cpr.check_pr(pr, overrides=cpr.load_overrides(path))["results"]
         self.assertEqual(results[0]["status"], "error")
         cpr.add_override_entries(path, PR_NUMBER, "expect_error", "why", results)
