@@ -1103,7 +1103,9 @@ def is_active_record(template_record, group_ids):
         empty for "all records".
     :rtype: bool
     """
-    raise NotImplementedError
+    if not group_ids or 'groupId' not in template_record:
+        return True
+    return template_record['groupId'] in group_ids
 
 
 def get_active_records(template_records, group_ids):
@@ -1114,7 +1116,7 @@ def get_active_records(template_records, group_ids):
 
     :rtype: list
     """
-    raise NotImplementedError
+    return [r for r in template_records if is_active_record(r, group_ids)]
 
 
 def check_group_ids_match(template_records, group_ids):
@@ -1126,7 +1128,13 @@ def check_group_ids_match(template_records, group_ids):
     :raises: InvalidGroupId if group_ids is non-empty and matches no record's
         groupId (the active set would be ungrouped records only, or empty).
     """
-    raise NotImplementedError
+    if not group_ids:
+        return
+    for template_record in template_records:
+        if 'groupId' in template_record and template_record['groupId'] in group_ids:
+            return
+    raise InvalidGroupId('groupId parameter matches no template record: ' +
+                         ', '.join(str(g) for g in group_ids))
 
 
 def process_records(template_records, zone_records, domain, host, params,
@@ -1194,9 +1202,17 @@ def process_records(template_records, zone_records, domain, host, params,
     :rtype: tuple
 
     :raises: ValueError if compliance_mode is invalid
+    :raises: InvalidGroupId (standard-strict) if group_ids is non-empty and
+        matches no template record's groupId (draft-05 §10.3)
     :raises: Exception if any of the input parameters are invalid
     """
     check_compliance_mode(compliance_mode)
+
+    # standard-strict (draft-05 §10.3, #66): a groupId parameter that matches
+    # no template record is an error; nothing is changed.  legacy applies the
+    # ungrouped records only.
+    if compliance_mode == COMPLIANCE_STANDARD_STRICT:
+        check_group_ids_match(template_records, group_ids)
 
     # first resolve REDIR301/REDIR302 records to their corresponding equivalents
     template_records_org = list(template_records)
@@ -1273,9 +1289,7 @@ def process_records(template_records, zone_records, domain, host, params,
     for template_record in template_records:
 
         # If we passed in a group, only apply records from the group
-        if (group_ids and
-            'groupId' in template_record and
-            template_record['groupId'] not in group_ids):
+        if not is_active_record(template_record, group_ids):
             continue
 
         # Get the record type
@@ -1908,6 +1922,8 @@ class DomainConnect(object):
         :raises: ValueError: If mode is not "sync" or "async".
         :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
         :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
+        :raises: InvalidGroupId: compliance_mode "standard-strict" only: if group_ids is
+            non-empty and matches no template record's groupId (draft-05 §10.3).
         """
 
         # Validate the apply mode (#65, D1)
