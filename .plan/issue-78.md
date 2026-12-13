@@ -32,7 +32,7 @@ merged record from per-instance terms stored in `_dc2`.
 | 5 | Full test suite (pytest + unittest discover) | done: pytest 649 passed, 263 xfailed; unittest OK (263 expected failures) |
 | 6 | Regression check (`tools/pr_regression_check/`, legacy mode) | done: 2725 PRs OK, 0 failed (before and after merging #75) |
 | 7 | CLAUDE.md update (SPFM conflict/merge rules) | done: SPFM rule + `test_spf.py` row |
-| 8 | Merge target if moved, PR ready, CI, merge (`--merge`) | target merged (#75, #101); Q11 done; waiting for the tools PR (expect_error), then the 5 overrides, both passes, merge #69 if landed |
+| 8 | Merge target if moved, PR ready, CI, merge (`--merge`) | target merged (#75, #101, #69, #104); 9 `expect_error` InvalidData overrides recorded for the 5 approved PRs; both regression passes green (2725/2725 each); pytest 829 passed (incl. tools), 198 xfailed; PR ready, CI, merge |
 
 ## Findings
 - #85 cases for #78: `d05_spfrules_invalid_1..6`, `d05_spfm_term_not_substring`,
@@ -146,6 +146,14 @@ merged record from per-instance terms stored in `_dc2`.
     (1) is the least-restrictive rule sane, given that it can reduce security (`+` wins, an
     existing `-` gets loosened)? (2) should `all` be allowed in `spfRules` after all?
 
+- #104 merged (ce04e4c): recorded with `--add-to-override-error`, giving exactly 9 `expect_error` entries
+  (`InvalidData`) in `overrides.standard-strict.json`: 1289 ('' and www), 1278 ('' and mail),
+  3093 (''), 1086 ('' and mail), 3050 ('' and demo). Nothing else was written.
+- #69 merged (18e4d3a): `known_failures.py` conflict resolved mechanically (#68/#69 blocks removed
+  as in the target; the #78 block stays removed). `d05_spfm_macro_merge` and
+  `d05_spfrules_invalid_6` pass now.
+
 ## Open questions
-none for #78. Waiting for the tools PR #104 (`expect_error`), then the 5 overrides.
+none for #78. Open spec questions (user): see Q14 notes (least-restrictive rule vs security;
+`all` in `spfRules`).
 
