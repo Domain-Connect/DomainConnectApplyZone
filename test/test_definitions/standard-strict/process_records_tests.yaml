@@ -187,7 +187,9 @@ description: "Domain Connect process_records compliance tests"
 #     target    string   Target host.
 #     protocol  string   "_tcp", "_udp", "_sctp" or "_dccp" (case-insensitive;
 #                        draft-05 dc-srv-protocol).
-#     service   string   One underscore label, e.g. "_sip" (dc-srv-service).
+#     service   string   "_" + RFC 6335 service name, e.g. "_sip": 1-15 letters,
+#                        digits, hyphens, at least one letter, no leading,
+#                        trailing or double hyphen (dc-srv-service; case-insensitive).
 #     priority  integer
 #     weight    integer
 #     port      integer
@@ -291,8 +293,6 @@ tests:
   # ---------------------------------------------------------------------------
   # SRV
   # ---------------------------------------------------------------------------
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_add
     description: 'SRV records are added; protocol prefix underscore stripped'
     input:
@@ -313,8 +313,6 @@ tests:
         - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: tcp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
         - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: sctp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_remove_underscore_in_protocol
     description: 'SRV protocol leading underscore is stripped'
     input:
@@ -331,8 +329,6 @@ tests:
       records:
         - {type: SRV, name: _abc.bar, data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_at_name_on_subdomain
     description: 'SRV with @ name resolves to host subdomain'
     input:
@@ -349,8 +345,6 @@ tests:
       records:
         - {type: SRV, name: bar, data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_underscore_service_and_protocol_on_apex
     description: 'SRV at apex with underscore-prefixed service and protocol labels (_sip._tls) is added (from PR #44)'
     input:
@@ -366,8 +360,6 @@ tests:
       records:
         - {type: SRV, name: '@', service: _sip, protocol: sctp, data: sip.example.net, priority: 10, weight: 20, port: 443, ttl: 3600}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_protocol_and_service_variables
     description: 'SRV protocol and service support %variable% substitution (from PR #44)'
     input:
@@ -385,8 +377,6 @@ tests:
       records:
         - {type: SRV, name: '@', service: _sip, protocol: sctp, data: srv.example.com, priority: 0, weight: 20, port: 443, ttl: 3600}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_replace
     description: 'SRV record replaces existing SRV at same host/protocol/service'
     input:
@@ -1205,8 +1195,6 @@ tests:
     expect:
       exception: InvalidData
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_at_in_target_srv_with_host
     description: '@ in SRV target resolves to fqdn when host is set'
     input:
@@ -1222,8 +1210,6 @@ tests:
       records:
         - {type: SRV, name: bar, data: bar.foo.com, protocol: tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_at_in_target_srv_without_host
     description: '@ in SRV name and target with no host resolve to apex / domain (issue #29)'
     input:
@@ -1850,8 +1836,6 @@ tests:
     expect:
       exception: InvalidData
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_at_name_on_apex
     description: 'SRV with @ name at apex (no host) resolves to apex (issue #29)'
     input:
@@ -1867,8 +1851,6 @@ tests:
       records:
         - {type: SRV, name: '@', data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_empty_with_host
     description: 'SRV with empty name resolves to the root of the applied scope (host.domain.)'
     input:
@@ -1884,8 +1866,6 @@ tests:
       records:
         - {type: SRV, name: bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_relative_with_host
     description: 'SRV name without trailing dot is relative and prepended to host.domain'
     input:
@@ -1901,8 +1881,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_no_host
     description: 'SRV name with trailing dot is absolute and used as-is (no host)'
     input:
@@ -1918,8 +1896,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_with_host
     description: 'SRV name with trailing dot is absolute and used as-is, not qualified with host'
     input:
@@ -1935,8 +1911,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_scope_root_with_host
     description: 'SRV name equal to absolute host.domain. resolves to the root of the applied scope'
     input:
@@ -1952,8 +1926,6 @@ tests:
       records:
         - {type: SRV, name: bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_fqdn_var_with_host
     description: 'SRV name ''_sip._tcp.%fqdn%.'' with trailing dot is absolute and resolves under host'
     input:
@@ -1969,8 +1941,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_apex_with_host
     description: 'SRV absolute name at the zone apex is placed relative to apex even when host is set'
     input:
@@ -1986,8 +1956,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_domain_root_with_host
     description: 'SRV absolute name equal to domain. resolves to apex (@) even when host is set'
     input:
@@ -2003,8 +1971,6 @@ tests:
       records:
         - {type: SRV, name: '@', data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_absolute_other_host_with_host
     description: 'SRV absolute name under another host of the domain is placed there even when host is set'
     input:
@@ -2152,8 +2118,6 @@ tests:
     expect:
       exception: InvalidData
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_fqdn_without_dot_is_relative
     description: 'SRV name spelling out host.domain without trailing dot is relative and gets host.domain appended'
     input:
@@ -2169,8 +2133,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp.bar.foo.com.bar, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_name_fqdn_var_without_dot_is_relative
     description: 'SRV name ''_sip._tcp.%fqdn%'' without trailing dot is relative and gets host.domain appended'
     input:
@@ -2460,8 +2422,6 @@ tests:
       records:
         - {type: TXT, name: mail_sub, data: 'v=spf1 include:foo.example ~all', ttl: 6000}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_underscore_middle_name
     description: 'SRV record with underscore in the middle of name is allowed'
     input:
@@ -3126,8 +3086,6 @@ tests:
       records:
         - {type: MX, name: "@", data: "mail.example.com", ttl: 400, priority: 30}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: ttl_as_string_srv
     description: 'SRV record with ttl supplied as a string renders as int'
     input:
@@ -3143,8 +3101,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 500}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: ttl_as_variable_srv
     description: 'SRV record with ttl supplied as a single %variable% renders as int'
     input:
@@ -3161,8 +3117,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 500}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_priority_as_string
     description: 'SRV record with priority supplied as a string renders as int'
     input:
@@ -3178,8 +3132,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_priority_as_variable
     description: 'SRV record with priority supplied as a single %variable% renders as int'
     input:
@@ -3196,8 +3148,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_weight_as_string
     description: 'SRV record with weight supplied as a string renders as int'
     input:
@@ -3213,8 +3163,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_weight_as_variable
     description: 'SRV record with weight supplied as a single %variable% renders as int'
     input:
@@ -3231,8 +3179,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_port_as_string
     description: 'SRV record with port supplied as a string renders as int'
     input:
@@ -3248,8 +3194,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 400}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: srv_port_as_variable
     description: 'SRV record with port supplied as a single %variable% renders as int'
     input:
@@ -4159,8 +4103,6 @@ tests:
         - {type: NS, name: "_ns.subdomain", data: "ns1.example.com", ttl: 300}
 
   # --- SRV (uses 'name' field instead of 'host') ---
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_empty_resolves_to_apex
     description: 'SRV: name ''%var%'' with var='''' resolves to apex (@) (issue #29)'
     input:
@@ -4177,8 +4119,6 @@ tests:
       records:
         - {type: SRV, name: '@', data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_simple
     description: 'SRV: name ''%var%'' with a simple label produces a subdomain SRV'
     input:
@@ -4195,8 +4135,6 @@ tests:
       records:
         - {type: SRV, name: _sip, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_dotted
     description: 'SRV: name ''%var%'' with a multi-label value produces nested SRV name'
     input:
@@ -4213,8 +4151,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_in_host_srv_underscore
     description: 'SRV: name ''%var%'' with an underscore label is accepted'
     input:
@@ -4244,8 +4180,6 @@ tests:
     expect:
       exception: InvalidData
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_prefix_in_host_srv_simple
     description: 'SRV: name ''%var%._tcp'' with a simple label produces a nested SRV name'
     input:
@@ -4262,8 +4196,6 @@ tests:
       records:
         - {type: SRV, name: _sip._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_prefix_in_host_srv_dotted
     description: 'SRV: name ''%var%._tcp'' with a multi-label value produces deeper nesting'
     input:
@@ -4280,8 +4212,6 @@ tests:
       records:
         - {type: SRV, name: _sip.sub._tcp, data: sip.example.com, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # draft-05 (#70): SRV service must be one underscore label and protocol one of _tcp/_udp/_sctp/_dccp (draft-05 §6.2).
-  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
   - id: param_var_prefix_in_host_srv_underscore
     description: 'SRV: name ''%var%._tcp'' with an underscore label is accepted'
     input:

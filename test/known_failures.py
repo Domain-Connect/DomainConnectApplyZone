@@ -21,18 +21,6 @@ under compliance_mode "legacy" (issue #90) and must always pass.
 
 KNOWN_FAILURES = {
 
-    # #70 SRV protocol / service
-    "d05_srv_protocol_dccp": 70,
-    "d05_srv_protocol_sctp": 70,
-    "d05_srv_protocol_tls_rejected": 70,
-    "d05_srv_protocol_without_underscore_rejected": 70,
-    "d05_srv_service_hostname_rejected": 70,
-    "d05_srv_service_multi_label_rejected": 70,
-    "d05_srv_service_without_underscore_rejected": 70,
-    "srv_add": 70,
-    "srv_protocol_and_service_variables": 70,
-    "srv_underscore_service_and_protocol_on_apex": 70,
-
     # #73 CNAME exclusivity
     "d05_cname_over_existing_caa": 73,
     "d05_cname_over_existing_srv": 73,

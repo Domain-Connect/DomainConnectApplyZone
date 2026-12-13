@@ -23,7 +23,7 @@ from domainconnectzone.DomainConnectImpl import get_records_variables, process_r
     tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE, \
     is_active_record, get_active_records, check_group_ids_match
 from domainconnectzone.validate import is_valid_underscore_label, is_valid_domain_name, \
-    is_valid_pubkey_domain, is_valid_host_list
+    is_valid_pubkey_domain, is_valid_host_list, is_valid_srv_protocol, is_valid_srv_service
 
 if sys.version_info >= (3, 3):
     from unittest.mock import patch
@@ -1354,6 +1354,84 @@ class NumericFieldTests(unittest.TestCase):
             with self.assertRaises(InvalidData):
                 dc.apply_template(zone, 'example.com', '', {})
             self.assertNotIn('_delete', zone[0])
+
+
+class SrvProtocolServiceTests(unittest.TestCase):
+    """
+    #70: SRV protocol (dc-srv-protocol) and service (dc-srv-service plus the
+    RFC 6335 service-name rules) helpers in validate.py, and the checks in
+    process_records.  The rules apply in both compliance modes; only legacy
+    still accepts a protocol without the leading underscore.  A bad literal
+    template value raises InvalidTemplate, a bad value that came from a
+    variable raises InvalidData.  Protocol behaviour that draft-05 defines is
+    covered by the YAML suites; these tests cover the legacy mode and the
+    Python helpers.
+    """
+
+    def _process(self, protocol, service, compliance_mode, params=None):
+        template_records = [{'type': 'SRV', 'name': '@', 'service': service,
+                             'protocol': protocol, 'priority': 10, 'weight': 20,
+                             'port': 5060, 'target': 'sip.example.net', 'ttl': 300}]
+        return process_records(template_records, [], 'example.com', '', params or {}, [],
+                               compliance_mode=compliance_mode)
+
+    def test_protocol_helper(self):
+        for value in ('_tcp', '_udp', '_sctp', '_dccp', '_TCP', '_Udp'):
+            self.assertTrue(is_valid_srv_protocol(value), repr(value))
+        for value in ('tcp', 'udp', 'sctp', 'dccp', '_tls', 'tls', '__tcp', '_tcp.',
+                      '_tcp ', '', '_', None, 5):
+            self.assertFalse(is_valid_srv_protocol(value), repr(value))
+        for value in ('tcp', 'UDP', 'sctp', 'dccp', '_tcp'):
+            self.assertTrue(is_valid_srv_protocol(value, allow_no_underscore=True), repr(value))
+        for value in ('tls', '_tls', '', None):
+            self.assertFalse(is_valid_srv_protocol(value, allow_no_underscore=True), repr(value))
+
+    def test_service_helper(self):
+        for value in ('_sip', '_SIP', '_xmpp-client', '_h323', '_a', '_1a',
+                      '_abcdefghijklmno', '_a-b-c'):
+            self.assertTrue(is_valid_srv_service(value), repr(value))
+        for value in ('sip', '_', '_123', '_-sip', '_sip-', '_si--p', '_si_p',
+                      '_abcdefghijklmnop', '_sip._tcp', 'sip.example.com', '__sip',
+                      '_sip ', '', None, 5):
+            self.assertFalse(is_valid_srv_service(value), repr(value))
+
+    def test_legacy_accepts_protocol_without_underscore(self):
+        for protocol in ('tcp', 'UDP', 'sctp', 'dccp'):
+            new, deleted, final = self._process(protocol, '_sip', 'legacy')
+            self.assertEqual(protocol.lower(), new[0]['protocol'])
+
+    def test_both_modes_accept_sctp_dccp(self):
+        for cm in ('legacy', 'standard-strict'):
+            for protocol in ('_sctp', '_DCCP'):
+                new, deleted, final = self._process(protocol, '_sip', cm)
+                self.assertEqual(protocol[1:].lower(), new[0]['protocol'], cm)
+
+    def test_legacy_rejects_literal(self):
+        for protocol, service in (('_tls', '_sip'), ('tls', '_sip'), ('_tcp', 'sip'),
+                                  ('_tcp', 'sip.example.com'), ('_tcp', '_sip._foo'),
+                                  ('_tcp', '_sip-'), ('_tcp', '_123'),
+                                  ('_tcp', '_abcdefghijklmnop')):
+            with self.assertRaises(InvalidTemplate, msg=(protocol, service)):
+                self._process(protocol, service, 'legacy')
+
+    def test_legacy_rejects_from_variable(self):
+        with self.assertRaises(InvalidData):
+            self._process('%p%', '_sip', 'legacy', {'p': '_tls'})
+        with self.assertRaises(InvalidData):
+            self._process('_tcp', '_%s%', 'legacy', {'s': 'sip.example'})
+        # The legacy leniency also applies to a resolved value
+        new, deleted, final = self._process('%p%', '_%s%', 'legacy', {'p': 'TCP', 's': 'Sip'})
+        self.assertEqual(('tcp', '_sip'), (new[0]['protocol'], new[0]['service']))
+
+    def test_invalid_data_is_not_invalid_template(self):
+        # InvalidTemplate and InvalidData are distinct: a resolved value must not
+        # raise InvalidTemplate, a literal must not raise InvalidData only.
+        with self.assertRaises(InvalidData) as ctx:
+            self._process('_tcp', '%s%', 'standard-strict', {'s': '_sip-'})
+        self.assertNotIsInstance(ctx.exception, InvalidTemplate)
+        with self.assertRaises(InvalidTemplate) as ctx:
+            self._process('_tcp', '_sip-', 'standard-strict')
+        self.assertNotIsInstance(ctx.exception, InvalidData)
 
 
 if __name__ == '__main__':

@@ -63,18 +63,13 @@ Today `process_records` accepts protocol `tcp`/`udp`/`tls` with or without
 - Q5 (changed): `_sctp`/`_dccp` accepted in BOTH modes; all new rejections
   (`_tls`/`tls`, service without "_", host-name / multi-label service, too
   long, RFC 6335 rules) apply in BOTH modes. Only the Q1 leniency is legacy.
-- Q6 (changed): `InvalidTemplate` for a bad literal template value.
-
-## Pending confirmation
-- Error type for a bad value that comes from a variable (e.g.
-  `protocol: "%p%"` with `p=_tls`, `service: "_%s%"` with `s=-x`).
-  Implemented for now as `InvalidData` (like other resolved-value checks,
-  e.g. #72 numeric fields): the literal is checked before substitution
-  (`InvalidTemplate`) only when it contains no variable; a value with a
-  variable is checked after substitution (`InvalidData`). Tests
-  `d05_srv_protocol_variable_invalid` / `d05_srv_service_variable_invalid`
-  pin this and flip to `InvalidTemplate` if the user says so.
-  DO NOT MERGE until confirmed.
+- Q6 (changed, confirmed): a bad protocol/service written literally in the
+  template raises `InvalidTemplate`; a bad value that came from a variable
+  (the resolved value after substitution) raises `InvalidData`.
+  Implementation: the template value is checked before substitution only
+  when it contains no variable (`InvalidTemplate`); a value with a variable
+  is checked after substitution (`InvalidData`). Tests
+  `d05_srv_protocol_variable_invalid` / `d05_srv_service_variable_invalid`.
 
 ## Legacy copies (proposal, applied since mechanical)
 The 36 legacy copies of #70-annotated cases in

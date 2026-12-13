@@ -237,3 +237,11 @@ def is_valid_host_list(value):
     if not isinstance(value, str):
         return False
     return all(is_valid_domain_name(dom) for dom in re.split(r' *, *', value))
+
+
+def is_valid_srv_protocol(value, allow_no_underscore=False):
+    raise NotImplementedError
+
+
+def is_valid_srv_service(value):
+    raise NotImplementedError
