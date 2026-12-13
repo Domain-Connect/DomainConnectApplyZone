@@ -28,10 +28,10 @@ Known failures of #77 (test/known_failures.py):
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Baseline: full suite 795 passed / 198 xfailed (at c566760) | done |
 | 3 | Analyse tests and code; collect design questions | done; Q1-Q7 decided (Q5(2) scope pending) |
-| 4 | Tests for the decided design (failing first) | pending |
-| 5 | Implement (standard-strict; legacy per Q4) | pending |
-| 6 | Remove #77 entries from `known_failures.py` (and #76 per Q7); full suite | pending |
-| 7 | Regression check `tools/pr_regression_check/` (legacy + standard-strict) | pending |
+| 4 | Tests for the decided design (failing first): 14 strict cases `d05_spfm_*` (#77 block), Q6 case changed, legacy `spfm_multi_aware_dc_essential_onapply`, new `legacy/process_records_sequence_tests.yaml` | done |
+| 5 | Implement (standard-strict; legacy per Q4); Q5(2) for all record types | done |
+| 6 | Removed #77 (4) and #76 (2) entries from `known_failures.py`; full suite 816 passed / 192 xfailed | done |
+| 7 | Regression check: legacy 2725/2725 OK; standard-strict 2722 OK, 3 failed | BLOCKED (see below) |
 | 8 | Docs: CLAUDE.md (SPFM, ownership), module docstring, README.adoc | pending |
 | 9 | Merge target branch, PR ready, CI, merge (`--merge`) | pending |
 
@@ -85,8 +85,90 @@ confirmed: implement Q5(2) for SPF records only, leave other records as they
 are, do not change the expectations of tests affected by Q5(2) (list them
 below), and stop BLOCKED before `gh pr ready`.
 
-Tests whose expectation would change because of Q5(2): see "Q5(2) affected
-tests" below (filled in during implementation).
+**Confirmed by the user:** Q5(2) applies to ALL record types, standard-strict
+only (where `_dc2` is written); legacy unchanged. Reason: otherwise the
+caller's stored `_dc2` is outdated. This deliberately reverses #87 Q1 and
+changes the #75 sharing counts. Implemented in the final assembly of
+`process_records`: a surviving zone record whose `_dc2` differs from the one
+received (after the `_dc` -> `_dc2` conversion) is reported in
+`deleted_records` (as received, `_dc2` original) and in `new_records`
+(updated).
+
+#### Q5(2) affected tests (expectations changed; final records unchanged in every case)
+All in `test/test_definitions/standard-strict/draft05_process_records_tests.yaml`
+(no #87 case asserted counts on an owner-only change):
+- `d05_identical_shared_multi_aware_a` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_aaaa` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_cname` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_apexcname` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_txt` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_mx` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_ns` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_srv` delete_count: 0 -> 1
+- `d05_identical_shared_multi_aware_caa` delete_count: 0 -> 1
+- `d05_identical_legacy_dc_shared` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_a` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_a` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_aaaa` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_aaaa` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_cname` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_cname` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_apexcname` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_apexcname` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_txt` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_txt` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_mx` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_mx` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_ns` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_ns` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_srv` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_srv` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_caa` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_caa` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_reapply_drops_dc2` new_count: 1 -> 2
+- `d05_identical_unowned_sentinel_reapply_drops_dc2` delete_count: 0 -> 1
+- `d05_identical_unowned_sentinel_cascade_drops_dc2` new_count: 1 -> 2
+- `d05_identical_unowned_sentinel_cascade_drops_dc2` delete_count: 1 -> 2
+- `d05_identical_unowned_sentinel_not_matched_by_idless_instance` new_count: 1 -> 2
+- `d05_identical_unowned_sentinel_not_matched_by_idless_instance` delete_count: 1 -> 2
+- `d05_identical_unowned_sentinel_idless_instance_shared` new_count: 0 -> 1
+- `d05_identical_unowned_sentinel_idless_instance_shared` delete_count: 0 -> 1
+- `d05_identical_spfm_unchanged_shared_multi_aware` new_count: 0 -> 1
+- `d05_identical_spfm_unchanged_shared_multi_aware` delete_count: 0 -> 1
+
+## BLOCKED – decision needed (regression check, standard-strict)
+
+### R1 – two SPFM records at the same host in one template
+Strict pass: 3 PRs fail (7 links), all with ONE cause; legacy pass is green.
+Each template has two SPFM records at the same host, applied together
+(multi-aware, empty zone). The recorded result had **two SPF TXT records** at
+that host (each merged against the zone only, not against each other); now
+there is **one merged record** (Q1 sub-point: one instance's SPFM records at
+one host form one contribution).
+- https://github.com/Domain-Connect/Templates/pull/1714 (mailcore.uz.corporate-email, 3 links):
+  `v=spf1 mx a:mail.mailcore.uz ~all` + `v=spf1 include:amazonses.com ~all`
+  -> `v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all`
+- https://github.com/Domain-Connect/Templates/pull/1478 (trust1.io.product-review-ses, 2 links):
+  two identical `v=spf1 include:amazonses.com ~all` -> one
+- https://github.com/Domain-Connect/Templates/pull/3721 (kodaflow.dev.site, 2 links):
+  `v=spf1 include:_spf.google.com ~all` + `v=spf1 include:spf.protection.outlook.com ~all`
+  -> `v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all`
+Two SPF records at one name are a permerror (RFC 7208 §4.5), so the new
+result is the correct one. Options:
+- **R1a** Accept as an intended strict difference: record the 3 PRs with
+  `--compliance-mode standard-strict --add-to-override-result "<reason>"`.
+- **R1b** Keep the old (two records) result: not compatible with Q1.
+Recommendation: **R1a**. Note: the same two-records result still occurs in
+legacy and in strict non-multi-aware calls (`process_spfm_record` does not see
+SPF records created earlier in the same call); that is outside #77 (candidate
+for #76 or a new issue).
+
+### R2 – does the `_dc` -> `_dc2` conversion count as a `_dc2` change?
+Every strict call converts a legacy `_dc` to `_dc2` (#87 Q2). I compare
+against the converted list, so the conversion alone is NOT a change (e.g.
+`duplicate_skip_txt_dc` stays new 0 / delete 0). Counting it would report
+every `_dc` record of the zone as delete + add on every strict call.
+Recommendation: keep it as implemented (not a change).
 
 ## Questions as asked (answered, see Resolved)
 
