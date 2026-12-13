@@ -1481,7 +1481,7 @@ tests:
         - {type: TXT, name: '@', data: x, ttl: 300}
 
   - id: d05_pct_escape_in_host_a
-    description: 'A: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'A: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1490,10 +1490,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_host_aaaa
-    description: 'AAAA: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'AAAA: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1502,10 +1502,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_host_cname
-    description: 'CNAME: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'CNAME: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1514,7 +1514,7 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_host_apexcname
     description: 'APEXCNAME: %% in host/name gives a literal % in a domain name -> InvalidData'
@@ -1529,7 +1529,7 @@ tests:
       exception: InvalidData
 
   - id: d05_pct_escape_in_host_txt
-    description: 'TXT: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'TXT: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1538,10 +1538,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_host_mx
-    description: 'MX: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'MX: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1550,10 +1550,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_host_ns
-    description: 'NS: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'NS: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1562,10 +1562,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_host_srv
-    description: 'SRV: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'SRV: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1574,10 +1574,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_host_caa
-    description: 'CAA: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'CAA: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1586,10 +1586,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_pointsto_cname
-    description: 'CNAME: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    description: 'CNAME: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1598,10 +1598,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_pointsto_apexcname
-    description: 'APEXCNAME: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    description: 'APEXCNAME: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1610,10 +1610,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_pointsto_mx
-    description: 'MX: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    description: 'MX: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1622,10 +1622,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_pointsto_ns
-    description: 'NS: %% in pointsTo gives a literal % in a domain name -> InvalidData'
+    description: 'NS: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1634,10 +1634,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_pct_escape_in_srv_target
-    description: 'SRV: %% in target gives a literal % in a domain name -> InvalidData'
+    description: 'SRV: %% in target gives a literal % in a domain name -> InvalidTemplate'
     input:
       zone_records: []
       template_records:
@@ -1646,7 +1646,7 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
 
   # ---------------------------------------------------------------------------

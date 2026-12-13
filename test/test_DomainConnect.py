@@ -1485,12 +1485,12 @@ class IdnRecordNameTests(unittest.TestCase):
 
     def test_legacy_ulabel_accepted_in_host_and_pointsto(self):
         new, _, _ = self._process([
-            {'type': 'CNAME', 'host': 'B\u00fccher', 'pointsTo': 'b\u00fccher.example', 'ttl': 300},
+            {'type': 'CNAME', 'host': 'W\u00fcw', 'pointsTo': 'b\u00fccher.example', 'ttl': 300},
             {'type': 'SRV', 'name': 'b\u00fccher', 'service': '_sip', 'protocol': '_tcp',
              'priority': 10, 'weight': 20, 'port': 5060, 'target': 'b\u00fccher.example', 'ttl': 300},
         ])
         self.assertEqual(sorted((r['type'], r['name'], r['data']) for r in new),
-                         [('CNAME', 'b\u00fccher', 'b\u00fccher.example'),
+                         [('CNAME', 'w\u00fcw', 'b\u00fccher.example'),
                           ('SRV', 'b\u00fccher', 'b\u00fccher.example')])
 
     def test_legacy_literal_invalid_is_invalid_template(self):
