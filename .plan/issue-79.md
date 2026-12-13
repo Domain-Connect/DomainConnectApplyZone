@@ -19,9 +19,9 @@ conflict / identical-record detection compares names in a normalised form
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | done |
+| 1 | Worktree, plan file, draft PR #118; target be7d0d5 (#70) merged in | done |
 | 2 | Read issue, D6, spec §3, #80 plan, code; corpus scan; collect design questions | done |
-| 3 | Design decisions from the user (Q1-Q6 done, Q7 pending, Q8-Q13 asked) | BLOCKED |
+| 3 | Design decisions from the user (Q1-Q13 done, Q14 asked) | BLOCKED |
 | 4 | Tests (YAML standard-strict, every RR type; legacy if split) failing first | todo |
 | 5 | validate.py label check + name key helper; DomainConnectImpl validation and comparisons | todo |
 | 6 | Remove #79 known failures; full test run | todo |
@@ -73,27 +73,38 @@ conflict / identical-record detection compares names in a normalised form
   underscore inside (`dkim1_key`), which real templates also use. Also a
   relative host is a single label, and pointsTo may end with `.`.
 
-## Decisions (user, via coordinator, 2026-12-13)
-- Q1 (b): #80's full domain-name rule (`is_valid_domain_name`: IDNA2008, >= 2
-  labels, last label not all digits, no trailing dot, no underscore, 63/253
-  octets in A-label form) for host/name after substitution, SRV name, pointsTo,
-  target. Follow-up questions Q8-Q13 below.
-- Q2 (a): lowercase (`str.lower()`) before the IDNA2008 check, no other mapping.
-- Q3 (c): `domain` validated with `is_valid_domain_name`, `host` like host/name
-  (`@` still allowed), BOTH modes.
+## Decisions (user, via coordinator, 2026-12-13; revised)
+- Q1 (a) (replaces an earlier (b), which was a misunderstanding): keep today's
+  shape (wildcard only leftmost in host, one trailing dot allowed in
+  pointsTo/target, single labels and all-digit last labels allowed, `@`/empty as
+  today). Per label: a label containing `_` keeps today's rule
+  `[A-Za-z0-9_-]{1,63}` with no hyphen at either end; every other label must
+  pass #80's per-label check (NR-LDH, valid `xn--` A-label, IDNA2008 U-label).
+  63 octets per label, 253 per name, in A-label form. #80's whole-name extras
+  (>= 2 labels, numeric TLD, no trailing dot) do NOT apply to record fields.
+- Q11 (d): whole underscore labels anywhere, and underscores inside a label
+  (`dkim1_key`) stay accepted (follows from Q1 (a)).
+- Q2 (a): `str.lower()` before the IDNA2008 check, no other mapping.
+- Q3 (c): `domain` validated in both modes (rule: Q14, asked); `host` validated
+  like host/name, `@` allowed.
 - Q4 (a): normalised comparison for owner names and domain-name data fields;
-  `_dc`/`_dc2` instance host not normalised.
+  `_dc`/`_dc2` instance host not normalised. The #73 agent adds an owner-name
+  helper `_name_key(name)`; plug the normalised key into it (coordinate via
+  merges).
 - Q5 (a): both modes.
-- Q6 (changed): a bad name written literally in the template ->
-  `InvalidTemplate`; a bad value known only at runtime (after variable
-  substitution, or from the domain/host parameters) -> `InvalidData`. Same
-  split as #70.
-- Q7: pending (orchestrator confirming with #70, which owns the SRV service
-  rule). SRV `service` stays untouched until answered.
-- Regression: run the tool, then STOP with BLOCKED and report failing links
-  per mode grouped by cause. Add NO overrides.
+- Q6: a bad name written literally in the template -> `InvalidTemplate`; a bad
+  value known only at runtime (after substitution, or from domain/host) ->
+  `InvalidData`. Same split as #70.
+- Q7: SRV `service` uses #70's `is_valid_srv_service`; already done by #70
+  (merged at be7d0d5, merged into this branch), so #79 does not touch it.
+- Q8-Q10, Q12: moot / follow from Q1 (a). Q13 (a): a field without variable is
+  checked before substitution (`InvalidTemplate`); fields with a variable or
+  `@`, the domain/host parameters (checked first in `process_records`) and the
+  joined length -> `InvalidData`.
+- Regression: run the tool; on any failure STOP with BLOCKED, grouped by
+  cause, NO overrides.
 
-## Questions asked in round 1 (Q1-Q7, answered above)
+## Questions asked in round 1 (Q1-Q7) and round 2 (Q8-Q13), answered above
 
 
 **Q1. Label rule for record fields** (host/name after substitution, SRV name and
@@ -166,7 +177,7 @@ rejected name. (b) Something else.
   regex for it) so #79 does not widen it; #70 owns it.
 - (b) Let it follow the new pointsTo rule (accepts U-labels in service until #70).
 
-## BLOCKED – decision needed (round 2: open points of Q1 (b))
+## Round 2 questions (moot after the Q1 (a) revision)
 
 **Q8. Relative host/name: what is checked?** A template host is relative
 (`www`, `_dmarc`, `@`), one label in most real templates.
@@ -230,3 +241,19 @@ no wildcard.
   `apply_template` and direct callers get it), before any record; `host` `@`
   and `''` allowed; `host` may contain a leading `*`? (recommend: no wildcard in
   the `host` parameter).
+
+## BLOCKED – decision needed (round 3)
+
+**Q14. Rule for the `domain` parameter** (validated in both modes, `InvalidData`).
+Corpus links whose `domain` is not plain: `''` (PRs 1650, 1704, 3563),
+`example.com    ` (1241), `example.com\xa0` (1073), `sub` (1102).
+- (a) **Recommended.** #80's full `is_valid_domain_name` (IDNA2008 labels, no
+  underscore, >= 2 labels, last label not all digits, no trailing dot, 63/253
+  octets in A-label form; lowercased first per Q2). The domain is a zone apex,
+  so `sub`, `com`, `1.2.3.4`, `example.com.` and `_x.example.com` are rejected.
+  6 links fail (both modes).
+- (b) The record-field per-label rule of Q1 (a), without wildcard; whether
+  underscore labels and a trailing dot are allowed would follow that rule too
+  (sub-options: (b1) as for pointsTo: underscores and one trailing dot allowed;
+  (b2) no underscore, no trailing dot). 5 links fail (`''` x3, the two
+  whitespace ones); `sub` passes.
