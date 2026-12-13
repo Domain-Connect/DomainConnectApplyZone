@@ -21,8 +21,8 @@ and SRV never delete an existing CNAME. Known failures (5, #73):
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Read issue, spec, code; baseline; corpus impact; collect design questions | done |
-| 3 | Design decisions from the user (Q1-Q9) | BLOCKED |
-| 4 | Tests (YAML strict, every RR type incl. custom; legacy if split) failing first | todo |
+| 3 | Design decisions from the user (Q1-Q9) | done |
+| 4 | Tests (YAML strict, every RR type incl. custom; legacy both-mode cases) failing first | in progress |
 | 5 | Implementation (owner-name helper, per-type conflict marking) | todo |
 | 6 | Remove #73 known failures; full test run | todo |
 | 7 | Regression tool (both passes), corpus impact | todo |
@@ -67,12 +67,28 @@ pytest: 1467 passed, 49 xfailed. Regression tool: legacy 2725 OK, standard-stric
   the DNS owner name of an SRV includes `_service._proto`.
 
 ## Open questions
-See "BLOCKED – decision needed" below (Q1-Q9).
+None. The questions Q1-Q9 (kept below for reference) are decided.
 
 ## Decisions
+User, via coordinator, 2026-12-13: all recommendations accepted except Q9.
+- Q1 (a): both modes (plain bug fix).
+- Q2 (a): full SRV owner name (`service._proto[.name]`) in both directions;
+  Q2b (ii): the NS rule uses the full owner name too.
+- Q3 (a): APEXCNAME stays as is.
+- Q4 (a): normal deletion plus essential cascade, no special case.
+- Q5 (a): fix `check_conflict_with_self` in both modes (owner names; SPFM
+  host vs CNAME also in the strict multi-aware branch).
+- Q6 (a): no NS exception; drop the "non-NS" wording in CLAUDE.md.
+- Q7 (a): RRSIG, NSEC and KEY are exempt in both directions.
+- Q8 (a): no special rule for identical records.
+- Q9 (b) CHANGED: fixed in this PR, both modes: an SRV template record
+  conflicts only with SRV records at the same full owner name (service +
+  protocol + name).
+- Helpers: `_name_key(name)` (the #79 agent plugs its normalised key in
+  here) and `_owner_name(record)`.
 - (#73 comment) A CNAME conflicts with any other record at the same owner
   name, including NS. The "non-NS" exception in CLAUDE.md goes away.
-## BLOCKED – decision needed
+## Questions asked (decided, see Decisions)
 
 Corpus impact for context: the prototype of the full rule (both modes, both
 directions, SRV by full owner name) changes **0 of 2725** regression PRs in
