@@ -18,10 +18,10 @@ Known failures to remove: `d05_multi_group_entry_has_groupid`,
 | 1 | Worktree merged with target (5c029ca), plan file, draft PR #108 | done |
 | 2 | Collect design questions, BLOCKED | done (answered) |
 | 3 | Failing tests (YAML per RR type strict+legacy, Q1-Q7 cases, sequences, unit tests): 38 new failures as expected | done |
-| 4 | Implement: groupId in owner entry; strict `''` filter; group re-apply | todo |
-| 5 | Remove known failures, full test run | todo |
-| 6 | Regression check (both passes) | todo |
-| 7 | CLAUDE.md update, finish (ready, CI, merge) | todo |
+| 4 | Implement: groupId in owner entry; strict `''` filter; group re-apply | done |
+| 5 | Remove known failures, full test run (917 passed, 176 xfailed) | done |
+| 6 | Regression check (both passes) | done, green (see notes) |
+| 7 | CLAUDE.md + docstrings updated; finish (ready, CI, merge) | in progress |
 
 ## Decisions (given up front)
 - `groupId=''` under strict = "not supplied" (option b); legacy `is_active_record` unchanged.
@@ -57,3 +57,30 @@ Known failures to remove: `d05_multi_group_entry_has_groupid`,
   `is_active_record` / `get_active_records`; strict drops `''`.
 - Q8: kept records with unchanged `_dc2` in final only; replaced ones follow the
   existing rules (and Q5(2)).
+
+## Implementation notes
+- `_effective_group_ids(group_ids, mode)`: strict drops `''`. Used by
+  `is_active_record` (new `compliance_mode=` keyword), `get_active_records`, and
+  the group re-apply.
+- `_dc2_entry_key` = instance key + groupId; `_dc2_remove_entries(zone, predicate,
+  flag, skip)`, with `_dc2_remove_instances` on top of it.
+- SPF: contributions are collected per groupId; `_spf_recompute` takes a removal
+  predicate (re-apply / group re-apply / cascade) and writes one entry per group.
+- Regression check, first run: 2 new strict failures (Templates PRs 3721
+  kodaflow.dev.site, 1714 mailcore.uz.corporate-email). Cause: the SPF terms of
+  SPFM records in different groups were folded group by group, which reversed
+  the term order in the merged record (merge_spf_terms puts new terms first).
+  This was a bug in my implementation, not an intended change. Fix:
+  `_spf_contributions` joins an instance's group entries into one contribution
+  (entry order), so the record keeps template order as before. Second run: both
+  passes green, no overrides added.
+- Legacy: no existing legacy YAML case covered a group re-apply, so no legacy
+  expectation changed. New legacy cases: `multi_group_reapply_<type>` (9 types),
+  `multi_group_reapply_conflict_no_cascade_into_template`,
+  `multi_group_reapply_replaced_conflict_no_cascade`. Legacy does not adopt
+  the existing id (Q4 is strict-only; legacy `_dc` ids are not used for identity).
+
+## Notes for #82
+- `get_active_records(template_records, group_ids, compliance_mode=...)` now
+  handles `''` per mode; `get_records_variables` can switch to it (it still has
+  its own single-group filter that drops ungrouped records).

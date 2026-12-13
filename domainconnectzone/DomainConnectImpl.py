@@ -1516,8 +1516,27 @@ def _spf_base(entries):
 
 
 def _spf_contributions(entries):
-    return [e[DC2_SPF_TERMS_KEY] for e in entries
-            if not _dc2_is_sentinel(e) and DC2_SPF_TERMS_KEY in e]
+    """The SPF contributions of an ownership list, one per instance.
+
+    An instance can have several entries, one per groupId (#67); their terms
+    are joined (in entry order, without duplicates) into one contribution at
+    the position of the instance's first entry, so the merged record keeps
+    the instance's terms in template order.
+    """
+    contributions = []
+    by_instance = {}
+    for e in entries:
+        if _dc2_is_sentinel(e) or DC2_SPF_TERMS_KEY not in e:
+            continue
+        key = _dc2_instance_key(e)
+        if key not in by_instance:
+            by_instance[key] = []
+            contributions.append(by_instance[key])
+        terms = by_instance[key]
+        keys = set(spf_term_key(t) for t in terms)
+        terms.extend(t for t in e[DC2_SPF_TERMS_KEY]
+                     if spf_term_key(t) not in keys)
+    return contributions
 
 
 def _spf_compute(base, contributions):
@@ -1632,8 +1651,7 @@ def _spf_recompute(zone_records, new_records, removed, contributions,
                     'type': 'TXT', 'name': name,
                     'data': build_spf_record(
                         _spf_compute(_SPF_IMPLICIT_BASE,
-                                     [e[DC2_SPF_TERMS_KEY]
-                                      for e in new_entries])),
+                                     _spf_contributions(new_entries))),
                     'ttl': ttl,
                     '_dc2': new_entries}))
             continue
@@ -1805,7 +1823,10 @@ def process_records(template_records, zone_records, domain, host, params,
     :type params: dict
         - keys: 'param1', 'param2', ...
 
-    :param group_ids: A list of group IDs to apply.
+    :param group_ids: A list of group IDs to apply.  A multi-aware re-apply (not multiInstance) with
+        group ids is additive (draft-05 §10.3.1, #67): only the previous
+        instance's records/entries of these groups and those without groupId
+        are replaced; other groups stay.  standard-strict drops '' ids.
     :type group_ids: list
 
     :param multi_aware: Whether to process the template records in a multi-aware manner.
@@ -1823,6 +1844,9 @@ def process_records(template_records, zone_records, domain, host, params,
     :type service_id: str | int | None
 
     :param unique_id: The unique ID of the template instance (for multi-aware application).
+        standard-strict group re-apply (#67, Q4): if exactly one previous
+        instance of the template exists on the host, its id is kept and
+        unique_id is ignored.
     :type unique_id: str | int | None
 
     :param redirect_records: A list of redirection records related to the template records.
@@ -2606,7 +2630,10 @@ class DomainConnect(object):
         :type params: dict
             - keys: variable names
 
-        :param group_ids: Group IDs if applicable (optional).
+        :param group_ids: Group IDs if applicable (optional).  A multi-aware re-apply (not multiInstance) with
+            group ids is additive (draft-05 §10.3.1, #67): only the previous
+            instance's records/entries of these groups and those without groupId
+            are replaced; other groups stay.  standard-strict drops '' ids.
         :type group_ids: list
             - elements: str
 
@@ -2626,6 +2653,9 @@ class DomainConnect(object):
         :type multi_aware: bool
 
         :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
+            standard-strict group re-apply (#67, Q4): if exactly one previous
+            instance of the template exists on the host, its id is kept and
+            unique_id (or the generated uuid) is not used.
         :type unique_id: str
 
         :param mode: The Domain Connect flow of this apply (optional): "sync" (default) or
