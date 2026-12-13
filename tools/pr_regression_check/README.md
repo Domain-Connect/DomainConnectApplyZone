@@ -183,6 +183,16 @@ different `domain`), so each entry also carries the `params` it applies to
 — a link only matches an entry when PR number, providerId, serviceId, host,
 *and* params all match.
 
+The editor records every param as a list (`{"domain": ["example.com"]}`).
+In an entry's `params`, a one-element list is written as its single value
+(`"domain": "example.com"`) and an empty list as `""`. A list with more than one
+element, in practice the editor's `group` selection, is kept in full and in the link's
+order (`"group": ["spf", "dmarc"]`). An entry therefore matches only the link with
+exactly that list. Links that differ only after the first element, or only in
+order, each need their own entry. (For the replay itself, `apply_template()` still
+gets only the first element of each list. The selected groups reach it through the
+token's `group_ids`.)
+
 ```json
 {
   "840": {

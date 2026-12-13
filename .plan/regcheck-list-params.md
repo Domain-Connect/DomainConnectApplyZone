@@ -19,9 +19,9 @@ decides). No library code.
 | 1 | Worktree, plan file, draft PR | done: PR #106 (draft) |
 | 2 | Findings: where params are keyed, affected actions and entries | done, see Findings |
 | 3 | Failing unit tests reproducing the collision (all three actions) | done: `ListValuedParamsKeyTests`, 6 sub-tests fail as expected |
-| 4 | BLOCKED: migration of existing truncated entries, key format | waiting for the user |
-| 5 | Implement per decision; README | pending |
-| 6 | Both regression passes green; unit tests green | pending |
+| 4 | BLOCKED: migration of existing truncated entries, key format | done: all recommendations accepted |
+| 5 | Implement per decision; README | done |
+| 6 | Both regression passes green; unit tests green | done: 2725 PRs OK in both passes; 3050/3093 links `expected_error` (the old truncated entries would now fail); 3573/3433 unchanged |
 | 7 | Merge target if moved, PR ready, CI, merge (`--merge`), remove worktree | pending |
 
 ## Findings
@@ -52,45 +52,22 @@ decides). No library code.
   result does not depend on it.
 
 ## Open questions
-See BLOCKED below.
-
-## BLOCKED – decision needed
-
-**Q1. Stored/key form of params.** Options:
-- (a) Collapse single-element lists to the scalar (as today), keep multi-element lists as the
-  full list, e.g. `"group": ["dkim1", "dkim2", ...]`; empty list stays `""`.
-  Every existing entry whose lists are single-element keeps its exact form.
-- (b) Store the editor's raw params (every value a list). Every existing entry would need
-  rewriting.
-
-Recommendation: (a). Only the override key and the stored `params` change; the params passed
-to `apply_template()` stay as today (first element; see Q3).
-
-**Q2. List order.** Compare multi-element lists in the order the link has them (exact), or
-order-insensitive (sorted)? Recommendation: exact order. The stored entry then is exactly
-the link's list.
-
-**Q3. Replay.** `replay_payload()` also passes only the first `group` element to
-`apply_template()`. It does not affect results (`group` is no template variable in any cached
-link; `group_ids` carries the selection and equals the `group` list in all 1269 links).
-Recommendation: leave the replay unchanged, out of scope.
-
-**Q4. Migration of the 3 truncated entries** (all in `overrides.standard-strict.json`:
-3050 `infigo.net`/`storefront-email` hosts `demo` and `""`, and 3093
-`inbox.sarl`/`email-authentication` host `""`). Without migration, the fix makes these 3
-links fail the strict pass. 3573 and 3433 (#66) are not affected: their `group` list has
-one element, so their stored form is already exact. Options:
-- (A) One-off rewrite: in those 3 entries, replace `params.group` by the link's full list.
-  No entry added or removed; `action`, `reason`, `exception`, `message` unchanged. Done in
-  this PR, verified by both passes.
-- (B) Re-record with `--add-to-override-error` for PRs 3050 and 3093. The tool only
-  overwrites an entry with the same key, so the 3 old truncated entries stay as dead
-  entries and must be deleted by hand; the reasons must be re-typed and `message` is
-  re-taken from the current exception.
-- (C) Backward-compatible matching: a stored scalar also matches a link whose list starts
-  with it. Keeps the collision for old entries, and adds a permanent special case.
-
-Recommendation: (A).
+None.
 
 ## Decisions
-None yet.
+The user accepted all recommendations:
+- Q1 (a): a one-element list is stored and keyed as its single value, an empty list as `""`,
+  and a list of more than one element in full.
+- Q2: exact list order (no sorting).
+- Q3: the replay is unchanged (`apply_template()` still gets the first element), out of scope.
+- Q4 (A): one-off rewrite of the 3 truncated entries in `overrides.standard-strict.json`
+  (3050 hosts `demo` and `""`, 3093 host `""`): only `params.group` is set to the link's full
+  list. Nothing else changes.
+
+## Implementation
+- New `override_params()` is used for the lookup in `check_pr()` and for storing and
+  overwriting in `add_override_entries()`. `normalize_params()` is still used for the replay.
+- Tests: `ListValuedParamsKeyTests` (collision, all three actions; stored form; list order).
+  The order test first failed on its own fixture (no `dc_apply_result`, so both links were
+  `skipped`); I fixed the fixture, not the expectation.
+- README: the Overrides section now explains how list params are stored and matched.

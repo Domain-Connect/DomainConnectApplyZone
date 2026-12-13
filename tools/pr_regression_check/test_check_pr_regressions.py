@@ -83,12 +83,12 @@ def recorded_result_for(payload):
 
 def link_params(payload):
     """The params an override entry for this replayed link is keyed by."""
-    return cpr.normalize_params(payload["params"])
+    return cpr.override_params(payload["params"])
 
 
 def expect_error_entry(exception="InvalidData", message=None, params=None):
     entry = {
-        "params": params if params is not None else cpr.normalize_params(make_payload()["params"]),
+        "params": params if params is not None else cpr.override_params(make_payload()["params"]),
         "action": "expect_error",
         "reason": "test",
         "exception": exception,
@@ -136,7 +136,7 @@ class LoadOverridesTests(TempDirMixin, unittest.TestCase):
         path = self.write_overrides([expect_error_entry(message="some message")])
         overrides = cpr.load_overrides(path)
         entry = cpr.find_override(overrides, PR_NUMBER, PROVIDER_ID, SERVICE_ID, HOST,
-                                  cpr.normalize_params(make_payload()["params"]))
+                                  cpr.override_params(make_payload()["params"]))
         self.assertEqual(entry["action"], "expect_error")
         self.assertEqual(entry["exception"], "InvalidData")
 
@@ -375,6 +375,22 @@ class ListValuedParamsKeyTests(TempDirMixin, unittest.TestCase):
                         "group": groups},
                 dc_apply_result=dc_apply_result)
         return link(["a", "b"]), link(["a", "c"])
+
+    def test_override_params_form(self):
+        self.assertEqual(
+            cpr.override_params({"one": ["x"], "none": [], "many": ["b", "a"], "plain": "p"}),
+            {"one": "x", "none": "", "many": ["b", "a"], "plain": "p"})
+
+    def test_list_order_matters(self):
+        path = os.path.join(self.tmpdir, "order.json")
+        first, second = (make_payload(params={"domain": ["example.com"], "host": [HOST],
+                                              "ip": ["not-an-ip"], "group": groups},
+                                      dc_apply_result=[[], [], []])
+                         for groups in (["a", "b"], ["b", "a"]))
+        cpr.add_override_entries(path, PR_NUMBER, "ignore", "why",
+                                 cpr.check_pr(make_pr(first))["results"])
+        report = cpr.check_pr(make_pr(first, second), overrides=cpr.load_overrides(path))
+        self.assertEqual([r["status"] for r in report["results"]], ["ignored", "error"])
 
     def test_override_recorded_for_one_link_does_not_apply_to_the_other(self):
         for action, (ip, recorded) in self.ACTIONS.items():
