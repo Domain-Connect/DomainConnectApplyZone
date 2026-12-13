@@ -916,5 +916,175 @@
         ]
       }
     }
+  },
+  "1650": {
+    "aboutmii.com": {
+      "custom-domain": {
+        "blogs": [
+          {
+            "params": {
+              "domain": "",
+              "host": "blogs",
+              "ip": "31.97.207.207",
+              "cname": "aboutmii.com"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: ''"
+          }
+        ]
+      }
+    }
+  },
+  "1704": {
+    "mybussinessweb.com": {
+      "website": {
+        "sites": [
+          {
+            "params": {
+              "domain": "",
+              "host": "sites"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: ''"
+          }
+        ]
+      }
+    }
+  },
+  "3563": {
+    "encurtei.app": {
+      "links": {
+        "www": [
+          {
+            "params": {
+              "domain": "",
+              "host": "www",
+              "target": "teste123.dominios.encurtei.app"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: ''"
+          }
+        ]
+      }
+    }
+  },
+  "1241": {
+    "tryhermes.dev": {
+      "sending-domain": {
+        "send": [
+          {
+            "params": {
+              "domain": "example.com    ",
+              "host": "send",
+              "dkimToken1": "abc123",
+              "dkimToken2": "def456",
+              "dkimToken3": "ghi789",
+              "dmarcRua": "dmarc@example.com"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: 'example.com    '"
+          }
+        ]
+      }
+    }
+  },
+  "1073": {
+    "borghq.io": {
+      "domain-verification": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com\u00a0",
+              "host": "",
+              "token": "c5b3df5a-6448-4c80-9282-4916e77c52b5"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: 'example.com\\xa0'"
+          }
+        ]
+      }
+    }
+  },
+  "1102": {
+    "novantt.com": {
+      "email-sending": {
+        "example.com": [
+          {
+            "params": {
+              "domain": "sub",
+              "host": "example.com",
+              "verificationToken": "test123",
+              "dkim1": "abc",
+              "dkim2": "def",
+              "dkim3": "ghi"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: 'sub'"
+          }
+        ]
+      }
+    }
+  },
+  "1531": {
+    "swai.ai": {
+      "email": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "verification",
+                "mx"
+              ],
+              "dkim1": "EXAMPLE",
+              "dkim2": "EXAMPLE",
+              "dkim3": "EXAMPLE",
+              "verification": "EXAMPLE",
+              "region": "us-east-1"
+            },
+            "action": "expect_error",
+            "reason": "#73 Q5: case-insensitive owner names in check_conflict_with_self",
+            "exception": "InvalidData",
+            "message": "Template record CNAME EXAMPLE._domainkey conflicts with other tempate record CNAME example._domainkey"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "mail",
+              "group": [
+                "dkim",
+                "verification",
+                "mx"
+              ],
+              "dkim1": "EXAMPLE",
+              "dkim2": "EXAMPLE",
+              "dkim3": "EXAMPLE",
+              "verification": "EXAMPLE",
+              "region": "us-east-1"
+            },
+            "action": "expect_error",
+            "reason": "#73 Q5: case-insensitive owner names in check_conflict_with_self",
+            "exception": "InvalidData",
+            "message": "Template record CNAME EXAMPLE._domainkey.mail conflicts with other tempate record CNAME example._domainkey.mail"
+          }
+        ]
+      }
+    }
   }
 }

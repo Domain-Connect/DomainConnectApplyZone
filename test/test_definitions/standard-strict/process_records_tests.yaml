@@ -1693,7 +1693,7 @@ tests:
       exception: MissingParameter
 
   - id: exception_cname_pointsto_too_long
-    description: "CNAME with pointsTo exceeding max DNS name length raises InvalidData"
+    description: "CNAME with pointsTo exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -1706,10 +1706,10 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_cname_pointsto_label_too_long
-    description: "CNAME with a single label > 63 chars raises InvalidData"
+    description: "CNAME with a single label > 63 chars raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -1721,10 +1721,10 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_cname_host_too_long
-    description: "CNAME with host exceeding max DNS name length raises InvalidData"
+    description: "CNAME with host exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -1736,7 +1736,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_cname_trailing_dot_in_host
     description: "CNAME with trailing dot in host raises InvalidData"
@@ -1763,7 +1763,7 @@ tests:
       exception: InvalidData
 
   - id: exception_a_host_too_long
-    description: "A record with host exceeding max DNS name length raises InvalidData"
+    description: "A record with host exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -1775,7 +1775,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_aaaa_trailing_dot_in_host
     description: "AAAA record with trailing dot in host raises InvalidData"
@@ -1790,7 +1790,7 @@ tests:
       exception: InvalidData
 
   - id: exception_aaaa_host_too_long
-    description: "AAAA record with host exceeding max DNS name length raises InvalidData"
+    description: "AAAA record with host exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -1802,7 +1802,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_srv_host_too_long
     description: "SRV record with host exceeding max DNS name length raises InvalidData"
@@ -2438,7 +2438,7 @@ tests:
         - {type: SRV, name: _sip_old.bar, data: 127.0.0.1, protocol: udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
 
   - id: exception_txt_host_with_space
-    description: "TXT with a host containing a space raises InvalidData"
+    description: "TXT with a host containing a space raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2447,7 +2447,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_srv_invalid_service_host
     description: "SRV with spaces in service host raises InvalidTemplate (literal template value, #70)"
@@ -2463,7 +2463,7 @@ tests:
       exception: InvalidTemplate
 
   - id: exception_srv_invalid_target_host
-    description: "SRV with spaces in target raises InvalidData"
+    description: "SRV with spaces in target raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2473,10 +2473,10 @@ tests:
       host: bar
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_srv_empty_label_in_name
-    description: "SRV name with an empty label (bad..name) raises InvalidData (from PR #44)"
+    description: "SRV name with an empty label (bad..name) raises InvalidTemplate (literal name, #79 Q6) (from PR #44)"
     input:
       zone_records: []
       template_records:
@@ -2486,7 +2486,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_srv_empty_protocol
     description: "SRV protocol resolving to an empty string raises InvalidData (from PR #44)"
@@ -2608,7 +2608,7 @@ tests:
       exception: TypeError
 
   - id: exception_custom_invalid_host
-    description: "Custom record with an invalid host raises InvalidData"
+    description: "Custom record with an invalid host raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2617,7 +2617,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_custom_empty_data
     description: "Custom record with empty data field raises InvalidData"
@@ -2632,7 +2632,7 @@ tests:
       exception: InvalidData
 
   - id: exception_spfm_invalid_host
-    description: "SPFM with an invalid host (hyphen-leading label) raises InvalidData"
+    description: "SPFM with an invalid host (hyphen-leading label) raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2641,7 +2641,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   # ---------------------------------------------------------------------------
   # Wildcard host support
@@ -2932,7 +2932,7 @@ tests:
         - {type: TXT, name: "*.bar", data: "v=spf1 include:example.com ~all", ttl: 6000}
 
   - id: exception_wildcard_not_leftmost
-    description: "Wildcard '*' in non-leftmost position raises InvalidData"
+    description: "Wildcard '*' in non-leftmost position raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2941,10 +2941,10 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_wildcard_middle_label
-    description: "Wildcard in a middle label like '_bar.*.foo' raises InvalidData"
+    description: "Wildcard in a middle label like '_bar.*.foo' raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2953,10 +2953,10 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_wildcard_dot_star
-    description: "Host '*.*' (two wildcards / wildcard label) raises InvalidData"
+    description: "Host '*.*' (two wildcards / wildcard label) raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2965,10 +2965,10 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_wildcard_dot_at
-    description: "Host '*.@' is syntactically invalid and raises InvalidData"
+    description: "Host '*.@' is syntactically invalid and raises InvalidTemplate (literal name, #79 Q6)"
     input:
       zone_records: []
       template_records:
@@ -2977,7 +2977,7 @@ tests:
       host: ""
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: NS_conflict_itself_a_before_ns
     description: "NS conflicts with A already added to new records (A first, NS second)"

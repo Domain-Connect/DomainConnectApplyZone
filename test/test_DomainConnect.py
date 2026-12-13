@@ -23,7 +23,8 @@ from domainconnectzone.DomainConnectImpl import get_records_variables, process_r
     tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE, \
     is_active_record, get_active_records, check_group_ids_match
 from domainconnectzone.validate import is_valid_underscore_label, is_valid_domain_name, \
-    is_valid_pubkey_domain, is_valid_host_list, is_valid_srv_protocol, is_valid_srv_service
+    is_valid_pubkey_domain, is_valid_host_list, is_valid_srv_protocol, is_valid_srv_service, \
+    is_valid_record_name, domain_name_key
 
 if sys.version_info >= (3, 3):
     from unittest.mock import patch
@@ -1432,6 +1433,135 @@ class SrvProtocolServiceTests(unittest.TestCase):
         with self.assertRaises(InvalidTemplate) as ctx:
             self._process('_tcp', '_sip-', 'standard-strict')
         self.assertNotIsInstance(ctx.exception, InvalidData)
+
+
+class IdnRecordNameTests(unittest.TestCase):
+    """
+    #79 (D6): U-labels in domain-name record fields.  Per-label rule (NR-LDH,
+    valid xn-- A-label or IDNA2008 U-label; labels containing "_" keep the old
+    rule), lowercased first, 63/253 octets in A-label form; the domain
+    parameter uses the full domain-name rule; names are compared in a
+    normalised form.  Both compliance modes; the YAML suites cover
+    standard-strict, these tests cover legacy and the Python helpers.
+    """
+
+    L63 = '\u00fc' + 'a' * 55   # 63 octets in A-label form
+    L64 = '\u00fc' + 'a' * 56   # 64 octets in A-label form
+
+    def _process(self, template_records, zone_records=None, domain='example.com',
+                 host='', params=None, compliance_mode='legacy'):
+        return process_records(template_records, zone_records or [], domain, host,
+                               params or {}, [], compliance_mode=compliance_mode)
+
+    def test_is_valid_record_name(self):
+        for value in ('www', 'b\u00fccher', 'B\u00fccher', 'xn--bcher-kva', 'XN--BCHER-KVA',
+                      '_dmarc.b\u00fccher', 'dkim1_key._domainkey', 'a', '1', 'a.1',
+                      self.L63, 'sel._domainkey.b\u00fccher.example'):
+            self.assertTrue(is_valid_record_name(value), repr(value))
+        for value in ('', '.', 'a..b', '.a', '\u2603', 'xn--zz', 'ab--cd', '-a', 'a-',
+                      self.L64, '.'.join([self.L63] * 4), 'a b', 'a%b', '*', '*.a',
+                      'a.', None, 5):
+            self.assertFalse(is_valid_record_name(value), repr(value))
+        self.assertTrue(is_valid_record_name('*', wildcard=True))
+        self.assertTrue(is_valid_record_name('*.b\u00fccher', wildcard=True))
+        self.assertFalse(is_valid_record_name('a.*', wildcard=True))
+        self.assertTrue(is_valid_record_name('b\u00fccher.example.', trailing_dot=True))
+        self.assertFalse(is_valid_record_name('b\u00fccher.example..', trailing_dot=True))
+        # 253 octets in A-label form, without the trailing dot
+        name = '.'.join([self.L63] * 3 + ['a' * 61])
+        self.assertTrue(is_valid_record_name(name))
+        self.assertTrue(is_valid_record_name(name + '.', trailing_dot=True))
+        self.assertFalse(is_valid_record_name(name + 'a'))
+
+    def test_domain_name_key(self):
+        self.assertEqual(domain_name_key('b\u00fccher'), 'xn--bcher-kva')
+        self.assertEqual(domain_name_key('B\u00fccher.Example'), 'xn--bcher-kva.example')
+        self.assertEqual(domain_name_key('XN--BCHER-KVA.example'), 'xn--bcher-kva.example')
+        self.assertEqual(domain_name_key('_dmarc.b\u00fccher.'), '_dmarc.xn--bcher-kva.')
+        self.assertEqual(domain_name_key('@'), '@')
+        self.assertEqual(domain_name_key('*.WWW'), '*.www')
+        # a name that cannot be converted is compared lowercased
+        self.assertEqual(domain_name_key('\u2603.A'), '\u2603.a')
+
+    def test_legacy_ulabel_accepted_in_host_and_pointsto(self):
+        new, _, _ = self._process([
+            {'type': 'CNAME', 'host': 'W\u00fcw', 'pointsTo': 'b\u00fccher.example', 'ttl': 300},
+            {'type': 'SRV', 'name': 'b\u00fccher', 'service': '_sip', 'protocol': '_tcp',
+             'priority': 10, 'weight': 20, 'port': 5060, 'target': 'b\u00fccher.example', 'ttl': 300},
+        ])
+        self.assertEqual(sorted((r['type'], r['name'], r['data']) for r in new),
+                         [('CNAME', 'w\u00fcw', 'b\u00fccher.example'),
+                          ('SRV', 'b\u00fccher', 'b\u00fccher.example')])
+
+    def test_legacy_literal_invalid_is_invalid_template(self):
+        for rec in ({'type': 'A', 'host': '\u2603', 'pointsTo': '192.0.2.1', 'ttl': 300},
+                    {'type': 'CNAME', 'host': 'www', 'pointsTo': 'xn--zz.example', 'ttl': 300},
+                    {'type': 'SRV', 'name': self.L64, 'service': '_sip', 'protocol': '_tcp',
+                     'priority': 10, 'weight': 20, 'port': 5060, 'target': 'a.example', 'ttl': 300}):
+            with self.assertRaises(InvalidTemplate, msg=repr(rec)):
+                self._process([rec])
+
+    def test_legacy_variable_invalid_is_invalid_data(self):
+        with self.assertRaises(InvalidData) as ctx:
+            self._process([{'type': 'CNAME', 'host': 'www', 'pointsTo': '%t%', 'ttl': 300}],
+                          params={'t': '\u2603.example'})
+        self.assertNotIsInstance(ctx.exception, InvalidTemplate)
+        with self.assertRaises(InvalidData):
+            self._process([{'type': 'A', 'host': '%h%', 'pointsTo': '192.0.2.1', 'ttl': 300}],
+                          params={'h': 'ab--cd'})
+
+    def test_domain_param_rejected_both_modes(self):
+        rec = {'type': 'A', 'host': 'www', 'pointsTo': '192.0.2.1', 'ttl': 300}
+        for mode in ('legacy', 'standard-strict'):
+            for domain in ('', 'sub', 'example.com.', 'example.com ', 'example.com\u00a0',
+                           '192.0.2.1', '_x.example.com', '\u2603.example', None):
+                with self.assertRaises(InvalidData, msg=(mode, domain)):
+                    self._process([dict(rec)], domain=domain, compliance_mode=mode)
+
+    def test_domain_param_ulabel_lowercased_both_modes(self):
+        rec = {'type': 'CNAME', 'host': 'www', 'pointsTo': '@', 'ttl': 300}
+        for mode in ('legacy', 'standard-strict'):
+            new, _, _ = self._process([dict(rec)], domain='B\u00fccher.example',
+                                      compliance_mode=mode)
+            self.assertEqual(new[0]['data'], 'b\u00fccher.example', mode)
+
+    def test_host_param_both_modes(self):
+        rec = {'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}
+        for mode in ('legacy', 'standard-strict'):
+            for host in ('b\u00fc\u2603', 'xn--zz', 'a..b', 'a.'):
+                with self.assertRaises(InvalidData, msg=(mode, host)):
+                    self._process([dict(rec)], host=host, compliance_mode=mode)
+            for host, name in (('B\u00fccher', 'b\u00fccher'), ('_token.app', '_token.app'),
+                               ('dkim1_key', 'dkim1_key'), ('', '@')):
+                new, _, _ = self._process([dict(rec)], host=host, compliance_mode=mode)
+                self.assertEqual(new[0]['name'], name, (mode, host))
+
+    def test_legacy_ulabel_conflicts_with_alabel(self):
+        zone = [{'type': 'A', 'name': 'xn--bcher-kva', 'data': '192.0.2.9', 'ttl': 300},
+                {'type': 'MX', 'name': 'b\u00fccher', 'data': 'old.example', 'priority': 5, 'ttl': 300},
+                {'type': 'A', 'name': 'www.xn--bcher-kva', 'data': '192.0.2.9', 'ttl': 300}]
+        new, deleted, _ = self._process([
+            {'type': 'A', 'host': 'b\u00fccher', 'pointsTo': '192.0.2.1', 'ttl': 300},
+            {'type': 'MX', 'host': 'xn--bcher-kva', 'pointsTo': 'mx.example', 'priority': 10, 'ttl': 300},
+        ], zone_records=zone)
+        self.assertEqual(len(new), 2)
+        self.assertEqual(sorted((r['type'], r['name']) for r in deleted),
+                         [('A', 'xn--bcher-kva'), ('MX', 'b\u00fccher')])
+
+    def test_legacy_ns_zone_cut_normalised(self):
+        zone = [{'type': 'A', 'name': 'www.xn--bcher-kva', 'data': '192.0.2.9', 'ttl': 300}]
+        _, deleted, _ = self._process(
+            [{'type': 'NS', 'host': 'b\u00fccher', 'pointsTo': 'ns1.example.net', 'ttl': 300}],
+            zone_records=zone)
+        self.assertEqual([r['name'] for r in deleted], ['www.xn--bcher-kva'])
+
+    def test_legacy_identical_data_normalised(self):
+        zone = [{'type': 'TXT', 'name': 'xn--bcher-kva', 'data': 'hello', 'ttl': 300}]
+        new, deleted, final = self._process(
+            [{'type': 'TXT', 'host': 'b\u00fccher', 'data': 'hello', 'ttl': 300}],
+            zone_records=zone)
+        self.assertEqual((len(new), len(deleted)), (0, 0))
+        self.assertEqual([r['name'] for r in final], ['xn--bcher-kva'])
 
 
 if __name__ == '__main__':

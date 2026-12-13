@@ -92,11 +92,16 @@ optional flag indicating if the DNS Provider is multi-template-aware.
 |*Domain*
 |string
 |This is the domain name. It matches the domain of the zone, and the domain
-the template will be applied to.
+the template will be applied to. It must be a domain name (after lowercasing:
+A-labels, IDNA2008 U-labels or LDH labels, at least two labels, the last not
+all digits, no trailing dot, at most 253 octets in A-label form), otherwise
+`InvalidData` is raised.
 
 |*Host*
 |string
-|This is the host or subdomain. It can be None.
+|This is the host or subdomain. It can be None, empty or `@`. Otherwise it
+must be a valid record name (see "Domain names" below), otherwise
+`InvalidData` is raised.
 
 |*Group Ids*
 |[string,]
@@ -171,8 +176,30 @@ Calling this function can throw any of a number of exceptions.
 
 |*InvalidData*
 |This is raised when invalid data is passed into the template. Usually this is a
-parameter that results in malformed DNS data.
+parameter that results in malformed DNS data, or an invalid domain or host.
+
+|*InvalidTemplate*
+|This is raised when the template itself is invalid, e.g. a host/name, pointsTo
+or target written literally in the template (without a variable) that is not
+a valid name.
 |===
+
+===== Domain names (IDN)
+
+Host/name (after variable substitution), CNAME/APEXCNAME/MX/NS `pointsTo` and
+SRV `target` accept internationalized domain names (draft-05 §3): every label
+is an LDH label, a valid A-label (`xn--...`) or a U-label valid under IDNA2008
+(`bücher`). The value is lowercased first (`Bücher` is accepted as `bücher`);
+no other mapping is applied. A label that contains `_` (`_dmarc`,
+`dkim1_key`) may hold letters, digits, `_` and `-`. A wildcard `*` is allowed
+as the leftmost host label, one trailing dot in `pointsTo`/`target`. Labels
+are at most 63 and names at most 253 octets, counted in A-label form.
+
+Names keep the form they were given: a U-label in the template, a parameter or
+the domain/host gives a U-label in the returned records. Converting names to
+A-labels for DNS is the caller's job. When comparing names for conflicts and
+identical records, a U-label and its A-label are the same name (`bücher` in a
+template conflicts with `xn--bcher-kva` in the zone).
 
 ==== data
 
