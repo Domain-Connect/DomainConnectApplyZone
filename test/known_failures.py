@@ -60,26 +60,6 @@ KNOWN_FAILURES = {
     "d05_existing_cname_under_spfm": 73,
     "d05_existing_cname_under_srv": 73,
 
-    # #74 RRset TTL (D4; builds on #72, #75)
-    "custom_caa_no_conflict_delete": 74,
-    "d05_rrset_ttl_beats_policy": 74,
-    "d05_rrset_ttl_custom": 74,
-    "d05_rrset_ttl_existing_differ_lowest": 74,
-    "d05_rrset_ttl_multi_instance": 74,
-    "d05_rrset_ttl_new_rrset_lowest_a": 74,
-    "d05_rrset_ttl_new_rrset_lowest_aaaa": 74,
-    "d05_rrset_ttl_new_rrset_lowest_caa": 74,
-    "d05_rrset_ttl_new_rrset_lowest_mx": 74,
-    "d05_rrset_ttl_new_rrset_lowest_ns": 74,
-    "d05_rrset_ttl_new_rrset_lowest_srv": 74,
-    "d05_rrset_ttl_new_rrset_lowest_txt": 74,
-    "d05_rrset_ttl_txt_none_mode": 74,
-    "d05_rrset_ttl_txt_prefix_mode": 74,
-    "duplicate_dont_skip_txt_case_diff": 74,
-    "multi_reapply_txt_with_multi_instance": 74,
-    "txt_matching_mode_none": 74,
-    "txt_matching_mode_prefix": 74,
-
     # #79 IDN U-labels (D6)
     "d05_idn_alabel_conflicts_with_ulabel": 79,
     "d05_idn_cname_ulabel_owner_vs_alabel": 79,
