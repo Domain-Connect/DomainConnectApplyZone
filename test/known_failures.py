@@ -21,13 +21,6 @@ under compliance_mode "legacy" (issue #90) and must always pass.
 
 KNOWN_FAILURES = {
 
-    # #73 CNAME exclusivity
-    "d05_cname_over_existing_caa": 73,
-    "d05_cname_over_existing_srv": 73,
-    "d05_existing_cname_under_caa": 73,
-    "d05_existing_cname_under_spfm": 73,
-    "d05_existing_cname_under_srv": 73,
-
 
     # #81 validate_template syntax rules
     "d05_vt_at_in_a_points_to": 81,

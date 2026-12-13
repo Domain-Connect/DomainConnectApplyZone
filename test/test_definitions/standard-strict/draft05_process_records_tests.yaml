@@ -5422,6 +5422,597 @@ tests:
       records:
         - {type: TXT, name: www, data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
 
+  # #73 decisions (user, 2026-12-13): SRV compared by its full owner name
+  # (service._proto[.name]) in every conflict rule, also SRV vs SRV (Q9) and the
+  # NS rule (Q2b); RRSIG/NSEC/KEY coexist with a CNAME (Q7); template-internal
+  # conflicts use owner names (Q5); a deleted CNAME cascades as usual (Q4).
+  - id: d05_cname_over_existing_type256
+    description: 'CNAME template record deletes an existing TYPE256 record at the same owner name'
+    input:
+      zone_records:
+        - {type: TYPE256, name: www, data: '\# 2 abcd', ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_existing_cname_under_type256
+    description: 'TYPE256 template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: TYPE256, host: www, data: '\# 2 abcd', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TYPE256, name: www, data: '\# 2 abcd', ttl: 300}
+
+  - id: d05_existing_cname_under_redir301
+    description: 'REDIR301 (expanded via redirect_records) deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      redirect_records:
+        - {type: A, pointsTo: 192.0.2.80, ttl: 300}
+    expect:
+      new_count: 2
+      delete_count: 1
+      records:
+        - {type: A, name: www, data: 192.0.2.80, ttl: 300}
+        - {type: REDIR301, name: www, data: 'https://example.net/'}
+
+  - id: d05_cname_over_existing_srv_with_name
+    description: 'CNAME template record at _sip._tcp.www deletes the existing SRV _sip/tcp/www (full owner name)'
+    input:
+      zone_records:
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: CNAME, host: _sip._tcp.www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: _sip._tcp.www, data: target.example.net, ttl: 300}
+
+  - id: d05_cname_keeps_srv_other_owner
+    description: 'CNAME template record at www keeps the SRV _sip/tcp/www (owner _sip._tcp.www is a different name)'
+    input:
+      zone_records:
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_existing_cname_under_srv_with_name
+    description: 'SRV template record _sip/_tcp/www deletes an existing CNAME at _sip._tcp.www'
+    input:
+      zone_records:
+        - {type: CNAME, name: _sip._tcp.www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SRV, name: 'www', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_keeps_cname_at_name
+    description: 'SRV template record _sip/_tcp/www keeps the CNAME at www (different owner name)'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SRV, name: 'www', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_deletes_ns_at_owner
+    description: 'SRV template record _sip/_tcp/@ deletes an NS at its owner name _sip._tcp'
+    input:
+      zone_records:
+        - {type: NS, name: _sip._tcp, data: ns1.example.net, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_deletes_ns_above_owner
+    description: 'SRV template record _sip/_tcp/@ deletes an NS at _tcp (its owner name _sip._tcp is below the delegation)'
+    input:
+      zone_records:
+        - {type: NS, name: _tcp, data: ns1.example.net, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_ns_deletes_srv_below
+    description: 'NS template record at _tcp deletes the SRV _sip/tcp/@ (owner name _sip._tcp is below the delegation)'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: NS, host: _tcp, pointsTo: ns1.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: NS, name: _tcp, data: ns1.example.net, ttl: 300}
+
+  - id: d05_cname_keeps_existing_rrsig
+    description: 'CNAME template record keeps an existing RRSIG at the same owner name (RFC 2181 §10.1, RFC 4035 §2.5)'
+    input:
+      zone_records:
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+
+  - id: d05_rrsig_keeps_existing_cname
+    description: 'RRSIG template record keeps an existing CNAME at the same owner name (RFC 2181 §10.1, RFC 4035 §2.5)'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: RRSIG, host: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+
+  - id: d05_self_cname_rrsig_ok
+    description: 'A template with a CNAME and a RRSIG at the same owner name is accepted'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: RRSIG, host: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+
+  - id: d05_cname_keeps_existing_nsec
+    description: 'CNAME template record keeps an existing NSEC at the same owner name (RFC 2181 §10.1, RFC 4035 §2.5)'
+    input:
+      zone_records:
+        - {type: NSEC, name: www, data: 'zzz.example.com. A RRSIG NSEC', ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: NSEC, name: www, data: 'zzz.example.com. A RRSIG NSEC', ttl: 300}
+
+  - id: d05_nsec_keeps_existing_cname
+    description: 'NSEC template record keeps an existing CNAME at the same owner name (RFC 2181 §10.1, RFC 4035 §2.5)'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: NSEC, host: www, data: 'zzz.example.com. A RRSIG NSEC', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: NSEC, name: www, data: 'zzz.example.com. A RRSIG NSEC', ttl: 300}
+
+  - id: d05_self_cname_nsec_ok
+    description: 'A template with a CNAME and a NSEC at the same owner name is accepted'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: NSEC, host: www, data: 'zzz.example.com. A RRSIG NSEC', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: NSEC, name: www, data: 'zzz.example.com. A RRSIG NSEC', ttl: 300}
+
+  - id: d05_cname_keeps_existing_key
+    description: 'CNAME template record keeps an existing KEY at the same owner name (RFC 2181 §10.1, RFC 4035 §2.5)'
+    input:
+      zone_records:
+        - {type: KEY, name: www, data: '512 3 13 abcd', ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: KEY, name: www, data: '512 3 13 abcd', ttl: 300}
+
+  - id: d05_key_keeps_existing_cname
+    description: 'KEY template record keeps an existing CNAME at the same owner name (RFC 2181 §10.1, RFC 4035 §2.5)'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: KEY, host: www, data: '512 3 13 abcd', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: KEY, name: www, data: '512 3 13 abcd', ttl: 300}
+
+  - id: d05_self_cname_key_ok
+    description: 'A template with a CNAME and a KEY at the same owner name is accepted'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: KEY, host: www, data: '512 3 13 abcd', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: KEY, name: www, data: '512 3 13 abcd', ttl: 300}
+
+  - id: d05_self_cname_srv_name_ok
+    description: 'A template with CNAME www and SRV _sip/_tcp/www is accepted (different owner names)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_self_cname_srv_owner_conflict
+    description: 'A template with CNAME _sip._tcp and SRV _sip/_tcp/@ (same owner name) raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_self_srv_cname_owner_conflict
+    description: 'A template with SRV _sip/_tcp/@ and then CNAME _sip._tcp (same owner name) raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_self_ns_srv_below_conflict
+    description: 'A template with NS _tcp and SRV _sip/_tcp/@ (owner name below the delegation) raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: _tcp, pointsTo: ns1.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_self_cname_caa_conflict
+    description: 'A template with a CNAME and a CAA at the same owner name raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  # #73 Q5/Q10: owner names are compared case-insensitively (Templates PR 1531).
+  - id: d05_self_cname_owner_case_diff_conflict
+    description: 'Two CNAMEs of one template whose owner names differ only in case (%k1%=EXAMPLE, %k2%=example) conflict: InvalidData (DNS names are case-insensitive)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: '%k1%._domainkey', pointsTo: '%k1%.dkim.example.net', ttl: 300}
+        - {type: CNAME, host: '%k2%._domainkey', pointsTo: '%k2%.dkim.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {k1: EXAMPLE, k2: example}
+    expect:
+      exception: InvalidData
+
+  - id: d05_self_cname_spfm_conflict
+    description: 'A template with a CNAME and an SPFM at the same owner name raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_self_cname_spfm_conflict_multi_aware
+    description: 'Multi-aware: a template with a CNAME and then an SPFM at the same owner name raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: svc
+      unique_id: '2'
+    expect:
+      exception: InvalidData
+
+  - id: d05_self_spfm_cname_conflict_multi_aware
+    description: 'Multi-aware: a template with an SPFM and then a CNAME at the same owner name raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: svc
+      unique_id: '2'
+    expect:
+      exception: InvalidData
+
+  - id: d05_self_spfm_cname_conflict_spf_present
+    description: 'A template with an SPFM whose rules are already present and a CNAME at the same owner name raises InvalidData'
+    input:
+      zone_records:
+        - {type: TXT, name: www, data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+      template_records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_existing_cname_under_spfm_multi_aware
+    description: 'Multi-aware: SPFM template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: svc
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: www, data: 'v=spf1 include:spf.example.net ~all', ttl: 300, _dc2: [{id: '2', providerId: example.org, serviceId: svc, host: '', essential: OnApply, spfTerms: ['include:spf.example.net']}]}
+
+  - id: d05_cname_deleted_by_caa_cascades
+    description: 'Multi-aware: a CAA deletes a CNAME owned with essential Always by another instance, which cascades (its other record is deleted too)'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}]}
+        - {type: TXT, name: other, data: hello, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}]}
+      template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: svc
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300, _dc2: [{id: '2', providerId: example.org, serviceId: svc, host: '', essential: Always}]}
+
+  - id: d05_srv_keeps_other_service
+    description: 'SRV template record _sip/_tcp/@ keeps an existing SRV _xmpp/tcp/@ (different owner name)'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: other.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: other.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_keeps_other_protocol
+    description: 'SRV template record _sip/_tcp/@ keeps an existing SRV _sip/udp/@ (different owner name)'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: other.example.net, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: other.example.net, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_keeps_other_name
+    description: 'SRV template record _sip/_tcp/@ keeps an existing SRV _sip/tcp/www (different owner name)'
+    input:
+      zone_records:
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_replaces_same_owner
+    description: 'SRV template record _sip/_tcp/@ deletes an existing SRV _sip/tcp/@ (same owner name, other target)'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: old.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_replaces_same_owner_case
+    description: 'SRV template record _sip/_tcp/@ deletes an existing SRV _SIP/_TCP/@ (owner name compared case-insensitively)'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: old.example.net, protocol: _TCP, service: _SIP, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+
 
   # ---------------------------------------------------------------------------
   # #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL
