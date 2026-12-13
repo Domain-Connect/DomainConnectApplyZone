@@ -32,7 +32,7 @@ merged record from per-instance terms stored in `_dc2`.
 | 5 | Full test suite (pytest + unittest discover) | done: pytest 649 passed, 263 xfailed; unittest OK (263 expected failures) |
 | 6 | Regression check (`tools/pr_regression_check/`, legacy mode) | done: 2725 PRs OK, 0 failed (before and after merging #75) |
 | 7 | CLAUDE.md update (SPFM conflict/merge rules) | done: SPFM rule + `test_spf.py` row |
-| 8 | Merge target if moved, PR ready, CI, merge (`--merge`) | target merged (#75, #101); blocked: Q11 legacy details, Q12 strict regression failures |
+| 8 | Merge target if moved, PR ready, CI, merge (`--merge`) | target merged (#75, #101); Q11 done; blocked: Q13 (tool can't record expected InvalidData) |
 
 ## Findings
 - #85 cases for #78: `d05_spfrules_invalid_1..6`, `d05_spfm_term_not_substring`,
@@ -104,39 +104,41 @@ merged record from per-instance terms stored in `_dc2`.
 - #69 (PR #102) will remove `d05_spfm_macro_merge` from `known_failures.py`. Merge the target branch
   in when it lands; the conflict there is expected and mechanical.
 
+- **Q12 (user decision):** record the 5 Templates PRs (1289, 1278, 3093, 1086, 3050) in
+  `overrides.standard-strict.json` as expected `InvalidData`, using `--pr N --compliance-mode
+  standard-strict --add-to-override-result "<reason>"`. Cause A reason: "`spfRules` contains an `all`
+  term, rejected by draft-05 §6.2 (#78)". Cause B reason: "a malformed parameter value gives an
+  invalid SPF term (#78)". If the tool can't express an expected exception: BLOCKED. Only these 5
+  are approved.
+- Q11 implemented (commit "SPFM: term-level merge and rebuild in legacy mode too"): pytest 717
+  passed, 238 xfailed; unittest OK. Regression after Q11: legacy 2725/2725 OK; standard-strict
+  2720 OK, 5 failed. These are the same 5 PRs and causes as Q12, so Q11 adds no new failure.
+
 ## Open questions
-see BLOCKED (Q12)
+see BLOCKED (Q13)
 
 
 ## BLOCKED – decision needed
 
-Q11 is decided (see Decisions). Q12 is still open with the user. Regression results are updated after Q11.
+### Q13. The regression tool cannot record an expected exception
+Checked in `tools/pr_regression_check/check_pr_regressions.py` and its README:
+- the only override actions are `ignore` and `override_expected`, and the loader rejects any
+  other action at startup;
+- `override_expected` needs a `dc_apply_result`, which is compared with the actual result, so it
+  has no way to say "expect `InvalidData`";
+- `--add-to-override-result` explicitly skips `error` links ("there is no actual result to
+  store"). All 5 links are `error` (InvalidData), so that command would write nothing.
 
-### Q12. Standard-strict regression failures (no overrides added)
-Each failure is a recorded editor result whose `spfRules` (after substitution) is not valid under
-draft-05 §6.2. The recorded result was a merged/created SPF record; #78 now raises `InvalidData`.
-
-Cause A: `spfRules` contains an `all` term (parameter value `... ~all`) — 3 PRs:
-- https://github.com/Domain-Connect/Templates/pull/1289 (nexudo.email.mail, `spfRules` = `%spfRules%`,
-  param `include:mail.nexudo.email ~all`; hosts `''` and `www`)
-- https://github.com/Domain-Connect/Templates/pull/1278 (domainemaildoctor.com.email-spf, param
-  `include:_spf.google.com ~all`; hosts `''` and `mail`)
-- https://github.com/Domain-Connect/Templates/pull/3093 (inbox.sarl.email-authentication, param
-  `include:zohomail.com ~all`; host `''`. The other recorded runs of this PR match.)
-
-Cause B: a parameter value that is not a plain domain makes an invalid term — 2 PRs:
-- https://github.com/Domain-Connect/Templates/pull/1086 (leadprospecting.ai.email, `include:%spfInclude%`
-  with param `spfInclude: _spf.google.com`, so the rules are `include:spfInclude: _spf.google.com`
-  and `_spf.google.com` is not a term; hosts `''` and `mail`)
-- https://github.com/Domain-Connect/Templates/pull/3050 (infigo.net.storefront-email, `include:%spfinclude%`
-  and `include:%mailfromspf%` with params ` amazonses.com` (leading space), so the rules are
-  `include: amazonses.com` and `include:` has an empty argument; hosts `demo` and `''`)
+So the approved entries cannot be written as "expected `InvalidData`". No override is added.
 
 Options:
-- (a) Intended draft-05 behaviour: you (or the coordinator) record these 5 PRs in
-  `overrides.standard-strict.json` as expected `InvalidData`. I add no overrides myself.
-- (b) Relax something for Cause A, e.g. strip a trailing `all` from `spfRules` instead of raising.
-  This contradicts the issue and §6.2 ("excluding ... the terminating all").
-- (c) Relax Cause B (e.g. trim parameter values): out of scope for #78, since it is about
-  substitution, not SPF.
-**Recommendation: (a).** All 5 are malformed inputs, and that is exactly what §6.2 asks to reject.
+- (a) Extend the tool: a new action, e.g. `expect_error` with `"exception": "InvalidData"` (and
+  optionally a message substring). The link counts as OK only if `apply_template` raises that
+  exception. A CLI flag `--add-to-override-error "<reason>"` writes it for the PR's `error` links,
+  storing the exception class name it currently raises. README updated. Either in this PR, or in a
+  separate small tools PR (#86 tools work) that #78 then merges in.
+- (b) Use the existing `--add-to-override-ignore "<reason>"`. It does accept `error` links, but
+  the link is then skipped without checking that it still raises `InvalidData`.
+**Recommendation: (a), in a separate tools PR.** It keeps #78 focused and other issues can use it
+too (#72/#81 will produce similar expected rejections). If you want #78 finished sooner,
+(a) in this PR is also fine. It is a small, isolated change to the tool.
