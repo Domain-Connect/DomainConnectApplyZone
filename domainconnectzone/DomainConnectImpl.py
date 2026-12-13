@@ -670,35 +670,50 @@ def _spf_is_modifier(term, name):
     return t.sep == '=' and t.name == name
 
 
-def merge_spf_terms(existing_terms, new_terms):
+def _spf_legacy_term_key(term):
+    """Comparison key in legacy mode: spf_term_key, or the exact text if the term does not parse."""
+    try:
+        return spf_term_key(term)
+    except InvalidData:
+        return ('', None, None, term)
+
+
+def merge_spf_terms(existing_terms, new_terms, strict=True):
     """
-    Merge *new_terms* into *existing_terms* on term level (decision Q6 in #78).
+    Merge *new_terms* into *existing_terms* on term level (decisions Q6, Q11 in #78).
 
     The result is the new terms not already present (by spf_term_key, in their
     given order, repeated ones once) followed by the existing terms in their
     original order and text.  The result is deterministic; if nothing is added
     it is equal to *existing_terms*.  The inputs are not modified.
 
-    :raises: InvalidData if a term is invalid, the existing terms cannot be
-        merged (contain "redirect=" or more than one "exp="), or the merged
-        terms would contain two different "exp=" modifiers.
+    :param strict: True (standard-strict): every term must be valid syntax and
+        the mergeability checks below apply.  False (legacy): no checks; terms
+        that do not parse are compared as exact strings.
+
+    :raises: InvalidData (strict only) if a term is invalid, the existing terms
+        cannot be merged (contain "redirect=" or more than one "exp="), or the
+        merged terms would contain two different "exp=" modifiers.
     """
     existing_terms = list(existing_terms)
-    if any(_spf_is_modifier(t, 'redirect') for t in existing_terms):
-        raise InvalidData('SPF record with "redirect=" cannot be merged')
-    if sum(1 for t in existing_terms if _spf_is_modifier(t, 'exp')) > 1:
-        raise InvalidData('SPF record with more than one "exp=" cannot be merged')
+    key_of = spf_term_key if strict else _spf_legacy_term_key
+    if strict:
+        if any(_spf_is_modifier(t, 'redirect') for t in existing_terms):
+            raise InvalidData('SPF record with "redirect=" cannot be merged')
+        if sum(1 for t in existing_terms if _spf_is_modifier(t, 'exp')) > 1:
+            raise InvalidData('SPF record with more than one "exp=" cannot be merged')
 
-    keys = set(spf_term_key(t) for t in existing_terms)
+    keys = set(key_of(t) for t in existing_terms)
     added = []
     for term in new_terms:
-        key = spf_term_key(term)
+        key = key_of(term)
         if key not in keys:
             keys.add(key)
             added.append(term)
     merged = added + existing_terms
 
-    if len(set(spf_term_key(t) for t in merged if _spf_is_modifier(t, 'exp'))) > 1:
+    if strict and len(set(spf_term_key(t) for t in merged
+                          if _spf_is_modifier(t, 'exp'))) > 1:
         raise InvalidData('Merged SPF record would contain two different "exp=" modifiers')
     return merged
 
@@ -706,13 +721,6 @@ def merge_spf_terms(existing_terms, new_terms):
 def build_spf_record(terms):
     """Return the TXT data "v=spf1 <terms...>" joined by single spaces."""
     return ' '.join([SPF_VERSION] + list(terms))
-
-
-def _spf_tokens_contain(record_tokens, rule_tokens):
-    """True if *rule_tokens* occur as a contiguous sequence in *record_tokens*."""
-    n = len(rule_tokens)
-    return any(record_tokens[i:i + n] == rule_tokens
-               for i in range(len(record_tokens) - n + 1))
 
 
 def process_spfm_record(template_record, zone_records, strict=False):
@@ -735,9 +743,9 @@ def process_spfm_record(template_record, zone_records, strict=False):
     that cannot be merged (invalid term, "redirect=", more than one "exp=",
     more than one SPF record at the host).
 
-    legacy: no validation; the rules count as present when their terms occur
-    as a contiguous whole-term sequence in the existing record, otherwise
-    spfRules is inserted after the version.
+    legacy: the same term-level merge and rebuild (decision Q11 in #78), but
+    no validation and no "unmergeable" checks; terms that do not parse are
+    compared as exact strings, and the first SPF record at the host is used.
 
     :param template_record: The record from the template to process.
     :type template_record: dict
@@ -802,35 +810,32 @@ def process_spfm_record(template_record, zone_records, strict=False):
                 'data': build_spf_record(merged),
                 'ttl': int(zone_record.get('ttl', 6000))}
 
-    # legacy
+    # legacy: no validation, same term-level merge (decision Q11 in #78)
+    rule_terms = rules.split()
     if not spf_records:
         # If we didn't have an spf record, create one using the template TTL
         return {'type': 'TXT',
                 'name': host,
-                'data': 'v=spf1 ' + rules + ' ~all',
+                'data': build_spf_record(
+                    merge_spf_terms([], rule_terms, strict=False) + ['~all']),
                 'ttl': int(template_record.get('ttl', 6000))}
 
     zone_record = spf_records[0]
-    record_tokens = zone_record['data'].split()[1:]
+    if '_replace' in zone_record:
+        return None
+    existing_terms = zone_record['data'].split()[1:]
+    merged = merge_spf_terms(existing_terms, rule_terms, strict=False)
+    if merged == existing_terms:
+        # Every rule is already present
+        return None
 
-    # If our rule is not already in the spf rules, merge it in
-    if (not _spf_tokens_contain(record_tokens, rules.split()) and
-            '_replace' not in zone_record):
-
-        # We will delete the old record for spf
-        zone_record['_delete'] = 1
-
-        # Calculate the new spf data: insert the rules after the version
-        rest = zone_record['data'][len(SPF_VERSION) + 1:]
-        spfData = 'v=spf1 ' + rules + (' ' + rest if rest else '')
-
-        # Store the new record, keeping the existing record's TTL
-        return {'type': 'TXT',
-                'name': host,
-                'data': spfData,
-                'ttl': int(zone_record.get('ttl', 6000))}
-
-    return None
+    # We will delete the old record for spf
+    zone_record['_delete'] = 1
+    # Store the new record, keeping the existing record's TTL
+    return {'type': 'TXT',
+            'name': host,
+            'data': build_spf_record(merged),
+            'ttl': int(zone_record.get('ttl', 6000))}
 
 
 def process_srv_record(template_record, zone_records):
