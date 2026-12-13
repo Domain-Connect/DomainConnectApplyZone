@@ -21,7 +21,7 @@ conflict / identical-record detection compares names in a normalised form
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Read issue, D6, spec §3, #80 plan, code; corpus scan; collect design questions | done |
-| 3 | Design decisions from the user | BLOCKED |
+| 3 | Design decisions from the user (Q1-Q6 done, Q7 pending, Q8-Q13 asked) | BLOCKED |
 | 4 | Tests (YAML standard-strict, every RR type; legacy if split) failing first | todo |
 | 5 | validate.py label check + name key helper; DomainConnectImpl validation and comparisons | todo |
 | 6 | Remove #79 known failures; full test run | todo |
@@ -73,10 +73,28 @@ conflict / identical-record detection compares names in a normalised form
   underscore inside (`dkim1_key`), which real templates also use. Also a
   relative host is a single label, and pointsTo may end with `.`.
 
-## Decisions
-(none yet)
+## Decisions (user, via coordinator, 2026-12-13)
+- Q1 (b): #80's full domain-name rule (`is_valid_domain_name`: IDNA2008, >= 2
+  labels, last label not all digits, no trailing dot, no underscore, 63/253
+  octets in A-label form) for host/name after substitution, SRV name, pointsTo,
+  target. Follow-up questions Q8-Q13 below.
+- Q2 (a): lowercase (`str.lower()`) before the IDNA2008 check, no other mapping.
+- Q3 (c): `domain` validated with `is_valid_domain_name`, `host` like host/name
+  (`@` still allowed), BOTH modes.
+- Q4 (a): normalised comparison for owner names and domain-name data fields;
+  `_dc`/`_dc2` instance host not normalised.
+- Q5 (a): both modes.
+- Q6 (changed): a bad name written literally in the template ->
+  `InvalidTemplate`; a bad value known only at runtime (after variable
+  substitution, or from the domain/host parameters) -> `InvalidData`. Same
+  split as #70.
+- Q7: pending (orchestrator confirming with #70, which owns the SRV service
+  rule). SRV `service` stays untouched until answered.
+- Regression: run the tool, then STOP with BLOCKED and report failing links
+  per mode grouped by cause. Add NO overrides.
 
-## BLOCKED – decision needed
+## Questions asked in round 1 (Q1-Q7, answered above)
+
 
 **Q1. Label rule for record fields** (host/name after substitution, SRV name and
 `_proto.name`, CNAME/APEXCNAME/MX/NS pointsTo, SRV target).
@@ -147,3 +165,68 @@ rejected name. (b) Something else.
 - (a) **Recommended.** Leave `service` on today's ASCII rule (keep the old
   regex for it) so #79 does not widen it; #70 owns it.
 - (b) Let it follow the new pointsTo rule (accepts U-labels in service until #70).
+
+## BLOCKED – decision needed (round 2: open points of Q1 (b))
+
+**Q8. Relative host/name: what is checked?** A template host is relative
+(`www`, `_dmarc`, `@`), one label in most real templates.
+- (a) **Recommended.** Check the owner name as it ends up in the zone: the
+  resolved relative name joined with the applied `host` and `domain`
+  (`www` -> `www.[host.]domain`; `@` -> `[host.]domain`). Single-label relative
+  hosts are fine; >= 2 labels and the numeric-TLD rule then test the domain; 253
+  octets is the real fqdn limit. SRV: `name` the same way (the `_service._proto`
+  prefix is #70's / Q7).
+- (b) Check the relative name on its own: every single-label host (`www`,
+  `_dmarc`, `mail`) is rejected. Breaks almost every template.
+
+**Q9. Host ending with "." (absolute owner name).** `resolve_variables` turns
+`foo.example.com.` (under the domain) into the relative `foo`; an absolute name
+outside the domain keeps its dot (today accepted).
+- (a) **Recommended.** Check the name without that one dot (it marks an
+  absolute name, as the spec says for host/name); a name outside the applied
+  domain stays as today (no new rejection for being outside the zone).
+- (b) Reject a host that still ends with "." after resolution.
+
+**Q10. pointsTo/target with a trailing dot** (174 values, e.g.
+`1.dkim.amazonses.com.`). The spec says pointsTo is fully qualified "whether or
+not it ends with a '.'".
+- (a) **Recommended.** Strip one trailing dot before the check (output keeps the
+  form given). No real link changes for this.
+- (b) Reject (literal #80 rule): those links fail.
+
+**Q11. Underscores** (#80's domain-name has none). Real data: 582 pointsTo
+values with underscore labels (`sel._domainkey.x.com`,
+`_abc.acm-validations.aws`), ~2974 TXT and ~1845 CNAME template hosts with `_`
+(`_dmarc`, `sel._domainkey`), 38 pointsTo and 29 host values with `_` inside a
+label (`dkim1_key._domainkey`, `_dmarc.example_com._d.rcs-dmarc.uk`), 5 links with
+an underscore `host` parameter (`_token.app`).
+- (a) **Recommended.** Allow dc-underscore-labels (`_` + LDH, `is_valid_underscore_label`,
+  RFC 8552) as whole labels in any position in host/name, host parameter,
+  pointsTo, target; an underscore inside an otherwise normal label
+  (`dkim1_key`, `example_com`) is rejected. Not allowed in `domain`.
+- (b) As (a) but underscore labels only as leading labels (`_dmarc.x` ok,
+  `sel._domainkey` rejected): breaks DKIM CNAMEs.
+- (c) Literal #80: no underscore anywhere. Thousands of links fail.
+- (d) As (a) and also keep underscores inside labels (today's rule for such
+  labels).
+
+**Q12. Wildcard host** (`*`, `*.sub`; 37 real template records). #80's rule has
+no wildcard.
+- (a) **Recommended.** Keep: `*` allowed only as the leftmost label of
+  host/name (and the `host` parameter? today not reachable: see Q13), the rest
+  checked by the rule.
+- (b) Reject wildcards.
+
+**Q13. Q6 split for host/name and pointsTo/target.**
+- (a) **Recommended**, as #70: a field with no variable is checked before
+  substitution -> `InvalidTemplate` if its own text is bad (bad label, mid-label
+  underscore, single-label literal pointsTo such as `abc123`, too long on its
+  own). A field with a variable, and anything caused by `domain`/`host`
+  (checked first, `InvalidData`) or by the joined length -> `InvalidData`.
+  `@` and `%domain%`/`%fqdn%`/`%host%` count as variables (runtime values).
+- (b) Simpler: decide after substitution only by "did the field contain a
+  variable or `@`".
+- Also: `domain`/`host` are validated at the start of `process_records` (so
+  `apply_template` and direct callers get it), before any record; `host` `@`
+  and `''` allowed; `host` may contain a leading `*`? (recommend: no wildcard in
+  the `host` parameter).
