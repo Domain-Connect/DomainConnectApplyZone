@@ -30,7 +30,7 @@ a case sets it, and expect `InvalidTemplate`.
 | 3 | Tests: remove #63 known failures (19); add `CritTests` in test_DomainConnect.py (both modes, per RR type, API, order); see them fail | done (44 failing before impl.) |
 | 4 | Implement apply/process_records part (`check_understood_extensions`, `check_template_crit`, `check_record_crit`, constructor + `process_records` keyword) | done; 1 test failing, see BLOCKED Q-T |
 | 4b | `validate_template` part (Q8) | BLOCKED (Q8.1) |
-| 5 | Full test suite + regression check (both passes) | todo |
+| 5 | Full test suite + regression check (both passes) | apply part, after merging e7ee6ff (#72; mechanical conflict, both keywords kept): pytest 1311 passed / 80 xfailed / 1 failed (Q-T); regression legacy 2725/2725, strict 2725/2725 OK |
 | 6 | CLAUDE.md | done for apply part; validate_template part pending |
 | 7 | Merge target, PR ready, CI, merge | todo |
 
