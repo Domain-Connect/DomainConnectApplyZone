@@ -1604,7 +1604,7 @@ tests:
     description: 'SRV template record _sip/_tcp/@ keeps an existing SRV _xmpp/tcp/@ (different owner name)'
     input:
       zone_records:
-        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: other.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
       template_records:
         - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
       domain: example.com
@@ -1614,6 +1614,6 @@ tests:
       new_count: 1
       delete_count: 0
       records:
-        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: other.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 

@@ -21,13 +21,6 @@ under compliance_mode "legacy" (issue #90) and must always pass.
 
 KNOWN_FAILURES = {
 
-    # #73 CNAME exclusivity
-    "d05_cname_over_existing_caa": 73,
-    "d05_cname_over_existing_srv": 73,
-    "d05_existing_cname_under_caa": 73,
-    "d05_existing_cname_under_spfm": 73,
-    "d05_existing_cname_under_srv": 73,
-
     # #79 IDN U-labels (D6)
     "d05_idn_alabel_conflicts_with_ulabel": 79,
     "d05_idn_cname_ulabel_owner_vs_alabel": 79,
