@@ -33,7 +33,7 @@ Today: `qs2dict('a=1&b=x%2By')` -> `{'a': '1', 'b': 'x%2By'}`; `qs2dict('a=b=c')
 | 5 | Implement in `qsutil.py` | done: strict `_percent_decode` helper; pytest 856 passed, 184 xfailed; unittest OK |
 | 6 | Docstrings, README, CLAUDE.md | done: qsutil module/function docstrings, `verify_sig` `qs` param docstring, README query-string section + changed-behaviour note (double decoding), CLAUDE.md qsutil entry |
 | 7 | Full test suite (pytest + unittest discover), regression check sanity run | done: pytest 856 passed, 184 xfailed; unittest OK (184 expected failures); regression check 2725 PRs OK in both passes, 0 failed |
-| 8 | PR ready, CI, merge (`--merge`) | open |
+| 8 | PR ready, CI, merge (`--merge`) | in progress |
 
 ## Decisions / notes
 - Duplicate names: last value wins. Already fixed by the existing test
@@ -63,3 +63,21 @@ Derived from the above (no new decision):
   while values are never decoded and a malformed value is passed through raw.
 - The `query_string` YAML suite gets `expect.invalid: true` ("the query string is rejected";
   Python: `InvalidData`), following `verify_signature`'s `valid: false`.
+
+## Integration branch update
+#77 merged (f694af8) while I worked. I merged the integration branch in (merge, no rebase); no
+conflicts. After the merge: pytest 877 passed, 178 xfailed; unittest OK (178 expected failures);
+regression check 2725 PRs OK in both passes, 0 failed.
+
+## Notes for #83
+- `verify_sig`'s `qs` contract is documented (docstring + README): raw received query string
+  minus `sig`/`key`, i.e. `qsfilter(qs, ['sig', 'key'])`. #83 documents the three `sig` forms.
+- `qsfilter` matches names after percent-decoding, so `si%67=...` is removed as `sig`; it
+  raises `InvalidData` on a malformed escape in a *name* only. #83 should not percent-decode
+  the `qs` it receives.
+- If #83 accepts a percent-encoded `sig`, it can reuse the strict decoder
+  `qsutil._percent_decode` (raises `InvalidData`; '+' stays '+'); mapping that to
+  `InvalidSignature` is #83's call.
+- `qs2dict` decodes the values of filtered parameters too, so a `sig` value with a malformed
+  escape makes `qs2dict(qs, ['sig', 'key'])` raise `InvalidData`. A base64 `sig` (raw or
+  `%2B`/`%2F`/`%3D`-encoded) is always well-formed.
