@@ -195,8 +195,34 @@ class TestDomainConnectTemplates(unittest.TestCase):
         invalid_template = self.template_base.copy()
         invalid_template["syncPubKeyDomain"] = "invalid-domain..com"
         invalid_template["syncRedirectDomain"] = "another-invalid-domain..com"
-        with self.assertRaises(InvalidData):
+        # InvalidTemplate since #80 (user decision Q4)
+        with self.assertRaises(InvalidTemplate):
             self._dct.validate_template(invalid_template)
+
+    def test_sync_domains_invalid_raise_invalid_template(self):
+        # #80 (user decision Q4): every invalid syncPubKeyDomain /
+        # syncRedirectDomain value raises InvalidTemplate, also non-strings
+        cases = [("syncPubKeyDomain", v) for v in
+                 ("keys._dck.example.com", "", "localhost", 5, None, ["keys.example.com"],
+                  {"a": 1}, True)] + \
+                [("syncRedirectDomain", v) for v in
+                 ("example.org,", "", "_x.example.org", "Bücher.de", 5, None,
+                  ["example.org"], False)]
+        for field, value in cases:
+            invalid_template = dict(self.template_base)
+            invalid_template[field] = value
+            with self.assertRaises(InvalidTemplate, msg="{} {!r}".format(field, value)):
+                self._dct.validate_template(invalid_template)
+
+    def test_sync_domains_valid(self):
+        # #80: dc-pubkey-domain and dc-host-list values that must be accepted
+        for field, value in (("syncPubKeyDomain", "_dck.example.com"),
+                             ("syncPubKeyDomain", "example.xn--p1ai"),
+                             ("syncRedirectDomain", "bücher.de"),
+                             ("syncRedirectDomain", "bücher.de , xn--bcher-kva.de")):
+            valid_template = dict(self.template_base)
+            valid_template[field] = value
+            self._dct.validate_template(valid_template)  # must not raise
 
     def test_forbidden_variable_in_records(self):
         # Test forbidden variable presence in records
@@ -233,7 +259,8 @@ class TestDomainConnectTemplates(unittest.TestCase):
         # Test forbidden characters presence in syncRedirectDomain
         invalid_template = self.template_base.copy()
         invalid_template["syncRedirectDomain"] = "foo.&pl"
-        with self.assertRaises(InvalidData):
+        # InvalidTemplate since #80 (user decision Q4)
+        with self.assertRaises(InvalidTemplate):
             self._dct.validate_template(invalid_template)
 
     def test_schema_validation_error(self):

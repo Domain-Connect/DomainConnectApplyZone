@@ -120,3 +120,23 @@ def is_custom_record_type(type_str):
     if re.match(r'^[A-Z0-9][A-Z0-9-]*$', type_str, re.IGNORECASE):
         return True
     return False
+
+
+def is_valid_underscore_label(label):
+    """ dc-underscore-label (draft-05 §3, RFC 8552), at most 63 octets. """
+    raise NotImplementedError
+
+
+def is_valid_domain_name(name):
+    """ domain-name (draft-05 §3, RFC 5890 IDN), #80. """
+    raise NotImplementedError
+
+
+def is_valid_pubkey_domain(name):
+    """ dc-pubkey-domain (draft-05 §3), syncPubKeyDomain, #80. """
+    raise NotImplementedError
+
+
+def is_valid_host_list(value):
+    """ dc-host-list (draft-05 §3), syncRedirectDomain, #80. """
+    raise NotImplementedError
