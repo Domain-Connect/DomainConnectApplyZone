@@ -25,11 +25,11 @@ Implement decision D2 (issue #69, Domain-Connect/spec#232):
 | 3 | Analyse #69 tests and current code; prototype (uncommitted) to see the impact; collect open questions | done; Q1-Q4 decided |
 | 4 | Tokenizer interface + failing unit tests (`VariableTokenizerTests`, `GetRecordsVariablesGrammarTests` per RR type, both modes) | done |
 | 5 | Implement tokenizer; wire into `resolve_variables` and `get_record_variables` | done |
-| 6 | Remove #69, #68 and `d05_spfm_macro_merge` entries from `known_failures.py`; full suite | done except Q5: 678 passed, 208 xfailed, 1 unexpected success |
+| 6 | Remove #69, #68 and `d05_spfm_macro_merge` entries from `known_failures.py`; full suite | done, plus `d05_vt_variable_name_not_in_grammar` (#81, Q5) |
 | 7 | Regression check, both passes | done: legacy 2725 OK, standard-strict 2725 OK |
 | 8 | Docs: CLAUDE.md (`%variable%` syntax), docstrings | done |
 | 9 | Comment on #81 (Q4): issuecomment-7668154874 | done |
-| 10 | Merge target, PR ready, CI green, merge | pending |
+| 10 | Final: suite 679 passed / 208 xfailed (pytest), unittest 887 OK; regression legacy 2725 OK, standard-strict 2725 OK; target unchanged at 9545b62, #78 (PR #100) not merged; PR ready, CI, merge with `--merge` | done |
 
 ## Analysis (prototype, not committed)
 Prototype: a positional tokenizer (`%%` -> `%`, `%[A-Za-z0-9_-]+%` -> variable,
@@ -59,22 +59,6 @@ in both compliance modes. `get_record_variables` left unchanged.
   `essential`, `txtConflictMatchingMode`, `txtConflictMatchingPrefix`
   (`_NO_VAR_FIELDS` in DomainConnectTemplates.py).
 
-## BLOCKED – decision needed
-
-### Q5: `d05_vt_variable_name_not_in_grammar` (a #81 entry) now passes
-`DomainConnectTemplates.validate_template` ends with
-`get_variable_names(template)`, which calls `get_records_variables`. With
-`get_record_variables` on the shared tokenizer (decided), a TXT `data: '%a b%'`
-now raises `InvalidTemplate`, so this #81 validate_template case passes and
-fails the run as an unexpected success. This is the reuse the issue describes
-("`validate_template` (#81) shares one tokenizer").
-- (a) Remove that one #81 entry from `known_failures.py` in this PR (like Q3);
-  #81 keeps all its other entries. #81 may later add a dedicated check, but
-  the case already holds.
-- (b) Keep the entry and change the code so `validate_template` does not see
-  the grammar error yet (e.g. catch it there) — artificial, #81 would undo it.
-Recommendation: (a).
-
 ## Decisions
 - D2 (issue #69): double-percent escaping, see Goal.
 - Variable-name character set: draft-05 §3 `variable-name` ABNF (not open).
@@ -90,3 +74,8 @@ Recommendation: (a).
   ttl/priority/weight/port). Never-substituted fields (`txtConflictMatchingPrefix`,
   `groupId`, ...) belong to #81: post a note on #81 saying so.
 - `get_record_variables` uses the same tokenizer, both modes.
+- Q5 (user): `validate_template` now rejects `%a b%` through
+  `get_records_variables` and the shared tokenizer, so
+  `d05_vt_variable_name_not_in_grammar` (#81) passes. Its entry is removed
+  from `known_failures.py` here; #81 keeps its other entries. Mentioned in the
+  PR description.

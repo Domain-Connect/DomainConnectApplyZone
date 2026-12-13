@@ -229,7 +229,6 @@ KNOWN_FAILURES = {
     "d05_vt_type_class_n": 81,
     "d05_vt_type_trailing_dash": 81,
     "d05_vt_variable_description_too_long": 81,
-    "d05_vt_variable_name_not_in_grammar": 81,
     "d05_vt_variable_name_reserved_redirect_uri": 81,
     "d05_vt_variable_name_reserved_state": 81,
     "d05_vt_version_leading_zero": 81,
