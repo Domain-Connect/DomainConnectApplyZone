@@ -30,7 +30,7 @@ Today: `qs2dict('a=1&b=x%2By')` -> `{'a': '1', 'b': 'x%2By'}`; `qs2dict('a=b=c')
 | 2 | Tests: remove the 8 #84 entries from `known_failures.py`; see them fail | done: all 8 fail (4 `ValueError` on `=` in value, 4 values/names not decoded) |
 | 3 | Design questions to the user | done: all recommendations accepted |
 | 4 | Additional tests for the decided edge cases (malformed `%`, filter-name matching) | done: 10 new YAML cases, `expect.invalid` in the harness; all new cases except `d05_qs_filter_malformed_value_kept_raw` fail before the fix |
-| 5 | Implement in `qsutil.py` | open |
+| 5 | Implement in `qsutil.py` | done: strict `_percent_decode` helper; pytest 856 passed, 184 xfailed; unittest OK |
 | 6 | Docstrings, README, CLAUDE.md | open |
 | 7 | Full test suite (pytest + unittest discover), regression check sanity run | open |
 | 8 | PR ready, CI, merge (`--merge`) | open |

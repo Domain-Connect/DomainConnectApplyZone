@@ -1,14 +1,69 @@
+"""
+Query-string helpers for the Domain Connect flows (draft-05 §8.3.2, §8.3.4).
+
+Encoding contract (decision D7, issue #84):
+
+* ``qs2dict`` percent-decodes parameter names and values per RFC 3986 and
+  UTF-8. ``+`` is *not* a space; it stays a literal plus, so a space must be
+  sent as ``%20``. A ``%`` that is not followed by two hex digits, or decoded
+  bytes that are not valid UTF-8, raise ``InvalidData``.
+* ``qsfilter`` works on the raw string: kept parameters are returned exactly
+  as received, never decoded or re-encoded. Its result is the signing input
+  that ``DomainConnect.verify_sig`` expects as ``qs``.
+* Both split a parameter on the first ``=`` only, and both compare the
+  *decoded* parameter name with ``filter_items``.
+"""
+import re
+
+from domainconnectzone.DomainConnectImpl import InvalidData
+
+_MALFORMED_ESCAPE = re.compile(r'%(?![0-9A-Fa-f]{2})')
+_ESCAPE = re.compile(r'%([0-9A-Fa-f]{2})')
+
+
+def _percent_decode(text):
+    """
+    Strict RFC 3986 percent-decoding to a UTF-8 string. '+' is left as is.
+    Raises InvalidData on a malformed escape or on bytes that are not UTF-8.
+    """
+    if '%' not in text:
+        return text
+    if _MALFORMED_ESCAPE.search(text):
+        raise InvalidData("Malformed percent-encoding in query string: {}".format(text))
+    raw = bytearray()
+    pos = 0
+    for match in _ESCAPE.finditer(text):
+        raw += text[pos:match.start()].encode('utf-8')
+        raw.append(int(match.group(1), 16))
+        pos = match.end()
+    raw += text[pos:].encode('utf-8')
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise InvalidData("Percent-encoded data is not valid UTF-8 in query string: {}"
+                          .format(text))
+
+
 def qs2dict(qs, filter_items=[]):
     """
-    This function will take a query string of the form a=1&b=2 and return a
-    dictionary of the form {'a': '1', 'b': '2'}. It will also filter any key in
-    the filter list.
+    Parse a query string of the form a=1&b=2 into a dictionary of the form
+    {'a': '1', 'b': '2'}, leaving out every parameter whose name is in
+    filter_items.
+
+    Names and values are percent-decoded per RFC 3986 (UTF-8); '+' stays a
+    literal plus. A parameter is split on its first '=' only, so a value may
+    contain '='. Parameters without '=' are ignored; a name given twice keeps
+    the last value. filter_items is compared with the decoded name.
+
+    Raises InvalidData if a name or value contains a '%' that is not followed
+    by two hex digits, or percent-encoded bytes that are not valid UTF-8.
     """
     result = {}
-    params = qs.split('&')
-    for param in params:
-        if param.find('=') != -1:
-            k, v = param.split('=')
+    for param in qs.split('&'):
+        if '=' in param:
+            k, v = param.split('=', 1)
+            k = _percent_decode(k)
+            v = _percent_decode(v)
 
             if k not in filter_items:
                 result[k] = v
@@ -18,19 +73,26 @@ def qs2dict(qs, filter_items=[]):
 
 def qsfilter(qs, filter_items=[]):
     """
-    This function will take a query string of the form a=1&b=2&c=3 and return a
-    string filter based on values.  For example, passing in filter=['b'] will
-    return a=1&c=3
+    Remove every parameter whose name is in filter_items from a query string
+    and return the rest as a string. For example, qsfilter('a=1&b=2&c=3',
+    ['b']) returns 'a=1&c=3'.
+
+    The kept parameters are returned exactly as received: nothing is decoded
+    or re-encoded. The result is therefore the signing input of draft-05
+    §8.3.4 (the received query string minus sig and key) that verify_sig
+    expects as qs.
+
+    A parameter is split on its first '=' only. Only the name is
+    percent-decoded, for the comparison with filter_items; a malformed escape
+    in a name raises InvalidData. Values are never decoded.
     """
     result = []
-    params = qs.split('&')
-    for param in params:
-
-        if param.find('=') != -1:
-            k, v = param.split('=')
+    for param in qs.split('&'):
+        if '=' in param:
+            k = _percent_decode(param.split('=', 1)[0])
 
             if k not in filter_items:
-                result.append(k + '=' + v)
+                result.append(param)
         else:
             result.append(param)
 
