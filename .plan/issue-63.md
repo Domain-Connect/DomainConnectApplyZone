@@ -29,10 +29,10 @@ a case sets it, and expect `InvalidTemplate`.
 | 2 | Collect design questions, ask user | done (round 1); Q8 details open |
 | 3 | Tests: remove #63 known failures (19); add `CritTests` in test_DomainConnect.py (both modes, per RR type, API, order); see them fail | done (44 failing before impl.) |
 | 4 | Implement apply/process_records part (`check_understood_extensions`, `check_template_crit`, `check_record_crit`, constructor + `process_records` keyword) | done; 1 test failing, see BLOCKED Q-T |
-| 4b | `validate_template` part (Q8) | BLOCKED (Q8.1) |
+| 4b | `validate_template` part (Q8): `DomainConnectTemplates(..., understood_extensions)`, `validate_template(..., understood_extensions)`; 32 YAML `d05_vt_crit_*` cases (per RR type), `TestDomainConnectTemplatesCrit`; Q-T expectation fixed | done (31 failing before impl.) |
 | 5 | Full test suite + regression check (both passes) | apply part, after merging e7ee6ff (#72; mechanical conflict, both keywords kept): pytest 1311 passed / 80 xfailed / 1 failed (Q-T); regression legacy 2725/2725, strict 2725/2725 OK |
-| 6 | CLAUDE.md | done for apply part; validate_template part pending |
-| 7 | Merge target, PR ready, CI, merge | todo |
+| 6 | CLAUDE.md | done |
+| 7 | Target still e7ee6ff (merged); pytest 1347 passed / 80 xfailed; unittest discover OK (1427, 80 expected failures); PR ready, CI, merge | in progress |
 
 ## Findings
 - Baseline at b7d2741: 1009 passed, 161 xfailed.
@@ -176,24 +176,11 @@ processing; they do not reach the output. No change proposed.
   `update_template`) now rejects a template whose `crit` lists a present name that
   is not understood. No corpus template uses `crit`.
 
-## BLOCKED – decision needed (round 2)
-
-**Q8.1. Where `validate_template`'s extension names come from.**
-`create_template` and `update_template` call `validate_template` internally.
-- (a) Only `validate_template(template, understood_extensions=None)`. Then
-  `create_template` / `update_template` can never store a template whose `crit`
-  lists a present caller extension.
-- (b) Constructor `DomainConnectTemplates(template_path=None,
-  understood_extensions=None)`, stored as `self.understood_extensions` and used by
-  `validate_template`, `create_template` and `update_template`; the
-  `validate_template` argument, when not None, replaces the stored set for that
-  call. **Recommended** (same pattern as `DomainConnect`).
-- (c) An `understood_extensions` argument on `validate_template`,
-  `create_template` and `update_template`, no constructor argument.
-
-**Q-T. A new test with a wrong expectation (my mistake, not a crit behaviour).**
-`CritTests.test_redirect_records_not_checked` checks that the caller's
-`redirect_records` are not crit-checked. It fails only on its count: I expected 1
-new record, but a REDIR301 apply returns 2 (the redirect's A record and the
-REDIR301 record itself; this is today's behaviour, unchanged by #63). No exception
-is raised, so the crit part holds. Recommended: change the expectation to 2.
+## Decisions (user, round 2)
+- Q8 details above approved as written.
+- Q8.1 (b): `DomainConnectTemplates(template_path=None, understood_extensions=None)`,
+  stored as `self.understood_extensions`; used by `validate_template`,
+  `create_template`, `update_template`; a non-None `validate_template` argument
+  replaces it for that call.
+- Q-T: `test_redirect_records_not_checked` expects 2 new records (the redirect's
+  A record and the REDIR301 record).

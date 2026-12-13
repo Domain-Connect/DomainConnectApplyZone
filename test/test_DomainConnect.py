@@ -839,7 +839,7 @@ class CritTests(unittest.TestCase):
         rec = {'type': 'REDIR301', 'host': 'www', 'target': 'https://example.net/'}
         for mode in self._MODES:
             new, deleted, final = self._process([rec], mode, redirect_records=redirect)
-            self.assertEqual(1, len(new), mode)
+            self.assertEqual(2, len(new), mode)  # redirect A record + REDIR301
 
     # --- order --------------------------------------------------------------
 
