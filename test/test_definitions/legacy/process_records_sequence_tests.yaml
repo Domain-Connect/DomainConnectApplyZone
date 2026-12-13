@@ -35,3 +35,82 @@ tests:
               - {type: A, name: www, data: 192.0.2.1, ttl: 300}
             spf_terms:
               '@': ['include:a.example', 'include:b.example', ~all]
+
+  # ---------------------------------------------------------------------------
+  # #76 (decision Q1a): re-applying an SPFM template keeps the SPF record
+  # (legacy multi-aware).  Legacy has no SPF provenance, so the previous
+  # instance's rules are carried over.
+  # ---------------------------------------------------------------------------
+  - id: legacy_seq_spfm_reapply_same_rules
+    description: Re-apply with the same rules (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', ~all]
+
+  - id: legacy_seq_spfm_reapply_changed_rules
+    description: Re-apply with changed rules merges into the previous record (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+
+  - id: legacy_seq_spfm_reapply_two_records_one_host
+    description: Re-apply of a template with two SPFM records at one host keeps one SPF record (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]

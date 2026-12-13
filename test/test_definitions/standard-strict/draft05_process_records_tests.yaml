@@ -5297,3 +5297,93 @@ tests:
       delete_count: 1
       records:
         - {type: TXT, name: '@', data: v=spf1 mx include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+
+  # ---------------------------------------------------------------------------
+  # #76 (decisions Q3a, Q4a): several SPFM records at one host in one call give
+  # ONE SPF record (RFC 7208 §4.5).  Their rules are joined in template order
+  # (duplicates once) and merged once with the existing SPF record.  An
+  # existing record keeps its TTL; a new one gets the first SPFM's TTL.
+  # ---------------------------------------------------------------------------
+  - id: d05_spfm_two_records_one_host_new
+    description: Two SPFM records at one host, no SPF record yet -> one new record, first TTL
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example ~all, ttl: 300}
+
+  - id: d05_spfm_two_records_one_host_existing
+    description: Two SPFM records at one host merge once into the existing SPF record (its TTL kept)
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:x.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 900}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example include:x.example -all, ttl: 300}
+
+  - id: d05_spfm_two_records_one_host_first_present
+    description: The first SPFM's rules are already present, the second adds a rule -> one merged record
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example -all, ttl: 300}
+
+  - id: d05_spfm_two_records_one_host_duplicate_rule
+    description: A rule given by both SPFM records appears once
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:a.example mx', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example mx ~all, ttl: 300}
+
+  - id: d05_spfm_two_records_two_hosts
+    description: SPFM records at different hosts still give one SPF record per host
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: mail, spfRules: 'include:b.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:c.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:c.example ~all, ttl: 300}
+        - {type: TXT, name: mail, data: v=spf1 include:b.example ~all, ttl: 300}

@@ -1992,3 +1992,99 @@ tests:
         - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: null, providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
         - {type: TXT, name: k2, data: keep2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
         - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #76 (decisions Q3a, Q4a, Q5a): a plain bug fix, also in legacy: several
+  # SPFM records at one host in one call give ONE SPF record; rules joined in
+  # template order and merged once; existing TTL kept, else the first SPFM's
+  # TTL; multi-aware, the _dc is that of the first SPFM (with its groupId).
+  - id: legacy_spfm_two_records_one_host_new
+    description: "Two SPFM records at one host, no SPF record yet -> one new record, first TTL (legacy)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example ~all, ttl: 300}
+
+  - id: legacy_spfm_two_records_one_host_existing
+    description: "Two SPFM records at one host merge once into the existing SPF record (legacy)"
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:x.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 900}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example include:x.example -all, ttl: 300}
+
+  - id: legacy_spfm_two_records_one_host_first_present
+    description: "The first SPFM's rules are already present, the second adds a rule -> one merged record (legacy)"
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example -all, ttl: 300}
+
+  - id: legacy_spfm_two_records_one_host_multi_aware_groups
+    description: "Multi-aware (legacy): one SPF record; its _dc is the first SPFM's, with its groupId"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300, groupId: g1}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600, groupId: g2}
+      domain: example.com
+      host: ""
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example ~all, ttl: 300, _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, groupId: g1}}
+
+  # #76 (decision Q1a): re-apply (legacy multi-aware) keeps the SPF record; the
+  # record of the previous instance (flagged _replace) is the existing record.
+  - id: legacy_spfm_reapply_new_owner
+    description: "Re-apply with the same rules (legacy): the SPF record is kept, owned by the new instance"
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ""
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
