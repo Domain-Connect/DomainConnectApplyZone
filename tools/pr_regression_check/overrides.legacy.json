@@ -57,5 +57,864 @@
         ]
       }
     }
+  },
+  "1714": {
+    "mailcore.uz": {
+      "corporate-email": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "sesDkim3": "cccccccccccccccccccccccccccccccc",
+              "sesDkim1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "host": "",
+              "mailuDkimKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "sesDkim2": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey",
+                  "data": "v=DKIM1; k=rsa; p=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "CNAME",
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa._domainkey",
+                  "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb._domainkey",
+                  "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "cccccccccccccccccccccccccccccccc._domainkey",
+                  "data": "cccccccccccccccccccccccccccccccc.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mx.mailcore.uz",
+                  "ttl": 300,
+                  "priority": 10
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey",
+                  "data": "v=DKIM1; k=rsa; p=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "CNAME",
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa._domainkey",
+                  "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb._domainkey",
+                  "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "cccccccccccccccccccccccccccccccc._domainkey",
+                  "data": "cccccccccccccccccccccccccccccccc.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mx.mailcore.uz",
+                  "ttl": 300,
+                  "priority": 10
+                }
+              ]
+            }
+          },
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "security",
+                "ses-security"
+              ],
+              "sesDkim1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sesDkim3": "cccccccccccccccccccccccccccccccc",
+              "mailuDkimKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "sesDkim2": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey",
+                  "data": "v=DKIM1; k=rsa; p=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "CNAME",
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa._domainkey",
+                  "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb._domainkey",
+                  "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "cccccccccccccccccccccccccccccccc._domainkey",
+                  "data": "cccccccccccccccccccccccccccccccc.dkim.amazonses.com",
+                  "ttl": 300
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey",
+                  "data": "v=DKIM1; k=rsa; p=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "CNAME",
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa._domainkey",
+                  "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb._domainkey",
+                  "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "cccccccccccccccccccccccccccccccc._domainkey",
+                  "data": "cccccccccccccccccccccccccccccccc.dkim.amazonses.com",
+                  "ttl": 300
+                }
+              ]
+            }
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "sesDkim3": "cccccccccccccccccccccccccccccccc",
+              "sesDkim1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "host": "mail",
+              "mailuDkimKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "sesDkim2": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey.mail",
+                  "data": "v=DKIM1; k=rsa; p=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "CNAME",
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa._domainkey.mail",
+                  "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb._domainkey.mail",
+                  "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "cccccccccccccccccccccccccccccccc._domainkey.mail",
+                  "data": "cccccccccccccccccccccccccccccccc.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx.mailcore.uz",
+                  "ttl": 300,
+                  "priority": 10
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey.mail",
+                  "data": "v=DKIM1; k=rsa; p=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "CNAME",
+                  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa._domainkey.mail",
+                  "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb._domainkey.mail",
+                  "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "CNAME",
+                  "name": "cccccccccccccccccccccccccccccccc._domainkey.mail",
+                  "data": "cccccccccccccccccccccccccccccccc.dkim.amazonses.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+                  "ttl": 300
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx.mailcore.uz",
+                  "ttl": 300,
+                  "priority": 10
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "1478": {
+    "trust1.io": {
+      "product-review-ses": {
+        "": [
+          {
+            "params": {
+              "domain": "herohostinger.email",
+              "host": "",
+              "dkim1": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3",
+              "dkim2": "e4aerkua4rkcpwr32hpxhofgif6ihrgw",
+              "dkim3": "wuuuyalclnw4snksl3eqf2lpkk3dilmo",
+              "region": "us-east-2"
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "CNAME",
+                  "name": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3._domainkey",
+                  "data": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "e4aerkua4rkcpwr32hpxhofgif6ihrgw._domainkey",
+                  "data": "e4aerkua4rkcpwr32hpxhofgif6ihrgw.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "wuuuyalclnw4snksl3eqf2lpkk3dilmo._domainkey",
+                  "data": "wuuuyalclnw4snksl3eqf2lpkk3dilmo.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "feedback-smtp.us-east-2.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=quarantine; rua=mailto:dmarc@herohostinger.email; fo=1",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "CNAME",
+                  "name": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3._domainkey",
+                  "data": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "e4aerkua4rkcpwr32hpxhofgif6ihrgw._domainkey",
+                  "data": "e4aerkua4rkcpwr32hpxhofgif6ihrgw.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "wuuuyalclnw4snksl3eqf2lpkk3dilmo._domainkey",
+                  "data": "wuuuyalclnw4snksl3eqf2lpkk3dilmo.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "feedback-smtp.us-east-2.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=quarantine; rua=mailto:dmarc@herohostinger.email; fo=1",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ],
+        "mails": [
+          {
+            "params": {
+              "domain": "herohostinger.email",
+              "host": "mails",
+              "dkim1": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3",
+              "dkim2": "e4aerkua4rkcpwr32hpxhofgif6ihrgw",
+              "dkim3": "wuuuyalclnw4snksl3eqf2lpkk3dilmo",
+              "region": "us-east-2"
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "CNAME",
+                  "name": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3._domainkey.mails",
+                  "data": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "e4aerkua4rkcpwr32hpxhofgif6ihrgw._domainkey.mails",
+                  "data": "e4aerkua4rkcpwr32hpxhofgif6ihrgw.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "wuuuyalclnw4snksl3eqf2lpkk3dilmo._domainkey.mails",
+                  "data": "wuuuyalclnw4snksl3eqf2lpkk3dilmo.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mails",
+                  "data": "feedback-smtp.us-east-2.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mails",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mails",
+                  "data": "v=DMARC1; p=quarantine; rua=mailto:dmarc@mails.herohostinger.email; fo=1",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "CNAME",
+                  "name": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3._domainkey.mails",
+                  "data": "ypw6jjqq6w36bpkufcgcth4k7b3vrwe3.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "e4aerkua4rkcpwr32hpxhofgif6ihrgw._domainkey.mails",
+                  "data": "e4aerkua4rkcpwr32hpxhofgif6ihrgw.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "wuuuyalclnw4snksl3eqf2lpkk3dilmo._domainkey.mails",
+                  "data": "wuuuyalclnw4snksl3eqf2lpkk3dilmo.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mails",
+                  "data": "feedback-smtp.us-east-2.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mails",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mails",
+                  "data": "v=DMARC1; p=quarantine; rua=mailto:dmarc@mails.herohostinger.email; fo=1",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "3721": {
+    "kodaflow.dev": {
+      "site": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "ip": "216.198.79.1",
+              "target": "d1a2b3c4.vercel-dns-017.com",
+              "vercelproof": "vc-domain-verify=example.com,abc123",
+              "dkim": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC1test",
+              "sendmx": "feedback-smtp.us-east-1.amazonses.com",
+              "replymx": "inbound-smtp.us-east-1.amazonaws.com",
+              "msmx": "example-com.mail.protection.outlook.com",
+              "gsv": "abc123"
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "A",
+                  "name": "@",
+                  "data": "216.198.79.1",
+                  "ttl": 600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "www",
+                  "data": "d1a2b3c4.vercel-dns-017.com",
+                  "ttl": 600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_vercel",
+                  "data": "vc-domain-verify=example.com,abc123",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "resend._domainkey",
+                  "data": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC1test",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "send",
+                  "data": "feedback-smtp.us-east-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "send",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "MX",
+                  "name": "reply",
+                  "data": "inbound-smtp.us-east-1.amazonaws.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "smtp.google.com",
+                  "ttl": 3600,
+                  "priority": 1
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "example-com.mail.protection.outlook.com",
+                  "ttl": 3600,
+                  "priority": 0
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover",
+                  "data": "autodiscover.outlook.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "google-site-verification=abc123",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "A",
+                  "name": "@",
+                  "data": "216.198.79.1",
+                  "ttl": 600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "www",
+                  "data": "d1a2b3c4.vercel-dns-017.com",
+                  "ttl": 600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_vercel",
+                  "data": "vc-domain-verify=example.com,abc123",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "resend._domainkey",
+                  "data": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC1test",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "send",
+                  "data": "feedback-smtp.us-east-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "send",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "MX",
+                  "name": "reply",
+                  "data": "inbound-smtp.us-east-1.amazonaws.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "smtp.google.com",
+                  "ttl": 3600,
+                  "priority": 1
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "example-com.mail.protection.outlook.com",
+                  "ttl": 3600,
+                  "priority": 0
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover",
+                  "data": "autodiscover.outlook.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "google-site-verification=abc123",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ],
+        "shop": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "shop",
+              "ip": "216.198.79.1",
+              "target": "d1a2b3c4.vercel-dns-017.com",
+              "vercelproof": "vc-domain-verify=example.com,abc123",
+              "dkim": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC1test",
+              "sendmx": "feedback-smtp.us-east-1.amazonses.com",
+              "replymx": "inbound-smtp.us-east-1.amazonaws.com",
+              "msmx": "example-com.mail.protection.outlook.com",
+              "gsv": "abc123"
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "A",
+                  "name": "shop",
+                  "data": "216.198.79.1",
+                  "ttl": 600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "www.shop",
+                  "data": "d1a2b3c4.vercel-dns-017.com",
+                  "ttl": 600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_vercel.shop",
+                  "data": "vc-domain-verify=example.com,abc123",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "resend._domainkey.shop",
+                  "data": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC1test",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "send.shop",
+                  "data": "feedback-smtp.us-east-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "send.shop",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "MX",
+                  "name": "reply.shop",
+                  "data": "inbound-smtp.us-east-1.amazonaws.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "shop",
+                  "data": "smtp.google.com",
+                  "ttl": 3600,
+                  "priority": 1
+                },
+                {
+                  "type": "MX",
+                  "name": "shop",
+                  "data": "example-com.mail.protection.outlook.com",
+                  "ttl": 3600,
+                  "priority": 0
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover.shop",
+                  "data": "autodiscover.outlook.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "shop",
+                  "data": "v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "shop",
+                  "data": "google-site-verification=abc123",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "A",
+                  "name": "shop",
+                  "data": "216.198.79.1",
+                  "ttl": 600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "www.shop",
+                  "data": "d1a2b3c4.vercel-dns-017.com",
+                  "ttl": 600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_vercel.shop",
+                  "data": "vc-domain-verify=example.com,abc123",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "resend._domainkey.shop",
+                  "data": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC1test",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "send.shop",
+                  "data": "feedback-smtp.us-east-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "send.shop",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "MX",
+                  "name": "reply.shop",
+                  "data": "inbound-smtp.us-east-1.amazonaws.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "shop",
+                  "data": "smtp.google.com",
+                  "ttl": 3600,
+                  "priority": 1
+                },
+                {
+                  "type": "MX",
+                  "name": "shop",
+                  "data": "example-com.mail.protection.outlook.com",
+                  "ttl": 3600,
+                  "priority": 0
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover.shop",
+                  "data": "autodiscover.outlook.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "shop",
+                  "data": "v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "shop",
+                  "data": "google-site-verification=abc123",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 }

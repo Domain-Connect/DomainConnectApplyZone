@@ -892,6 +892,11 @@ def process_spfm_record(template_record, zone_records, strict=False):
         identical record and, multi-aware, records the new owner on it (#75).
     :type strict: bool
 
+    An SPF record flagged '_replace' (re-apply of the instance that wrote it,
+    #76, both modes) is the existing record: the rules are merged into its
+    data and a record is always returned, even if the data is unchanged; the
+    '_replace' record itself is deleted by process_records.
+
     :return: The new SPF record if one was processed, otherwise None.
         - type: dict or None
         - keys: 'type', 'name', 'data', 'ttl' (if provided in the template_record)
@@ -921,19 +926,20 @@ def process_spfm_record(template_record, zone_records, strict=False):
                     'ttl': int(template_record.get('ttl', 6000))}
 
         zone_record = spf_records[0]
-        if '_replace' in zone_record:
-            return None
         existing_terms = parse_spf_record(zone_record['data'])
         merged = merge_spf_terms(existing_terms, rule_terms)
         if merged == existing_terms:
             # Every rule is already present: the SPF record stays as it is; it
             # is returned so that it is handled as an identical record (#75).
+            # A '_replace' record (#76) is deleted anyway and is replaced by
+            # this record.
             return {'type': 'TXT',
                     'name': host,
                     'data': zone_record['data'],
                     'ttl': int(zone_record.get('ttl', 6000))}
 
-        zone_record['_delete'] = 1
+        if '_replace' not in zone_record:
+            zone_record['_delete'] = 1
         # Keep the existing record's TTL
         return {'type': 'TXT',
                 'name': host,
@@ -951,16 +957,16 @@ def process_spfm_record(template_record, zone_records, strict=False):
                 'ttl': int(template_record.get('ttl', 6000))}
 
     zone_record = spf_records[0]
-    if '_replace' in zone_record:
-        return None
     existing_terms = zone_record['data'].split()[1:]
     merged = merge_spf_terms(existing_terms, rule_terms, strict=False)
-    if merged == existing_terms:
+    if merged == existing_terms and '_replace' not in zone_record:
         # Every rule is already present
         return None
 
-    # We will delete the old record for spf
-    zone_record['_delete'] = 1
+    # We will delete the old record for spf (a '_replace' record, #76, is
+    # deleted anyway and is replaced by the returned record)
+    if '_replace' not in zone_record:
+        zone_record['_delete'] = 1
     # Store the new record, keeping the existing record's TTL
     return {'type': 'TXT',
             'name': host,
@@ -1991,6 +1997,10 @@ def process_records(template_records, zone_records, domain, host, params,
     # standard-strict multi-aware (#77): SPFM contributions of this instance,
     # owner name -> (terms, ttl); the SPF records are recomputed at the end.
     spf_contributions = {}
+    # Other calls (#76, decision Q3a): SPFM records of this call per owner
+    # name -> {'template': first SPFM record, 'rules': joined spfRules,
+    # 'record': the SPF record added for them}; one SPF record per host.
+    spfm_seen = {}
     spf_provenance = strict and multi_aware
 
     # Process each record in the template
@@ -2204,6 +2214,26 @@ def process_records(template_records, zone_records, domain, host, params,
             _delete_ns_above(spf_name, zone_records)
             new_record = None
         elif template_record_type in ['SPFM']:
+            # #76 (Q3a, Q4a, Q5a): the rules of all SPFM records at one host
+            # are joined in template order and merged once with the existing
+            # SPF record; the TTL and the owner are those of the first one.
+            spf_name = template_record['host'].lower()
+            seen = spfm_seen.get(spf_name)
+            if seen is None:
+                seen = spfm_seen[spf_name] = {
+                    'template': template_record,
+                    'rules': template_record['spfRules'],
+                    'record': None}
+            else:
+                seen['rules'] = seen['rules'] + ' ' + \
+                    template_record['spfRules']
+                template_record = dict(seen['template'],
+                                       spfRules=seen['rules'])
+                for i, r in enumerate(new_records):
+                    if r is seen['record']:
+                        del new_records[i]
+                        break
+                seen['record'] = None
             new_record = process_spfm_record(template_record, zone_records,
                                              strict=strict)
         elif template_record_type in ['TXT']:
@@ -2272,6 +2302,10 @@ def process_records(template_records, zone_records, domain, host, params,
                 pass
             else:
                 new_records.append(new_record)
+            if template_record_type == 'SPFM' and new_records and \
+                    new_records[-1] is new_record:
+                spfm_seen[template_record['host'].lower()]['record'] = \
+                    new_record
 
     # standard-strict (#75, §10.4.1.3): an identical record is not a conflict;
     # it is kept (and shared, multi-aware) instead of deleted and re-added.
