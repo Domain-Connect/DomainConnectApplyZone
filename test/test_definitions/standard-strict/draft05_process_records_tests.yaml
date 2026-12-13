@@ -1713,7 +1713,7 @@ tests:
         - {type: SRV, name: '@', data: sip.example.net, protocol: dccp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
   - id: d05_srv_protocol_tls_rejected
-    description: SRV protocol _tls is not a dc-srv-protocol -> InvalidData
+    description: SRV protocol _tls is not a dc-srv-protocol -> InvalidTemplate
     input:
       zone_records: []
       template_records:
@@ -1722,10 +1722,12 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
+  # draft-05 (#70): the SRV protocol must start with "_" (dc-srv-protocol, draft-05 §6.2).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/draft05_process_records_tests.yaml.
   - id: d05_srv_protocol_without_underscore_rejected
-    description: SRV protocol 'tcp' without leading underscore is not a dc-srv-protocol -> InvalidData
+    description: SRV protocol 'tcp' without leading underscore is not a dc-srv-protocol -> InvalidTemplate
     input:
       zone_records: []
       template_records:
@@ -1734,10 +1736,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_srv_service_without_underscore_rejected
-    description: SRV service 'sip' without leading underscore -> InvalidData
+    description: SRV service 'sip' without leading underscore -> InvalidTemplate
     input:
       zone_records: []
       template_records:
@@ -1746,10 +1748,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_srv_service_multi_label_rejected
-    description: SRV service with several labels -> InvalidData
+    description: SRV service with several labels -> InvalidTemplate
     input:
       zone_records: []
       template_records:
@@ -1758,10 +1760,10 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_srv_service_hostname_rejected
-    description: SRV service that is a host name -> InvalidData
+    description: SRV service that is a host name -> InvalidTemplate
     input:
       zone_records: []
       template_records:
@@ -1770,7 +1772,214 @@ tests:
       host: ''
       params: {}
     expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_protocol_uppercase
+    description: SRV protocol is case-insensitive (_TCP accepted, output lowercase)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _TCP, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_service_uppercase
+    description: SRV service is case-insensitive (_SIP accepted, output lowercase)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _SIP, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_service_with_hyphen_and_digit
+    description: SRV service with inner hyphen and digits is accepted (RFC 6335)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _xmpp-client2, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _xmpp-client2, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_service_15_chars
+    description: SRV service of 15 characters after the underscore is accepted (RFC 6335)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _abcdefghijklmno, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _abcdefghijklmno, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_service_16_chars_rejected
+    description: SRV service longer than 15 characters after the underscore (RFC 6335) -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _abcdefghijklmnop, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_service_no_letter_rejected
+    description: SRV service without a letter (RFC 6335) -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: '_123', protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_service_leading_hyphen_rejected
+    description: SRV service with a leading hyphen (RFC 6335) -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _-sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_service_trailing_hyphen_rejected
+    description: SRV service with a trailing hyphen (RFC 6335) -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip-, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_service_double_hyphen_rejected
+    description: SRV service with two consecutive hyphens (RFC 6335) -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _si--p, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_service_underscore_only_rejected
+    description: SRV service that is only an underscore -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: '_', protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_service_invalid_char_rejected
+    description: SRV service with a character outside letters, digits and hyphen -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _si_p, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_protocol_tls_without_underscore_rejected
+    description: SRV protocol tls is not a dc-srv-protocol -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: tls, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_srv_protocol_variable_invalid
+    description: SRV protocol from a variable that resolves to an invalid value -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: '%proto%', priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {proto: _tls}
+    expect:
       exception: InvalidData
+
+  - id: d05_srv_service_variable_invalid
+    description: SRV service from a variable that resolves to an invalid value -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: '_%svc%', protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {svc: sip.example}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_service_variable_rfc6335_invalid
+    description: SRV service from a variable that breaks the RFC 6335 rules -> InvalidData
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: '%svc%', protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {svc: _sip-}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_protocol_and_service_variables_valid
+    description: SRV protocol and service from variables, valid after substitution (mixed case)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: '_%svc%', protocol: '%proto%', priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {proto: _DCCP, svc: Sip}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: dccp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
   - id: d05_srv_target_dot
     description: SRV target '.' (service not available) is accepted

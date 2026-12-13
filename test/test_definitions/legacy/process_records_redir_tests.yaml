@@ -14,8 +14,7 @@ description: "Legacy behaviour (compliance_mode legacy): Domain Connect process_
 # ../standard-strict/process_records_redir_tests.yaml, aligned with draft-05.
 # The format is that of ../standard-strict/process_records_redir_tests.yaml.
 # Legacy differences: multi-aware records carry a single-owner "_dc" mapping
-# (id, providerId, serviceId, host, essential) instead of the "_dc2" list, and
-# SRV service/protocol values need not start with an underscore.
+# (id, providerId, serviceId, host, essential) instead of the "_dc2" list.
 # =============================================================================
 
 tests:
