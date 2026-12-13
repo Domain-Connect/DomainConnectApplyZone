@@ -1334,8 +1334,32 @@ def _dc2_instance_key(entry):
             entry.get('serviceId'), entry.get('host'))
 
 
+def _dc2_entry_key(entry):
+    """Identity of an ownership entry (#67, decision Q1 a).
+
+    The instance key plus the entry's groupId (None without one): a record
+    may carry several entries of one instance, one per group that wrote it.
+    The sentinel has no key (None).
+    """
+    if _dc2_is_sentinel(entry):
+        return None
+    return _dc2_instance_key(entry) + (entry.get('groupId'),)
+
+
 def _dc2_remove_instances(zone_records, instance_keys, flag, skip=None):
     """Remove the entries of the instances *instance_keys* from every record.
+
+    See _dc2_remove_entries.
+    """
+    if not instance_keys:
+        return
+    _dc2_remove_entries(zone_records,
+                        lambda e: _dc2_instance_key(e) in instance_keys,
+                        flag, skip)
+
+
+def _dc2_remove_entries(zone_records, removed, flag, skip=None):
+    """Remove the entries for which *removed* is True from every record.
 
     Records already marked '_delete' or '_replace' are left alone.  A record
     that loses its last entry is marked with *flag* ('_delete' or '_replace')
@@ -1351,8 +1375,6 @@ def _dc2_remove_instances(zone_records, instance_keys, flag, skip=None):
     Records for which *skip* returns True are left alone (SPF records with
     SPF provenance are recomputed by _spf_recompute instead, #77).
     """
-    if not instance_keys:
-        return
     for zone_record in zone_records:
         if '_delete' in zone_record or '_replace' in zone_record:
             continue
@@ -1362,8 +1384,7 @@ def _dc2_remove_instances(zone_records, instance_keys, flag, skip=None):
         if not owners:
             continue
         remaining = [e for e in owners
-                     if _dc2_is_sentinel(e) or
-                     _dc2_instance_key(e) not in instance_keys]
+                     if _dc2_is_sentinel(e) or not removed(e)]
         if len(remaining) == len(owners):
             continue
         if any(not _dc2_is_sentinel(e) for e in remaining):
@@ -1413,8 +1434,8 @@ def _share_identical_records(new_records, zone_records, multi_aware):
     a conflict, regardless of the conflict rules: the zone record's conflict
     '_delete' flag is cleared, the existing record (with its TTL) is kept and
     the new record is dropped.  Multi-aware, the new owner entry is appended
-    to the record's '_dc2' (once per instance); an unowned record first gets
-    the pre-existing sentinel.
+    to the record's '_dc2' (once per instance and groupId, #67); an unowned
+    record first gets the pre-existing sentinel.
 
     Must run before the essential cascade, so that a shared record does not
     cascade its previous owner.  Returns the new records still to be added.
@@ -1437,12 +1458,12 @@ def _share_identical_records(new_records, zone_records, multi_aware):
         match.pop('_delete', None)
         if multi_aware:
             owners = match.get('_dc2') or [_dc2_sentinel()]
-            present = set(_dc2_instance_key(e) for e in owners
+            present = set(_dc2_entry_key(e) for e in owners
                           if not _dc2_is_sentinel(e))
             for entry in new_record.get('_dc2') or []:
-                if _dc2_instance_key(entry) not in present:
+                if _dc2_entry_key(entry) not in present:
                     owners.append(entry)
-                    present.add(_dc2_instance_key(entry))
+                    present.add(_dc2_entry_key(entry))
             match['_dc2'] = owners
     return kept
 
@@ -1556,14 +1577,17 @@ def _spf_absorb(record_terms, entries):
     return _spf_set_base(entries, new_base)
 
 
-def _spf_recompute(zone_records, new_records, removed_keys, contributions,
+def _spf_recompute(zone_records, new_records, removed, contributions,
                    owner):
     """Recompute SPF records (standard-strict, multi-aware; issue #77).
 
-    :param removed_keys: instance keys removed in this call (re-apply and
-        cascade); their entries and terms are dropped.
-    :param contributions: owner name -> (terms, ttl) of the SPFM records of
-        the instance being applied.
+    :param removed: predicate on an ownership entry: True for the entries
+        removed in this call (re-apply, group re-apply and cascade); their
+        terms are dropped.
+    :param contributions: owner name -> (groups, ttl) of the SPFM records of
+        the instance being applied; groups maps the groupId (None for
+        ungrouped records) to the terms.  Each group gets its own entry
+        (#67, decision Q1 a).
     :param owner: the ownership entry of the instance being applied.
 
     A record whose data or '_dc2' changes is replaced: the zone record is
@@ -1576,7 +1600,7 @@ def _spf_recompute(zone_records, new_records, removed_keys, contributions,
         if ('_delete' in zone_record or '_replace' in zone_record or
                 not _spf_tracked(zone_record)):
             continue
-        if any(_dc2_instance_key(e) in removed_keys
+        if any(not _dc2_is_sentinel(e) and removed(e)
                for e in zone_record['_dc2']):
             names.add(zone_record['name'])
 
@@ -1591,34 +1615,39 @@ def _spf_recompute(zone_records, new_records, removed_keys, contributions,
         else:
             records = [r for r in records if _spf_tracked(r)]
 
-        new_entry = None
+        new_entries = []
         if name in contributions:
-            terms, ttl = contributions[name]
-            new_entry = copy.deepcopy(owner)
-            new_entry['essential'] = 'OnApply'
-            new_entry[DC2_SPF_TERMS_KEY] = list(terms)
+            groups, ttl = contributions[name]
+            for group_id, terms in groups.items():
+                new_entry = copy.deepcopy(owner)
+                new_entry['essential'] = 'OnApply'
+                if group_id is not None:
+                    new_entry['groupId'] = group_id
+                new_entry[DC2_SPF_TERMS_KEY] = list(terms)
+                new_entries.append(new_entry)
 
         if not records:
-            if new_entry is not None:
+            if new_entries:
                 new_records.append(_normalise_record({
                     'type': 'TXT', 'name': name,
                     'data': build_spf_record(
                         _spf_compute(_SPF_IMPLICIT_BASE,
-                                     [new_entry[DC2_SPF_TERMS_KEY]])),
+                                     [e[DC2_SPF_TERMS_KEY]
+                                      for e in new_entries])),
                     'ttl': ttl,
-                    '_dc2': [new_entry]}))
+                    '_dc2': new_entries}))
             continue
 
         for zone_record in records:
             record_terms = parse_spf_record(zone_record['data'])
             entries = _spf_absorb(record_terms,
                                   copy.deepcopy(zone_record.get('_dc2') or []))
-            entries = [e for e in entries if _dc2_is_sentinel(e) or
-                       _dc2_instance_key(e) not in removed_keys]
-            if new_entry is not None:
-                key = _dc2_instance_key(new_entry)
+            entries = [e for e in entries
+                       if _dc2_is_sentinel(e) or not removed(e)]
+            for new_entry in copy.deepcopy(new_entries):
+                key = _dc2_entry_key(new_entry)
                 for e in entries:
-                    if _dc2_instance_key(e) == key:
+                    if _dc2_entry_key(e) == key:
                         e[DC2_SPF_TERMS_KEY] = [
                             t for t in e.get(DC2_SPF_TERMS_KEY, [])
                             if spf_term_key(t) not in set(
@@ -1678,21 +1707,40 @@ def _delete_ns_above(name, zone_records):
 # when its groupId is one of the given ids.
 # ---------------------------------------------------------------------------
 
-def is_active_record(template_record, group_ids):
+def _effective_group_ids(group_ids, compliance_mode):
+    """The groupId parameter as used for filtering and group re-apply (#67).
+
+    standard-strict drops empty-string ids (an empty groupId query parameter
+    is "not supplied"); legacy keeps them.  Returns a list.
+    """
+    group_ids = list(group_ids or [])
+    if compliance_mode == COMPLIANCE_STANDARD_STRICT:
+        group_ids = [g for g in group_ids if g != '']
+    return group_ids
+
+
+def is_active_record(template_record, group_ids,
+                     compliance_mode=DEFAULT_COMPLIANCE_MODE):
     """
     Return True if *template_record* is applied for *group_ids*.
+
+    standard-strict (#67, option b): an empty-string id counts as "not
+    supplied", so [''] applies all records, like no groupId parameter, and
+    ['', 'g1'] behaves like ['g1'].  legacy: '' is an id like any other.
 
     :param template_record: A template record (dict).
     :param group_ids: The groupId parameter: a list of group ids, or None /
         empty for "all records".
     :rtype: bool
     """
+    group_ids = _effective_group_ids(group_ids, compliance_mode)
     if not group_ids or 'groupId' not in template_record:
         return True
     return template_record['groupId'] in group_ids
 
 
-def get_active_records(template_records, group_ids):
+def get_active_records(template_records, group_ids,
+                       compliance_mode=DEFAULT_COMPLIANCE_MODE):
     """
     Return the active records of *template_records* for *group_ids*, in
     template order (see is_active_record).  Does not check that a group id
@@ -1700,7 +1748,8 @@ def get_active_records(template_records, group_ids):
 
     :rtype: list
     """
-    return [r for r in template_records if is_active_record(r, group_ids)]
+    return [r for r in template_records
+            if is_active_record(r, group_ids, compliance_mode)]
 
 
 def check_group_ids_match(template_records, group_ids):
@@ -1841,9 +1890,19 @@ def process_records(template_records, zone_records, domain, host, params,
     original_dc2 = [copy.deepcopy(zr.get('_dc2')) for zr in zone_records] \
         if strict else None
 
+    # #67 (draft-05 §10.3.1): with a groupId parameter a re-apply is
+    # additive: only the entries (records) of the instance for the supplied
+    # groups and those without groupId are removed; other groups stay.
+    reapply_groups = _effective_group_ids(group_ids, compliance_mode)
+    group_reapply = bool(reapply_groups) and multi_aware and not multi_instance
+
+    def _in_reapplied_groups(owner):
+        return 'groupId' not in owner or owner['groupId'] in reapply_groups
+
     # If we are multi aware, we should remove the previous instances of the
     # template
     previous = set()
+    removed_entry = lambda entry: False
     if strict and multi_aware and not multi_instance:
         # Remove the previous instance(s) of this template on this host from
         # every record; records left without an owner are replaced.
@@ -1856,8 +1915,19 @@ def process_records(template_records, zone_records, domain, host, params,
                             entry.get('serviceId') == service_id and
                             'host' in entry and entry['host'] == host):
                         previous.add(_dc2_instance_key(entry))
-        _dc2_remove_instances(zone_records, previous, '_replace',
-                              skip=_spf_tracked)
+        if group_reapply:
+            # Only the entries of the re-applied groups are removed (Q3 a).
+            # The instance keeps its id (Q4 a); with several previous
+            # instances the caller's unique_id is used (Q4 a, (i)).
+            removed_entry = lambda entry: (
+                _dc2_instance_key(entry) in previous and
+                _in_reapplied_groups(entry))
+            if len(previous) == 1 and next(iter(previous))[0] is not None:
+                unique_id = next(iter(previous))[0]
+        else:
+            removed_entry = lambda entry: _dc2_instance_key(entry) in previous
+        _dc2_remove_entries(zone_records, removed_entry, '_replace',
+                            skip=_spf_tracked)
 
     elif multi_aware and not multi_instance:
 
@@ -1870,7 +1940,9 @@ def process_records(template_records, zone_records, domain, host, params,
                     host is not None and 'host' in zone_record['_dc'] and
                     provider_id == zone_record['_dc']['providerId'] and
                     service_id == zone_record['_dc']['serviceId'] and
-                    host == zone_record['_dc']['host']):
+                    host == zone_record['_dc']['host'] and
+                    (not group_reapply or
+                     _in_reapplied_groups(zone_record['_dc']))):
 
                     zone_record['_replace'] = True
 
@@ -1887,7 +1959,7 @@ def process_records(template_records, zone_records, domain, host, params,
     for template_record in template_records:
 
         # If we passed in a group, only apply records from the group
-        if not is_active_record(template_record, group_ids):
+        if not is_active_record(template_record, group_ids, compliance_mode):
             continue
 
         # Get the record type
@@ -2080,19 +2152,17 @@ def process_records(template_records, zone_records, domain, host, params,
                     if r['name'] == spf_name and _is_spf_txt(r)]) > 1:
                 raise InvalidData('More than one SPF record at {!r} cannot be '
                                   'merged'.format(spf_name))
-            if spf_name in spf_contributions:
-                terms, ttl = spf_contributions[spf_name]
-                keys = set(spf_term_key(t) for t in terms)
-                terms = terms + [t for t in rule_terms
-                                 if spf_term_key(t) not in keys]
-            else:
-                terms, ttl = [], int(template_record.get('ttl', 6000))
-                seen = set()
-                for t in rule_terms:
-                    if spf_term_key(t) not in seen:
-                        seen.add(spf_term_key(t))
-                        terms.append(t)
-            spf_contributions[spf_name] = (terms, ttl)
+            # #67 (Q1 a): terms are kept per groupId
+            if spf_name not in spf_contributions:
+                spf_contributions[spf_name] = (
+                    {}, int(template_record.get('ttl', 6000)))
+            groups = spf_contributions[spf_name][0]
+            terms = groups.setdefault(template_record.get('groupId'), [])
+            keys = set(spf_term_key(t) for t in terms)
+            for t in rule_terms:
+                if spf_term_key(t) not in keys:
+                    keys.add(spf_term_key(t))
+                    terms.append(t)
             _delete_ns_above(spf_name, zone_records)
             new_record = None
         elif template_record_type in ['SPFM']:
@@ -2145,6 +2215,9 @@ def process_records(template_records, zone_records, domain, host, params,
                          'serviceId': service_id,
                          'host': host,
                          'essential': essential}
+                # #67 (D5, Q2): the record's groupId, only when it has one
+                if 'groupId' in template_record:
+                    owner['groupId'] = template_record['groupId']
                 if strict:
                     new_record['_dc2'] = [owner]
                 else:
@@ -2178,6 +2251,9 @@ def process_records(template_records, zone_records, domain, host, params,
                 for entry in zone_record.get('_dc2') or []:
                     if _dc2_is_sentinel(entry):
                         continue
+                    if group_reapply and _dc2_instance_key(entry) in previous:
+                        # #67 (Q6 b): no cascade into the re-applied instance
+                        continue
                     if entry.get('essential') == 'Always':
                         cascade.add(_dc2_instance_key(entry))
         _dc2_remove_instances(zone_records, cascade, '_delete',
@@ -2187,7 +2263,9 @@ def process_records(template_records, zone_records, domain, host, params,
         owner = {'id': unique_id, 'providerId': provider_id,
                  'serviceId': service_id, 'host': host,
                  'essential': 'OnApply'}
-        _spf_recompute(zone_records, new_records, previous | cascade,
+        _spf_recompute(zone_records, new_records,
+                       lambda e: removed_entry(e) or
+                       _dc2_instance_key(e) in cascade,
                        spf_contributions, owner)
 
     elif multi_aware:
@@ -2199,7 +2277,13 @@ def process_records(template_records, zone_records, domain, host, params,
             if ('_delete' in zone_record and
                 '_dc' in zone_record and
                 'essential' in zone_record['_dc'] and
-                zone_record['_dc']['essential'] == 'Always'):
+                zone_record['_dc']['essential'] == 'Always' and
+                not (group_reapply and
+                     zone_record['_dc'].get('providerId') == provider_id and
+                     zone_record['_dc'].get('serviceId') == service_id and
+                     zone_record['_dc'].get('host') == host)):
+                # #67 (Q6 b): on a group re-apply a deleted record of this
+                # template does not cascade into the template
                 
                 for zone_record2 in zone_records:
                     if ('_dc' in zone_record2 and 
