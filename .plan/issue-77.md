@@ -31,8 +31,8 @@ Known failures of #77 (test/known_failures.py):
 | 4 | Tests for the decided design (failing first): 14 strict cases `d05_spfm_*` (#77 block), Q6 case changed, legacy `spfm_multi_aware_dc_essential_onapply`, new `legacy/process_records_sequence_tests.yaml` | done |
 | 5 | Implement (standard-strict; legacy per Q4); Q5(2) for all record types | done |
 | 6 | Removed #77 (4) and #76 (2) entries from `known_failures.py`; full suite 816 passed / 192 xfailed | done |
-| 7 | Regression check: legacy 2725/2725 OK; standard-strict 2722 OK, 3 failed | BLOCKED (see below) |
-| 8 | Docs: CLAUDE.md (SPFM, ownership), module docstring, README.adoc | pending |
+| 7 | Regression check: legacy 2725/2725 OK; standard-strict 2722 OK, 3 failed; R1a overrides recorded (7 links) | done (re-run after merge) |
+| 8 | Docs: CLAUDE.md (SPFM, ownership, identical records, return contract), module docstring, README.adoc | done |
 | 9 | Merge target branch, PR ready, CI, merge (`--merge`) | pending |
 
 ## Analysis
@@ -77,7 +77,7 @@ Decided by the user:
   (with `spfTerms`), add the new tests.
 - **Q7 – 7a.** Remove #76's two known failures if they pass; #76 verifies and closes.
 
-### Pending scope point (coordinator, Q5(2))
+### Q5(2) scope (confirmed: all record types, standard-strict)
 Q5(2) contradicts #87 Q1 (owners-only change -> final_records only) and #75
 Q3a (identical SPF record kept, owner appended, delete_count 0). The user is
 asked whether Q5(2) applies to SPF records only or to all records. Until
@@ -136,7 +136,22 @@ All in `test/test_definitions/standard-strict/draft05_process_records_tests.yaml
 - `d05_identical_spfm_unchanged_shared_multi_aware` new_count: 0 -> 1
 - `d05_identical_spfm_unchanged_shared_multi_aware` delete_count: 0 -> 1
 
-## BLOCKED – decision needed (regression check, standard-strict)
+## BLOCKED – decision needed
+
+### R2 – does the `_dc` -> `_dc2` conversion count as a `_dc2` change?
+Every strict call converts a legacy `_dc` to `_dc2` (#87 Q2). I compare
+against the converted list, so the conversion alone is NOT a change (e.g.
+`duplicate_skip_txt_dc` stays new 0 / delete 0). Counting it would report
+every `_dc` record of the zone as delete + add on every strict call.
+Recommendation: keep it as implemented (not a change).
+
+## Resolved – R1 (was BLOCKED, regression check standard-strict)
+**Decided by the user: R1a.** Recorded with `--pr N --compliance-mode
+standard-strict --add-to-override-result "Intended draft-05 change (#77): two
+SPFM records of one instance at one host merge into a single SPF record (RFC
+7208 §4.5)"` for PRs 1714, 1478, 3721; verified: exactly the 7 links were
+written (1714: 3, 1478: 2, 3721: 2), no existing entry changed. The two-SPF-
+records side issue (legacy / non-multi-aware) stays out of #77.
 
 ### R1 – two SPFM records at the same host in one template
 Strict pass: 3 PRs fail (7 links), all with ONE cause; legacy pass is green.
@@ -163,12 +178,6 @@ legacy and in strict non-multi-aware calls (`process_spfm_record` does not see
 SPF records created earlier in the same call); that is outside #77 (candidate
 for #76 or a new issue).
 
-### R2 – does the `_dc` -> `_dc2` conversion count as a `_dc2` change?
-Every strict call converts a legacy `_dc` to `_dc2` (#87 Q2). I compare
-against the converted list, so the conversion alone is NOT a change (e.g.
-`duplicate_skip_txt_dc` stays new 0 / delete 0). Counting it would report
-every `_dc` record of the zone as delete + add on every strict call.
-Recommendation: keep it as implemented (not a change).
 
 ## Questions as asked (answered, see Resolved)
 
@@ -296,3 +305,5 @@ Recommendation: **7a**.
 - User rules: legacy is not bug-preserving (plain bug fixes in both modes);
   provenance via `_dc2` is standard-strict; decide nothing open on the user's
   behalf.
+
+- R2 pending: implemented as "the `_dc` -> `_dc2` conversion alone is not a `_dc2` change".

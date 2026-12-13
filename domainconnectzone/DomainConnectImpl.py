@@ -73,7 +73,19 @@ owner that becomes shared gets the sentinel entry {"preExisting": true} first.
 The sentinel is not an instance; it is never removed, and when it is the only
 entry left, '_dc2' is dropped and the record is unowned again.
 
+Whenever a record's '_dc2' changes (issue #77), even with unchanged DNS data,
+the record as received is returned in deleted_records and the updated record
+in new_records, so the caller's stored ownership stays current.
+
+SPF records (issue #77): each instance contributing SPFM rules has its own
+entry with essential "OnApply" (the SPF record is non-essential) and
+'spfTerms', the list of its terms. Terms not contributed by an instance
+(pre-existing, or added by hand) are the base, stored in the sentinel's
+'spfTerms'. The SPF record is recomputed from base and contributions whenever
+an SPFM record is applied at its host or a contributing instance is removed.
+
 compliance_mode "legacy": '_dc' is a single dictionary with the fields above.
+The '_dc' of an SPF record written by SPFM has essential "OnApply" (#77).
 """
 
 # These are the exceptions raised by various calls to this library
