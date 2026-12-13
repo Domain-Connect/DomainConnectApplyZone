@@ -1,0 +1,127 @@
+# Issue #80: syncPubKeyDomain / syncRedirectDomain validation (draft-05 §3, §6.1)
+
+Part of plan #86. Branch `fix/issue-80-sync-domains`, based on and targeting
+`spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial` (e2367bc). #81
+(template validation MUSTs) builds on it; #79 (IDN) coordinates (shared IDN helper).
+
+## Goal
+`DomainConnectTemplates.validate_template` must accept every value allowed by
+
+```
+dc-pubkey-domain = *( dc-underscore-label "." ) domain-name   ; syncPubKeyDomain
+dc-host-list     = domain-name *( *SP "," *SP domain-name )   ; syncRedirectDomain
+```
+
+where `domain-name` is an RFC 5890 IDN (A-labels, U-labels, NR-LDH labels), and
+reject values outside it. Known failures to remove (all #80):
+`d05_vt_pubkey_domain_underscore_label`, `d05_vt_pubkey_domain_alabel_tld`,
+`d05_vt_redirect_domain_ulabel`.
+
+## Steps
+| # | Step | Status |
+|---|------|--------|
+| 1 | Worktree, plan file, draft PR | done |
+| 2 | Read issues, spec, tests, #63/#83 plans; corpus scan; collect design questions | done |
+| 3 | Design decisions from the user | BLOCKED |
+| 4 | Tests (YAML validate_template suite + Python API specifics), see them fail | todo |
+| 5 | Implement shared helper(s) + validate_template | todo |
+| 6 | Remove #80 known failures; full test run | todo |
+| 7 | Corpus check with the final rule | todo |
+| 8 | CLAUDE.md (+ README if relevant) | todo |
+| 9 | Finish: merge target, ready, CI, merge | todo |
+
+## Findings
+- Current check: `_validate_domain_name` with
+  `^((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}$`, raises `InvalidData`.
+  `syncRedirectDomain` is split on `,`, each part `strip()`ped (any whitespace),
+  empty parts skipped (so `""`, `"a,,b"`, `"a,"` pass). A non-string value crashes
+  (`TypeError`). No total-length check. `ab--c.com` and `xn--zz.com` (invalid
+  A-label) are accepted.
+- `validate_template` has no `compliance_mode`.
+- The library itself only uses `syncPubKeyDomain` at apply time
+  (`{key}.{syncPubKeyDomain}` DNS lookup); `syncRedirectDomain` is not used.
+- `idna` 3.x is installed in the venv (pulled in by `requests`), but is not a
+  declared dependency (`setup.py` install_requires has only `ipy`).
+- #83 added `sigutil._UNDERSCORE_LABEL` (`_[A-Za-z0-9-]{1,62}`), the
+  dc-underscore-label rule; reusable here.
+- Corpus (regression cache, 3403 PRs, 3641 distinct template versions, 3638 with
+  syncPubKeyDomain, 3240 with syncRedirectDomain; 3795 distinct names): all pass
+  the current check AND strict `idna.encode` (IDNA2008). No underscore, no
+  `xn--`, no non-ASCII, no uppercase, no trailing dot, no outer whitespace, no
+  empty list element, no single-label or numeric-TLD name; max length 62; 7
+  values have spaces around commas. So none of the options below changes the
+  outcome of any real template.
+
+## Decisions
+(none yet)
+
+## BLOCKED – decision needed
+See the questions in the PR / final message of the run; copied here:
+
+**Q1. `domain-name` grammar (both fields; the part after the underscore labels for syncPubKeyDomain).**
+- (a) Per label: NR-LDH/A-label/U-label validated with the `idna` package
+  (IDNA2008, strict, no UTS46 mapping). ASCII labels: LDH, 1-63 octets, no hyphen
+  at either end, no `--` in positions 3-4 unless a valid `xn--` A-label (decoded
+  and checked). U-labels: IDNA2008 valid, so uppercase non-ASCII (`Bücher`) is
+  rejected; ASCII uppercase stays accepted (as today). **Recommended** (matches
+  D6 "validated per IDNA2008").
+- (b) As (a) but with UTS46 mapping (accepts `Bücher.de`, `ＥＸＡＭＰＬＥ.com`).
+- (c) No `idna`: ASCII LDH regex extended to allow `xn--` TLDs, any non-ASCII
+  label accepted if it has no dot/space/control chars. Simpler, no dependency,
+  but invalid U-labels/A-labels pass.
+Sub-questions (recommendation first):
+  - Q1.1 TLD: (i) last label must not be all digits (rejects `1.2.3.4`)
+    **recommended**; (ii) any valid label; (iii) keep today's alphabetic
+    2-63 TLD (rejects `xn--p1ai`, so not possible as is).
+  - Q1.2 Number of labels: (i) at least two **recommended** (as today; a
+    single-label name like `localhost` is not useful for a public key domain or a
+    redirect host); (ii) one is enough (literal RFC 5890).
+  - Q1.3 Trailing dot (`example.com.`): (i) rejected **recommended** (as today);
+    (ii) accepted.
+  - Q1.4 Lengths: labels 1-63 octets in A-label form (as today) and total
+    <= 253 octets in A-label form, without trailing dot (new) **recommended**.
+  - Q1.5 Underscore labels in syncPubKeyDomain: only leading
+    (`_a._b.example.com` ok, `a._b.example.com` rejected), each
+    `"_" 1*(ALPHA/DIGIT/"-")`, max 63 octets (same rule as #83's key label).
+    Counted in the 253 total. **Recommended.** Underscores are rejected in
+    syncRedirectDomain.
+
+**Q2. dc-host-list separators (syncRedirectDomain).**
+- (a) Strict ABNF: only spaces (0x20) around commas; no leading/trailing
+  whitespace on the value; no empty element (`""`, `"a,,b"`, `"a,"` rejected).
+  **Recommended** (no real template affected).
+- (b) Lenient as today: any whitespace stripped, empty elements skipped; only
+  the per-name rule changes.
+- (c) Strict on empties, lenient on whitespace (any whitespace around commas).
+
+**Q3. Compliance mode.** `validate_template` has no `compliance_mode`.
+- (a) No mode: the fix applies everywhere (accepting valid values is a bug fix;
+  the tightening parts change no real template). **Recommended.**
+- (b) Add `compliance_mode` to `validate_template` / `DomainConnectTemplates`
+  and keep today's rule under legacy (new API, contradicts "legacy is not
+  bug-preserving").
+- (c) Widening in both modes, tightening (Q1/Q2 rejections that pass today) only
+  in standard-strict (needs (b)'s API).
+
+**Q4. Error type.**
+- (a) Keep `InvalidData` (as today; existing tests expect it; the harness
+  accepts both). Non-string value -> `InvalidData` instead of `TypeError`.
+  **Recommended.**
+- (b) `InvalidTemplate` (consistent with other template syntax errors; #81 may
+  standardise). Breaks `test_invalid_domain_names` /
+  `test_forbidden_domain_in_syncRedirectDomain` expectations.
+
+**Q5. apply_template.**
+- (a) No apply-time check (validate_template only; scope of #80).
+  **Recommended.** A U-label syncPubKeyDomain is passed to dnspython as is
+  (dnspython IDNA-encodes it).
+- (b) `apply_template` pre-flight also validates `syncPubKeyDomain` when a
+  signature is verified (`InvalidTemplate`), both modes.
+
+**Q6. Where the code lives / dependency.**
+- (a) Shared helpers in `validate.py` (`is_valid_domain_name(name)`,
+  `is_valid_pubkey_domain(name)`, `split_host_list(value)`), reusable by #79 and
+  #81; the underscore-label regex shared with `sigutil` (#83). Add `idna` to
+  `install_requires` in setup.py and to requirements (D6 needs it for #79
+  anyway). **Recommended** (with Q1 (a)/(b)).
+- (b) Private helpers inside `DomainConnectTemplates.py`; #79 builds its own.
