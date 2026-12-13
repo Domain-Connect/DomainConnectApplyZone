@@ -25,7 +25,7 @@ plain bug, so the fix goes into both modes.
 | 5 | Implement: `process_spfm_record` merges into a `_replace` record and always returns it (both modes); `process_records` (non-provenance paths) joins the SPFM rules per host (`spfm_seen`) and keeps one SPF record; suite 965 passed / 167 xfailed | done |
 | 6 | Regression check: strict 2725/2725 OK; legacy failed exactly on Templates PRs 1714, 1478, 3721 (intended); recorded as legacy overrides (pre-approved by the user); re-run legacy 2725/2725, strict 2725/2725 OK | done |
 | 7 | Docs: CLAUDE.md SPFM rule, `process_spfm_record` docstring | done |
-| 8 | Merge target, PR ready, CI, merge | pending |
+| 8 | Merged target (b16a133: #82, #67 follow-up; mechanical conflict in legacy/process_records_tests.yaml, both appended); suite 1009 passed / 161 xfailed; regression legacy 2725/2725, strict 2725/2725; PR ready, CI, merge | done |
 
 ## Verification (step 3), script run at 98b94e2
 Template `[SPFM @ include:a.example]`, applied twice (ids 1, 2); and
