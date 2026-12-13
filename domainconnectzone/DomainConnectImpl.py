@@ -678,6 +678,22 @@ def _spf_legacy_term_key(term):
         return ('', None, None, term)
 
 
+# Qualifier order for the least-restrictive rule (draft-05 SPFM section,
+# decision Q14 in #78): pass ("+" or none) < neutral < softfail < fail.
+_SPF_QUALIFIER_RANK = {'': 0, '+': 0, '?': 1, '~': 2, '-': 3}
+
+
+def _spf_rule_key(key):
+    """
+    The "same rule" key (term key without the qualifier) of a mechanism other
+    than "all", or None for modifiers, "all" and terms that do not parse.
+    """
+    qualifier, name, sep, value = key
+    if name is None or sep == '=' or name == 'all':
+        return None
+    return (name, sep, value)
+
+
 def merge_spf_terms(existing_terms, new_terms, strict=True):
     """
     Merge *new_terms* into *existing_terms* on term level (decisions Q6, Q11 in #78).
@@ -685,7 +701,15 @@ def merge_spf_terms(existing_terms, new_terms, strict=True):
     The result is the new terms not already present (by spf_term_key, in their
     given order, repeated ones once) followed by the existing terms in their
     original order and text.  The result is deterministic; if nothing is added
-    it is equal to *existing_terms*.  The inputs are not modified.
+    or changed it is equal to *existing_terms*.  The inputs are not modified.
+
+    Least-restrictive rule (draft-05 SPFM section, decision Q14 in #78): a
+    mechanism other than "all" that is the same rule apart from its qualifier
+    is kept once, with the least restrictive qualifier ("+"/none, "?", "~",
+    "-" in that order).  An existing rule keeps its position and a winning new
+    term replaces only its text; a rule found only among the new terms sits at
+    its first occurrence.  On a tie the earlier term stays.  Duplicates inside
+    *existing_terms* are compared and replaced at their first occurrence only.
 
     :param strict: True (standard-strict): every term must be valid syntax and
         the mergeability checks below apply.  False (legacy): no checks; terms
@@ -703,12 +727,30 @@ def merge_spf_terms(existing_terms, new_terms, strict=True):
         if sum(1 for t in existing_terms if _spf_is_modifier(t, 'exp')) > 1:
             raise InvalidData('SPF record with more than one "exp=" cannot be merged')
 
+    existing_terms = list(existing_terms)
     keys = set(key_of(t) for t in existing_terms)
+    # Same rule apart from the qualifier (Q14): where it sits, as
+    # (list, index); the first occurrence in the existing terms counts.
+    rules = {}
+    for i, term in enumerate(existing_terms):
+        rule = _spf_rule_key(key_of(term))
+        if rule is not None and rule not in rules:
+            rules[rule] = (existing_terms, i)
     added = []
     for term in new_terms:
         key = key_of(term)
+        rule = _spf_rule_key(key)
+        if rule is not None and rule in rules:
+            # Least restrictive qualifier wins; on a tie the earlier term stays.
+            where, i = rules[rule]
+            if (_SPF_QUALIFIER_RANK[key[0]] <
+                    _SPF_QUALIFIER_RANK[key_of(where[i])[0]]):
+                where[i] = term
+            continue
         if key not in keys:
             keys.add(key)
+            if rule is not None:
+                rules[rule] = (added, len(added))
             added.append(term)
     merged = added + existing_terms
 

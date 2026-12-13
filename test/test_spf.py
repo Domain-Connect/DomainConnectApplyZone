@@ -214,10 +214,10 @@ class TestMergeSpfTerms(unittest.TestCase):
             merge_spf_terms(['include:a.example.net', '-all'], ['include:a.example']),
             ['include:a.example', 'include:a.example.net', '-all'])
 
-    def test_other_qualifier_added(self):
-        self.assertEqual(
-            merge_spf_terms(['include:a.example', '-all'], ['-include:a.example']),
-            ['-include:a.example', 'include:a.example', '-all'])
+    def test_other_qualifier_same_rule(self):
+        # Q14: same rule, the least restrictive qualifier (here the existing pass) stays.
+        existing = ['include:a.example', '-all']
+        self.assertEqual(merge_spf_terms(existing, ['-include:a.example']), existing)
 
     def test_no_all_mergeable(self):
         self.assertEqual(merge_spf_terms(['mx'], ['include:a.example']),
