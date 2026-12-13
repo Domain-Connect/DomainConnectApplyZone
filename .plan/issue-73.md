@@ -100,7 +100,7 @@ User, via coordinator, 2026-12-13: all recommendations accepted except Q9.
   service/protocol, which keeps the legacy `duplicate_skip_srv` case).
 - `check_conflict_with_self` compares owner names via `_name_key`; SPFM hosts
   are added as pseudo TXT records (`spf_self`) for the check.
-- Tests: 38 new strict cases (draft05_process_records_tests.yaml, after the #73
+- Tests: 35 new strict cases (draft05_process_records_tests.yaml, after the #73
   section), 10 legacy cases ("Bug fix in both modes (#73)"). Changed:
   `srv_replace` (standard-strict) had zone service `_foo` vs template `_bar`
   though its description says "same host/protocol/service"; under Q9 it would
