@@ -353,6 +353,57 @@ class AddOverrideErrorEntriesTests(TempDirMixin, unittest.TestCase):
         self.assertEqual(report["results"][0]["status"], "match")
 
 
+class ListValuedParamsKeyTests(TempDirMixin, unittest.TestCase):
+    """
+    Two links of one PR whose list-valued params differ only after the first
+    element (in practice the editor's "group" selection) are different links:
+    an override entry recorded for one must not apply to the other, for every
+    action.
+    """
+
+    # action -> (ip making the link fail the way that action records, dc_apply_result)
+    ACTIONS = {
+        "ignore": ("not-an-ip", [[], [], []]),
+        "override_expected": ("192.0.2.1", [[], [], []]),
+        "expect_error": ("not-an-ip", [[], [], []]),
+    }
+
+    def two_links(self, ip, dc_apply_result):
+        def link(groups):
+            return make_payload(
+                params={"domain": ["example.com"], "host": [HOST], "ip": [ip],
+                        "group": groups},
+                dc_apply_result=dc_apply_result)
+        return link(["a", "b"]), link(["a", "c"])
+
+    def test_override_recorded_for_one_link_does_not_apply_to_the_other(self):
+        for action, (ip, recorded) in self.ACTIONS.items():
+            with self.subTest(action=action):
+                path = os.path.join(self.tmpdir, action + ".json")
+                first, second = self.two_links(ip, recorded)
+                first_results = cpr.check_pr(make_pr(first))["results"]
+                written = cpr.add_override_entries(path, PR_NUMBER, action, "why",
+                                                   first_results)
+                self.assertEqual(len(written), 1)
+
+                report = cpr.check_pr(make_pr(first, second),
+                                      overrides=cpr.load_overrides(path))
+                statuses = [r["status"] for r in report["results"]]
+                self.assertNotIn(statuses[0], cpr.FAILING_STATUSES)
+                self.assertIn(statuses[1], cpr.FAILING_STATUSES)
+
+    def test_both_links_get_their_own_entry(self):
+        for action, (ip, recorded) in self.ACTIONS.items():
+            with self.subTest(action=action):
+                path = os.path.join(self.tmpdir, action + ".json")
+                results = cpr.check_pr(make_pr(*self.two_links(ip, recorded)))["results"]
+                written = cpr.add_override_entries(path, PR_NUMBER, action, "why", results)
+                self.assertEqual(len(written), 2)
+                with open(path) as f:
+                    entries = json.load(f)[str(PR_NUMBER)][PROVIDER_ID][SERVICE_ID][HOST]
+                self.assertEqual(len(entries), 2)
+
+
 class CliValidationTests(unittest.TestCase):
 
     def run_main(self, *argv):
