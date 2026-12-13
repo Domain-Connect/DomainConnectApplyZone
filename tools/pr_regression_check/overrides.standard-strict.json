@@ -11231,5 +11231,55 @@
         ]
       }
     }
+  },
+  "1531": {
+    "swai.ai": {
+      "email": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "verification",
+                "mx"
+              ],
+              "dkim1": "EXAMPLE",
+              "dkim2": "EXAMPLE",
+              "dkim3": "EXAMPLE",
+              "verification": "EXAMPLE",
+              "region": "us-east-1"
+            },
+            "action": "expect_error",
+            "reason": "#73 Q5: case-insensitive owner names in check_conflict_with_self",
+            "exception": "InvalidData",
+            "message": "Template record CNAME EXAMPLE._domainkey conflicts with other tempate record CNAME example._domainkey"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "mail",
+              "group": [
+                "dkim",
+                "verification",
+                "mx"
+              ],
+              "dkim1": "EXAMPLE",
+              "dkim2": "EXAMPLE",
+              "dkim3": "EXAMPLE",
+              "verification": "EXAMPLE",
+              "region": "us-east-1"
+            },
+            "action": "expect_error",
+            "reason": "#73 Q5: case-insensitive owner names in check_conflict_with_self",
+            "exception": "InvalidData",
+            "message": "Template record CNAME EXAMPLE._domainkey.mail conflicts with other tempate record CNAME example._domainkey.mail"
+          }
+        ]
+      }
+    }
   }
 }

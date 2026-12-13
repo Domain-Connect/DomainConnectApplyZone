@@ -24,10 +24,10 @@ conflict / identical-record detection compares names in a normalised form
 | 3 | Design decisions from the user (Q1-Q14) | done |
 | 4 | Tests: 174 new YAML `d05_idn_*` cases (standard-strict), `IdnRecordNameTests` (legacy + helpers); failing before impl. | done |
 | 5 | validate.py `is_valid_record_name`, `domain_name_key`; Impl `check_domain_and_host`, literal checks, normalised comparisons | done |
-| 6 | Removed 19 #79 known failures; 28 tests fail (see BLOCKED) | BLOCKED |
-| 7 | Regression tool: legacy 2718/2725, strict 2718/2725 (7 PRs, 8 links each) | BLOCKED |
-| 8 | CLAUDE.md, README | todo |
-| 9 | Finish: merge target, PR ready, CI, merge | todo |
+| 6 | Removed 19 #79 known failures; B1: 27 literal-name tests now expect InvalidTemplate; B2 test fixed; pytest 1671 passed / 30 xfailed; unittest discover OK (30 expected failures) | done |
+| 7 | Regression tool: overrides recorded (B3); legacy 2725/2725, standard-strict 2725/2725 OK | done |
+| 8 | CLAUDE.md, README.adoc | done |
+| 9 | Finish: target be7d0d5 merged, PR #118 ready, CI, merge | in progress |
 
 ## Findings
 - Validators today (`validate.py`): `is_valid_host_other`, `is_valid_host_cname_or_ns`,
@@ -282,7 +282,7 @@ Corpus links whose `domain` is not plain: `''` (PRs 1650, 1704, 3563),
   `endswith('.' + domain + '.')` (a template host written with the domain in
   the other form is not made relative).
 
-## BLOCKED – round 4 (tests and regression)
+## Round 4 (tests and regression) – answered
 **B1. 27 existing standard-strict YAML tests now get InvalidTemplate instead of
 InvalidData** (all literal values, so Q6 applies): `d05_pct_escape_in_host_*`
 (a, aaaa, caa, cname, mx, ns, srv, txt), `d05_pct_escape_in_pointsto_*`
@@ -320,3 +320,14 @@ the same 7 PRs / 8 links fail in both modes:
   case-sensitive for ASCII and normalise only U-/A-labels.
 - No other cause (no underscore/trailing-dot/single-label failures).
 No overrides were added.
+
+## Round 4 decisions (user, via coordinator)
+- B1 (a): the 27 tests expect InvalidTemplate; CLAUDE.md #69 sentence updated.
+- B2: approved; CNAME host `wüw`.
+- B3: 6 domain links recorded as expect_error in both modes ("#79 Q14: domain
+  parameter validated"). PR 1531's 2 links accepted as correct errors; #73
+  (PR #119) was not merged at finish, so recorded here in both modes with
+  #73's reason ("#73 Q5: case-insensitive owner names in
+  check_conflict_with_self"); #73 re-recording them only overwrites the same
+  entries.
+- For #73: plug `validate.domain_name_key` into `_name_key` when merging.
