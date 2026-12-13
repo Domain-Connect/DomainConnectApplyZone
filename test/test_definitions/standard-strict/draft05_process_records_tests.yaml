@@ -617,6 +617,489 @@ tests:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}]}
         - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
 
+  - id: d05_multi_group_reapply_a
+    description: 'A: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: A, name: 'k', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: A, name: 'g', data: 192.0.2.2, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: A, host: 'k', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+        - {type: A, host: 'g', pointsTo: 192.0.2.3, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: A, name: 'k', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: A, name: 'g', data: 192.0.2.3, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_aaaa
+    description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: AAAA, name: 'k', data: '2001:db8::1', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: AAAA, name: 'g', data: '2001:db8::2', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: AAAA, host: 'k', pointsTo: '2001:db8::1', ttl: 300, groupId: keep}
+        - {type: AAAA, host: 'g', pointsTo: '2001:db8::3', ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: AAAA, name: 'k', data: '2001:db8::1', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: AAAA, name: 'g', data: '2001:db8::3', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_cname
+    description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: CNAME, name: 'k', data: keep.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: CNAME, name: 'g', data: old.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: CNAME, host: 'k', pointsTo: keep.example.net, ttl: 300, groupId: keep}
+        - {type: CNAME, host: 'g', pointsTo: new.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: CNAME, name: 'k', data: keep.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: CNAME, name: 'g', data: new.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_apexcname
+    description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the TXT record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: APEXCNAME, name: '@', data: keep.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: 'g', data: old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, groupId: keep}
+        - {type: TXT, host: 'g', data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: APEXCNAME, name: '@', data: keep.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: 'g', data: new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_txt
+    description: 'TXT: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: TXT, name: 'k', data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: 'g', data: old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: 'k', data: keep, ttl: 300, txtConflictMatchingMode: None, groupId: keep}
+        - {type: TXT, host: 'g', data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: TXT, name: 'k', data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: 'g', data: new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_mx
+    description: 'MX: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: MX, name: 'k', data: mx1.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: MX, name: 'g', data: mx2.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: MX, host: 'k', pointsTo: mx1.example.net, priority: 10, ttl: 300, groupId: keep}
+        - {type: MX, host: 'g', pointsTo: mx3.example.net, priority: 10, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: MX, name: 'k', data: mx1.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: MX, name: 'g', data: mx3.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_ns
+    description: 'NS: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: NS, name: 'k', data: ns1.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: NS, name: 'g', data: ns2.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: NS, host: 'k', pointsTo: ns1.example.net, ttl: 300, groupId: keep}
+        - {type: NS, host: 'g', pointsTo: ns3.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: NS, name: 'k', data: ns1.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: NS, name: 'g', data: ns3.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_srv
+    description: 'SRV: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: SRV, name: 'k', data: keep.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: SRV, name: 'g', data: old.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: SRV, name: 'k', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: keep.example.net, ttl: 300, groupId: keep}
+        - {type: SRV, name: 'g', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: new.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: SRV, name: 'k', data: keep.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: SRV, name: 'g', data: new.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_caa
+    description: 'CAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    input:
+      zone_records:
+        - {type: CAA, name: 'k', data: '0 issue "keep.example.net"', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: CAA, name: 'g', data: '0 issue "old.example.net"', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: CAA, host: 'k', data: '0 issue "keep.example.net"', ttl: 300, groupId: keep}
+        - {type: CAA, host: 'g', data: '0 issue "new.example.net"', ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: CAA, name: 'k', data: '0 issue "keep.example.net"', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: CAA, name: 'g', data: '0 issue "new.example.net"', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+
+  - id: d05_multi_group_reapply_unmatched_group_entry_removed
+    description: 'Re-apply with group_ids [g, gone]: the entry of group gone (no longer in the template) is removed as well (Q3 a)'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: x, data: gone, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: OnApply, groupId: gone}]}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g, gone]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_reapply_new_instance_uses_unique_id
+    description: 'Group apply without an existing instance of the template: the entries get unique_id (Q4 a)'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: other, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}]}
+      template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: other, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc2: [{id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_reapply_several_instances
+    description: 'Two existing instances of the template on the host: the group entries of both are removed, other groups stay, the new entries get unique_id (Q4 a, sub i)'
+    input:
+      zone_records:
+        - {type: TXT, name: k1, data: keep1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g1, data: old1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: k2, data: keep2, ttl: 300, _dc2: [{id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g2, data: old2, ttl: 300, _dc2: [{id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+      template_records:
+        - {type: TXT, host: k1, data: keep1, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: TXT, name: k1, data: keep1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: k2, data: keep2, ttl: 300, _dc2: [{id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc2: [{id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_multi_instance_unchanged
+    description: 'multiInstance with group_ids: nothing of the existing instance is removed, the apply is a new instance (Q5 a)'
+    input:
+      zone_records:
+        - {type: TXT, name: g, data: old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: u, data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      multi_instance: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: g, data: old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+        - {type: TXT, name: u, data: plain=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}]}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc2: [{id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_reapply_conflict_no_cascade_into_instance
+    description: 'A new record of group g deletes a conflicting essential record of group keep of the same instance; this does not cascade into the instance, the other keep record stays (Q6 b)'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_reapply_conflict_cascades_other_instance
+    description: 'Group re-apply: a deleted essential record of another template still cascades into that template (Q6 b only spares the re-applied instance)'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '5', providerId: example.net, serviceId: other, host: '', essential: Always}]}
+        - {type: TXT, name: o, data: other, ttl: 300, _dc2: [{id: '5', providerId: example.net, serviceId: other, host: '', essential: Always}]}
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_identical_record_second_group_entry
+    description: 'A record written by group web is identical to the record of group verify: it is shared and gets a second entry of the same instance with groupId verify (Q1 a); its _dc2 changes, so it is deleted and re-added (Q5(2))'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: shared, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}]}
+      template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [verify]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: shared, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}, {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}]}
+
+  - id: d05_multi_group_empty_id_is_full_reapply
+    description: 'group_ids [""] under standard-strict is "not supplied": all records are applied and the re-apply replaces the whole instance'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g, data: g=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+      template_records:
+        - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: ['']
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: TXT, name: k, data: keep=new, ttl: 300, _dc2: [{id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g, data: g=new, ttl: 300, _dc2: [{id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_empty_id_and_group_is_group_reapply
+    description: 'group_ids ["", g] under standard-strict behaves like [g]: group keep stays'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g, data: g=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+      template_records:
+        - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: ['', g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: k, data: keep=old, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}]}
+        - {type: TXT, name: g, data: g=new, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}]}
+
+  - id: d05_multi_group_empty_id_applies_all_types
+    description: 'group_ids [""] under standard-strict applies the grouped records of every RR type, like no groupId parameter'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: a, pointsTo: 192.0.2.1, ttl: 300, groupId: g}
+        - {type: AAAA, host: a, pointsTo: '2001:db8::1', ttl: 300, groupId: g}
+        - {type: CNAME, host: c, pointsTo: target.example.net, ttl: 300, groupId: g}
+        - {type: APEXCNAME, host: '@', pointsTo: apex.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: t, data: hello, ttl: 300, groupId: g}
+        - {type: MX, host: m, pointsTo: mx.example.net, priority: 10, ttl: 300, groupId: g}
+        - {type: NS, host: n, pointsTo: ns1.example.net, ttl: 300, groupId: g}
+        - {type: SRV, name: s, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, groupId: g}
+        - {type: CAA, host: a, data: 0 issue "ca.example.net", ttl: 300, groupId: g}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: ['']
+    expect:
+      new_count: 9
+      delete_count: 0
+
 
   # ---------------------------------------------------------------------------
   # #68 variable expressions coming from parameter values are not substituted again (§9.2.2)

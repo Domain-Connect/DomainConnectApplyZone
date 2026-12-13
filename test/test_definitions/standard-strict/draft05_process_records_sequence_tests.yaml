@@ -310,3 +310,118 @@ tests:
           expect:
             records:
               - {type: TXT, name: '@', data: one=new, ttl: 300}
+
+  # ---------------------------------------------------------------------------
+  # #67 multi-aware re-apply with groupId is additive (§10.3.1, decision Q1 a)
+  # ---------------------------------------------------------------------------
+  - id: d05_seq_group_shared_record_two_groups
+    description: 'A record written by groups web and verify of one instance survives a re-apply of group web that no longer writes it'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+          group_ids: [web]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '1'
+        - template_records:
+            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+          group_ids: [verify]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '2'
+          expect:
+            records:
+              - {type: TXT, name: '@', data: shared, ttl: 300}
+        - template_records:
+            - {type: TXT, host: '@', data: web=new, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+          group_ids: [web]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '3'
+          expect:
+            records:
+              - {type: TXT, name: '@', data: shared, ttl: 300}
+              - {type: TXT, name: '@', data: web=new, ttl: 300}
+
+  - id: d05_seq_group_spf_terms_per_group
+    description: 'SPF terms are kept per (instance, groupId): re-applying group a with changed rules keeps the terms of group b'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
+            - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
+          group_ids: [a]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '1'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
+            - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
+          group_ids: [b]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a2.example', groupId: a}
+            - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
+          group_ids: [a]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '3'
+          expect:
+            spf_terms:
+              '@': ['include:a2.example', 'include:b.example', ~all]
+
+  - id: d05_seq_group_spf_shared_term_two_groups
+    description: 'An SPF term contributed by groups a and b of one instance stays when group a is re-applied without it'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:s.example', groupId: a}
+            - {type: SPFM, host: '@', spfRules: 'include:s.example', groupId: b}
+          group_ids: [a]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:s.example', groupId: a}
+            - {type: SPFM, host: '@', spfRules: 'include:s.example', groupId: b}
+          group_ids: [b]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '2'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a2.example', groupId: a}
+            - {type: SPFM, host: '@', spfRules: 'include:s.example', groupId: b}
+          group_ids: [a]
+          multi_aware: true
+          provider_id: example.org
+          service_id: groups
+          unique_id: '3'
+          expect:
+            spf_terms:
+              '@': ['include:a2.example', 'include:s.example', ~all]

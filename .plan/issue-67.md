@@ -17,7 +17,7 @@ Known failures to remove: `d05_multi_group_entry_has_groupid`,
 |---|------|--------|
 | 1 | Worktree merged with target (5c029ca), plan file, draft PR #108 | done |
 | 2 | Collect design questions, BLOCKED | done (answered) |
-| 3 | Failing tests (YAML, per RR type where a pattern applies; `''` filter tests) | todo |
+| 3 | Failing tests (YAML per RR type strict+legacy, Q1-Q7 cases, sequences, unit tests): 38 new failures as expected | done |
 | 4 | Implement: groupId in owner entry; strict `''` filter; group re-apply | todo |
 | 5 | Remove known failures, full test run | todo |
 | 6 | Regression check (both passes) | todo |
