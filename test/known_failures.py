@@ -20,26 +20,6 @@ under compliance_mode "legacy" (issue #90) and must always pass.
 """
 
 KNOWN_FAILURES = {
-    # #63 crit (D8)
-    "d05_at_crit_record_inactive": 63,
-    "d05_at_crit_record_unknown_present": 63,
-    "d05_at_crit_template_declared_extension": 63,
-    "d05_at_crit_template_undeclared_extension": 63,
-    "d05_at_crit_template_unknown_present": 63,
-    "d05_at_crit_template_unknown_unprefixed_present": 63,
-    "d05_crit_record_declared_extension": 63,
-    "d05_crit_record_inactive_rejects_template": 63,
-    "d05_crit_record_other_extension_declared": 63,
-    "d05_crit_record_unknown_present_a": 63,
-    "d05_crit_record_unknown_present_aaaa": 63,
-    "d05_crit_record_unknown_present_apexcname": 63,
-    "d05_crit_record_unknown_present_caa": 63,
-    "d05_crit_record_unknown_present_cname": 63,
-    "d05_crit_record_unknown_present_mx": 63,
-    "d05_crit_record_unknown_present_ns": 63,
-    "d05_crit_record_unknown_present_srv": 63,
-    "d05_crit_record_unknown_present_txt": 63,
-    "d05_crit_record_unknown_unprefixed_present": 63,
 
     # #70 SRV protocol / service
     "d05_srv_protocol_dccp": 70,

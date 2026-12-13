@@ -26,11 +26,12 @@ a case sets it, and expect `InvalidTemplate`.
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
-| 2 | Collect design questions, ask user | BLOCKED (see below) |
-| 3 | Tests: remove #63 known failures; add missing tests per decisions (legacy, API); see them fail | todo |
-| 4 | Implement | todo |
+| 2 | Collect design questions, ask user | done (round 1); Q8 details open |
+| 3 | Tests: remove #63 known failures (19); add `CritTests` in test_DomainConnect.py (both modes, per RR type, API, order); see them fail | done (44 failing before impl.) |
+| 4 | Implement apply/process_records part (`check_understood_extensions`, `check_template_crit`, `check_record_crit`, constructor + `process_records` keyword) | done; 1 test failing, see BLOCKED Q-T |
+| 4b | `validate_template` part (Q8) | BLOCKED (Q8.1) |
 | 5 | Full test suite + regression check (both passes) | todo |
-| 6 | CLAUDE.md | todo |
+| 6 | CLAUDE.md | done for apply part; validate_template part pending |
 | 7 | Merge target, PR ready, CI, merge | todo |
 
 ## Findings
@@ -43,7 +44,7 @@ a case sets it, and expect `InvalidTemplate`.
 - REDIR301/REDIR302 expansion copies all attributes of the template record
   (including `crit` and `vnd.*`) onto the caller's `redirect_records`.
 
-## BLOCKED – decision needed
+## Questions round 1 (answered, see Decisions)
 
 **Q1. API for the caller-declared extension names.**
 - (a) Keyword `understood_extensions=None` on `DomainConnect(...)` (stored as
@@ -131,5 +132,68 @@ copied to output records (today's behaviour, both modes). Confirm. Note: REDIR
 expansion copies them (and `crit`) onto the caller's `redirect_records` before
 processing; they do not reach the output. No change proposed.
 
-## Decisions
-(none yet)
+## Decisions (user, round 1)
+- Q1 (a): keyword `understood_extensions=None` on `DomainConnect(...)` (stored,
+  used by `apply_template`) and on `process_records(...)`; one set for template
+  properties and record fields. Value check: any iterable of `str` (not only
+  `vnd.` names); a bare `str` or a non-`str` element raises `ValueError`
+  (sub-option confirmed by the user).
+- Q2 (a): `InvalidTemplate`.
+- Q3: as proposed. `apply_template` pre-flight order: `mode`,
+  `templateSpecVersion`, `crit` (template + all records), `syncBlock`,
+  `hostRequired`, signature. `process_records` checks record `crit` of all
+  template records right after `check_compliance_mode` (before
+  `check_group_ids_match` and REDIR expansion). Caller `redirect_records` are
+  not checked.
+- Q4 (a): both compliance modes; add Python tests with `compliance_mode="legacy"`.
+- Q5: template-level list confirmed; record level (a), one global set of all
+  §6.2 fields.
+- Q6 (a): `crit` not a list or with a non-string entry -> `InvalidTemplate`;
+  empty list / variables left to #81.
+- Q7: a key is present whatever its value (`null` included).
+- Q8 CHANGED: `DomainConnectTemplates.validate_template` also gets an
+  `understood_extensions` argument; template- and record-level crit checks apply
+  there too. Open details: see BLOCKED below.
+- Q9: unknown non-crit fields stay ignored; redirects unchanged.
+
+
+## Q8 choices (follow from the existing conventions)
+- `validate_template(template, understood_extensions=None)`: default None = only
+  the draft-05 names, as in `apply_template`. Value checked by
+  `check_understood_extensions` (`ValueError`).
+- Exception: `InvalidTemplate` (validate_template's convention for structural
+  problems; same helpers `check_template_crit` as `apply_template`).
+- Position: after the schema validation, before the variable checks.
+- Template-level and record-level crit, all records (no groups in validation).
+- Overlap with #81: #63 only adds the D8 check plus Q6(a) (`crit` not a list of
+  strings -> `InvalidTemplate`, shared `_check_crit`). #81 adds empty `crit`,
+  variables in record `crit` and entry syntax (dc-template-property /
+  dc-record-field); its known failures `d05_vt_*crit*` stay mapped to 81.
+- Tests: `understood_extensions` input key in the validate_template YAML harness;
+  new `d05_vt_crit_*` cases in `draft05_validate_template_tests.yaml`
+  (standard-strict; DomainConnectTemplates has no compliance_mode).
+- Behaviour change: `validate_template` (and so `create_template` /
+  `update_template`) now rejects a template whose `crit` lists a present name that
+  is not understood. No corpus template uses `crit`.
+
+## BLOCKED – decision needed (round 2)
+
+**Q8.1. Where `validate_template`'s extension names come from.**
+`create_template` and `update_template` call `validate_template` internally.
+- (a) Only `validate_template(template, understood_extensions=None)`. Then
+  `create_template` / `update_template` can never store a template whose `crit`
+  lists a present caller extension.
+- (b) Constructor `DomainConnectTemplates(template_path=None,
+  understood_extensions=None)`, stored as `self.understood_extensions` and used by
+  `validate_template`, `create_template` and `update_template`; the
+  `validate_template` argument, when not None, replaces the stored set for that
+  call. **Recommended** (same pattern as `DomainConnect`).
+- (c) An `understood_extensions` argument on `validate_template`,
+  `create_template` and `update_template`, no constructor argument.
+
+**Q-T. A new test with a wrong expectation (my mistake, not a crit behaviour).**
+`CritTests.test_redirect_records_not_checked` checks that the caller's
+`redirect_records` are not crit-checked. It fails only on its count: I expected 1
+new record, but a REDIR301 apply returns 2 (the redirect's A record and the
+REDIR301 record itself; this is today's behaviour, unchanged by #63). No exception
+is raised, so the crit part holds. Recommended: change the expectation to 2.

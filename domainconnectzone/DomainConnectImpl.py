@@ -189,6 +189,109 @@ def check_sync_block(template, mode):
                               'in the synchronous flow (mode={!r})'.format(mode))
 
 
+# "crit" must-understand markers (draft-05 §6.1.1, §6.2.1, issue #63, D8).
+# Names understood by the library: every template property (§6.1) and every
+# template record field (§6.2) defined in draft-05, including properties a
+# caller handles itself (providerName, logoUrl, syncRedirectDomain, ...).  A
+# caller relying on this must implement those caller-side properties, as a
+# conformant DNS Provider has to anyway.  Record fields form one set for all
+# record types (REDIR301/REDIR302 "target", APEXCNAME "pointsTo" included).
+# Callers declare further names (e.g. "vnd.example.foo") via
+# understood_extensions.
+CRIT_KEY = 'crit'
+UNDERSTOOD_TEMPLATE_PROPERTIES = frozenset([
+    'providerId', 'providerName', 'serviceId', 'serviceName', 'version',
+    'templateSpecVersion', 'logoUrl', 'description', 'variableDescription',
+    'syncBlock', 'shared', 'sharedProviderName', 'sharedServiceName',
+    'syncPubKeyDomain', 'syncRedirectDomain', 'multiInstance',
+    'warnPhishing', 'hostRequired', 'crit', 'records',
+])
+UNDERSTOOD_RECORD_FIELDS = frozenset([
+    'type', 'groupId', 'essential', 'host', 'name', 'pointsTo', 'ttl',
+    'data', 'txtConflictMatchingMode', 'txtConflictMatchingPrefix',
+    'priority', 'weight', 'port', 'protocol', 'service', 'target',
+    'spfRules', 'crit',
+])
+
+
+def check_understood_extensions(understood_extensions):
+    """
+    Validate the caller-declared extension names for "crit" (issue #63, D8)
+    and return them as a frozenset.
+
+    :param understood_extensions: None (no extensions) or any iterable of str;
+        names need not start with "vnd.".
+    :raises: ValueError if the value is a bare str / bytes, not iterable, or
+        has a non-str element.
+    """
+    if understood_extensions is None:
+        return frozenset()
+    if isinstance(understood_extensions, (str, bytes)):
+        raise ValueError('understood_extensions must be an iterable of str, '
+                         'not a single string: {!r}'.format(understood_extensions))
+    try:
+        names = list(understood_extensions)
+    except TypeError:
+        raise ValueError('understood_extensions must be an iterable of str: {!r}'.format(
+            understood_extensions))
+    for name in names:
+        if not isinstance(name, str):
+            raise ValueError('understood_extensions must contain only str: {!r}'.format(name))
+    return frozenset(names)
+
+
+def _check_crit(element, understood, where):
+    """
+    Check the "crit" member of one template or template record: every listed
+    name that is present in *element* (whatever its value) must be in
+    *understood*.  A "crit" that is not a list of strings cannot be read and
+    is rejected.  An empty list and the other syntax rules are left to
+    template validation (#81).
+
+    :raises: InvalidTemplate
+    """
+    if CRIT_KEY not in element:
+        return
+    crit = element[CRIT_KEY]
+    if not isinstance(crit, list) or not all(isinstance(n, str) for n in crit):
+        raise InvalidTemplate('Invalid crit in {}: {!r} (must be a list of strings)'.format(
+            where, crit))
+    for name in crit:
+        if name in element and name not in understood:
+            raise InvalidTemplate('Template not applied: {} lists {!r} in crit, which is '
+                                  'not understood'.format(where, name))
+
+
+def check_record_crit(template_records, understood_extensions=None):
+    """
+    Record-level "crit" (draft-05 §6.2.1, issue #63, D8): checked on all
+    template records, including those inactive by group filtering; a failure
+    rejects the whole template.
+
+    :param understood_extensions: frozenset (from check_understood_extensions)
+        or None.
+    :raises: InvalidTemplate
+    """
+    understood = UNDERSTOOD_RECORD_FIELDS | (understood_extensions or frozenset())
+    for i, record in enumerate(template_records):
+        if isinstance(record, dict):
+            _check_crit(record, understood, 'record {} ({})'.format(i, record.get('type')))
+
+
+def check_template_crit(template, understood_extensions=None):
+    """
+    Template-level and record-level "crit" (draft-05 §6.1.1, §6.2.1,
+    issue #63, D8).
+
+    :raises: InvalidTemplate
+    """
+    understood = UNDERSTOOD_TEMPLATE_PROPERTIES | (understood_extensions or frozenset())
+    _check_crit(template, understood, 'template')
+    records = template.get('records')
+    if isinstance(records, list):
+        check_record_crit(records, understood_extensions)
+
+
 def check_compliance_mode(compliance_mode):
     """
     Validate a compliance_mode value and return it.
@@ -1802,7 +1905,8 @@ def process_records(template_records, zone_records, domain, host, params,
                     group_ids, multi_aware=False, multi_instance=False,
                     provider_id=None, service_id=None, unique_id=None,
                     redirect_records=None,
-                    compliance_mode=DEFAULT_COMPLIANCE_MODE):
+                    compliance_mode=DEFAULT_COMPLIANCE_MODE,
+                    understood_extensions=None):
     """
     Process template records and generate new records and deletion rules for a zone.
 
@@ -1865,15 +1969,29 @@ def process_records(template_records, zone_records, domain, host, params,
     :type compliance_mode: str
         - default: "legacy"
 
+    :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
+        understands, in addition to the draft-05 record fields, for record-level "crit"
+        (draft-05 §6.2.1, #63).  Any iterable of str; default None (none).
+    :type understood_extensions: iterable of str | None
+
     :return: A tuple containing the new records, deleted records, and final records.
     :rtype: tuple
 
-    :raises: ValueError if compliance_mode is invalid
+    :raises: ValueError if compliance_mode or understood_extensions is invalid
+    :raises: InvalidTemplate if a template record (active or not) lists in "crit" a
+        field that is present and not understood, or has a "crit" that is not a list
+        of strings (both compliance modes, #63)
     :raises: InvalidGroupId (standard-strict) if group_ids is non-empty and
         matches no template record's groupId (draft-05 §10.3)
     :raises: Exception if any of the input parameters are invalid
     """
     check_compliance_mode(compliance_mode)
+    understood_extensions = check_understood_extensions(understood_extensions)
+
+    # "crit" must-understand markers on all template records, also inactive
+    # ones (draft-05 §6.2.1, #63, D8); both compliance modes.  The caller's
+    # redirect_records are not template records and are not checked.
+    check_record_crit(template_records, understood_extensions)
 
     # standard-strict (draft-05 §10.3, #66): a groupId parameter that matches
     # no template record is an error; nothing is changed.  legacy applies the
@@ -2535,7 +2653,8 @@ class DomainConnect(object):
                  template=None,  # Template data (if not using a file-based template)
                  redir_template_records=None,  # Redirect template records
                  apply_redir=None,  # Apply redirect flag
-                 compliance_mode=DEFAULT_COMPLIANCE_MODE):  # "standard-strict" or "legacy"
+                 compliance_mode=DEFAULT_COMPLIANCE_MODE,  # "standard-strict" or "legacy"
+                 understood_extensions=None):  # extension names understood for "crit"
 
         """
         Initializes the DomainConnect object.
@@ -2563,10 +2682,17 @@ class DomainConnect(object):
         :type compliance_mode: str
             - default: "legacy"
 
-        :raises: ValueError: If compliance_mode is invalid.
+        :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
+            implements, in addition to the draft-05 template properties and record fields,
+            for "crit" (draft-05 §6.1.1, §6.2.1, #63); stored as the frozenset
+            self.understood_extensions.  Any iterable of str; default None (none).
+        :type understood_extensions: iterable of str
+
+        :raises: ValueError: If compliance_mode or understood_extensions is invalid.
         :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
         """
         self.compliance_mode = check_compliance_mode(compliance_mode)
+        self.understood_extensions = check_understood_extensions(understood_extensions)
         if (provider_id is None or service_id is None) and template is None:
             raise InvalidTemplate("Provide either providerId and ServiceId or template.")
         self._redir_template_records = redir_template_records
@@ -2740,6 +2866,9 @@ class DomainConnect(object):
 
         :raises: ValueError: If mode is not "sync" or "async".
         :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
+        :raises: InvalidTemplate: If the template or one of its records (active or not) lists
+            in "crit" a name that is present and not understood (draft-05 §6.1.1, §6.2.1),
+            or has a "crit" that is not a list of strings.
         :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
         :raises: InvalidGroupId: compliance_mode "standard-strict" only: if group_ids is
             non-empty and matches no template record's groupId (draft-05 §10.3).
@@ -2750,6 +2879,10 @@ class DomainConnect(object):
 
         # Reject an unsupported template specification version (draft-05 §6.1.1)
         check_template_spec_version(self.data)
+
+        # "crit" must-understand markers, template level and all records
+        # (draft-05 §6.1.1, §6.2.1, #63, D8)
+        check_template_crit(self.data, self.understood_extensions)
 
         # Refuse a syncBlock template in the synchronous flow (draft-05 §6.1, #65)
         check_sync_block(self.data, mode)
@@ -2788,7 +2921,8 @@ class DomainConnect(object):
                                multi_aware, multi_instance,
                                self.provider_id, self.service_id, unique_id,
                                redirect_records=self._redir_template_records,
-                               compliance_mode=self.compliance_mode)
+                               compliance_mode=self.compliance_mode,
+                               understood_extensions=self.understood_extensions)
 
     def is_sig_required(self):
         """ Will indicate if the template requires a signature """
