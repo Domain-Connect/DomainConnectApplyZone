@@ -138,6 +138,10 @@ merged record from per-instance terms stored in `_dc2`.
   - (d) Modifiers are excluded: `exp=` keeps the Q3 rule, unknown modifiers are de-duplicated.
     `all` is left out of the rule. Terms that do not parse (legacy) are exact-match only.
   - (e) Both modes.
+  - Implemented with TDD (b4d305f): unit tests in `test_spf.py`, 4 strict and 2 legacy YAML cases.
+    `test_other_qualifier_added` was superseded by Q14 and renamed `test_other_qualifier_same_rule`.
+    pytest 738 passed, 238 xfailed; unittest OK. Regression: legacy 2725/2725 OK; standard-strict
+    2720 OK, 5 failed: the same 5 approved PRs (1289, 1278, 1086, 3093, 3050), so nothing new.
   - Open spec questions (the user will raise them; do NOT change behaviour because of them):
     (1) is the least-restrictive rule sane, given that it can reduce security (`+` wins, an
     existing `-` gets loosened)? (2) should `all` be allowed in `spfRules` after all?
