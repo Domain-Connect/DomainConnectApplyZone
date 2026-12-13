@@ -21,7 +21,7 @@ Known failures to remove: `d05_multi_group_entry_has_groupid`,
 | 4 | Implement: groupId in owner entry; strict `''` filter; group re-apply | done |
 | 5 | Remove known failures, full test run (917 passed, 176 xfailed) | done |
 | 6 | Regression check (both passes) | done, green (see notes) |
-| 7 | CLAUDE.md + docstrings updated; finish (ready, CI, merge) | in progress |
+| 7 | CLAUDE.md + docstrings updated; PR ready, CI, merge | done |
 
 ## Decisions (given up front)
 - `groupId=''` under strict = "not supplied" (option b); legacy `is_active_record` unchanged.
