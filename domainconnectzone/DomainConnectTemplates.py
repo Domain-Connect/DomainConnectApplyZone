@@ -181,12 +181,14 @@ def check_record_syntax(index, record):
         mode = record['txtConflictMatchingMode']
         if mode not in _TXT_CONFLICT_MODES:
             fail('txtConflictMatchingMode', '{!r} is not None, All or Prefix'.format(mode))
-        if mode == 'Prefix' and 'txtConflictMatchingPrefix' not in record:
-            fail('txtConflictMatchingPrefix', 'required with txtConflictMatchingMode Prefix')
-    if 'txtConflictMatchingPrefix' in present and \
-            not is_valid_conflict_prefix(record['txtConflictMatchingPrefix']):
-        fail('txtConflictMatchingPrefix', '{!r} is not a non-empty printable ASCII '
-             'string'.format(record['txtConflictMatchingPrefix']))
+        # The prefix is checked only with mode Prefix; otherwise it has no
+        # meaning and is ignored (Q14).
+        if mode == 'Prefix':
+            if 'txtConflictMatchingPrefix' not in record:
+                fail('txtConflictMatchingPrefix', 'required with txtConflictMatchingMode Prefix')
+            if not is_valid_conflict_prefix(record['txtConflictMatchingPrefix']):
+                fail('txtConflictMatchingPrefix', '{!r} is not a non-empty printable ASCII '
+                     'string'.format(record['txtConflictMatchingPrefix']))
 
     # Variables: grammar (#69 tokenizer) and reserved names (§9.1.2, Q2)
     for field in present:

@@ -61,8 +61,8 @@ fail. Needs a fixture change (Q7).
 | 4 | Tests: 447 new YAML `d05_vt_*` cases; `d05_vt_txt_conflict_prefix_variable` flipped to valid (Q4); harness expects InvalidTemplate only (Q10); fixture SRV `_udp`/`_foo` (Q7); `test_invalid_provider_service_id` -> InvalidTemplate (Q10); 4 new unit tests (Q10-Q12); failing before impl. as expected | done |
 | 5 | `validate.py` syntax helpers; `DomainConnectTemplates.py` `check_template_properties`, `check_record_syntax`, `check_template_syntax`; `txtConflictMatchingPrefix` removed from `_NO_VAR_FIELDS` | done |
 | 6 | Removed the 25 #81 known failures (KNOWN_FAILURES now empty). Fixtures of `test_update_template_not_found` / `test_create_template_already_exists` got providerName/serviceName (required, Q1). pytest 2199 passed; unittest discover OK | done |
-| 7 | Corpus re-check: 3 of 3641 rejected: PR 779 (essential), PR 2638 (%key%), and unexpected PR 3081 (empty prefix with mode All) | BLOCKED (Q14) |
-| 8 | CLAUDE.md, README | open |
+| 7 | Corpus re-check: after Q14 2 of 3641 rejected: PR 779 (R18 essential "No"), PR 2638 (R10 `%key%`); every other rule 0 | done |
+| 8 | CLAUDE.md, README.adoc | done |
 | 9 | Merge target (incl. #73 when it lands), ready, CI, merge | open |
 
 ## Findings
@@ -187,7 +187,7 @@ Sub-question: `%` in the prefix. Keep today's rule (any `%` is rejected) **R**, 
 - (a) No compliance_mode, consistent with #80 Q3. The rules apply to validate_template, create_template and update_template only. apply_template, process_records and get_variable_names are unchanged. **R**
 - (b) Add compliance_mode to validate_template, with legacy keeping today's checks.
 
-## BLOCKED – decision needed (round 2)
+## Questions round 2 (answered)
 
 **Q14. txtConflictMatchingPrefix when the mode is not Prefix.** The corpus check with
 the implementation rejects one template more than expected: gb7synq.com/mail
@@ -200,3 +200,20 @@ has 2 records with a prefix and a mode other than Prefix.
   PR 2638 are rejected. **Recommended.**
 - (b) Check the prefix whenever it is present on a TXT record (as implemented
   now): PR 3081 is rejected as well.
+
+## Decisions round 2 (user, via coordinator)
+- Q14 (a): the prefix is checked only with mode Prefix; PR 3081 passes
+  (YAML `d05_vt_txt_prefix_empty_mode_all`, `d05_vt_txt_prefix_invalid_mode_absent`).
+- logoUrl via validators.url (localhost rejected): confirmed.
+- Fixture edits in test_update_template_not_found / test_create_template_already_exists: accepted.
+- Built-in variables: exactly `domain`, `host`, `fqdn`; reserved names
+  matched case-insensitively against dc-predefined-param (includes domain,
+  host), so `%Domain%`/`%HOST%` are rejected; `fqdn` is not reserved, so
+  `%FQDN%` is an ordinary variable (YAML `d05_vt_var_fqdn_other_case`,
+  `d05_vt_var_host_other_case`). General case sensitivity of variable names:
+  spec finding (orchestrator).
+
+## Final state
+- KNOWN_FAILURES is empty; no `@unittest.expectedFailure # draft-05` markers.
+- No change to apply_template / process_records / resolve_variables, so the
+  regression tool is not required.

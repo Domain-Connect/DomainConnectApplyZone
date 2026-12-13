@@ -8172,3 +8172,62 @@ tests:
           - {"type": "SPFM", "host": "@", "spfRules": "%rules%"}
     expect:
       valid: true
+
+  # #81 (Q14): the prefix is checked only with mode Prefix
+  - id: d05_vt_txt_prefix_empty_mode_all
+    description: "TXT: empty prefix with mode All (prefix ignored) -> accepted"
+    input:
+      template:
+        providerId: "example.org"
+        providerName: "Example"
+        serviceId: "svc"
+        serviceName: "Service"
+        version: 1
+        records:
+          - {"type": "TXT", "host": "@", "data": "hello", "ttl": 300, "txtConflictMatchingMode": "All", "txtConflictMatchingPrefix": ""}
+    expect:
+      valid: true
+
+  - id: d05_vt_txt_prefix_invalid_mode_absent
+    description: "TXT: prefix with a tab and no mode (prefix ignored) -> accepted"
+    input:
+      template:
+        providerId: "example.org"
+        providerName: "Example"
+        serviceId: "svc"
+        serviceName: "Service"
+        version: 1
+        records:
+          - {"type": "TXT", "host": "@", "data": "hello", "ttl": 300, "txtConflictMatchingPrefix": "v=\t"}
+    expect:
+      valid: true
+
+  # draft-05 §9.1.2: "fqdn" is a built-in but not a dc-predefined-param, so
+  # other spellings are ordinary user variables (user decision on #81)
+  - id: d05_vt_var_fqdn_other_case
+    description: "Variables FQDN and Fqdn (not reserved) -> accepted"
+    input:
+      template:
+        providerId: "example.org"
+        providerName: "Example"
+        serviceId: "svc"
+        serviceName: "Service"
+        version: 1
+        records:
+          - {"type": "TXT", "host": "@", "data": "%FQDN% %Fqdn%", "ttl": 300}
+    expect:
+      valid: true
+
+  - id: d05_vt_var_host_other_case
+    description: "Variable HOST (reserved name host, other case) -> rejected"
+    input:
+      template:
+        providerId: "example.org"
+        providerName: "Example"
+        serviceId: "svc"
+        serviceName: "Service"
+        version: 1
+        records:
+          - {"type": "TXT", "host": "@", "data": "%HOST%", "ttl": 300}
+    expect:
+      valid: false
