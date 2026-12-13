@@ -3994,6 +3994,69 @@ tests:
     expect:
       exception: InvalidData
 
+  - id: d05_spfm_least_restrictive_loosens_existing
+    description: A template rule with a less restrictive qualifier replaces the existing one in place (Q14)
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 -include:x.example mx -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: '~include:x.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 ~include:x.example mx -all', ttl: 300}
+
+  - id: d05_spfm_least_restrictive_existing_kept
+    description: A template rule with a more restrictive qualifier leaves the existing record unchanged (Q14)
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: 'v=spf1 ?include:x.example -all', ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: '-include:x.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 ?include:x.example -all', ttl: 300}
+
+  - id: d05_spfm_least_restrictive_pass_wins
+    description: A pass (no qualifier) rule wins over neutral in the existing record (Q14)
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: 'v=spf1 ?include:x.example -all', ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:x.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:x.example -all', ttl: 300}
+
+  - id: d05_spfm_least_restrictive_within_rules
+    description: The same rule twice in spfRules is added once with the least restrictive qualifier (Q14)
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: '-include:x.example mx ~include:x.example', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 ~include:x.example mx ~all', ttl: 300}
+
   - id: d05_spfrules_validated_after_substitution
     description: spfRules are validated after variable substitution; a variable may expand to several terms
     input:

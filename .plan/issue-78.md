@@ -124,70 +124,24 @@ merged record from per-instance terms stored in `_dc2`.
   several sources specify the same rule with a different policy DNS Provider SHOULD apply the
   least restrictive one as a result. 'soft failure' SHOULD be preferred over 'hard failure',
   'neutral' SHOULD be preferred over 'soft failure'." Today `spf_term_key` includes the qualifier,
-  so `-include:x` and `~include:x` both end up in the merged record. Details open, see Q14.
-  No code until they are answered. The tools PR #104 (`expect_error`) is not merged yet.
+  so `-include:x` and `~include:x` both end up in the merged record.
+- **Q14 (user decision, all recommendations accepted):** "same rule" means the same term apart
+  from the qualifier, compared with the Q5 normalisation.
+  - (a) Order: `+`/none > `?` > `~` > `-`.
+  - (b) It applies across all sources: terms within one `spfRules`, and a template term against a
+    term already in the existing record. Duplicates already inside the existing record are left
+    alone unless a new term is involved.
+  - (c) An existing rule keeps its position, and a winning new term replaces only its text. A rule
+    found only among the new terms goes where it first appears among them. On a tie (same
+    qualifier after normalisation) the earlier term stays (existing before new). When the existing
+    record holds the rule more than once, the first occurrence is the one compared and replaced.
+  - (d) Modifiers are excluded: `exp=` keeps the Q3 rule, unknown modifiers are de-duplicated.
+    `all` is left out of the rule. Terms that do not parse (legacy) are exact-match only.
+  - (e) Both modes.
+  - Open spec questions (the user will raise them; do NOT change behaviour because of them):
+    (1) is the least-restrictive rule sane, given that it can reduce security (`+` wins, an
+    existing `-` gets loosened)? (2) should `all` be allowed in `spfRules` after all?
 
 ## Open questions
-see BLOCKED (Q14). Afterwards wait for the tools PR #104.
-
-## BLOCKED – decision needed
-
-### Q14. Least-restrictive qualifier when the same rule appears with different qualifiers
-"Same rule" means the same term apart from the qualifier, compared with the Q5 normalisation.
-Example: `-include:A.example` and `~include:a.example`.
-
-**Q14a. Order of the four qualifiers.** The spec only orders `?` > `~` > `-`. In RFC 7208 the
-qualifier is the result when the mechanism matches, so `+` (pass, also written with no qualifier)
-authorises the sender and is less restrictive than neutral.
-- (i) `+`/none > `?` > `~` > `-`, so `+` wins over everything;
-- (ii) apply only among `?`, `~` and `-`, and keep both terms when one of them is `+`/none.
-**Recommendation: (i).**
-
-**Q14b. Between which sources.** The spec merges "the spfRules of all applied SPFM records ...
-with the rules of the existing SPF TXT record", so the existing record is one of the sources.
-- (i) All sources: the terms within one `spfRules`, and a template term against a term already
-  in the existing record. An existing `-include:x` plus a template `include:x` becomes
-  `include:x` (the record gets less restrictive than the user had it). An existing `~include:x`
-  plus a template `-include:x` gives no change (the existing record stays; under #75 it is
-  returned as an identical record).
-- (ii) Only among template terms (within one `spfRules`). Existing terms are never changed; a
-  template term with a different qualifier is then simply added, as today.
-- Either way, duplicates that are already inside the existing record (no new term involved) are
-  left alone, so a record is never rewritten unless the template contributes something.
-**Recommendation: (i)**, as the spec text lists the existing record among the merged sources.
-#77 will later apply the same rule across several templates' stored contributions.
-
-**Q14c. Where the surviving term sits and how it is written.**
-- (i) If the rule is already in the existing record, it keeps that position; when the new term
-  wins, the existing term's text is replaced by the winning term's text, e.g.
-  `v=spf1 -include:x mx -all` + `~include:x` → `v=spf1 ~include:x mx -all`. If the rule is
-  only among the new terms, it sits at its first occurrence among the new terms (prepended as
-  today), written as the winning term's text.
-- (ii) The winner always moves to the front among the new terms, and the existing term is removed.
-- On a tie (same qualifier after Q5 normalisation, e.g. `+include:x` vs `include:x`): the earlier
-  term is kept, as today (existing before new).
-**Recommendation: (i).** Order stays stable, the change is minimal, and the result is deterministic
-(needed for #75's identical check).
-
-**Q14d. Modifiers and `all`.**
-- Modifiers have no qualifier, so the rule does not apply to them. `exp=` keeps the Q3 rule
-  (identical → once, different → `InvalidData` in strict) and unknown modifiers are de-duplicated
-  as before. Please confirm.
-- `all`: strict never has `all` in `spfRules` (rejected). In legacy, `spfRules` may contain one
-  (e.g. `include:x ~all`, seen in the regression data).
-  - (i) Leave `all` out of the rule: `all` is not an SPF "rule" in the spec's sense (spfRules
-    excludes it), and legacy outputs with `all` stay as they are now.
-  - (ii) Apply it to `all` too: in legacy, an `spfRules` `~all` against an existing `-all` would
-    turn the record's `-all` into `~all`.
-**Recommendation: (i).**
-- Terms that do not parse (legacy only) have no qualifier to compare. They stay exact-match only.
-
-**Q14e. Modes.** Legacy shares the merge path (Q11), and the rule is a merge property rather than
-validation or the unmergeable checks. I see no reason for legacy to differ.
-- (i) Both modes;
-- (ii) standard-strict only.
-**Recommendation: (i).** The legacy regression pass will show whether any recorded result changes;
-a new failure there would come back to you as BLOCKED.
-
-
+none for #78. Waiting for the tools PR #104 (`expect_error`), then the 5 overrides.
 

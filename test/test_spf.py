@@ -306,6 +306,81 @@ class TestMergeSpfTermsLegacy(unittest.TestCase):
                          ['v=spf1', '-all', 'mx'])
 
 
+class TestMergeSpfTermsLeastRestrictive(unittest.TestCase):
+    """Same rule with different qualifiers: the least restrictive wins (draft-05 SPFM, Q14 in #78)."""
+
+    def test_new_less_restrictive_replaces_existing_in_place(self):
+        self.assertEqual(
+            merge_spf_terms(['-include:x.example', 'mx', '-all'], ['~include:x.example']),
+            ['~include:x.example', 'mx', '-all'])
+
+    def test_existing_keeps_position(self):
+        self.assertEqual(
+            merge_spf_terms(['mx', '-include:x.example', '-all'], ['?include:x.example']),
+            ['mx', '?include:x.example', '-all'])
+
+    def test_new_more_restrictive_ignored(self):
+        existing = ['~include:x.example', '-all']
+        self.assertEqual(merge_spf_terms(existing, ['-include:x.example']), existing)
+
+    def test_order_pass_neutral_softfail_fail(self):
+        order = ['include:x.example', '?include:x.example', '~include:x.example', '-include:x.example']
+        for i, winner in enumerate(order):
+            for loser in order[i + 1:]:
+                with self.subTest(winner=winner, loser=loser):
+                    self.assertEqual(merge_spf_terms([loser], [winner]), [winner])
+                    self.assertEqual(merge_spf_terms([winner], [loser]), [winner])
+
+    def test_plus_and_none_tie_earlier_stays(self):
+        self.assertEqual(merge_spf_terms(['include:x.example'], ['+include:x.example']),
+                         ['include:x.example'])
+        self.assertEqual(merge_spf_terms(['+include:x.example'], ['include:x.example']),
+                         ['+include:x.example'])
+
+    def test_normalised_comparison(self):
+        self.assertEqual(merge_spf_terms(['-Include:X.Example'], ['~include:x.example']),
+                         ['~include:x.example'])
+
+    def test_within_new_terms_first_position(self):
+        self.assertEqual(
+            merge_spf_terms([], ['-include:x.example', 'mx', '~include:x.example']),
+            ['~include:x.example', 'mx'])
+
+    def test_different_rules_not_merged(self):
+        self.assertEqual(merge_spf_terms(['-include:x.example'], ['~include:y.example']),
+                         ['~include:y.example', '-include:x.example'])
+
+    def test_cidr_is_part_of_rule(self):
+        self.assertEqual(merge_spf_terms(['-a/24'], ['~a/24', '?a/16']),
+                         ['?a/16', '~a/24'])
+
+    def test_existing_duplicates_left_alone(self):
+        existing = ['-include:x.example', '~include:x.example', '-all']
+        self.assertEqual(merge_spf_terms(existing, ['mx']), ['mx'] + existing)
+
+    def test_existing_duplicates_first_occurrence_replaced(self):
+        self.assertEqual(
+            merge_spf_terms(['-include:x.example', '~include:x.example'], ['?include:x.example']),
+            ['?include:x.example', '~include:x.example'])
+
+    def test_all_excluded(self):
+        self.assertEqual(merge_spf_terms(['-all'], ['~all'], strict=False), ['~all', '-all'])
+
+    def test_legacy_same_rule(self):
+        self.assertEqual(
+            merge_spf_terms(['-include:x.example', 'foo'], ['~include:x.example', 'foo'],
+                            strict=False),
+            ['~include:x.example', 'foo'])
+
+    def test_legacy_unparsable_exact_only(self):
+        self.assertEqual(merge_spf_terms(['-foo'], ['~foo'], strict=False), ['~foo', '-foo'])
+
+    def test_inputs_not_mutated(self):
+        existing = ['-include:x.example']
+        merge_spf_terms(existing, ['~include:x.example'])
+        self.assertEqual(existing, ['-include:x.example'])
+
+
 class TestBuildSpfRecord(unittest.TestCase):
 
     def test_build(self):

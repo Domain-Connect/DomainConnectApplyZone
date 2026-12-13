@@ -435,6 +435,42 @@ tests:
       records:
         - {type: TXT, name: "@", data: "v=spf1 include:a.example redirect=_spf.example.net", ttl: 300}
 
+  # #78, decision Q14 (both modes): the same rule with a less restrictive qualifier
+  # replaces the existing term in place.
+  - id: spfm_least_restrictive_loosens_existing
+    description: "SPFM replaces -include:x with the less restrictive ~include:x in place"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 -include:x.example mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "~include:x.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~include:x.example mx -all", ttl: 300}
+
+  # #78, decision Q14 (d): 'all' is left out of the least-restrictive rule (legacy
+  # accepts 'all' in spfRules; standard-strict rejects it).
+  - id: spfm_least_restrictive_all_excluded
+    description: "SPFM does not apply the least-restrictive rule to all terms"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "~all"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~all mx -all", ttl: 300}
+
   # Legacy behaviour. Under draft-05 (#74) instead: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
   # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
   - id: txt_matching_mode_none
