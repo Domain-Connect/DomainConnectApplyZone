@@ -22,7 +22,7 @@ reject values outside it. Known failures to remove (all #80):
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR (#116) | done |
 | 2 | Read issues, spec, tests, #63/#83 plans; corpus scan; collect design questions | done |
-| 3 | Design decisions from the user | BLOCKED |
+| 3 | Design decisions from the user | done |
 | 4 | Tests (YAML validate_template suite + Python API specifics), see them fail | todo |
 | 5 | Implement shared helper(s) + validate_template | todo |
 | 6 | Remove #80 known failures; full test run | todo |
@@ -52,12 +52,26 @@ reject values outside it. Known failures to remove (all #80):
   values have spaces around commas. So none of the options below changes the
   outcome of any real template.
 
-## Decisions
-(none yet)
+## Decisions (user, via coordinator, 2026-12-13)
+- Q1 (a): IDNA2008 via `idna`, strict, no UTS46 mapping. Q1.1 last label not
+  all digits; Q1.2 at least two labels; Q1.3 trailing dot rejected; Q1.4 labels
+  1-63 octets and name <= 253 octets, both in A-label form; Q1.5 underscore labels
+  only at the start of syncPubKeyDomain (#83 rule, counted in the 253), none in
+  syncRedirectDomain.
+- Q2 (a): strict ABNF: only SP around commas, no leading/trailing whitespace, no
+  empty element (`""`, `"a,,b"`, `"a,"` invalid). Spec finding on `""` recorded by
+  the orchestrator.
+- Q3 (a): no compliance mode.
+- Q4 (b): `InvalidTemplate` (also for non-string values). Update
+  `test_invalid_domain_names` and `test_forbidden_domain_in_syncRedirectDomain`.
+- Q5 (b): the apply_template pre-flight validates syncPubKeyDomain whenever it
+  verifies a signature (`InvalidTemplate`, both modes); not with
+  `ignore_signature=True` or when no signature is verified. Position: immediately
+  before signature verification (order: mode, templateSpecVersion, crit,
+  syncBlock, hostRequired, syncPubKeyDomain, signature).
+- Q6 (a): helpers in `validate.py`; `idna` in install_requires and requirements.
 
-## BLOCKED – decision needed
-See the questions in the PR / final message of the run; copied here:
-
+## Questions asked (answered above)
 **Q1. `domain-name` grammar (both fields; the part after the underscore labels for syncPubKeyDomain).**
 - (a) Per label: NR-LDH/A-label/U-label validated with the `idna` package
   (IDNA2008, strict, no UTS46 mapping). ASCII labels: LDH, 1-63 octets, no hyphen
