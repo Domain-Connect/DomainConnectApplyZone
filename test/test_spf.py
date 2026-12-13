@@ -12,7 +12,7 @@ import unittest
 from domainconnectzone import InvalidData
 from domainconnectzone.DomainConnectImpl import (
     is_spf_record, parse_spf_term, spf_term_key, parse_spf_rules,
-    parse_spf_record, merge_spf_terms, build_spf_record)
+    parse_spf_record, merge_spf_terms, build_spf_record, process_spfm_record)
 
 
 class TestIsSpfRecord(unittest.TestCase):
@@ -393,3 +393,31 @@ class TestBuildSpfRecord(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestProcessSpfmReplaceRecord(unittest.TestCase):
+    """#76 (decision Q1a/Q2a): an SPF record flagged '_replace' (re-apply of
+    the instance that wrote it) is the existing record: the rules are merged
+    into its data and a new record is always returned, in both modes."""
+
+    def _run(self, strict, rules):
+        zone = [{'type': 'TXT', 'name': '@', 'ttl': 300, '_replace': True,
+                 'data': 'v=spf1 include:a.example -all'}]
+        tr = {'type': 'SPFM', 'host': '@', 'spfRules': rules, 'ttl': 600}
+        return process_spfm_record(tr, zone, strict=strict), zone
+
+    def test_same_rules_returns_record(self):
+        for strict in (False, True):
+            with self.subTest(strict=strict):
+                rec, zone = self._run(strict, 'include:a.example')
+                self.assertEqual(rec, {'type': 'TXT', 'name': '@', 'ttl': 300,
+                                       'data': 'v=spf1 include:a.example -all'})
+                self.assertIn('_replace', zone[0])
+
+    def test_new_rules_merged(self):
+        for strict in (False, True):
+            with self.subTest(strict=strict):
+                rec, zone = self._run(strict, 'include:b.example')
+                self.assertEqual(rec, {'type': 'TXT', 'name': '@', 'ttl': 300,
+                                       'data': 'v=spf1 include:b.example include:a.example -all'})
+                self.assertIn('_replace', zone[0])

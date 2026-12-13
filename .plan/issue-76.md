@@ -20,8 +20,8 @@ plain bug, so the fix goes into both modes.
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Baseline: suite 950 passed / 167 xfailed; regression legacy 2725/2725, strict 2725/2725 OK (at 98b94e2) | done |
-| 3 | Verify all paths; collect design questions | done; BLOCKED (Q1-Q5) |
-| 4 | Tests (failing first), every mode/path affected | pending |
+| 3 | Verify all paths; collect design questions | done; Q1-Q5 decided (all a) |
+| 4 | Tests (failing first): 5 strict `d05_spfm_two_records_*`, 5 legacy process_records, 3 legacy sequence, `TestProcessSpfmReplaceRecord` (test_spf.py); 16 failing as expected | done |
 | 5 | Implement | pending |
 | 6 | Regression check; expected legacy failures for 1714/1478/3721 -> ask before override | pending |
 | 7 | Docs (CLAUDE.md SPFM rules, docstrings) | pending |
@@ -50,9 +50,9 @@ empty zone and on a zone with `TXT @ "v=spf1 include:x.example -all"`.
   call (`new_records`); the original record flagged `_delete` is merged again.
 
 ## Open questions
-See BLOCKED section.
+none
 
-## BLOCKED – decision needed
+## Resolved – design decisions (were: BLOCKED – decision needed)
 
 ### Q1 – legacy multi-aware re-apply (original #76 bug)
 The previous instance's SPF record is flagged `_replace` (deleted at the end);
@@ -114,4 +114,13 @@ as a BLOCKED message with the exact failing links; no overrides are added
 without approval.
 
 ## Decisions
-(none yet)
+Decided by the user (all recommendations):
+- **Q1 – 1a**: legacy multi-aware re-apply: the `_replace` record is the existing
+  SPF record; merge into its data and always return a new record owned by the
+  new instance; the `_replace` record is deleted.
+- **Q2 – 2a**: same in both modes (process_spfm_record), unit test per mode.
+- **Q3 – 3a**: one SPF record per host; rules of all SPFM records at the host
+  joined in template order, de-duplicated, merged once with the existing record.
+- **Q4 – 4a**: existing record keeps its TTL; a new record gets the first
+  SPFM's TTL.
+- **Q5 – 5a**: legacy multi-aware `_dc` is the first SPFM's `_dc` (incl. groupId).
