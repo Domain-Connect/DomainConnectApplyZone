@@ -14,9 +14,9 @@ records (or nothing).
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done (PR #103) |
-| 2 | Decisions: exception type, multi-groupId semantics | BLOCKED (see below) |
-| 3 | Shared "active record" helper (reusable by #67, #82): interface + failing unit tests | open |
-| 4 | Remove #66 entries from `test/known_failures.py`; add per-RR-type cases; see them fail | open |
+| 2 | Decisions: exception type, multi-groupId semantics | done (Q1: B; Q2: A provisional) |
+| 3 | Shared "active record" helper (reusable by #67, #82): interface + failing unit tests | done: `InvalidGroupId`, `is_active_record`, `get_active_records`, `check_group_ids_match` stubs; `GroupIdTests` in test_DomainConnect.py |
+| 4 | Remove #66 entries from `test/known_failures.py`; add per-RR-type cases; see them fail | done: 29 failures, all the new or de-listed #66 tests (NotImplementedError / exception not raised) |
 | 5 | Implement the no-match check in `process_records` (standard-strict only) | open |
 | 6 | Full test suite (pytest + unittest discover) | open |
 | 7 | Regression check `tools/pr_regression_check/` (legacy + standard-strict) | open |
@@ -43,31 +43,14 @@ records (or nothing).
 - Scope: `process_records` / `apply_template` only. `get_records_variables` and groups is #82;
   `groupId` in `_dc2` entries and multi-aware re-apply is #67.
 
-## BLOCKED – decision needed
-
-### Q1: Which exception is raised?
-The issue says "e.g. `InvalidData`, or a new dedicated one". The #85 YAML cases expect
-`InvalidData`.
-- **A. `InvalidData`** – matches all existing #85 cases; callers already catch it for bad input.
-  Downside: not distinguishable from a bad parameter value without parsing the message.
-- **B. New `InvalidGroupId(InvalidData)`** (subclass, exported in the `domainconnectzone`
-  namespace) – existing `except InvalidData` and the YAML cases (`exception: InvalidData`,
-  if the harness matches by isinstance) keep working, and callers can map it to a specific
-  error response. Needs a check that the harness accepts subclasses.
-- **C. New exception not derived from `InvalidData`** – the #85 cases would have to change.
-
-Recommendation: **A** (simplest, matches #85); B if you want a distinguishable error.
-
-### Q2: Meaning of "matches no record" with several groupIds
-Spec §10.3 says the error is raised only if no record matches **any** of the given ids. #85
-says "Partial matches ... keep working", and `d05_group_partial_match_applies` applies the
-matching group plus ungrouped records when one of two ids is unknown.
-- **A. Error only when none of the given ids matches** (spec wording; unknown extra ids are
-  ignored).
-- **B. Error when any given id matches nothing** – stricter, contradicts the spec wording and
-  `d05_group_partial_match_applies`.
-
-Recommendation: **A**. Please confirm.
+## Decisions (user)
+- **Q1 exception type: B.** New `InvalidGroupId`, subclass of `InvalidData`, exported in the
+  `domainconnectzone` namespace next to the other exceptions. Raised under standard-strict only.
+  Direct tests assert `InvalidGroupId` and that it is an `InvalidData`. The #85 YAML cases keep
+  expecting `InvalidData`. Documented in CLAUDE.md (Exceptions section and where relevant).
+- **Q2 several groupIds: A, provisional ("likely A").** Raise only when none of the given ids
+  matches a record's `groupId`; unknown extra ids are ignored (§10.3 wording). Implemented as A.
+  **Not final:** before `gh pr ready`, stop with BLOCKED on Q2 unless the user has confirmed it.
 
 ## Open questions
-Q1, Q2 above.
+- Q2 confirmation (needed before `gh pr ready`).

@@ -97,6 +97,15 @@ class InvalidData(Exception):
     pass
 
 
+class InvalidGroupId(InvalidData):
+    """
+    compliance_mode "standard-strict" (draft-05 §10.3, issue #66): the groupId
+    parameter was supplied but no template record carries a groupId that
+    matches any of the given identifiers.  A subclass of InvalidData.
+    """
+    pass
+
+
 # compliance_mode (issue #90): library-wide behaviour switch.
 #   "standard-strict": follows draft-ietf-dconn-domainconnect-05.
 #   "legacy":          keeps this library's pre-draft-05 behaviour wherever a
@@ -1075,6 +1084,49 @@ def _share_identical_records(new_records, zone_records, multi_aware):
                     present.add(_dc2_instance_key(entry))
             match['_dc2'] = owners
     return kept
+
+
+# ---------------------------------------------------------------------------
+# Group filtering (draft-05 §10.3, issue #66; shared with #67 and #82).
+#
+# A template record is "active" for a set of group ids when no group ids are
+# given, when it carries no groupId (ungrouped records are always applied), or
+# when its groupId is one of the given ids.
+# ---------------------------------------------------------------------------
+
+def is_active_record(template_record, group_ids):
+    """
+    Return True if *template_record* is applied for *group_ids*.
+
+    :param template_record: A template record (dict).
+    :param group_ids: The groupId parameter: a list of group ids, or None /
+        empty for "all records".
+    :rtype: bool
+    """
+    raise NotImplementedError
+
+
+def get_active_records(template_records, group_ids):
+    """
+    Return the active records of *template_records* for *group_ids*, in
+    template order (see is_active_record).  Does not check that a group id
+    matches; use check_group_ids_match for that.
+
+    :rtype: list
+    """
+    raise NotImplementedError
+
+
+def check_group_ids_match(template_records, group_ids):
+    """
+    draft-05 §10.3: if *group_ids* is non-empty, at least one template record
+    must carry a groupId that is one of *group_ids*.  Unknown extra ids are
+    ignored when another id matches.
+
+    :raises: InvalidGroupId if group_ids is non-empty and matches no record's
+        groupId (the active set would be ungrouped records only, or empty).
+    """
+    raise NotImplementedError
 
 
 def process_records(template_records, zone_records, domain, host, params,
