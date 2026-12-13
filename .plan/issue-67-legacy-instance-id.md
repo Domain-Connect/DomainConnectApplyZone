@@ -13,7 +13,7 @@ legacy writes the caller's `unique_id` (or a new uuid) into the new `_dc`.
 | 2 | Failing tests (legacy YAML + 1 Python apply_template test): 13 fail as expected; Q1/Q2 cases added after the answers (pass already, pins) | done |
 | 3 | Implement in the legacy re-apply branch of `process_records` (`previous_ids`) | done |
 | 4 | CLAUDE.md, full test run (994 passed, 161 xfailed), regression check (both passes green, 2725 OK each, no overrides) | done |
-| 5 | PR ready, CI, merge | open |
+| 5 | Target merged in (still b0e4711, nothing to merge), PR ready, CI, merge | done |
 
 ## Tests written
 - Changed expectation (11 `multi_group_reapply_<type>` cases for 9 types +
