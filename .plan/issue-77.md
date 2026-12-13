@@ -27,13 +27,13 @@ Known failures of #77 (test/known_failures.py):
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Baseline: full suite 795 passed / 198 xfailed (at c566760) | done |
-| 3 | Analyse tests and code; collect design questions | done; Q1-Q7 decided (Q5(2) scope pending) |
+| 3 | Analyse tests and code; collect design questions | done; Q1-Q7, Q5(2) scope, R1, R2 decided |
 | 4 | Tests for the decided design (failing first): 14 strict cases `d05_spfm_*` (#77 block), Q6 case changed, legacy `spfm_multi_aware_dc_essential_onapply`, new `legacy/process_records_sequence_tests.yaml` | done |
 | 5 | Implement (standard-strict; legacy per Q4); Q5(2) for all record types | done |
 | 6 | Removed #77 (4) and #76 (2) entries from `known_failures.py`; full suite 816 passed / 192 xfailed | done |
-| 7 | Regression check: legacy 2725/2725 OK; standard-strict 2722 OK, 3 failed; R1a overrides recorded (7 links) | done (re-run after merge) |
+| 7 | Regression check after merging #66/#106: legacy 2725/2725 OK, standard-strict 2725/2725 OK (R1a overrides, 7 links, re-recorded with the updated tool) | done |
 | 8 | Docs: CLAUDE.md (SPFM, ownership, identical records, return contract), module docstring, README.adoc | done |
-| 9 | Merge target branch, PR ready, CI, merge (`--merge`) | pending |
+| 9 | Merged target branch (#66, #106; mechanical conflicts); suite 859 passed / 186 xfailed; PR ready, CI, merge (`--merge`) | done |
 
 ## Analysis
 - Today (strict, multi-aware) an SPFM merge that changes the SPF record flags
@@ -56,7 +56,7 @@ Known failures of #77 (test/known_failures.py):
   `essential: Always`; it contradicts D5 and must change (Q6).
 
 ## Open questions
-See BLOCKED section.
+none
 
 ## Resolved – design decisions (were: BLOCKED – decision needed)
 Decided by the user:
@@ -136,7 +136,8 @@ All in `test/test_definitions/standard-strict/draft05_process_records_tests.yaml
 - `d05_identical_spfm_unchanged_shared_multi_aware` new_count: 0 -> 1
 - `d05_identical_spfm_unchanged_shared_multi_aware` delete_count: 0 -> 1
 
-## BLOCKED – decision needed
+## Resolved – R2
+**Decided by the user: keep as implemented.** Converting a legacy `_dc` to `_dc2` is not a `_dc2` change for Q5(2).
 
 ### R2 – does the `_dc` -> `_dc2` conversion count as a `_dc2` change?
 Every strict call converts a legacy `_dc` to `_dc2` (#87 Q2). I compare
@@ -306,4 +307,5 @@ Recommendation: **7a**.
   provenance via `_dc2` is standard-strict; decide nothing open on the user's
   behalf.
 
-- R2 pending: implemented as "the `_dc` -> `_dc2` conversion alone is not a `_dc2` change".
+- R2 decided: the `_dc` -> `_dc2` conversion alone is not a `_dc2` change.
+- The two-SPF-records side issue (legacy / non-multi-aware) was moved to #76 by the user.
