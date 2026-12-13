@@ -21,76 +21,41 @@ def is_valid_pointsTo_ip(input, version):
 
 
 def is_valid_pointsTo_host(hostname):
-    """ 
-    Validates that the pointsTo/Target field is a valid hostname
     """
-    if len(hostname) > 253:
-        return False
-    if len(hostname) >= 1 and hostname[-1] == ".":
-        hostname = hostname[:-1] # strip exactly one dot from the right, if present
-    allowed = re.compile(r"(?!-)[A-Z\d_-]{1,63}(?<!-)$", re.IGNORECASE)
-    return all(allowed.match(x) for x in hostname.split("."))
-
-def _strip_wildcard_prefix(input):
+    Validates that the pointsTo/target field is a valid host name
+    (see is_valid_record_name; one trailing dot allowed, no wildcard).
     """
-    If input starts with a wildcard label ('*.' or is exactly '*'), strip it
-    and return (True, remainder).  Wildcard is only valid as the leftmost label.
-    Returns (False, input) when no wildcard prefix is present.
-    """
-    if input == '*':
-        return True, ''
-    if input.startswith('*.'):
-        return True, input[2:]
-    return False, input
+    return is_valid_record_name(hostname, trailing_dot=True)
 
 
 def is_valid_host_other(input):
-    if not input or input == '@' or input == '':
+    """
+    Validates a host value (A, AAAA, MX, TXT, SPFM, REDIR and custom types):
+    empty or "@", or a record name with an optional leftmost wildcard label.
+    """
+    if not input or input == '@':
         return True
-
-    if len(input) > 253:
-        return False
-
-    has_wildcard, remainder = _strip_wildcard_prefix(input)
-    if has_wildcard:
-        if not remainder:
-            return True  # bare '*' is valid
-        input = remainder
-
-    allowed = re.compile(r"(?!-)[A-Z\d_-]{1,63}(?<!-)$", re.IGNORECASE)
-    return all(allowed.match(x) for x in input.split("."))
+    return is_valid_record_name(input, wildcard=True)
 
 
 def is_valid_host_cname_or_ns(input):
     """
-    Will validate the input as a valid host value for a cname
+    Validates a CNAME or NS host value: a record name with an optional
+    leftmost wildcard label.
     """
-    if len(input) > 253:
-        return False
-
-    has_wildcard, remainder = _strip_wildcard_prefix(input)
-    if has_wildcard:
-        if not remainder:
-            return True  # bare '*' is valid
-        input = remainder
-
-    allowed = re.compile(r"(?!-)[A-Z\d_-]{1,63}(?<!-)$", re.IGNORECASE)
-    return all(allowed.match(x) for x in input.split("."))
+    return is_valid_record_name(input, wildcard=True)
 
 
 def is_valid_host_srv(input):
-    if len(input) > 253:
-        return False
-
-    allowed = re.compile(r"(?!-)[A-Z\d_-]{1,63}(?<!-)$", re.IGNORECASE)
-    return all(allowed.match(x) for x in input.split("."))
+    """Validates the SRV owner name ("_proto[.name]")."""
+    return is_valid_record_name(input)
 
 
 def is_valid_name_srv(input):
+    """Validates the SRV name field: "@" (the apex) or a record name."""
     if input == "@":
         return True # APEX is allowed as a name in SRV
-    allowed = re.compile(r"(?!-)[A-Z\d_-]{1,63}(?<!-)$", re.IGNORECASE)
-    return all(allowed.match(x) for x in input.split("."))
+    return is_valid_record_name(input)
 
 
 def is_valid_target_redir(input):
@@ -277,3 +242,84 @@ def is_valid_srv_service(value):
     """
     return (isinstance(value, str) and value.startswith('_')
             and bool(_SRV_SERVICE_NAME_RE.match(value[1:])))
+
+
+# ---------------------------------------------------------------------------
+# Record names (draft-05 §3, #79, decision D6): host/name, pointsTo, target.
+# ---------------------------------------------------------------------------
+
+# A label that contains "_" keeps the rule used before #79: letters, digits,
+# "_" and "-", 1-63 octets, no hyphen at either end (Q1 a, Q11 d).
+_UNDERSCORE_CONTAINING_LABEL_RE = re.compile(r'(?!-)[A-Za-z0-9_-]{1,63}(?<!-)\Z')
+
+
+def _record_label_alabel(label):
+    """
+    Returns the A-label (ASCII) form of one record-name label, or None if the
+    label is not valid.  A label containing "_" keeps the pre-#79 rule; any
+    other label must be an NR-LDH label, a valid A-label or an IDNA2008
+    U-label (_domain_name_alabels).  The label is expected lowercased.
+    """
+    if '_' in label:
+        return label if _UNDERSCORE_CONTAINING_LABEL_RE.match(label) else None
+    alabels = _domain_name_alabels(label)
+    return alabels[0] if alabels and len(alabels) == 1 else None
+
+
+def is_valid_record_name(name, wildcard=False, trailing_dot=False):
+    """
+    Returns True if name is valid in a record name field (#79, D6): host/name
+    after substitution, pointsTo, SRV target and name.
+
+    - The name is lowercased first (Q2); no other mapping.
+    - Every label is an NR-LDH label, a valid "xn--" A-label or an IDNA2008
+      U-label; a label containing "_" may hold letters, digits, "_" and "-"
+      (no hyphen at either end).
+    - Labels are 1-63 octets and the name at most 253 octets, both in A-label
+      form (without the trailing dot).
+    - wildcard: "*" is allowed as the leftmost label (or alone).
+    - trailing_dot: one trailing "." is allowed.
+    - Single labels and all-digit last labels are allowed (no whole-name
+      rule, unlike is_valid_domain_name).
+
+    The name is not converted: callers keep the form they were given.
+    """
+    if not isinstance(name, str) or not name:
+        return False
+    name = name.lower()
+    if trailing_dot and name.endswith('.'):
+        name = name[:-1]
+    labels = name.split('.')
+    prefix = []
+    if wildcard and labels[0] == '*':
+        prefix = ['*']
+        labels = labels[1:]
+        if not labels:
+            return True
+    alabels = []
+    for label in labels:
+        alabel = _record_label_alabel(label)
+        if alabel is None:
+            return False
+        alabels.append(alabel)
+    return len('.'.join(prefix + alabels)) <= _MAX_NAME_OCTETS
+
+
+def domain_name_key(name):
+    """
+    Returns the form in which names are compared (#79, D6, Q4): lowercased,
+    and every label with a non-ASCII character converted to its A-label, so
+    "bücher" and "xn--bcher-kva" compare equal.  A label that cannot be
+    converted stays lowercased.  Non-string values are returned unchanged.
+    """
+    if not isinstance(name, str):
+        return name
+    out = []
+    for label in name.lower().split('.'):
+        if any(ord(c) > 127 for c in label):
+            try:
+                label = idna.alabel(label).decode('ascii')
+            except (idna.IDNAError, UnicodeError, ValueError):
+                pass
+        out.append(label)
+    return '.'.join(out)
