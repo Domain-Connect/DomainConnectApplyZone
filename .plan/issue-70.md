@@ -41,11 +41,11 @@ Today `process_records` accepts protocol `tcp`/`udp`/`tls` with or without
 ## Steps
 1. [x] Worktree, plan, draft PR
 2. [x] Decisions
-3. [ ] Tests (YAML strict/legacy per decisions; extra cases: case, length, hyphen, variable resolving to bad value)
-4. [ ] Helpers in `validate.py` (`is_valid_srv_protocol`, `is_valid_srv_service`), reusable by #81
-5. [ ] `process_records` change, remove #70 entries from `known_failures.py`
-6. [ ] Regression tool (both passes)
-7. [ ] CLAUDE.md, test/README.md
+3. [x] Tests (YAML strict/legacy per decisions; extra cases: case, length, hyphen, variable resolving to bad value)
+4. [x] Helpers in `validate.py` (`is_valid_srv_protocol`, `is_valid_srv_service`), reusable by #81
+5. [x] `process_records` change, remove #70 entries from `known_failures.py`
+6. [x] Regression tool (both passes): legacy 2725 OK, standard-strict 2725 OK, no overrides
+7. [x] CLAUDE.md, test/README.md
 8. [ ] Merge target, ready, CI, merge
 
 ## Decisions (user, via coordinator)
@@ -84,3 +84,17 @@ leniency is pinned by a new legacy case with the strict id
 `legacy/draft05_process_records_tests.yaml` (expects success). The legacy
 rejections are covered by Python tests in `test_DomainConnect.py`
 (both modes), since they are not draft-05 differences.
+
+## Notes
+- Test changes forced by the decisions (not unexpected failures):
+  `exception_srv_invalid_protocol` and `exception_srv_invalid_service_host`
+  (strict, literal values) now expect `InvalidTemplate` (Q6); legacy
+  `duplicate_skip_srv` / `duplicate_skip_srv_case_diff` (they pin #75
+  legacy behaviour) used service `sip`, now `_sip` (Q5: rejected in both modes).
+- Corpus impact of the final implementation: 0 real templates change outcome
+  in either mode (all 136 SRV applies use `_tcp`/`_udp` and valid services).
+- Order inside the SRV block is unchanged: name, protocol (before the host is
+  built), ..., service after TTL, then priority/weight/port.
+- For #81: reuse `is_valid_srv_protocol(v)` (strict form) and
+  `is_valid_srv_service(v)` on literal values in `validate_template`; values
+  containing a variable can only be checked at apply time.

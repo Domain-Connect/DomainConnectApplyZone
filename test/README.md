@@ -187,7 +187,7 @@ Template records use `host` (or `name` for SRV) rather than the resolved
 | A / AAAA / CNAME / NS | `host`, `pointsTo`, `ttl` |
 | MX | `host`, `pointsTo`, `ttl`, `priority` |
 | TXT | `host`, `data`, `ttl`, `txtConflictMatchingMode`, `txtConflictMatchingPrefix` |
-| SRV | `name`, `target`, `protocol` (`_tcp`, `_udp`, `_sctp` or `_dccp`, case-insensitive), `service` (one underscore label, e.g. `_sip`), `priority`, `weight`, `port`, `ttl` |
+| SRV | `name`, `target`, `protocol` (`_tcp`, `_udp`, `_sctp` or `_dccp`, case-insensitive), `service` (`_` + RFC 6335 service name, e.g. `_sip`: 1-15 letters, digits, hyphens, at least one letter, no leading, trailing or double hyphen; case-insensitive), `priority`, `weight`, `port`, `ttl` |
 | SPFM | `host`, `spfRules` |
 | REDIR301 / REDIR302 | `host`, `target` |
 | Custom (CAA, TYPE\<N\>, …) | `host`, `data`, `ttl` |
