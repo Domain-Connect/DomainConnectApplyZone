@@ -69,6 +69,10 @@ compliance mode that ran:
 }
 ```
 
+A link's status is one of `match`, `mismatch`, `error`, `expected_error`
+(see `expect_error` under [Overrides](#overrides)), `ignored` or `skipped`;
+a PR fails if any of its links is `mismatch` or `error`.
+
 By default `reports` only includes PRs that mismatched or errored; pass
 `--full-report` to include every checked PR, matches included. Each PR
 report carries its `compliance_mode`. Each result includes the full
@@ -137,6 +141,16 @@ these (they aren't template test state), so the tool supplies a fixed
 `127.0.0.1` / `::1` pair, confirmed against a real PR's recorded result to
 match what the online editor itself uses as its default fixture.
 
+## Tests
+
+Unit tests for the tool (override actions and writing override entries,
+on synthetic templates; no GitHub access) live next to it in
+`test_check_pr_regressions.py` and are collected by the repo's `pytest` run:
+
+```bash
+.venv/bin/python -m pytest tools/pr_regression_check/
+```
+
 ## PRs without test links
 
 A merged PR with no decodable "Online Editor test results" link is skipped
@@ -201,6 +215,21 @@ different `domain`), so each entry also carries the `params` it applies to
         ]
       }
     }
+  },
+  "5678": {
+    "some.provider": {
+      "email": {
+        "@": [
+          {
+            "params": {"domain": "example.com", "host": ""},
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): spfRules must not contain an all term.",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '~all': spfRules must not contain an \"all\" term"
+          }
+        ]
+      }
+    }
   }
 }
 ```
@@ -211,10 +240,26 @@ different `domain`), so each entry also carries the `params` it applies to
   the one given here before comparing against the library's actual output
   — use this when you know what the correct expected result should be,
   rather than just wanting to silence the check.
+- `"expect_error"` expects `apply_template()` to raise the exception named
+  in `exception`, matched by class name only (e.g. `"InvalidData"`, not
+  `"domainconnectzone.DomainConnectImpl.InvalidData"`); subclasses do not
+  count. Use it when a draft-05 change intentionally rejects a recorded
+  link. The link needs no recorded `dc_apply_result`. Outcomes:
+  - exactly that exception raised: status `expected_error`, counted as OK;
+  - nothing raised: status `mismatch` ("expected InvalidData, but
+    apply_template() raised nothing"), with the actual result kept, so
+    `--add-to-override-result` can replace the entry if the rejection is
+    lifted later;
+  - a different exception raised: status `error` ("expected InvalidData,
+    got MissingParameter: ...").
 
-Unknown `action` values, or an `override_expected` entry missing
-`dc_apply_result`, fail loudly at startup rather than being silently
-ignored.
+  `message` records the exception message for the reader; it is
+  informational and never checked, so wording changes don't break the
+  check.
+
+Unknown `action` values, an `override_expected` entry missing
+`dc_apply_result`, or an `expect_error` entry without a non-empty string
+`exception` fail loudly at startup rather than being silently ignored.
 
 ### Adding overrides from the CLI
 
@@ -234,13 +279,25 @@ for a specific PR's currently-failing link(s):
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --pr 1234 \
     --compliance-mode standard-strict \
     --add-to-override-result "Intended draft-05 change (#75): identical records are kept"
+
+# Add an "expect_error" entry, recording the exception each currently-erroring
+# link in PR #1289 raises (class name and message) as the expected outcome,
+# standard-strict pass (writes overrides.standard-strict.json)
+.venv/bin/python tools/pr_regression_check/check_pr_regressions.py --pr 1289 \
+    --compliance-mode standard-strict \
+    --add-to-override-error "Intended draft-05 rejection (#78): invalid spfRules"
 ```
 
-Both flags require `--pr` and `--compliance-mode`; they write only to that
-mode's overrides file and only ever touch links belonging to that PR.
-Only links currently reporting `mismatch` (or, for `--add-to-override-ignore`,
-also `error`) get an entry; links that already match are left untouched.
-`--add-to-override-result` skips `error` links (there is no actual result to
-store) with a warning. Existing entries elsewhere in the file are preserved;
+All three flags require `--pr` and `--compliance-mode` and are mutually
+exclusive; they write only to that mode's overrides file and only ever
+touch links belonging to that PR. Only links currently reporting `mismatch`
+or `error` are considered; links that already match (or already raise their
+expected exception) are left untouched.
+`--add-to-override-ignore` writes an entry for both. `--add-to-override-result`
+skips `error` links (there is no actual result to store), and
+`--add-to-override-error` skips `mismatch` links (there is no exception to
+store), each with a warning. `--add-to-override-error` writes one entry per
+`error` link, taking `exception` and `message` from what that link raises
+now, so check the PR's errors before running it. Existing entries elsewhere in the file are preserved;
 re-running for the same providerId/serviceId/host/params overwrites just
 that entry.
