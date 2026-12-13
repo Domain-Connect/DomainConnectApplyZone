@@ -16,7 +16,10 @@ Today `process_records` accepts protocol `tcp`/`udp`/`tls` with or without
 `_` (rejects `_sctp`/`_dccp`), and validates `service` as a host name
 (`is_valid_pointsTo_host`), so `sip`, `foo.com` are accepted.
 
-## Current state
+## Final state
+Done: all #70 known failures removed, full suite green, regression tool green in both modes.
+
+## Starting state
 - Tests from #85 already exist: 10 standard-strict cases in
   `KNOWN_FAILURES` (#70), 36 strict cases annotated `draft-05 (#70)` with
   legacy counterparts in `legacy/process_records_tests.yaml`.
@@ -46,7 +49,7 @@ Today `process_records` accepts protocol `tcp`/`udp`/`tls` with or without
 5. [x] `process_records` change, remove #70 entries from `known_failures.py`
 6. [x] Regression tool (both passes): legacy 2725 OK, standard-strict 2725 OK, no overrides
 7. [x] CLAUDE.md, test/README.md
-8. [ ] Merge target, ready, CI, merge
+8. [x] Merge target (0ff3ad0), ready, CI, merge
 
 ## Decisions (user, via coordinator)
 - Q1 (a): standard-strict rejects a protocol without "_" (`tcp`); legacy keeps
