@@ -249,6 +249,15 @@ A template record identical to an existing record is not a conflict: the existin
 and shared, and the new instance's entry is appended. A pre-existing record without owner that
 becomes shared gets the entry *{"preExisting": true}* first; it is not an instance, is never removed,
 and when it is the only entry left *_dc2* is dropped (the record is unowned again).
+Whenever a record's *_dc2* changes, even with unchanged DNS data, the record as received is
+returned in the deleted records and the updated one in the new records, so the stored ownership
+stays current.
+SPF records (issue #77): each instance contributing SPFM rules has its own entry with
+*essential* "OnApply" (the SPF record is non-essential: replacing or removing it never removes a
+template) and *spfTerms*, the list of its SPF terms. Terms not contributed by a template
+(pre-existing or added by hand) are stored in the *preExisting* entry's *spfTerms*. The SPF
+record is recomputed from these whenever an SPFM template is applied at its host or a
+contributing instance is removed, so the rules of a removed or replaced template are dropped.
 
 |*_dc*
 |json

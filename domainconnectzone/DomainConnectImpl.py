@@ -73,7 +73,19 @@ owner that becomes shared gets the sentinel entry {"preExisting": true} first.
 The sentinel is not an instance; it is never removed, and when it is the only
 entry left, '_dc2' is dropped and the record is unowned again.
 
+Whenever a record's '_dc2' changes (issue #77), even with unchanged DNS data,
+the record as received is returned in deleted_records and the updated record
+in new_records, so the caller's stored ownership stays current.
+
+SPF records (issue #77): each instance contributing SPFM rules has its own
+entry with essential "OnApply" (the SPF record is non-essential) and
+'spfTerms', the list of its terms. Terms not contributed by an instance
+(pre-existing, or added by hand) are the base, stored in the sentinel's
+'spfTerms'. The SPF record is recomputed from base and contributions whenever
+an SPFM record is applied at its host or a contributing instance is removed.
+
 compliance_mode "legacy": '_dc' is a single dictionary with the fields above.
+The '_dc' of an SPF record written by SPFM has essential "OnApply" (#77).
 """
 
 # These are the exceptions raised by various calls to this library
@@ -1322,7 +1334,7 @@ def _dc2_instance_key(entry):
             entry.get('serviceId'), entry.get('host'))
 
 
-def _dc2_remove_instances(zone_records, instance_keys, flag):
+def _dc2_remove_instances(zone_records, instance_keys, flag, skip=None):
     """Remove the entries of the instances *instance_keys* from every record.
 
     Records already marked '_delete' or '_replace' are left alone.  A record
@@ -1335,11 +1347,16 @@ def _dc2_remove_instances(zone_records, instance_keys, flag):
     The pre-existing sentinel (#75) is never removed.  A record whose only
     remaining entry is the sentinel is kept, and its '_dc2' is dropped: it is
     unowned again.
+
+    Records for which *skip* returns True are left alone (SPF records with
+    SPF provenance are recomputed by _spf_recompute instead, #77).
     """
     if not instance_keys:
         return
     for zone_record in zone_records:
         if '_delete' in zone_record or '_replace' in zone_record:
+            continue
+        if skip is not None and skip(zone_record):
             continue
         owners = zone_record.get('_dc2')
         if not owners:
@@ -1428,6 +1445,229 @@ def _share_identical_records(new_records, zone_records, multi_aware):
                     present.add(_dc2_instance_key(entry))
             match['_dc2'] = owners
     return kept
+
+
+# ---------------------------------------------------------------------------
+# SPF provenance (issue #77, draft-05 SPFM section, D5; standard-strict,
+# multi-aware only)
+#
+# Every instance that contributes to an SPF TXT record has its own '_dc2'
+# entry with essential "OnApply" (the SPF record is non-essential) and its
+# terms in DC2_SPF_TERMS_KEY.  Terms not contributed by an instance (those of
+# a pre-existing record, or added by hand) are the base, stored in the
+# preExisting sentinel under the same key.  A record created by a template has
+# no stored base; its implicit base is ["~all"].
+#
+# The record is recomputed by folding the base and the contributions in
+# '_dc2' order with merge_spf_terms whenever an SPFM record is applied at its
+# host or a contributing instance is removed (re-apply or cascade).
+# ---------------------------------------------------------------------------
+
+DC2_SPF_TERMS_KEY = 'spfTerms'
+_SPF_IMPLICIT_BASE = ('~all',)
+
+
+def _is_spf_txt(record):
+    """True if *record* is an SPF TXT record."""
+    return (str(record.get('type', '')).upper() == 'TXT' and
+            is_spf_record(record.get('data', '')))
+
+
+def _spf_tracked(record):
+    """True if *record* is an SPF TXT record with SPF provenance in '_dc2'."""
+    return _is_spf_txt(record) and any(
+        isinstance(e, dict) and DC2_SPF_TERMS_KEY in e
+        for e in record.get('_dc2') or [])
+
+
+def _spf_rule_or_key(term):
+    """The rule of *term* without qualifier, or its full key for "all" and modifiers."""
+    key = spf_term_key(term)
+    return _spf_rule_key(key) or key
+
+
+def _spf_base(entries):
+    """Return (base terms, stored) of an ownership list."""
+    if entries and _dc2_is_sentinel(entries[0]) and \
+            DC2_SPF_TERMS_KEY in entries[0]:
+        return list(entries[0][DC2_SPF_TERMS_KEY]), True
+    return list(_SPF_IMPLICIT_BASE), False
+
+
+def _spf_contributions(entries):
+    return [e[DC2_SPF_TERMS_KEY] for e in entries
+            if not _dc2_is_sentinel(e) and DC2_SPF_TERMS_KEY in e]
+
+
+def _spf_compute(base, contributions):
+    """Fold the contributions into the base, in order (merge_spf_terms)."""
+    terms = list(base)
+    for contribution in contributions:
+        terms = merge_spf_terms(terms, contribution)
+    return terms
+
+
+def _spf_set_base(entries, base):
+    """Return *entries* with the sentinel (first) holding *base*."""
+    rest = entries[1:] if entries and _dc2_is_sentinel(entries[0]) else entries
+    sentinel = _dc2_sentinel()
+    sentinel[DC2_SPF_TERMS_KEY] = list(base)
+    return [sentinel] + list(rest)
+
+
+def _spf_absorb(record_terms, entries):
+    """Absorb hand edits of an SPF record into its base (decision Q3/3b).
+
+    *entries* is (a copy of) the record's ownership list.  The record's terms
+    are compared with the recompute of the stored provenance:
+    - terms only in the record join the base;
+    - base terms whose rule was removed from the record leave the base;
+    - contributed terms removed by hand are left alone (they come back on
+      recompute while their instance is applied).
+    A record without SPF provenance (pre-existing, or owned only by entries
+    without DC2_SPF_TERMS_KEY) has an empty stored base, so all its terms
+    become the base (decision Q2, (ii)); its entries are kept.
+
+    Returns the new ownership list.
+    """
+    tracked = any(DC2_SPF_TERMS_KEY in e for e in entries)
+    if tracked:
+        base, stored = _spf_base(entries)
+    else:
+        base, stored = [], True
+    expected = _spf_compute(base, _spf_contributions(entries))
+    expected_keys = set(spf_term_key(t) for t in expected)
+    record_keys = set(spf_term_key(t) for t in record_terms)
+    if expected_keys == record_keys:
+        return _spf_set_base(entries, base) if not tracked else entries
+
+    removed_rules = set(_spf_rule_or_key(t) for t in expected
+                        if spf_term_key(t) not in record_keys)
+    kept = [t for t in base if _spf_rule_or_key(t) not in removed_rules]
+    kept_keys = set(spf_term_key(t) for t in kept)
+    new_base = [t for t in record_terms
+                if spf_term_key(t) not in expected_keys or
+                spf_term_key(t) in kept_keys]
+    new_base += [t for t in kept if spf_term_key(t) not in record_keys]
+    if (not stored and
+            [spf_term_key(t) for t in new_base] ==
+            [spf_term_key(t) for t in _SPF_IMPLICIT_BASE]):
+        return entries
+    return _spf_set_base(entries, new_base)
+
+
+def _spf_recompute(zone_records, new_records, removed_keys, contributions,
+                   owner):
+    """Recompute SPF records (standard-strict, multi-aware; issue #77).
+
+    :param removed_keys: instance keys removed in this call (re-apply and
+        cascade); their entries and terms are dropped.
+    :param contributions: owner name -> (terms, ttl) of the SPFM records of
+        the instance being applied.
+    :param owner: the ownership entry of the instance being applied.
+
+    A record whose data or '_dc2' changes is replaced: the zone record is
+    flagged '_delete' and the recomputed record is appended to *new_records*
+    (decision Q5).  If only the term order would change, the data is kept.
+    A record left with no contribution and no stored base is deleted.
+    """
+    names = set(contributions)
+    for zone_record in zone_records:
+        if ('_delete' in zone_record or '_replace' in zone_record or
+                not _spf_tracked(zone_record)):
+            continue
+        if any(_dc2_instance_key(e) in removed_keys
+               for e in zone_record['_dc2']):
+            names.add(zone_record['name'])
+
+    for name in sorted(names):
+        records = [r for r in zone_records
+                   if r['name'] == name and _is_spf_txt(r) and
+                   '_delete' not in r and '_replace' not in r]
+        if name in contributions:
+            if len(records) > 1:
+                raise InvalidData('More than one SPF record at {!r} cannot be '
+                                  'merged'.format(name))
+        else:
+            records = [r for r in records if _spf_tracked(r)]
+
+        new_entry = None
+        if name in contributions:
+            terms, ttl = contributions[name]
+            new_entry = copy.deepcopy(owner)
+            new_entry['essential'] = 'OnApply'
+            new_entry[DC2_SPF_TERMS_KEY] = list(terms)
+
+        if not records:
+            if new_entry is not None:
+                new_records.append(_normalise_record({
+                    'type': 'TXT', 'name': name,
+                    'data': build_spf_record(
+                        _spf_compute(_SPF_IMPLICIT_BASE,
+                                     [new_entry[DC2_SPF_TERMS_KEY]])),
+                    'ttl': ttl,
+                    '_dc2': [new_entry]}))
+            continue
+
+        for zone_record in records:
+            record_terms = parse_spf_record(zone_record['data'])
+            entries = _spf_absorb(record_terms,
+                                  copy.deepcopy(zone_record.get('_dc2') or []))
+            entries = [e for e in entries if _dc2_is_sentinel(e) or
+                       _dc2_instance_key(e) not in removed_keys]
+            if new_entry is not None:
+                key = _dc2_instance_key(new_entry)
+                for e in entries:
+                    if _dc2_instance_key(e) == key:
+                        e[DC2_SPF_TERMS_KEY] = [
+                            t for t in e.get(DC2_SPF_TERMS_KEY, [])
+                            if spf_term_key(t) not in set(
+                                spf_term_key(n) for n in new_entry[DC2_SPF_TERMS_KEY])
+                        ] + new_entry[DC2_SPF_TERMS_KEY]
+                        e['essential'] = 'OnApply'
+                        break
+                else:
+                    entries.append(new_entry)
+
+            base, stored = _spf_base(entries)
+            contribs = _spf_contributions(entries)
+            if not contribs and not (stored and base):
+                zone_record['_delete'] = 1
+                continue
+            terms = _spf_compute(base, contribs)
+            if set(spf_term_key(t) for t in terms) == \
+                    set(spf_term_key(t) for t in record_terms):
+                data = zone_record['data']
+            else:
+                data = build_spf_record(terms)
+            if all(_dc2_is_sentinel(e) for e in entries):
+                entries = None
+            if data == zone_record['data'] and entries == zone_record.get('_dc2'):
+                continue
+            zone_record['_delete'] = 1
+            new_record = {'type': 'TXT', 'name': name, 'data': data,
+                          'ttl': int(zone_record.get('ttl', 6000))}
+            if entries is not None:
+                new_record['_dc2'] = entries
+            new_records.append(_normalise_record(new_record))
+
+
+def _delete_ns_above(name, zone_records):
+    """Flag NS records at *name* or above it (a delegation it is below).
+
+    Setting any record type that isn't an NS record has this extra delete
+    rule: setting bar, foo.bar or www.foo.bar deletes the NS records of bar,
+    but not of xbar.  Nothing is deleted for the apex '@'.
+    """
+    if name == '@':
+        return
+    for zone_record in zone_records:
+        if zone_record['type'].upper() == 'NS':
+            zone_record_name = zone_record['name'].lower()
+            if ((name == zone_record_name or
+                    name.endswith('.' + zone_record_name)) and
+                    '_replace' not in zone_record):
+                zone_record['_delete'] = 1
 
 
 # ---------------------------------------------------------------------------
@@ -1596,13 +1836,17 @@ def process_records(template_records, zone_records, domain, host, params,
     if strict:
         for zone_record in zone_records:
             _convert_dc_to_dc2(zone_record)
+    # #77 (Q5(2)): the ownership list of each zone record as received (after
+    # the _dc conversion), to detect records whose '_dc2' changes.
+    original_dc2 = [copy.deepcopy(zr.get('_dc2')) for zr in zone_records] \
+        if strict else None
 
     # If we are multi aware, we should remove the previous instances of the
     # template
+    previous = set()
     if strict and multi_aware and not multi_instance:
         # Remove the previous instance(s) of this template on this host from
         # every record; records left without an owner are replaced.
-        previous = set()
         if provider_id and service_id and host is not None:
             for zone_record in zone_records:
                 for entry in zone_record.get('_dc2') or []:
@@ -1612,7 +1856,8 @@ def process_records(template_records, zone_records, domain, host, params,
                             entry.get('serviceId') == service_id and
                             'host' in entry and entry['host'] == host):
                         previous.add(_dc2_instance_key(entry))
-        _dc2_remove_instances(zone_records, previous, '_replace')
+        _dc2_remove_instances(zone_records, previous, '_replace',
+                              skip=_spf_tracked)
 
     elif multi_aware and not multi_instance:
 
@@ -1632,6 +1877,11 @@ def process_records(template_records, zone_records, domain, host, params,
 
     # This will contain the new records
     new_records = []
+
+    # standard-strict multi-aware (#77): SPFM contributions of this instance,
+    # owner name -> (terms, ttl); the SPF records are recomputed at the end.
+    spf_contributions = {}
+    spf_provenance = strict and multi_aware
 
     # Process each record in the template
     for template_record in template_records:
@@ -1822,7 +2072,30 @@ def process_records(template_records, zone_records, domain, host, params,
                 raise InvalidData(f'Invalid data "@" for custom RR type {template_record_type}')
 
         # Handle the proper processing for each template record type
-        if template_record_type in ['SPFM']:
+        if template_record_type in ['SPFM'] and spf_provenance:
+            # #77: validate and collect; merged in _spf_recompute
+            spf_name = template_record['host'].lower()
+            rule_terms = parse_spf_rules(template_record['spfRules'])
+            if len([r for r in zone_records
+                    if r['name'] == spf_name and _is_spf_txt(r)]) > 1:
+                raise InvalidData('More than one SPF record at {!r} cannot be '
+                                  'merged'.format(spf_name))
+            if spf_name in spf_contributions:
+                terms, ttl = spf_contributions[spf_name]
+                keys = set(spf_term_key(t) for t in terms)
+                terms = terms + [t for t in rule_terms
+                                 if spf_term_key(t) not in keys]
+            else:
+                terms, ttl = [], int(template_record.get('ttl', 6000))
+                seen = set()
+                for t in rule_terms:
+                    if spf_term_key(t) not in seen:
+                        seen.add(spf_term_key(t))
+                        terms.append(t)
+            spf_contributions[spf_name] = (terms, ttl)
+            _delete_ns_above(spf_name, zone_records)
+            new_record = None
+        elif template_record_type in ['SPFM']:
             new_record = process_spfm_record(template_record, zone_records,
                                              strict=strict)
         elif template_record_type in ['TXT']:
@@ -1852,24 +2125,17 @@ def process_records(template_records, zone_records, domain, host, params,
             #
             # So if we set bar, foo.bar, www.foo.bar it should delete NS records
             # of bar. But not xbar.
-            if (template_record_type != 'NS' and
-                new_record['name'] != '@'):
+            if template_record_type != 'NS':
+                _delete_ns_above(new_record['name'], zone_records)
 
-                # Delete any records 
-                for zone_record in zone_records:
-                    if zone_record['type'].upper() == 'NS':
-                        zone_record_name = zone_record['name'].lower()
-
-                        if ((new_record['name'] == zone_record_name or
-                            new_record['name'].endswith('.' + zone_record_name)) and
-                            '_replace' not in zone_record):
-                            zone_record['_delete'] = 1
-                
 
             # If we are muti aware, store the information about the template
             #used
             if multi_aware:
-                if 'essential' in template_record:
+                if template_record_type == 'SPFM':
+                    # #77 (Q4): the SPF record is non-essential (both modes)
+                    essential = 'OnApply'
+                elif 'essential' in template_record:
                     essential = template_record['essential']
                 else:
                     essential = 'Always'
@@ -1914,7 +2180,15 @@ def process_records(template_records, zone_records, domain, host, params,
                         continue
                     if entry.get('essential') == 'Always':
                         cascade.add(_dc2_instance_key(entry))
-        _dc2_remove_instances(zone_records, cascade, '_delete')
+        _dc2_remove_instances(zone_records, cascade, '_delete',
+                              skip=_spf_tracked)
+
+        # #77: recompute the SPF records from base and contributions
+        owner = {'id': unique_id, 'providerId': provider_id,
+                 'serviceId': service_id, 'host': host,
+                 'essential': 'OnApply'}
+        _spf_recompute(zone_records, new_records, previous | cascade,
+                       spf_contributions, owner)
 
     elif multi_aware:
 
@@ -1943,14 +2217,28 @@ def process_records(template_records, zone_records, domain, host, params,
     for new_record in new_records:
         final_records.append(new_record)
 
-    for zone_record in zone_records:
+    for i, zone_record in enumerate(zone_records):
         if  '_replace' in zone_record:
            deleted_records.append(zone_record)
         elif '_delete' in zone_record:
             deleted_records.append(zone_record)
+        elif strict and zone_record.get('_dc2') != original_dc2[i]:
+            # standard-strict (#77, decision Q5(2)): a record whose '_dc2'
+            # changes is replaced even if its DNS data is the same, so the
+            # caller's stored ownership is updated: the record as received
+            # is deleted and the updated record is added.
+            old = dict(zone_record)
+            if original_dc2[i] is None:
+                old.pop('_dc2', None)
+            else:
+                old['_dc2'] = original_dc2[i]
+            old['_delete'] = 1
+            deleted_records.append(old)
+            new_records.append(zone_record)
+            final_records.append(zone_record)
         else:
             final_records.append(zone_record)
-            
+
     return new_records, deleted_records, final_records
 
 
