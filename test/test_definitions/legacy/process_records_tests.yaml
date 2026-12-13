@@ -243,6 +243,234 @@ tests:
       records:
         - {type: TXT, name: "@", data: "v=spf1 foo bar -all", ttl: 1800}
 
+  # Bug fix in both modes (#78, decision Q1): "already present" is matched on
+  # whole terms, not as a substring.
+  - id: spfm_term_not_substring
+    description: "SPFM adds include:a.example although include:a.example.net exists (whole-term match)"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example.net -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example include:a.example.net -all", ttl: 300}
+
+  # Term-level merge in both modes (#78, decisions Q1/Q11): every spfRules
+  # term is already present -> no change.
+  - id: spfm_multi_term_rule_already_present
+    description: "SPFM does nothing when every spfRules term is already present"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 bar mx foo -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo bar"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 bar mx foo -all", ttl: 300}
+
+  # Bug fix in both modes (#78, decisions Q1/Q7): SPF detection is
+  # case-insensitive.
+  - id: spfm_uppercase_version_recognised
+    description: "SPFM recognises an existing 'V=SPF1' record and merges into it"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "V=SPF1 mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example mx -all", ttl: 300}
+
+  # Bug fix in both modes (#78, decision Q7): a bare 'v=spf1' is an SPF record.
+  - id: spfm_bare_version_recognised
+    description: "SPFM recognises an existing bare 'v=spf1' record and merges into it"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example", ttl: 300}
+
+  # Term-level merge in both modes (#78, decision Q11): only the missing terms
+  # are added; the record is rebuilt as v=spf1 + new terms + existing terms.
+  - id: spfm_partial_terms_present
+    description: "SPFM adds only the spfRules terms that are missing"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 foo -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo bar"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 bar foo -all", ttl: 300}
+
+  # #78, decision Q11 (a2): terms that parse compare normalised.
+  - id: spfm_normalised_duplicate_unchanged
+    description: "SPFM treats +Include:A.Example as present for include:a.example"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 +Include:A.Example -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 +Include:A.Example -all", ttl: 300}
+
+  # #78, decision Q11 (a2): terms that do not parse compare as exact strings.
+  - id: spfm_unparsable_term_exact_match
+    description: "SPFM compares terms that are not RFC 7208 syntax as exact strings"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 Foo -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 foo Foo -all", ttl: 300}
+
+  # #78, decision Q11 (b2): the merged record is rebuilt (version lower-cased, single spaces).
+  - id: spfm_rebuilt_normalised
+    description: "SPFM rebuilds the merged record with v=spf1 and single spaces"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "V=SPF1  MX   +a  -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example MX +a -all", ttl: 300}
+
+  # #78, decision Q11 (c1): repeated spfRules terms are added once; a new
+  # record is built from the de-duplicated terms with single spaces.
+  - id: spfm_new_record_terms_deduplicated
+    description: "SPFM lists repeated spfRules terms once in a new SPF record"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo  foo bar", ttl: 300}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 foo bar ~all", ttl: 300}
+
+  # Legacy behaviour (#78): an empty spfRules is not rejected (strict: InvalidData, Q10);
+  # the new record is built with single spaces (Q11 c1).
+  - id: spfm_empty_rules_new_record
+    description: "SPFM with empty spfRules creates v=spf1 ~all"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "", ttl: 300}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~all", ttl: 300}
+
+  # Legacy behaviour (#78): an existing record with redirect= is merged, not rejected
+  # (strict: InvalidData, d05_spfm_existing_redirect_raises).
+  - id: spfm_existing_redirect_merged
+    description: "SPFM merges into an existing SPF record with redirect="
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 redirect=_spf.example.net", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example redirect=_spf.example.net", ttl: 300}
+
+  # #78, decision Q14 (both modes): the same rule with a less restrictive qualifier
+  # replaces the existing term in place.
+  - id: spfm_least_restrictive_loosens_existing
+    description: "SPFM replaces -include:x with the less restrictive ~include:x in place"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 -include:x.example mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "~include:x.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~include:x.example mx -all", ttl: 300}
+
+  # #78, decision Q14 (d): 'all' is left out of the least-restrictive rule (legacy
+  # accepts 'all' in spfRules; standard-strict rejects it).
+  - id: spfm_least_restrictive_all_excluded
+    description: "SPFM does not apply the least-restrictive rule to all terms"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "~all"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~all mx -all", ttl: 300}
+
   # Legacy behaviour. Under draft-05 (#74) instead: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
   # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
   - id: txt_matching_mode_none

@@ -67,6 +67,12 @@ EDITOR_URL_PATTERN = re.compile(
     r"https://domainconnect\.paulonet\.eu/dc/free/templateedit\?token=([A-Za-z0-9+/=%]+)"
 )
 
+# Override actions an overrides-file entry may carry.
+OVERRIDE_ACTIONS = ("ignore", "override_expected", "expect_error")
+
+# Link statuses that make a PR fail, and that the --add-to-override-* flags act on.
+FAILING_STATUSES = ("mismatch", "error")
+
 # Ownership metadata: "_dc" (legacy) and "_dc2" (standard-strict, issue #87).
 VOLATILE_KEYS = {"_dc", "_dc2"}
 
@@ -219,6 +225,13 @@ def load_overrides(path):
                 "dc_apply_result": {
                   "new_records": [...], "deleted_records": [...], "final_records": [...]
                 }
+              },
+              {
+                "params": {...},
+                "action": "expect_error",
+                "reason": "...",
+                "exception": "InvalidData",
+                "message": "..."
               }
             ]
           }
@@ -252,15 +265,22 @@ def load_overrides(path):
                         ctx = (f"PR #{pr_number} {provider_id}.{service_id} "
                                f"host={host!r} params={entry.get('params')}")
                         action = entry.get("action")
-                        if action not in ("ignore", "override_expected"):
+                        if action not in OVERRIDE_ACTIONS:
                             raise ValueError(
                                 f"overrides file: {ctx} has unknown action {action!r} "
-                                f"(expected 'ignore' or 'override_expected')"
+                                f"(expected one of {', '.join(map(repr, OVERRIDE_ACTIONS))})"
                             )
                         if action == "override_expected" and "dc_apply_result" not in entry:
                             raise ValueError(
                                 f"overrides file: {ctx} has action 'override_expected' "
                                 f"but no 'dc_apply_result'"
+                            )
+                        exception = entry.get("exception")
+                        if action == "expect_error" and not (
+                                isinstance(exception, str) and exception):
+                            raise ValueError(
+                                f"overrides file: {ctx} has action 'expect_error' "
+                                f"but no non-empty string 'exception'"
                             )
                         key = (pr_number, provider_id, service_id, host)
                         overrides.setdefault(key, []).append(
@@ -283,7 +303,10 @@ def find_override(overrides, pr_number, provider_id, service_id, host, params):
 def add_override_entries(path, pr_number, action, reason, results):
     """
     Append override entries for every result in `results` whose status is
-    'mismatch' or 'error', to the overrides file at `path`. Existing entries
+    'mismatch' or 'error', to the overrides file at `path`. For action
+    'override_expected' only 'mismatch' results get an entry (storing the
+    actual result); for 'expect_error' only 'error' results (storing the
+    raised exception's class name and message). Existing entries
     for the same PR/providerId/serviceId/host/params are overwritten;
     everything else in the file is preserved. Returns a list of
     "providerId.serviceId host=... params=..." labels for what was written.
@@ -298,7 +321,7 @@ def add_override_entries(path, pr_number, action, reason, results):
 
     written = []
     for res in results:
-        if res["status"] not in ("mismatch", "error"):
+        if res["status"] not in FAILING_STATUSES:
             continue
 
         template = res["template"]
@@ -317,6 +340,13 @@ def add_override_entries(path, pr_number, action, reason, results):
             entry["dc_apply_result"] = result_tuple_to_dict(
                 [strip_volatile(recs) for recs in res["actual_result"]]
             )
+        elif action == "expect_error":
+            if res["status"] != "error" or "exception" not in res:
+                print(f"  WARNING: skipping {label}: no exception raised to store "
+                      f"(status={res['status']})", file=sys.stderr)
+                continue
+            entry["exception"] = res["exception"]
+            entry["message"] = res["exception_message"]
 
         hosts = providers.setdefault(provider_id, {}).setdefault(service_id, {}).setdefault(host, [])
         pkey = params_key(params)
@@ -428,10 +458,21 @@ def compare_payload(payload, override=None, compliance_mode=COMPLIANCE_LEGACY):
     link's PR/providerId/serviceId/host/params. An "ignore" action
     short-circuits to status "ignored" without replaying the payload at all.
     An "override_expected" action substitutes its own dc_apply_result for the
-    payload's before comparing.
+    payload's before comparing. An "expect_error" action requires
+    apply_template() to raise exactly the named exception class (matched by
+    class name, subclasses do not count; the entry's "message" is not
+    checked): status "expected_error" if it does, "error" if a different
+    exception is raised, "mismatch" (with actual_result) if nothing is.
+
+    "error" outcomes carry the raised exception's class name and message in
+    "exception" / "exception_message".
     """
-    if override is not None and override.get("action") == "ignore":
+    action = override.get("action") if override is not None else None
+    if action == "ignore":
         return {"status": "ignored", "detail": override.get("reason")}
+
+    if action == "expect_error":
+        return compare_expect_error(payload, override["exception"], compliance_mode)
 
     expected = payload.get("dc_apply_result")
     if override is not None and override.get("action") == "override_expected":
@@ -441,7 +482,7 @@ def compare_payload(payload, override=None, compliance_mode=COMPLIANCE_LEGACY):
 
     actual, error = replay_payload(payload, compliance_mode=compliance_mode)
     if error is not None:
-        return {"status": "error", "detail": f"{type(error).__name__}: {error}"}
+        return error_outcome(error, f"{type(error).__name__}: {error}")
 
     expected_new, expected_deleted, expected_final = expected
     actual_new, actual_deleted, actual_final = actual
@@ -462,6 +503,36 @@ def compare_payload(payload, override=None, compliance_mode=COMPLIANCE_LEGACY):
     if mismatches:
         return {"status": "mismatch", "detail": mismatches, "actual_result": list(actual)}
     return {"status": "match", "detail": None}
+
+
+def error_outcome(error, detail):
+    return {
+        "status": "error",
+        "detail": detail,
+        "exception": type(error).__name__,
+        "exception_message": str(error),
+    }
+
+
+def compare_expect_error(payload, expected_exception, compliance_mode=COMPLIANCE_LEGACY):
+    """Outcome for a link whose override expects apply_template() to raise."""
+    actual, error = replay_payload(payload, compliance_mode=compliance_mode)
+    if error is None:
+        return {
+            "status": "mismatch",
+            "detail": [{
+                "field": "exception",
+                "expected": expected_exception,
+                "actual": None,
+                "message": f"expected {expected_exception}, "
+                           f"but apply_template() raised nothing",
+            }],
+            "actual_result": list(actual),
+        }
+    actual_name = type(error).__name__
+    if actual_name == expected_exception:
+        return {"status": "expected_error", "detail": f"{actual_name}: {error}"}
+    return error_outcome(error, f"expected {expected_exception}, got {actual_name}: {error}")
 
 
 def template_id(template):
@@ -503,8 +574,9 @@ def check_pr(pr, overrides=None, compliance_mode=COMPLIANCE_LEGACY):
             **outcome,
         })
 
-    if not any(r["status"] in ("mismatch", "error") for r in results):
-        overall = "ok" if any(r["status"] == "match" for r in results) else "skipped"
+    if not any(r["status"] in FAILING_STATUSES for r in results):
+        overall = ("ok" if any(r["status"] in ("match", "expected_error") for r in results)
+                   else "skipped")
     else:
         overall = "fail"
 
@@ -542,7 +614,7 @@ def print_mode_summary(compliance_mode, reports, total_prs):
         print(f"\nFAIL [{compliance_mode}] PR #{r['number']}: {r['title']} ({r['merged_at']})")
         print(f"  https://github.com/{REPO}/pull/{r['number']}")
         for res in r["results"]:
-            if res["status"] not in ("mismatch", "error"):
+            if res["status"] not in FAILING_STATUSES:
                 continue
             print(f"  [{res['status']}] template={res['template_id']} "
                   f"domain={res['domain']} host={res['host']!r}")
@@ -550,6 +622,9 @@ def print_mode_summary(compliance_mode, reports, total_prs):
                 print(f"    {res['detail']}")
             else:
                 for m in res["detail"]:
+                    if "message" in m:
+                        print(f"    {m['message']}")
+                        continue
                     print(f"    field={m['field']}")
                     print(f"      expected: {json.dumps(m['expected'])}")
                     print(f"      actual:   {json.dumps(m['actual'])}")
@@ -588,19 +663,30 @@ def main():
                               "--compliance-mode with this reason, storing the library's "
                               "current actual output as the new expected result. "
                               "Requires --pr and --compliance-mode.")
+    parser.add_argument("--add-to-override-error", metavar="REASON", default=None,
+                         help="For every currently-erroring link in --pr, add an "
+                              "'expect_error' entry to the overrides file of "
+                              "--compliance-mode with this reason, storing the class name "
+                              "and message of the exception the link raises now. "
+                              "Requires --pr and --compliance-mode.")
     args = parser.parse_args()
 
-    adding_override = args.add_to_override_ignore or args.add_to_override_result
+    add_flags = {
+        "ignore": args.add_to_override_ignore,
+        "override_expected": args.add_to_override_result,
+        "expect_error": args.add_to_override_error,
+    }
+    add_flags = {action: reason for action, reason in add_flags.items() if reason}
+    flag_names = "--add-to-override-ignore/--add-to-override-result/--add-to-override-error"
+    adding_override = bool(add_flags)
+    if len(add_flags) > 1:
+        print(f"{flag_names} are mutually exclusive", file=sys.stderr)
+        return 1
     if adding_override and args.pr is None:
-        print("--add-to-override-ignore/--add-to-override-result require --pr", file=sys.stderr)
+        print(f"{flag_names} require --pr", file=sys.stderr)
         return 1
     if adding_override and args.compliance_mode is None:
-        print("--add-to-override-ignore/--add-to-override-result require --compliance-mode",
-              file=sys.stderr)
-        return 1
-    if args.add_to_override_ignore and args.add_to_override_result:
-        print("--add-to-override-ignore and --add-to-override-result are mutually exclusive",
-              file=sys.stderr)
+        print(f"{flag_names} require --compliance-mode", file=sys.stderr)
         return 1
 
     overrides_paths = {
@@ -637,10 +723,9 @@ def main():
     if adding_override:
         mode = args.compliance_mode
         path = overrides_paths[mode]
-        action = "ignore" if args.add_to_override_ignore else "override_expected"
-        reason = args.add_to_override_ignore or args.add_to_override_result
+        (action, reason), = add_flags.items()
         pr_report = next((r for r in reports_by_mode[mode] if r["number"] == args.pr), None)
-        if pr_report is None or not any(res["status"] in ("mismatch", "error")
+        if pr_report is None or not any(res["status"] in FAILING_STATUSES
                                          for res in pr_report["results"]):
             print(f"\nNo mismatching/erroring links found for PR #{args.pr} "
                   f"(compliance_mode={mode}); nothing added to overrides.")

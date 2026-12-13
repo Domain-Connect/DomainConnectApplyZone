@@ -57,5 +57,194 @@
         ]
       }
     }
+  },
+  "1289": {
+    "nexudo.email": {
+      "mail": {
+        "": [
+          {
+            "params": {
+              "domain": "nexudo.dev",
+              "host": "",
+              "mxHost": "mail.nexudo.email",
+              "serverIp": "203.0.113.10",
+              "spfRules": "include:mail.nexudo.email ~all",
+              "dkimSelector": "mail",
+              "dkimTxt": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApKmRf5LiApTzdIyQxGYEkJ5rpqQM/Jra5LTGMLd1EtLJDtEiuuGHdnc0kCShj3GpvoDbiDkSgzAkPmuEGTOIoV8nZRU1ZWcwIVqO2TVn13y71AeInF8QquZnUF9bRxiVkngm16J/kc7SDi33LxQJvIR+2JGlfsT8z3WsNk2jV9F+15CVz0eaiY/TKMHqandiJ6dPRC+hYtBaEXci5KESdhARWMJ12ey2MgzmKBCn7jndwx1IiGo8l/Nz4AR9OwIql37slXbEgN2v0gjcEdZnaXh90xPXZ5b0He3KZwRQ54aQcHDD08Xas56KGAbhAKXcfuJIOwCxXovhnvHyo62AVwIDAQAB",
+              "dmarc": "v=DMARC1; p=none; rua=mailto:dmarc@nexudo.email"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): spfRules contains an 'all' term (\u00a76.2)",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '~all': spfRules must not contain an \"all\" term"
+          }
+        ],
+        "www": [
+          {
+            "params": {
+              "domain": "nexudo.dev",
+              "host": "www",
+              "mxHost": "mail.nexudo.email",
+              "serverIp": "203.0.113.10",
+              "spfRules": "include:mail.nexudo.email ~all",
+              "dkimSelector": "mail",
+              "dkimTxt": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApKmRf5LiApTzdIyQxGYEkJ5rpqQM/Jra5LTGMLd1EtLJDtEiuuGHdnc0kCShj3GpvoDbiDkSgzAkPmuEGTOIoV8nZRU1ZWcwIVqO2TVn13y71AeInF8QquZnUF9bRxiVkngm16J/kc7SDi33LxQJvIR+2JGlfsT8z3WsNk2jV9F+15CVz0eaiY/TKMHqandiJ6dPRC+hYtBaEXci5KESdhARWMJ12ey2MgzmKBCn7jndwx1IiGo8l/Nz4AR9OwIql37slXbEgN2v0gjcEdZnaXh90xPXZ5b0He3KZwRQ54aQcHDD08Xas56KGAbhAKXcfuJIOwCxXovhnvHyo62AVwIDAQAB",
+              "dmarc": "v=DMARC1; p=none; rua=mailto:dmarc@nexudo.email"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): spfRules contains an 'all' term (\u00a76.2)",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '~all': spfRules must not contain an \"all\" term"
+          }
+        ]
+      }
+    }
+  },
+  "1278": {
+    "domainemaildoctor.com": {
+      "email-spf": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "spfRules": "include:_spf.google.com ~all"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): spfRules contains an 'all' term (\u00a76.2)",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '~all': spfRules must not contain an \"all\" term"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "mail",
+              "spfRules": "include:_spf.google.com ~all"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): spfRules contains an 'all' term (\u00a76.2)",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '~all': spfRules must not contain an \"all\" term"
+          }
+        ]
+      }
+    }
+  },
+  "3093": {
+    "inbox.sarl": {
+      "email-authentication": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": "spf",
+              "spfRules": "include:zohomail.com ~all",
+              "dmarcPolicy": "none",
+              "rua": "dmarc-reports@example.com",
+              "stsId": "2026111401"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): spfRules contains an 'all' term (\u00a76.2)",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '~all': spfRules must not contain an \"all\" term"
+          }
+        ]
+      }
+    }
+  },
+  "1086": {
+    "leadprospecting.ai": {
+      "email": {
+        "": [
+          {
+            "params": {
+              "domain": "theelevatedview.com",
+              "host": "",
+              "group": "spf",
+              "spfInclude": "spfInclude: _spf.google.com"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): malformed parameter value yields an invalid SPF term",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '_spf.google.com': not a mechanism or modifier"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "theelevatedview.com",
+              "host": "mail",
+              "group": "spf",
+              "spfInclude": "spfInclude: _spf.google.com"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): malformed parameter value yields an invalid SPF term",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term '_spf.google.com': not a mechanism or modifier"
+          }
+        ]
+      }
+    }
+  },
+  "3050": {
+    "infigo.net": {
+      "storefront-email": {
+        "demo": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "demo",
+              "group": "dkim1",
+              "dkim1": "a",
+              "dkim1target": "a.dkim.example.com",
+              "dkim2": "b",
+              "dkim2target": "b.dkim.example.com",
+              "dkim3": "c",
+              "dkim3target": "c.dkim.example.com",
+              "dkimkey1": "s1",
+              "dkimkey1p": "s1._domainkey.example.com",
+              "dkimkey2": "s2",
+              "dkimkey2p": "s2._domainkey.example.com",
+              "spfinclude": " amazonses.com",
+              "mailfrommx": "feedback-smtp.eu-west-2.amazonses.com",
+              "mailfromspf": " amazonses.com"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): malformed parameter value yields an invalid SPF term",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term 'include:': empty argument"
+          }
+        ],
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": "dkim1",
+              "dkim1": "a",
+              "dkim1target": "a.dkim.example.com",
+              "dkim2": "b",
+              "dkim2target": "b.dkim.example.com",
+              "dkim3": "c",
+              "dkim3target": "c.dkim.example.com",
+              "dkimkey1": "s1",
+              "dkimkey1p": "s1._domainkey.example.com",
+              "dkimkey2": "s2",
+              "dkimkey2p": "s2._domainkey.example.com",
+              "spfinclude": " amazonses.com",
+              "mailfrommx": "feedback-smtp.eu-west-2.amazonses.com",
+              "mailfromspf": " amazonses.com"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#78): malformed parameter value yields an invalid SPF term",
+            "exception": "InvalidData",
+            "message": "Invalid SPF term 'include:': empty argument"
+          }
+        ]
+      }
+    }
   }
 }
