@@ -5474,6 +5474,464 @@ tests:
       exception: InvalidData
 
 
+  # #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;
+  # a sibling template record adopts the existing TTL
+  - id: d05_rrset_ttl_identical_kept_a
+    description: 'A: an identical record is kept (#75); the new A record joins its RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 3600}
+
+  - id: d05_rrset_ttl_identical_kept_aaaa
+    description: 'AAAA: an identical record is kept (#75); the new AAAA record joins its RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 3600}
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::2', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 3600}
+        - {type: AAAA, name: '@', data: '2001:db8::2', ttl: 3600}
+
+  - id: d05_rrset_ttl_identical_kept_mx
+    description: 'MX: an identical record is kept (#75); the new MX record joins its RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 3600}
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+        - {type: MX, host: '@', pointsTo: second.example.net, priority: 20, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 3600}
+        - {type: MX, name: '@', data: second.example.net, priority: 20, ttl: 3600}
+
+  - id: d05_rrset_ttl_identical_kept_ns
+    description: 'NS: an identical record is kept (#75); the new NS record joins its RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 3600}
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+        - {type: NS, host: sub, pointsTo: ns2.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 3600}
+        - {type: NS, name: sub, data: ns2.example.net, ttl: 3600}
+
+  - id: d05_rrset_ttl_identical_kept_srv
+    description: 'SRV: an identical record is kept (#75); the new SRV record of the same service joins its RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 3600}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: second.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 3600}
+        - {type: SRV, name: '@', data: second.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 3600}
+
+  - id: d05_rrset_ttl_identical_kept_txt
+    description: 'TXT: an identical record is kept (#75); the new TXT record joins its RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: hello, ttl: 3600}
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+        - {type: TXT, host: '@', data: second, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 3600}
+        - {type: TXT, name: '@', data: second, ttl: 3600}
+
+  - id: d05_rrset_ttl_identical_kept_caa
+    description: 'CAA: an identical record is kept (#75); the new CAA record joins its RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 3600}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "second.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 3600}
+        - {type: CAA, name: '@', data: 0 issue "second.example.net", ttl: 3600}
+
+  - id: d05_rrset_ttl_identical_kept_cname
+    description: 'CNAME: an identical CNAME cannot get a sibling in its RRset -> InvalidData'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 3600}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: second.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_rrset_ttl_identical_kept_apexcname
+    description: 'APEXCNAME: an identical APEXCNAME cannot get a sibling in its RRset -> InvalidData'
+    input:
+      zone_records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 3600}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: second.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_rrset_ttl_deleted_records_do_not_count
+    description: 'Existing records deleted by a conflict are not part of the surviving RRset: the new records keep their own TTL'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.9, ttl: 60}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_rrset_ttl_owner_name_case_insensitive
+    description: 'The owner name is compared case-insensitively: a new TXT at WWW joins the TXT RRset at www'
+    input:
+      zone_records:
+        - {type: TXT, name: www, data: old, ttl: 3600}
+      template_records:
+        - {type: TXT, host: WWW, data: new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: www, data: old, ttl: 3600}
+        - {type: TXT, name: www, data: new, ttl: 3600}
+
+  - id: d05_rrset_ttl_other_type_not_joined
+    description: 'Only the same type forms an RRset: a new TXT next to an existing CAA keeps its own TTL'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 3600}
+      template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 3600}
+        - {type: TXT, name: '@', data: new, ttl: 300}
+
+  # #74 (Q4): SRV records of different services are separate RRsets
+  - id: d05_rrset_ttl_srv_services_separate
+    description: 'SRV: records at the same name with different services are separate RRsets and keep their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _xmpp, protocol: _tcp, priority: 10, weight: 20, port: 5222, target: xmpp.example.net, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: xmpp.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5222, ttl: 600}
+
+  - id: d05_rrset_ttl_srv_protocols_separate
+    description: 'SRV: records of one service with different protocols are separate RRsets and keep their TTLs'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _udp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.net, protocol: udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 600}
+
+  # #74 (Q5): policy first, then the lowest of the new-only RRset
+  - id: d05_rrset_ttl_new_rrset_lowest_after_policy
+    description: 'New-only RRset: each TTL is moved by the policy first, then the lowest is taken'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: one, ttl: 500}
+        - {type: TXT, host: '@', data: two, ttl: 4000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 600, 3600]}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: one, ttl: 600}
+        - {type: TXT, name: '@', data: two, ttl: 600}
+
+  - id: d05_rrset_ttl_existing_not_clamped_by_policy
+    description: 'Joining a surviving RRset: the existing TTL is used as is, even outside the policy range'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "old.example.net", ttl: 86400}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "new.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 60, max: 3600}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "old.example.net", ttl: 86400}
+        - {type: CAA, name: '@', data: 0 issue "new.example.net", ttl: 86400}
+
+  # #74 (Q6): existing records without a usable TTL are ignored
+  - id: d05_rrset_ttl_existing_without_ttl_ignored
+    description: 'An existing record without ttl is ignored; the lowest TTL of the other surviving records is adopted'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: nottl}
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+      template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: nottl}
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+        - {type: TXT, name: '@', data: new, ttl: 3600}
+
+  - id: d05_rrset_ttl_existing_only_without_ttl
+    description: 'No surviving record has a ttl: the new records form a new-only RRset and get the lowest of their TTLs'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: nottl}
+      template_records:
+        - {type: TXT, host: '@', data: one, ttl: 300, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: two, ttl: 600, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: nottl}
+        - {type: TXT, name: '@', data: one, ttl: 300}
+        - {type: TXT, name: '@', data: two, ttl: 300}
+
+  # #74 (Q2): a record re-reported only because its _dc2 changed is a survivor
+  - id: d05_rrset_ttl_shared_record_counts
+    description: 'Multi-aware: a record shared with the new instance (delete + add of _dc2 only) keeps its TTL; a sibling adopts it'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: hello, ttl: 3600, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      new_count: 2
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 3600, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: second, ttl: 3600, _dc2: [{id: '2', providerId: p2.example, serviceId: s2, host: '', essential: Always}]}
+
+  - id: d05_rrset_ttl_replaced_previous_instance_does_not_count
+    description: 'Multi-aware re-apply: the previous instance''s record (_replace) is not a survivor; the new record keeps its TTL'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: old, ttl: 60, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: new, ttl: 300, _dc2: [{id: '2', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+
+  # #74 (Q3 a): SPF records
+  - id: d05_rrset_ttl_spf_new_joins_existing_txt
+    description: 'SPFM: a newly created SPF record joins the surviving TXT RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: verify=1, ttl: 3600}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: verify=1, ttl: 3600}
+        - {type: TXT, name: '@', data: v=spf1 include:spf.example.net ~all, ttl: 3600}
+
+  - id: d05_rrset_ttl_spf_new_only_lowest
+    description: 'SPFM: a newly created SPF record and a new TXT record form a new-only RRset and get the lowest TTL'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net'}
+        - {type: TXT, host: '@', data: verify=1, ttl: 3600}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:spf.example.net ~all, ttl: 3600}
+        - {type: TXT, name: '@', data: verify=1, ttl: 3600}
+
+  - id: d05_rrset_ttl_spf_merged_keeps_ttl
+    description: 'SPFM: an SPF record merged into an existing one keeps its TTL and counts as existing; a new TXT adopts the lowest'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 1800}
+        - {type: TXT, name: '@', data: verify=1, ttl: 3600}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 300}
+        - {type: TXT, host: '@', data: other, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: verify=1, ttl: 3600}
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ~all, ttl: 1800}
+        - {type: TXT, name: '@', data: other, ttl: 1800}
+
+  - id: d05_rrset_ttl_spf_merged_multi_aware
+    description: 'SPFM multi-aware: the recomputed SPF record keeps the existing TTL; a new TXT record adopts it'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 1800}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: TXT, host: '@', data: verify=1, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 2
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example mx -all, ttl: 1800, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: TXT, name: '@', data: verify=1, ttl: 1800, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+
+  - id: d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt
+    description: 'SPFM multi-aware: a newly created SPF record joins the surviving TXT RRset and adopts its TTL'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: verify=1, ttl: 3600}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: verify=1, ttl: 3600}
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 3600, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+
   # ---------------------------------------------------------------------------
   # #75 byte-identical records are not a conflict (§10.4.1.3)
   # ---------------------------------------------------------------------------
