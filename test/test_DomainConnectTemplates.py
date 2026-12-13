@@ -511,7 +511,9 @@ class TestDomainConnectTemplatesUpdate(unittest.TestCase):
     }))
     def test_update_template_not_found(self, mock_open, mock_listdir, mock_access, mock_isdir):
         dct = DomainConnectTemplates('/valid/path')
-        template = {"providerId": "provider3", "serviceId": "service3", "records": []}
+        # providerName/serviceName: required since #81 (Q1)
+        template = {"providerId": "provider3", "providerName": "Provider 3", "serviceId": "service3",
+                    "serviceName": "Service 3", "records": []}
 
         with self.assertRaises(InvalidTemplate) as context:
             dct.update_template(template)
@@ -560,7 +562,9 @@ class TestDomainConnectTemplatesCreate(unittest.TestCase):
         {"providerId": "provider1", "serviceId": "service1", "records": []}
     ))
     def test_create_template_already_exists(self, mock_open, mock_access, mock_listdir):
-        template = {"providerId": "provider1", "serviceId": "service1", "records": [], "description": "foo"}
+        # providerName/serviceName: required since #81 (Q1)
+        template = {"providerId": "provider1", "providerName": "Provider 1", "serviceId": "service1",
+                    "serviceName": "Service 1", "records": [], "description": "foo"}
 
         with self.assertRaises(InvalidTemplate) as context:
             self._dct.create_template(template)

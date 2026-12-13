@@ -58,10 +58,10 @@ fail. Needs a fixture change (Q7).
 | 1 | Worktree, plan file, draft PR (#120) | done |
 | 2 | Read issue, comments, spec, plans; corpus scan with prototype rules (scratchpad, not committed) | done |
 | 3 | Design decisions from the user | done |
-| 4 | Tests (YAML standard-strict validate_template, Python unit tests where needed), failing first | open |
-| 5 | Implementation in `DomainConnectTemplates.py` / `validate.py` | open |
-| 6 | Remove #81 known failures; full suite | open |
-| 7 | Corpus re-check with the real implementation | open |
+| 4 | Tests: 447 new YAML `d05_vt_*` cases; `d05_vt_txt_conflict_prefix_variable` flipped to valid (Q4); harness expects InvalidTemplate only (Q10); fixture SRV `_udp`/`_foo` (Q7); `test_invalid_provider_service_id` -> InvalidTemplate (Q10); 4 new unit tests (Q10-Q12); failing before impl. as expected | done |
+| 5 | `validate.py` syntax helpers; `DomainConnectTemplates.py` `check_template_properties`, `check_record_syntax`, `check_template_syntax`; `txtConflictMatchingPrefix` removed from `_NO_VAR_FIELDS` | done |
+| 6 | Removed the 25 #81 known failures (KNOWN_FAILURES now empty). Fixtures of `test_update_template_not_found` / `test_create_template_already_exists` got providerName/serviceName (required, Q1). pytest 2199 passed; unittest discover OK | done |
+| 7 | Corpus re-check: 3 of 3641 rejected: PR 779 (essential), PR 2638 (%key%), and unexpected PR 3081 (empty prefix with mode All) | BLOCKED (Q14) |
 | 8 | CLAUDE.md, README | open |
 | 9 | Merge target (incl. #73 when it lands), ready, CI, merge | open |
 
@@ -186,3 +186,17 @@ Sub-question: `%` in the prefix. Keep today's rule (any `%` is rejected) **R**, 
 **Q13. Mode and scope.**
 - (a) No compliance_mode, consistent with #80 Q3. The rules apply to validate_template, create_template and update_template only. apply_template, process_records and get_variable_names are unchanged. **R**
 - (b) Add compliance_mode to validate_template, with legacy keeping today's checks.
+
+## BLOCKED – decision needed (round 2)
+
+**Q14. txtConflictMatchingPrefix when the mode is not Prefix.** The corpus check with
+the implementation rejects one template more than expected: gb7synq.com/mail
+(Templates PR 3081), a TXT record with `txtConflictMatchingMode: All` and
+`txtConflictMatchingPrefix: ""`. The implementation checks the prefix grammar
+(non-empty, %x20-7E) whenever the field is present on a TXT record. The corpus
+has 2 records with a prefix and a mode other than Prefix.
+- (a) Check the prefix grammar only when the mode is Prefix; otherwise the
+  prefix is ignored (it has no meaning, as with Q6). Corpus: only PR 779 and
+  PR 2638 are rejected. **Recommended.**
+- (b) Check the prefix whenever it is present on a TXT record (as implemented
+  now): PR 3081 is rejected as well.
