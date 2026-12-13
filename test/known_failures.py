@@ -166,20 +166,6 @@ KNOWN_FAILURES = {
     "d05_seq_spfm_replace_drops_only_own_rules": 77,
     "d05_seq_spfm_second_template_keeps_first": 77,
 
-    # #78 spfRules validation and merge
-    # d05_spfrules_invalid_6 uses the %% escape (#69, done);
-    # it needs the spfRules parser of #78.
-    "d05_spfm_existing_invalid_term_raises": 78,
-    "d05_spfm_existing_redirect_raises": 78,
-    "d05_spfm_term_not_substring": 78,
-    "d05_spfm_uppercase_version_recognised": 78,
-    "d05_spfrules_invalid_1": 78,
-    "d05_spfrules_invalid_2": 78,
-    "d05_spfrules_invalid_3": 78,
-    "d05_spfrules_invalid_4": 78,
-    "d05_spfrules_invalid_5": 78,
-    "d05_spfrules_invalid_6": 78,
-
     # #79 IDN U-labels (D6)
     "d05_idn_alabel_conflicts_with_ulabel": 79,
     "d05_idn_cname_ulabel_owner_vs_alabel": 79,
