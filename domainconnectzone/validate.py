@@ -1,4 +1,5 @@
 import re
+import idna
 import validators
 
 import IPy
@@ -122,21 +123,117 @@ def is_custom_record_type(type_str):
     return False
 
 
+
+# ---------------------------------------------------------------------------
+# Domain names (draft-05 §3, #80): domain-name, dc-underscore-label,
+# dc-pubkey-domain (syncPubKeyDomain) and dc-host-list (syncRedirectDomain).
+# ---------------------------------------------------------------------------
+
+# dc-underscore-label (draft-05 §3, RFC 8552): "_" followed by letters, digits
+# or hyphens, at most 63 octets in total.  Shared with sigutil (key label, #83).
+UNDERSCORE_LABEL_RE = re.compile(r'_[A-Za-z0-9-]{1,62}\Z')
+
+# An LDH label: letters, digits and hyphens, 1-63 octets, no hyphen at either end.
+_LDH_LABEL_RE = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\Z')
+
+_ALL_DIGITS_RE = re.compile(r'[0-9]+\Z')
+
+_MAX_NAME_OCTETS = 253
+
+
 def is_valid_underscore_label(label):
-    """ dc-underscore-label (draft-05 §3, RFC 8552), at most 63 octets. """
-    raise NotImplementedError
+    """
+    Returns True if label is a dc-underscore-label (draft-05 §3, RFC 8552):
+    "_" followed by one or more letters, digits or hyphens, at most 63 octets.
+    """
+    return isinstance(label, str) and bool(UNDERSCORE_LABEL_RE.match(label))
+
+
+def _domain_name_alabels(name):
+    """
+    Returns the labels of name in A-label (ASCII) form, or None if name is not
+    a sequence of valid labels.  Each label is an NR-LDH label (ASCII uppercase
+    allowed), a valid A-label ("xn--", decoded and checked), or a U-label valid
+    under IDNA2008 (RFC 5891; strict, no UTS46 mapping, so uppercase non-ASCII
+    letters are rejected).  Every label must be 1-63 octets in A-label form.
+    No empty label, so no leading, trailing or double dot.
+    """
+    if not isinstance(name, str) or not name:
+        return None
+    alabels = []
+    for label in name.split('.'):
+        if not label:
+            return None
+        if all(ord(c) < 128 for c in label):
+            if not _LDH_LABEL_RE.match(label):
+                return None
+            if label[2:4] == '--':
+                # Reserved LDH label: only a valid A-label is allowed (RFC 5890)
+                if label[:4].lower() != 'xn--':
+                    return None
+                try:
+                    if idna.alabel(idna.ulabel(label)).decode('ascii') != label.lower():
+                        return None
+                except (idna.IDNAError, UnicodeError, ValueError):
+                    return None
+            alabels.append(label)
+        else:
+            try:
+                alabels.append(idna.alabel(label).decode('ascii'))
+            except (idna.IDNAError, UnicodeError, ValueError):
+                return None
+    return alabels
 
 
 def is_valid_domain_name(name):
-    """ domain-name (draft-05 §3, RFC 5890 IDN), #80. """
-    raise NotImplementedError
+    """
+    Returns True if name is a domain-name as accepted by this library
+    (draft-05 §3, RFC 5890 Internationalized Domain Name; #80):
+
+    - labels are NR-LDH labels, A-labels or U-labels, validated per IDNA2008
+      (strict, no UTS46 mapping); no underscore;
+    - at least two labels, and the last label is not all digits;
+    - no trailing dot;
+    - labels 1-63 octets and the name at most 253 octets, in A-label form.
+
+    The name is not converted: callers keep the form they were given.
+    """
+    labels = _domain_name_alabels(name)
+    if labels is None or len(labels) < 2:
+        return False
+    if _ALL_DIGITS_RE.match(labels[-1]):
+        return False
+    return len('.'.join(labels)) <= _MAX_NAME_OCTETS
 
 
 def is_valid_pubkey_domain(name):
-    """ dc-pubkey-domain (draft-05 §3), syncPubKeyDomain, #80. """
-    raise NotImplementedError
+    """
+    Returns True if name is a dc-pubkey-domain (draft-05 §3), the value of
+    syncPubKeyDomain: zero or more leading dc-underscore-labels followed by a
+    domain-name (see is_valid_domain_name).  The underscore labels count
+    towards the 253-octet limit (A-label form).
+    """
+    if not isinstance(name, str):
+        return False
+    labels = name.split('.')
+    prefix = []
+    while labels and labels[0].startswith('_'):
+        prefix.append(labels.pop(0))
+    if not all(is_valid_underscore_label(label) for label in prefix):
+        return False
+    rest = '.'.join(labels)
+    if not is_valid_domain_name(rest):
+        return False
+    return len('.'.join(prefix + _domain_name_alabels(rest))) <= _MAX_NAME_OCTETS
 
 
 def is_valid_host_list(value):
-    """ dc-host-list (draft-05 §3), syncRedirectDomain, #80. """
-    raise NotImplementedError
+    """
+    Returns True if value is a dc-host-list (draft-05 §3), the value of
+    syncRedirectDomain: domain-name *( *SP "," *SP domain-name ).  Only spaces
+    (0x20) may surround a comma; no leading or trailing whitespace and no empty
+    element, so "" is not a valid list.
+    """
+    if not isinstance(value, str):
+        return False
+    return all(is_valid_domain_name(dom) for dom in re.split(r' *, *', value))

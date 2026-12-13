@@ -6,7 +6,8 @@ from jsonschema import validate, ValidationError
 
 from domainconnectzone import InvalidTemplate, InvalidData
 from domainconnectzone.DomainConnectImpl import get_records_variables, DEFAULT_COMPLIANCE_MODE, \
-    check_understood_extensions, check_template_crit
+    check_understood_extensions, check_template_crit, check_sync_pub_key_domain, \
+    check_sync_redirect_domain
 
 class DomainConnectTemplates(object):
     """
@@ -90,21 +91,6 @@ class DomainConnectTemplates(object):
                 }]
         return templates
 
-    @staticmethod
-    def _validate_domain_name(label, name):
-        """
-        Validate a domain name.
-
-        :param label: The label for the validation error message.
-        :type label: str
-        :param name: The domain name to validate.
-        :type name: str
-        :raises: InvalidData: If the domain name is invalid.
-        """
-        dom_val = compile("^((?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z]{2,63}$")
-        if dom_val.search(name) is None:
-            raise InvalidData("{} is not a valid domain name in label {}".format(name, label))
-
     def validate_template(self, template, understood_extensions=None):
         """
         Validate a template.
@@ -119,17 +105,20 @@ class DomainConnectTemplates(object):
             a name that is present and not understood, or has a "crit" that is not a
             list of strings (draft-05 §6.1.1, §6.2.1, #63).
         :raises: InvalidData: If the ServiceId or ProviderId are invalid.
+        :raises: InvalidTemplate: If syncPubKeyDomain is not a dc-pubkey-domain or
+            syncRedirectDomain is not a dc-host-list (draft-05 §3; IDNA2008 names,
+            at least two labels, last label not all digits, no trailing dot, at most
+            253 octets in A-label form; leading underscore labels only in
+            syncPubKeyDomain; only spaces around commas, no empty element), #80.
         :raises: InvalidTemplate: If the template does not match the schema. Also raises an exception if any records contain variables in forbidden fields.
         """
         if search(r'^[a-zA-Z0-9._-]+$', template["providerId"]) is None \
                 or search(r'^[a-zA-Z0-9._-]+$', template["serviceId"]) is None:
             raise InvalidData("Invalid ServiceId or ProviderId")
-        if 'syncPubKeyDomain' in template:
-            self._validate_domain_name('syncPubKeyDomain', template['syncPubKeyDomain'])
-        if 'syncRedirectDomain' in template:
-            for dom in [x.strip() for x in template['syncRedirectDomain'].split(',')]:
-                if dom != "":
-                    self._validate_domain_name('syncRedirectDomain', dom)
+        # syncPubKeyDomain (dc-pubkey-domain) / syncRedirectDomain (dc-host-list),
+        # draft-05 §3, §6.1, #80
+        check_sync_pub_key_domain(template)
+        check_sync_redirect_domain(template)
         if self._schema is not None:
             try:
                 validate(template, self._schema)
