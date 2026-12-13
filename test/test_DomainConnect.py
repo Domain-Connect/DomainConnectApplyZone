@@ -831,5 +831,145 @@ class GroupIdTests(unittest.TestCase):
         self.assertIn(('TXT', '@'), {(r['type'], r['name']) for r in final})
 
 
+class NumericFieldTests(unittest.TestCase):
+    """
+    #72 (draft-05 §3/§6.2, decision D3): ttl / priority / weight / port are
+    checked after substitution in both compliance modes: ASCII digits only, no
+    leading zero (a single 0 is valid), uint16 at most 65535; an invalid value
+    raises InvalidData (never ValueError).  A TTL above 2147483647 is clamped.
+    The optional ttl_policy (range or raster) moves valid TTLs to the nearest
+    allowed value; an invalid policy raises ValueError.  The YAML suites cover
+    standard-strict; these tests pin down legacy and the Python API.
+    """
+
+    _MODES = ('standard-strict', 'legacy')
+
+    _RECORDS = {
+        'A': {'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1'},
+        'AAAA': {'type': 'AAAA', 'host': '@', 'pointsTo': '2001:db8::1'},
+        'CNAME': {'type': 'CNAME', 'host': 'www', 'pointsTo': 'target.example.net'},
+        'APEXCNAME': {'type': 'APEXCNAME', 'host': '@', 'pointsTo': 'target.example.net'},
+        'TXT': {'type': 'TXT', 'host': '@', 'data': 'hello'},
+        'MX': {'type': 'MX', 'host': '@', 'pointsTo': 'mx.example.net', 'priority': 10},
+        'NS': {'type': 'NS', 'host': 'sub', 'pointsTo': 'ns1.example.net'},
+        'SRV': {'type': 'SRV', 'name': '@', 'service': '_sip', 'protocol': '_tcp',
+                'priority': 10, 'weight': 20, 'port': 5060, 'target': 'sip.example.net'},
+        'CAA': {'type': 'CAA', 'host': '@', 'data': '0 issue "ca.example.net"'},
+        'SPFM': {'type': 'SPFM', 'host': '@', 'spfRules': 'include:spf.example.net'},
+    }
+
+    def _process(self, record, mode, params=None, **kwargs):
+        return process_records([dict(record)], [], 'example.com', '', params or {},
+                               [], compliance_mode=mode, **kwargs)
+
+    def test_invalid_ttl_rejected_all_types_both_modes(self):
+        for rtype, base in self._RECORDS.items():
+            for value in (-5, '-5', '0300', '+300', ' 300', '300 ', '1_000',
+                          '\u0663\u0660\u0660', '', '300.0', 300.0, True):
+                for mode in self._MODES:
+                    with self.assertRaises(InvalidData, msg='{} {!r} {}'.format(rtype, value, mode)):
+                        self._process(dict(base, ttl=value), mode)
+
+    def test_invalid_ttl_variable_rejected_both_modes(self):
+        for rtype, base in self._RECORDS.items():
+            for value in ('abc', '-5', '0300', ' 300', '', '300.0', True, 300.0):
+                for mode in self._MODES:
+                    with self.assertRaises(InvalidData, msg='{} {!r} {}'.format(rtype, value, mode)):
+                        self._process(dict(base, ttl='%t%'), mode, {'t': value})
+
+    def test_valid_ttl_both_modes(self):
+        for rtype, base in self._RECORDS.items():
+            for value, expected in ((0, 0), ('0', 0), (300, 300), ('300', 300),
+                                    (2147483647, 2147483647), (2147483648, 2147483647)):
+                for mode in self._MODES:
+                    new, _, _ = self._process(dict(base, ttl=value), mode)
+                    self.assertEqual([expected], [r['ttl'] for r in new],
+                                     '{} {!r} {}'.format(rtype, value, mode))
+
+    def test_ttl_variable_int_param_both_modes(self):
+        for mode in self._MODES:
+            new, _, _ = self._process(dict(self._RECORDS['A'], ttl='%t%'), mode, {'t': 300})
+            self.assertEqual(300, new[0]['ttl'], mode)
+
+    def test_invalid_uint16_rejected_both_modes(self):
+        cases = [('MX', 'priority')] + [('SRV', f) for f in ('priority', 'weight', 'port')]
+        for rtype, field in cases:
+            for value in (-1, '-1', 65536, '65536', '010', '00080', '+10', ' 10', '10 ',
+                          '1_0', '\u0661\u0660', '', '10.0', 10.0, True):
+                for mode in self._MODES:
+                    with self.assertRaises(InvalidData, msg='{} {} {!r} {}'.format(rtype, field, value, mode)):
+                        self._process(dict(self._RECORDS[rtype], ttl=300, **{field: value}), mode)
+                    with self.assertRaises(InvalidData, msg='{} {} var {!r} {}'.format(rtype, field, value, mode)):
+                        self._process(dict(self._RECORDS[rtype], ttl=300, **{field: '%v%'}),
+                                      mode, {'v': value})
+
+    def test_valid_uint16_both_modes(self):
+        cases = [('MX', 'priority')] + [('SRV', f) for f in ('priority', 'weight', 'port')]
+        for rtype, field in cases:
+            for value, expected in ((0, 0), ('0', 0), (65535, 65535), ('65535', 65535)):
+                for mode in self._MODES:
+                    new, _, _ = self._process(dict(self._RECORDS[rtype], ttl=300, **{field: value}), mode)
+                    self.assertEqual(expected, new[0][field], '{} {} {!r} {}'.format(rtype, field, value, mode))
+
+    def test_ttl_policy_process_records_both_modes(self):
+        for rtype, base in self._RECORDS.items():
+            for mode in self._MODES:
+                new, _, _ = self._process(dict(base, ttl=60), mode, ttl_policy={'min': 300, 'max': 86400})
+                self.assertEqual(300, new[0]['ttl'], '{} {}'.format(rtype, mode))
+                new, _, _ = self._process(dict(base, ttl=2000), mode, ttl_policy={'raster': [300, 3600]})
+                self.assertEqual(3600, new[0]['ttl'], '{} {}'.format(rtype, mode))
+
+    def test_ttl_policy_none_is_no_policy(self):
+        for mode in self._MODES:
+            new, _, _ = self._process(dict(self._RECORDS['A'], ttl=1), mode, ttl_policy=None)
+            self.assertEqual(1, new[0]['ttl'], mode)
+
+    _BAD_POLICIES = ({'min': 600, 'max': 300}, {'raster': []}, {'min': 300, 'raster': [300]},
+                     {'minimum': 300}, {}, {'min': -1}, {'min': True}, {'max': '300'},
+                     {'max': 300.0}, {'raster': [300, '600']}, {'raster': [-300, 600]},
+                     {'raster': [True]}, [300, 600], 300, 'raster', {'raster': 300})
+
+    def test_invalid_ttl_policy_process_records(self):
+        for policy in self._BAD_POLICIES:
+            for mode in self._MODES:
+                with self.assertRaises(ValueError, msg='{!r} {}'.format(policy, mode)):
+                    self._process(dict(self._RECORDS['A'], ttl=300), mode, ttl_policy=policy)
+
+    def test_invalid_ttl_policy_process_records_without_records(self):
+        with self.assertRaises(ValueError):
+            process_records([], [], 'example.com', '', {}, [], ttl_policy={'min': -1})
+
+    def _template(self, ttl):
+        return {'providerId': 'example.org', 'serviceId': 'svc',
+                'records': [dict(self._RECORDS['A'], ttl=ttl)]}
+
+    def test_constructor_ttl_policy(self):
+        for mode in self._MODES:
+            dc = DomainConnect(template=self._template(60), compliance_mode=mode,
+                               ttl_policy={'min': 300})
+            self.assertEqual({'min': 300}, dc.ttl_policy)
+            new, _, _ = dc.apply_template([], 'example.com', '', {})
+            self.assertEqual(300, new[0]['ttl'], mode)
+
+    def test_constructor_ttl_policy_default_none(self):
+        dc = DomainConnect(template=self._template(60))
+        self.assertIsNone(dc.ttl_policy)
+        new, _, _ = dc.apply_template([], 'example.com', '', {})
+        self.assertEqual(60, new[0]['ttl'])
+
+    def test_constructor_rejects_invalid_ttl_policy(self):
+        for policy in self._BAD_POLICIES:
+            with self.assertRaises(ValueError, msg=repr(policy)):
+                DomainConnect(template=self._template(300), ttl_policy=policy)
+
+    def test_invalid_ttl_does_not_touch_zone(self):
+        zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}]
+        for mode in self._MODES:
+            dc = DomainConnect(template=self._template(-5), compliance_mode=mode)
+            with self.assertRaises(InvalidData):
+                dc.apply_template(zone, 'example.com', '', {})
+            self.assertNotIn('_delete', zone[0])
+
+
 if __name__ == '__main__':
     unittest.main()

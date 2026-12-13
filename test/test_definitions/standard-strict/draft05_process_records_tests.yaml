@@ -2652,6 +2652,2277 @@ tests:
 
 
   # ---------------------------------------------------------------------------
+  # #72 decisions (Q1-Q10): ASCII digits only, no leading zeros (a single 0 is
+  # valid), TTL clamped to 2147483647, policy for SPFM / REDIR, policy validation
+  # ---------------------------------------------------------------------------
+
+  - id: d05_ttl_leading_zero_a
+    description: 'A: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_aaaa
+    description: 'AAAA: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_cname
+    description: 'CNAME: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_apexcname
+    description: 'APEXCNAME: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_txt
+    description: 'TXT: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_mx
+    description: 'MX: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_ns
+    description: 'NS: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_srv
+    description: 'SRV: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_caa
+    description: 'CAA: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_leading_zero_spfm
+    description: 'SPFM: ttl ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: '0300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_zero_a
+    description: 'A: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 0}
+
+  - id: d05_ttl_zero_aaaa
+    description: 'AAAA: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 0}
+
+  - id: d05_ttl_zero_cname
+    description: 'CNAME: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 0}
+
+  - id: d05_ttl_zero_apexcname
+    description: 'APEXCNAME: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 0}
+
+  - id: d05_ttl_zero_txt
+    description: 'TXT: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 0}
+
+  - id: d05_ttl_zero_mx
+    description: 'MX: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 0}
+
+  - id: d05_ttl_zero_ns
+    description: 'NS: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 0}
+
+  - id: d05_ttl_zero_srv
+    description: 'SRV: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 0}
+
+  - id: d05_ttl_zero_caa
+    description: 'CAA: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 0}
+
+  - id: d05_ttl_zero_spfm
+    description: 'SPFM: ttl 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 0}
+
+  - id: d05_ttl_above_max_clamped_a
+    description: 'A: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_aaaa
+    description: 'AAAA: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_cname
+    description: 'CNAME: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_apexcname
+    description: 'APEXCNAME: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_txt
+    description: 'TXT: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_mx
+    description: 'MX: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_ns
+    description: 'NS: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_srv
+    description: 'SRV: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_caa
+    description: 'CAA: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 2147483647}
+
+  - id: d05_ttl_above_max_clamped_spfm
+    description: 'SPFM: ttl above 2147483647 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 2147483648}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 2147483647}
+
+  - id: d05_ttl_variable_leading_zero_a
+    description: 'A: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_aaaa
+    description: 'AAAA: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_cname
+    description: 'CNAME: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_apexcname
+    description: 'APEXCNAME: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_txt
+    description: 'TXT: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_mx
+    description: 'MX: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_ns
+    description: 'NS: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_srv
+    description: 'SRV: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_caa
+    description: 'CAA: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_zero_spfm
+    description: 'SPFM: ttl variable ''0300'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_max_unchanged
+    description: 'ttl 2147483647 is unchanged'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2147483647}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 2147483647}
+
+  - id: d05_ttl_variable_above_max_clamped
+    description: 'ttl variable 99999999999 is clamped to 2147483647'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '99999999999'}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 2147483647}
+
+  - id: d05_ttl_variable_zero
+    description: 'ttl variable ''0'' is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0'}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 0}
+
+  - id: d05_ttl_string_digits
+    description: 'ttl as a digit string ''300'' is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_literal_plus
+    description: 'ttl literal ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '+300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_plus
+    description: 'ttl variable value ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '+300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_leading_space
+    description: 'ttl literal '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: ' 300'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_leading_space
+    description: 'ttl variable value '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: ' 300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_trailing_space
+    description: 'ttl literal ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '300 '}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_trailing_space
+    description: 'ttl variable value ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '300 '}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_underscore
+    description: 'ttl literal ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '1_000'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_underscore
+    description: 'ttl variable value ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '1_000'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_non_ascii_digits
+    description: 'ttl literal ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '٣٠٠'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_non_ascii_digits
+    description: 'ttl variable value ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '٣٠٠'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_empty
+    description: 'ttl literal '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: ''}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_empty
+    description: 'ttl variable value '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: ''}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_decimal
+    description: 'ttl literal ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '300.0'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_decimal
+    description: 'ttl variable value ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '300.0'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_hex
+    description: 'ttl literal ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '0x1f'}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_hex
+    description: 'ttl variable value ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '0x1f'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_float
+    description: 'ttl JSON float 300.0 -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300.0}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_literal_bool
+    description: 'ttl JSON boolean true -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: true}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_int_param
+    description: 'ttl variable whose parameter value is an integer 300 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: 300}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_variable_bool_param
+    description: 'ttl variable whose parameter value is a boolean -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: true}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_variable_float_param
+    description: 'ttl variable whose parameter value is a float -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: 300.0}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_negative_spfm
+    description: 'SPFM: negative ttl -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_leading_zero
+    description: 'MX priority ''010'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '010', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_leading_zero
+    description: 'MX priority variable ''010'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '010'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_zero
+    description: 'MX priority 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 0, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 0, ttl: 300}
+
+  - id: d05_mx_priority_literal_plus
+    description: 'MX priority literal ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '+300', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_plus
+    description: 'MX priority variable value ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_leading_space
+    description: 'MX priority literal '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: ' 300', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_leading_space
+    description: 'MX priority variable value '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_trailing_space
+    description: 'MX priority literal ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '300 ', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_trailing_space
+    description: 'MX priority variable value ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_underscore
+    description: 'MX priority literal ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '1_000', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_underscore
+    description: 'MX priority variable value ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_non_ascii_digits
+    description: 'MX priority literal ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '٣٠٠', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_non_ascii_digits
+    description: 'MX priority variable value ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '٣٠٠'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_empty
+    description: 'MX priority literal '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_empty
+    description: 'MX priority variable value '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ''}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_decimal
+    description: 'MX priority literal ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '300.0', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_decimal
+    description: 'MX priority variable value ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_hex
+    description: 'MX priority literal ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '0x1f', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_hex
+    description: 'MX priority variable value ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_float
+    description: 'MX priority JSON float 10.0 -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10.0, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_literal_bool
+    description: 'MX priority JSON boolean true -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: true, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_mx_priority_variable_int_param
+    description: 'MX priority variable with an integer parameter value 10 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: 10}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+
+  - id: d05_srv_priority_leading_zero
+    description: 'SRV priority ''010'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '010', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_leading_zero
+    description: 'SRV priority variable ''010'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '010'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_zero
+    description: 'SRV priority 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 0, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 0, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_srv_priority_literal_plus
+    description: 'SRV priority literal ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '+300', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_plus
+    description: 'SRV priority variable value ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_leading_space
+    description: 'SRV priority literal '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: ' 300', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_leading_space
+    description: 'SRV priority variable value '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_trailing_space
+    description: 'SRV priority literal ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '300 ', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_trailing_space
+    description: 'SRV priority variable value ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_underscore
+    description: 'SRV priority literal ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '1_000', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_underscore
+    description: 'SRV priority variable value ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_non_ascii_digits
+    description: 'SRV priority literal ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '٣٠٠', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_non_ascii_digits
+    description: 'SRV priority variable value ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '٣٠٠'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_empty
+    description: 'SRV priority literal '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_empty
+    description: 'SRV priority variable value '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ''}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_decimal
+    description: 'SRV priority literal ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '300.0', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_decimal
+    description: 'SRV priority variable value ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_hex
+    description: 'SRV priority literal ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '0x1f', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_variable_hex
+    description: 'SRV priority variable value ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_float
+    description: 'SRV priority JSON float -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10.0, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_priority_literal_bool
+    description: 'SRV priority JSON boolean -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: true, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_leading_zero
+    description: 'SRV weight ''00020'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '00020', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_leading_zero
+    description: 'SRV weight variable ''00020'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '00020'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_zero
+    description: 'SRV weight 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 0, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 0, port: 5060, ttl: 300}
+
+  - id: d05_srv_weight_literal_plus
+    description: 'SRV weight literal ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '+300', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_plus
+    description: 'SRV weight variable value ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_leading_space
+    description: 'SRV weight literal '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: ' 300', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_leading_space
+    description: 'SRV weight variable value '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_trailing_space
+    description: 'SRV weight literal ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '300 ', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_trailing_space
+    description: 'SRV weight variable value ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_underscore
+    description: 'SRV weight literal ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '1_000', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_underscore
+    description: 'SRV weight variable value ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_non_ascii_digits
+    description: 'SRV weight literal ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '٣٠٠', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_non_ascii_digits
+    description: 'SRV weight variable value ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '٣٠٠'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_empty
+    description: 'SRV weight literal '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_empty
+    description: 'SRV weight variable value '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ''}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_decimal
+    description: 'SRV weight literal ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '300.0', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_decimal
+    description: 'SRV weight variable value ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_hex
+    description: 'SRV weight literal ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '0x1f', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_variable_hex
+    description: 'SRV weight variable value ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_float
+    description: 'SRV weight JSON float -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 10.0, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_weight_literal_bool
+    description: 'SRV weight JSON boolean -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: true, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_leading_zero
+    description: 'SRV port ''00080'' (leading zero) -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '00080', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_leading_zero
+    description: 'SRV port variable ''00080'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '00080'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_zero
+    description: 'SRV port 0 is valid'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 0, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 0, ttl: 300}
+
+  - id: d05_srv_port_literal_plus
+    description: 'SRV port literal ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '+300', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_plus
+    description: 'SRV port variable value ''+300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_leading_space
+    description: 'SRV port literal '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: ' 300', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_leading_space
+    description: 'SRV port variable value '' 300'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_trailing_space
+    description: 'SRV port literal ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '300 ', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_trailing_space
+    description: 'SRV port variable value ''300 '' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_underscore
+    description: 'SRV port literal ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '1_000', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_underscore
+    description: 'SRV port variable value ''1_000'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_non_ascii_digits
+    description: 'SRV port literal ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '٣٠٠', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_non_ascii_digits
+    description: 'SRV port variable value ''٣٠٠'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '٣٠٠'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_empty
+    description: 'SRV port literal '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_empty
+    description: 'SRV port variable value '''' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: ''}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_decimal
+    description: 'SRV port literal ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '300.0', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_decimal
+    description: 'SRV port variable value ''300.0'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_hex
+    description: 'SRV port literal ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '0x1f', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_variable_hex
+    description: 'SRV port variable value ''0x1f'' -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_float
+    description: 'SRV port JSON float -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 10.0, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_srv_port_literal_bool
+    description: 'SRV port JSON boolean -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: true, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_policy_range_min_spfm
+    description: 'SPFM: a new SPF record TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+
+  - id: d05_ttl_policy_spfm_default_ttl
+    description: 'SPFM without ttl: the default 6000 is moved by the policy (raster)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net'}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 3600}
+
+  - id: d05_ttl_policy_spfm_merge_keeps_existing_ttl
+    description: 'SPFM merged into an existing SPF record keeps its TTL, the policy does not change it'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: 'v=spf1 a ~all', ttl: 60}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net a ~all', ttl: 60}
+
+  - id: d05_ttl_policy_redir_records
+    description: 'REDIR301: the TTL of the redirect records is moved by the policy'
+    input:
+      zone_records: []
+      template_records:
+        - {type: REDIR301, host: '@', target: 'http://example.net'}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 300}
+      redirect_records:
+        - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 127.0.0.1, ttl: 300}
+        - {type: REDIR301, name: '@', data: 'http://example.net'}
+
+  - id: d05_ttl_redir_records_negative
+    description: 'REDIR301: a negative TTL in the redirect records -> InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: REDIR301, host: '@', target: 'http://example.net'}
+      domain: example.com
+      host: ''
+      params: {}
+      redirect_records:
+        - {type: A, pointsTo: 127.0.0.1, ttl: -5}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_policy_min_only
+    description: 'Policy with only a minimum raises a lower TTL'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_min_only_no_upper
+    description: 'Policy with only a minimum leaves a high TTL unchanged'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 999999}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 999999}
+
+  - id: d05_ttl_policy_max_only
+    description: 'Policy with only a maximum lowers a higher TTL'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 7200}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 3600}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_raster_unordered
+    description: 'Raster given out of order'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [86400, 3600, 300]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_raster_exact
+    description: 'TTL that is a raster value is unchanged'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_raster_above_all
+    description: 'TTL above every raster value takes the highest'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 100000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600]}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_clamp_then_policy
+    description: 'TTL above 2147483647 is clamped, then the policy applies'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 9999999999}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 86400}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+
+  - id: d05_ttl_policy_invalid_min_gt_max
+    description: 'Invalid TTL policy {min: 600, max: 300} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 600, max: 300}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_empty_raster
+    description: 'Invalid TTL policy {raster: []} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: []}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_range_and_raster
+    description: 'Invalid TTL policy {min: 300, raster: [300]} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, raster: [300]}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_unknown_key
+    description: 'Invalid TTL policy {minimum: 300} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {minimum: 300}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_empty
+    description: 'Invalid TTL policy {} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_negative
+    description: 'Invalid TTL policy {min: -1} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: -1}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_bool
+    description: 'Invalid TTL policy {min: true} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: true}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_string_value
+    description: 'Invalid TTL policy {max: ''300''} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: '300'}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_float_value
+    description: 'Invalid TTL policy {max: 300.0} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 300.0}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_raster_string
+    description: 'Invalid TTL policy {raster: [300, ''600'']} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, '600']}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_raster_negative
+    description: 'Invalid TTL policy {raster: [-300, 600]} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [-300, 600]}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_not_a_mapping
+    description: 'Invalid TTL policy [300, 600] -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: [300, 600]
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_raster_not_list
+    description: 'Invalid TTL policy {raster: 300} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: 300}
+    expect:
+      exception: ValueError
+
+
+  # ---------------------------------------------------------------------------
   # #73 CNAME exclusivity at the same owner name (§10.4, RFC 2181 §10.1)
   # ---------------------------------------------------------------------------
   - id: d05_cname_over_existing_ns
