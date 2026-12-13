@@ -22,13 +22,14 @@ Implement decision D2 (issue #69, Domain-Connect/spec#232):
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR (#102) | done |
 | 2 | Baseline at 9545b62: suite 623 passed / 247 xfailed; regression legacy 2725 OK, standard-strict 2725 OK | done |
-| 3 | Analyse #69 tests and current code; prototype (uncommitted) to see the impact; collect open questions | done; Q1-Q4 open |
-| 4 | Tokenizer interface + failing unit tests | pending |
-| 5 | Implement tokenizer; wire into `resolve_variables` and `get_record_variables` | pending |
-| 6 | Remove #69 entries from `known_failures.py`; full suite | pending |
-| 7 | Regression check, both passes | pending |
-| 8 | Docs: CLAUDE.md (`%variable%` syntax), docstrings | pending |
-| 9 | Merge target, PR ready, CI green, merge | pending |
+| 3 | Analyse #69 tests and current code; prototype (uncommitted) to see the impact; collect open questions | done; Q1-Q4 decided |
+| 4 | Tokenizer interface + failing unit tests (`VariableTokenizerTests`, `GetRecordsVariablesGrammarTests` per RR type, both modes) | done |
+| 5 | Implement tokenizer; wire into `resolve_variables` and `get_record_variables` | done |
+| 6 | Remove #69, #68 and `d05_spfm_macro_merge` entries from `known_failures.py`; full suite | done except Q5: 678 passed, 208 xfailed, 1 unexpected success |
+| 7 | Regression check, both passes | done: legacy 2725 OK, standard-strict 2725 OK |
+| 8 | Docs: CLAUDE.md (`%variable%` syntax), docstrings | done |
+| 9 | Comment on #81 (Q4) | pending |
+| 10 | Merge target, PR ready, CI green, merge | pending |
 
 ## Analysis (prototype, not committed)
 Prototype: a positional tokenizer (`%%` -> `%`, `%[A-Za-z0-9_-]+%` -> variable,
@@ -49,56 +50,43 @@ in both compliance modes. `get_record_variables` left unchanged.
   substituted from params, now raise `InvalidTemplate`; a lone `%` still raises
   `InvalidTemplate`. None of the 2725 tested real templates is affected.
 
+## Notes
+- The SRV `get_record_variables` error path used `template_record['host']`
+  and raised `KeyError` instead of `InvalidTemplate` for an unpaired `%`
+  (found by `GetRecordsVariablesGrammarTests.test_lone_percent_rejected`).
+  Fixed by the rewrite (the message uses host or name).
+- `validate_template` already forbids any `%` in `groupId`, `type`,
+  `essential`, `txtConflictMatchingMode`, `txtConflictMatchingPrefix`
+  (`_NO_VAR_FIELDS` in DomainConnectTemplates.py).
+
 ## BLOCKED – decision needed
 
-### Q1: Which compliance modes does D2 apply to?
-The issue does not say; #69 is not blocked by #90 in plan #86.
-- (a) Both modes. Consequence: legacy callers also get `%%` and the strict
-  variable-name check. No legacy YAML case and no real template in the
-  regression tool changes. One code path.
-- (b) standard-strict only. Consequence: legacy keeps the old scanner (lone
-  `%` -> `InvalidTemplate`, `%%` -> `MissingParameter`, any name accepted);
-  two scanners to maintain, and #68/#81/#82 need the mode too.
-Recommendation: (a). It is the grammar fix the issue describes as affecting no
-existing template, and the regression tool confirms that.
-
-### Q2: #68 overlap. A tokenizer-based `resolve_variables` fixes #68 as a side effect
-Building the output from tokens means parameter values are never scanned again
-(D2: "Parameter values are inserted as is and not parsed again (#68)"), so all
-17 `d05_resubst_*` cases pass and would fail the run as unexpected successes.
-- (a) Include it: remove the #68 entries from `known_failures.py` in this PR,
-  reference #68 in the PR; #68 is then left with verification/closing (mode
-  per Q1 applies equally).
-- (b) Keep #68 separate: make the tokenizer-based `resolve_variables` keep
-  today's replace-all/re-scan behaviour on purpose so the #68 cases still fail.
-  Artificial code that #68 then removes again.
+### Q5: `d05_vt_variable_name_not_in_grammar` (a #81 entry) now passes
+`DomainConnectTemplates.validate_template` ends with
+`get_variable_names(template)`, which calls `get_records_variables`. With
+`get_record_variables` on the shared tokenizer (decided), a TXT `data: '%a b%'`
+now raises `InvalidTemplate`, so this #81 validate_template case passes and
+fails the run as an unexpected success. This is the reuse the issue describes
+("`validate_template` (#81) shares one tokenizer").
+- (a) Remove that one #81 entry from `known_failures.py` in this PR (like Q3);
+  #81 keeps all its other entries. #81 may later add a dedicated check, but
+  the case already holds.
+- (b) Keep the entry and change the code so `validate_template` does not see
+  the grammar error yet (e.g. catch it there) — artificial, #81 would undo it.
 Recommendation: (a).
-
-### Q3: `d05_spfm_macro_merge` (a #78 entry) passes with #69 alone
-It is registered for #78 with the note "also needs the %% escape (#69)", but
-the current SPFM merge already gives the expected result once `%%` resolves.
-It must leave `known_failures.py` or the run fails (unexpected success).
-- (a) Remove that one entry in this PR (and adjust the #78 comment);
-  `d05_spfrules_invalid_6` stays with #78. #78, finishing in parallel, may then
-  get a trivial merge conflict in `known_failures.py`.
-- (b) Wait for #78 to land first and merge it in.
-Recommendation: (a), unless #78 is about to land.
-
-### Q4: Which fields are "template string fields"?
-- (a) Exactly the fields that are variable-substituted today: host/name,
-  pointsTo, target, data (TXT and custom types), spfRules, SRV
-  protocol/service, and the numeric fields ttl/priority/weight/port when given
-  as a string. Fields never substituted today (e.g. `txtConflictMatchingPrefix`,
-  `groupId`, `essential`) stay untouched; checking them belongs to #81.
-- (b) Also tokenize `txtConflictMatchingPrefix` (a string field; today used
-  literally, so a `%` in it would start to raise / be unescaped).
-Recommendation: (a).
-
-Also in scope by `known_failures.py` (assumed, say if not): switch
-`get_record_variables` to the tokenizer so `%%` is not reported as a variable
-and a stray `%` raises `InvalidTemplate` (it already does for an unpaired `%`),
-same modes as Q1.
 
 ## Decisions
 - D2 (issue #69): double-percent escaping, see Goal.
 - Variable-name character set: draft-05 §3 `variable-name` ABNF (not open).
+- Q1 (user): D2 applies in **both** compliance modes, one code path.
+- Q2 (user): include the #68 fix (no re-scan of parameter values, a side effect
+  of the tokenizer). Remove the 17 #68 entries from `known_failures.py` here and
+  reference #68 in the PR; #68 is then only checked and closed.
+- Q3 (user): remove `d05_spfm_macro_merge` from `known_failures.py` here and
+  adjust the #78 comment; `d05_spfrules_invalid_6` stays with #78. #78
+  (PR #100) is paused, also touches `known_failures.py`, not merged.
+- Q4 (user): tokenize only the fields substituted today (host/name, pointsTo,
+  target, data of TXT and custom types, spfRules, SRV protocol/service,
+  ttl/priority/weight/port). Never-substituted fields (`txtConflictMatchingPrefix`,
+  `groupId`, ...) belong to #81: post a note on #81 saying so.
+- `get_record_variables` uses the same tokenizer, both modes.

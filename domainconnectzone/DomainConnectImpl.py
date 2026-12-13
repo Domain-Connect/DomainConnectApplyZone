@@ -179,6 +179,11 @@ def check_compliance_mode(compliance_mode):
     return compliance_mode
 
 
+import re as _re
+
+#: draft-05 §3: variable-name = 1*( ALPHA / DIGIT / "-" / "_" )
+_VARIABLE_NAME_RE = _re.compile(r'[A-Za-z0-9_-]+')
+
 #: Token kinds returned by :func:`tokenize_template_string`.
 TOKEN_LITERAL = 'literal'
 TOKEN_VARIABLE = 'variable'
@@ -213,7 +218,36 @@ def tokenize_template_string(value, field=None):
     :raises: InvalidTemplate if a ``%`` is neither ``%%`` nor part of a
         ``%variable-name%``
     """
-    raise NotImplementedError
+    tokens = []
+    literal = []
+    i = 0
+    n = len(value)
+    while i < n:
+        j = value.find('%', i)
+        if j == -1:
+            literal.append(value[i:])
+            break
+        literal.append(value[i:j])
+        if value.startswith('%%', j):
+            literal.append('%')
+            i = j + 2
+            continue
+        m = _VARIABLE_NAME_RE.match(value, j + 1)
+        if m is None or not value.startswith('%', m.end()):
+            raise InvalidTemplate(
+                "Invalid '%' at position {} in {}: {} "
+                "(use %% for a literal %, %variable-name% for a variable)".format(
+                    j, field if field is not None else 'template field', value))
+        text = ''.join(literal)
+        if text:
+            tokens.append((TOKEN_LITERAL, text))
+        literal = []
+        tokens.append((TOKEN_VARIABLE, m.group(0)))
+        i = m.end() + 1
+    text = ''.join(literal)
+    if text:
+        tokens.append((TOKEN_LITERAL, text))
+    return tokens
 
 
 def resolve_variables(input_, domain, host, params, recordKey):
@@ -233,6 +267,11 @@ def resolve_variables(input_, domain, host, params, recordKey):
     %fqdn% ([host.]domain)
     @ (equal to fqdn)
     key/value from the parameters
+
+    The input is tokenized by tokenize_template_string(): %% is a literal %,
+    %variable-name% is a variable and any other % raises InvalidTemplate.
+    Parameter values are inserted as is; they are not scanned for variables
+    or %% again.
 
     All variables in the template and the input are case insensitive.
 
@@ -261,24 +300,20 @@ def resolve_variables(input_, domain, host, params, recordKey):
     :return: The value of the field after variable substitution and host/name resolution
     :rtype: str
 
-    :raises: InvalidTemplate if there is an unpaired variable delimiter in the input string
+    :raises: InvalidTemplate if a % in the input string is neither %% nor part of a %variable-name%
     :raises: MissingParameter if a required parameter is missing
     """
 
-    ci = 0
-    originalinput = input_
-    while input_.find('%', ci) != -1:
-
-        # Find the next variable to process
-        start = input_.find('%', ci) + 1
-        end = input_.find('%', start)
-        if -1 == end:
-            raise InvalidTemplate("Unpaired variable delimiter in {}: {}".format(recordKey, originalinput))
-
-        # Grab the variable name
-        name = input_[start:end]
+    # Substitute the variables token by token. Parameter values are inserted
+    # as is and never scanned again (draft-05 §9.2.2, issues #68, #69).
+    resolved = []
+    for kind, text in tokenize_template_string(input_, recordKey):
+        if kind == TOKEN_LITERAL:
+            resolved.append(text)
+            continue
 
         # Calculate the value
+        name = text
         value = None
         if name == 'fqdn':
             if host:
@@ -295,12 +330,8 @@ def resolve_variables(input_, domain, host, params, recordKey):
         if value is None:
             raise MissingParameter("No value for parameter '" + name + "'")
 
-        # Place the value into the input string
-        input_ = input_.replace('%' + name + '%', value)
-
-        # Advance past this, as the value might have had a %.
-        # start is the index after the opening %, so the token starts at start-1.
-        ci = (start - 1) + len(value)
+        resolved.append(value)
+    input_ = ''.join(resolved)
 
     # Empty or @ has special meaning for some fields. This processing shall take place after the variables are processed.
     if not input_ or input_ == '' or input_ == '@':
@@ -366,7 +397,6 @@ def resolve_variables(input_, domain, host, params, recordKey):
 
     return input_
 
-import re as _re
 _INT_FIELD_RE = _re.compile(r'^%[^%]+%$')
 
 def _is_int_field(value):
@@ -1529,28 +1559,25 @@ def get_record_variables(template_record, value, params):
     :param params: A dictionary to store the extracted variables.
     :type params: dict
 
-    :raises: InvalidTemplate: If an unpaired variable delimiter is found.
+    :raises: InvalidTemplate: If a % is neither %% nor part of a %variable-name%
+        (see tokenize_template_string()).
     """
 
     leading = False
-    value_processing = value
-    while value_processing.find('%') != -1:
+    field = 'value of {} {}'.format(
+        template_record['type'].upper(),
+        template_record.get('host', template_record.get('name')))
+    for kind, name in tokenize_template_string(value, field):
+        if kind != TOKEN_VARIABLE:
+            continue
 
-        start = value_processing.find('%') + 1
-        end = value_processing.find('%', start)
-        if -1 == end:
-            raise InvalidTemplate("Unpaired variable delimiter in {} {}: {}".format(template_record['host'], template_record['type'].upper(), value))
-        name = value_processing[start:end]
-
-        if (name not in ['fqdn', 'domain', 'host', '@'] and
+        if (name not in ['fqdn', 'domain', 'host'] and
                 name not in params):
             if not leading:
                 print(template_record)
                 leading = True
 
             params[name] = None
-
-        value_processing = value_processing.replace('%' + name + '%', '')
 
 
 #--------------------------------------------------------
