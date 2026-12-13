@@ -21,8 +21,8 @@ conflict / identical-record detection compares names in a normalised form
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR #118; target be7d0d5 (#70) merged in | done |
 | 2 | Read issue, D6, spec §3, #80 plan, code; corpus scan; collect design questions | done |
-| 3 | Design decisions from the user (Q1-Q13 done, Q14 asked) | BLOCKED |
-| 4 | Tests (YAML standard-strict, every RR type; legacy if split) failing first | todo |
+| 3 | Design decisions from the user (Q1-Q14) | done |
+| 4 | Tests (YAML standard-strict, every RR type; Python tests for legacy) failing first | in progress |
 | 5 | validate.py label check + name key helper; DomainConnectImpl validation and comparisons | todo |
 | 6 | Remove #79 known failures; full test run | todo |
 | 7 | Regression tool (both passes), corpus impact | todo |
@@ -85,8 +85,12 @@ conflict / identical-record detection compares names in a normalised form
 - Q11 (d): whole underscore labels anywhere, and underscores inside a label
   (`dkim1_key`) stay accepted (follows from Q1 (a)).
 - Q2 (a): `str.lower()` before the IDNA2008 check, no other mapping.
-- Q3 (c): `domain` validated in both modes (rule: Q14, asked); `host` validated
-  like host/name, `@` allowed.
+- Q3 (c): `domain` validated in both modes; `host` validated like host/name,
+  `@` allowed.
+- Q14 (a): `domain` is checked with #80's full `is_valid_domain_name` after
+  lowercasing, both modes, `InvalidData` (6 corpus links expected to fail:
+  PRs 1650, 1704, 3563 `''`; 1241 trailing spaces; 1073 trailing NBSP; 1102
+  `sub`). Q11 (d) spec finding confirmed and recorded by the orchestrator.
 - Q4 (a): normalised comparison for owner names and domain-name data fields;
   `_dc`/`_dc2` instance host not normalised. The #73 agent adds an owner-name
   helper `_name_key(name)`; plug the normalised key into it (coordinate via
@@ -242,7 +246,7 @@ no wildcard.
   and `''` allowed; `host` may contain a leading `*`? (recommend: no wildcard in
   the `host` parameter).
 
-## BLOCKED – decision needed (round 3)
+## Round 3 question (answered: Q14 (a))
 
 **Q14. Rule for the `domain` parameter** (validated in both modes, `InvalidData`).
 Corpus links whose `domain` is not plain: `''` (PRs 1650, 1704, 3563),
