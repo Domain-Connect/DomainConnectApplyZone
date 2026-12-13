@@ -41,10 +41,6 @@ KNOWN_FAILURES = {
     "d05_crit_record_unknown_present_txt": 63,
     "d05_crit_record_unknown_unprefixed_present": 63,
 
-    # #67 multi-aware re-apply with groupId (builds on #87)
-    "d05_multi_group_entry_has_groupid": 67,
-    "d05_multi_group_reapply_keeps_other_groups": 67,
-
     # #70 SRV protocol / service
     "d05_srv_protocol_dccp": 70,
     "d05_srv_protocol_sctp": 70,
