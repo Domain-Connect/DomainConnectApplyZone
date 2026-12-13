@@ -15,7 +15,7 @@ Known failures to remove: `d05_multi_group_entry_has_groupid`,
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree merged with target (5c029ca), plan file, draft PR | done |
+| 1 | Worktree merged with target (5c029ca), plan file, draft PR #108 | done |
 | 2 | Collect design questions, BLOCKED | in progress |
 | 3 | Failing tests (YAML, per RR type where a pattern applies; `''` filter tests) | todo |
 | 4 | Implement: groupId in owner entry; strict `''` filter; group re-apply | todo |
