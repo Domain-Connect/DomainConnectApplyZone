@@ -187,14 +187,27 @@ class DomainConnectTests(unittest.TestCase):
         self.assertEqual("Missing data for signature verification", str(ex.exception))
 
         with self.assertRaises(InvalidSignature) as ex:
-            dc.verify_sig(query_string, signature, "_not_existing_key")
+            dc.verify_sig(query_string, signature, "_not-existing-key")
         self.assertEqual(
-            "Unable to get public key for template/key from _not_existing_key.exampleservice.domainconnect.org",
+            "Unable to get public key for template/key from _not-existing-key.exampleservice.domainconnect.org",
             str(ex.exception))
 
         with self.assertRaises(InvalidSignature) as ex:
             dc.verify_sig(query_string + "&blah=blah", signature, key)
         self.assertEqual("Signature not valid", str(ex.exception))
+
+    def test_DomainConnectClass_verify_sig_key_with_underscores_rejected(self):
+        # draft-05 #83: an underscore label allows only letters, digits and
+        # hyphens after the "_"; such keys are rejected before any DNS lookup.
+        dc = DomainConnect(None, None, template={"providerId": "foo", 'serviceId': "ser",
+                                                 "syncPubKeyDomain": "exampleservice.domainconnect.org"})
+        for key in ["_not_existing_key", "_dck_1"]:
+            with self.subTest(key=key):
+                with patch('dns.resolver.resolve') as mock_resolve:
+                    with self.assertRaises(InvalidSignature) as ex:
+                        dc.verify_sig("a=1&b=2", "c2ln", key)
+                    self.assertEqual("Invalid key: " + repr(key), str(ex.exception))
+                    mock_resolve.assert_not_called()
 
     def test_is_sig_required(self):
         dc = DomainConnect(template={'providerId': "foo.com", 'serviceId': "bar",
