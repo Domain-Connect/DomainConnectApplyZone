@@ -13,7 +13,7 @@ records (or nothing).
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | done |
+| 1 | Worktree, plan file, draft PR | done (PR #103) |
 | 2 | Decisions: exception type, multi-groupId semantics | BLOCKED (see below) |
 | 3 | Shared "active record" helper (reusable by #67, #82): interface + failing unit tests | open |
 | 4 | Remove #66 entries from `test/known_failures.py`; add per-RR-type cases; see them fail | open |
