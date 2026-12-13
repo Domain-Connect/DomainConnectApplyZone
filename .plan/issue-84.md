@@ -26,7 +26,7 @@ Today: `qs2dict('a=1&b=x%2By')` -> `{'a': '1', 'b': 'x%2By'}`; `qs2dict('a=b=c')
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | done |
+| 1 | Worktree, plan file, draft PR | done: draft PR #107 |
 | 2 | Tests: remove the 8 #84 entries from `known_failures.py`; see them fail | done: all 8 fail (4 `ValueError` on `=` in value, 4 values/names not decoded) |
 | 3 | Design questions to the user (see BLOCKED) | waiting |
 | 4 | Additional tests for the decided edge cases (malformed `%`, filter-name matching, ...) | open |
