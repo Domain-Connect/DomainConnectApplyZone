@@ -1467,11 +1467,15 @@ def check_group_ids_match(template_records, group_ids):
     """
     draft-05 §10.3: if *group_ids* is non-empty, at least one template record
     must carry a groupId that is one of *group_ids*.  Unknown extra ids are
-    ignored when another id matches.
+    ignored when another id matches.  Empty-string ids count as not supplied
+    (an empty groupId query parameter), so [''] passes.  Only the check
+    ignores them; is_active_record filtering is unchanged.
 
-    :raises: InvalidGroupId if group_ids is non-empty and matches no record's
-        groupId (the active set would be ungrouped records only, or empty).
+    :raises: InvalidGroupId if group_ids has a non-empty id and none of them
+        matches a record's groupId (the active set would be ungrouped records
+        only, or empty).
     """
+    group_ids = [g for g in (group_ids or []) if g != '']
     if not group_ids:
         return
     for template_record in template_records:

@@ -14,13 +14,13 @@ records (or nothing).
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done (PR #103) |
-| 2 | Decisions: exception type, multi-groupId semantics | done (Q1: B; Q2: A provisional) |
+| 2 | Decisions: exception type, multi-groupId semantics | done (Q1: B; Q2: A, confirmed; Q3: B) |
 | 3 | Shared "active record" helper (reusable by #67, #82): interface + failing unit tests | done: `InvalidGroupId`, `is_active_record`, `get_active_records`, `check_group_ids_match` stubs; `GroupIdTests` in test_DomainConnect.py |
 | 4 | Remove #66 entries from `test/known_failures.py`; add per-RR-type cases; see them fail | done: 29 failures, all the new or de-listed #66 tests (NotImplementedError / exception not raised) |
 | 5 | Implement the no-match check in `process_records` (standard-strict only) | done |
-| 6 | Full test suite (pytest + unittest discover) | done: pytest 714 passed, 202 xfailed; unittest OK (202 expected failures) |
-| 7 | Regression check `tools/pr_regression_check/` (legacy + standard-strict) | BLOCKED: legacy 2725/2725 ok; standard-strict 3 PRs fail (see below) |
-| 8 | CLAUDE.md update | open |
+| 6 | Full test suite (pytest + unittest discover) | done: after merge and Q3, pytest 838 passed, 192 xfailed; unittest OK (192 expected failures) |
+| 7 | Regression check `tools/pr_regression_check/` (legacy + standard-strict) | done: after Q3 (B) and overrides, legacy 2725/2725 ok, standard-strict 2725/2725 ok |
+| 8 | CLAUDE.md update | done (Groups bullet, Exceptions) |
 | 9 | PR ready, CI, merge (`--merge`) | open |
 
 ## Existing tests (from #85, known failures for #66)
@@ -51,43 +51,18 @@ records (or nothing).
 - **Q2 several groupIds: A, confirmed by the user.** Raise only when none of the given ids
   matches a record's `groupId`; unknown extra ids are ignored (§10.3 wording).
 
-## BLOCKED – decision needed
-
-### Q3: standard-strict regression pass fails on 3 PRs (all `InvalidGroupId`)
-Legacy pass: 2725 checked, 0 failed. Standard-strict pass: 2725 checked, 3 failed. Two causes:
-
-**Cause 1 – recorded test used a groupId that matches no record (intended §10.3 change).**
-The Online Editor run passed `groupId=1000`. The templates either have no grouped records
-(`verify`, `subdomain`) or only the groups `main`/`www` or `dkim`/`dmarc`/`spf`. The recorded
-result is "ungrouped records applied" (or nothing at all). Under draft-05 this is exactly the
-error #66 introduces.
-- https://github.com/Domain-Connect/Templates/pull/3573 (socketcloud.co.il verify, website,
-  subdomain; group_ids `['1000']`)
-- https://github.com/Domain-Connect/Templates/pull/3433 (socketcloud.co.il website, subdomain,
-  mail; group_ids `['1000']`)
-
-**Cause 2 – empty groupId parameter (`group_ids == ['']`).**
-The Online Editor run sent an empty `groupId` (param `group: ['']`); the templates have no
-grouped records. Legacy treats `['']` as "a group was given" too (it is truthy, so grouped
-records would be filtered out), but there were none here, so everything applied.
-- https://github.com/Domain-Connect/Templates/pull/2496 (prodmail.io mail, mail-ses,
-  mail-ses-full; group_ids `['']`)
-
-Options:
-- **A. Both causes are intended.** You add entries for the 3 PRs to
-  `overrides.standard-strict.json` (I may not add overrides). Code unchanged.
-- **B. Cause 1 intended (override for #3573, #3433); empty-string ids are "not supplied".**
-  `check_group_ids_match` (and, for consistency, `is_active_record`) ignore empty-string ids:
-  `['']` behaves like no groupId parameter, in both modes or standard-strict only (sub-choice:
-  changing filtering in legacy would be a behaviour change for `['', 'g1']`-style input; the
-  check itself is strict-only anyway). PR #2496 then passes without an override.
-- **C. Treat Cause 2 as caller-side.** The empty value is a query-string artefact the DNS
-  provider should strip before calling the library; the regression tool (tools agent) could
-  map `['']` to `None`. Override or tool change, not a library change.
-
-Recommendation: **B, ignoring empty-string ids in the check only (standard-strict)**, leaving
-legacy filtering untouched: §10.3 is about a groupId that is "supplied", and an empty value is
-best read as not supplied. Cause 1 needs an override from you either way.
+- **Q3 regression pass: B (user).** Cause 1 (Templates PRs #3573, #3433, `groupId=1000` matching
+  no record) is the intended §10.3 behaviour; recorded with the user's approval as `expect_error`
+  entries in `overrides.standard-strict.json` via `--add-to-override-error "Intended draft-05
+  rejection (#66): groupId matches no template record (§10.3)"`. Checked: exactly the 10 failing
+  links of the two PRs were added, all `InvalidGroupId`, nothing else changed. Cause 2 (PR #2496,
+  `group_ids ['']`): under standard-strict `check_group_ids_match` ignores empty-string ids, so
+  `['']` raises nothing; `is_active_record` filtering is unchanged in both modes. Tests for `['']`
+  and `['', 'g1']` in both modes added.
+- Note for review: with `['']` under standard-strict, grouped records stay inactive (only
+  ungrouped records apply), because `is_active_record` is unchanged as instructed; `['']` is
+  "not supplied" for the error check only.
+- Merged the target branch (c566760, incl. #78 and tools PR #104) into this branch.
 
 ## Open questions
-- Q3 above.
+- none
