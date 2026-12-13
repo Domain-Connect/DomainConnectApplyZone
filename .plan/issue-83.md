@@ -27,9 +27,9 @@ d05_sig_percent_encoded.
 | 2 | Read issue, D7, tests, spec; collect design questions | done |
 | 3 | Design decisions from the user | done |
 | 4 | Tests: existing #85 tests cover items 1–5; add tests for decided details (YAML + test_sigutil.py) | done (fail as expected) |
-| 5 | `get_publickey`: join strings, strict `p`, duplicate `p`, parse errors -> None | todo |
-| 6 | `sig` normalisation (D7) | todo |
-| 7 | `key` label validation | todo |
+| 5 | `get_publickey`: join strings, strict `p`, duplicate `p`, parse errors -> None | done |
+| 6 | `sig` normalisation (D7) | done (`sigutil._normalize_sig`, lazy import of `qsutil._percent_decode` to avoid an import cycle) |
+| 7 | `key` label validation | done; BLOCKED on existing test, see below |
 | 8 | Remove #83 known failures; full test run | todo |
 | 9 | Regression check (only if apply_template/process_records/resolve_variables touched) | todo |
 | 10 | Docs: CLAUDE.md, README.adoc (three `sig` forms, raw `qs`, key label) | todo |
@@ -58,3 +58,33 @@ d05_sig_percent_encoded.
   is not valid UTF-8. Records without `p`/`d` and unknown keys still ignored.
 - Regression check not required if apply_template/process_records/
   resolve_variables stay untouched.
+
+## BLOCKED – decision needed
+
+### Q6. Existing test uses a key that the decided rule (Q2 A) rejects
+With the implementation in place, the nine #83 known failures now pass
+(reported as unexpected successes until removed), and all new tests pass.
+One existing test fails: `test/test_DomainConnect.py::DomainConnectTests::
+test_DomainConnectClass_verify_sig` calls
+`dc.verify_sig(query_string, signature, "_not_existing_key")` and expects
+"Unable to get public key for template/key from _not_existing_key...".
+Under Q2 A an underscore label is `_` followed by letters, digits or hyphens
+only, so `_not_existing_key` (inner underscores) is now rejected up front with
+`InvalidSignature("Invalid key: '_not_existing_key'")`. The exception type is
+the same; only the message differs.
+
+Options:
+- A (recommended): keep the rule, change the fixture key to
+  `_not-existing-key` (a valid label that is not published), so the test keeps
+  checking the "key not found" path. Optionally add an assertion that
+  `_not_existing_key` is rejected as an invalid key.
+- B: relax the rule to allow `_` inside underscore labels (e.g. `_` followed
+  by letters, digits, hyphens or underscores). That departs from the spec's
+  `dc-underscore-label` grammar; real keys with inner underscores (e.g.
+  `_dck_1`) would keep working.
+- C: relax it in both label kinds (any `[A-Za-z0-9_-]` label up to 63
+  octets, no dot).
+
+Consequence of A: callers that use keys with inner underscores (not valid per
+the spec grammar) get `InvalidSignature`; since there is no compliance mode
+(Q1 A), this applies in legacy mode too.

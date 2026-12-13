@@ -4,7 +4,7 @@ import collections
 import copy
 import uuid
 
-from domainconnectzone.sigutil import get_publickey, verify_sig
+from domainconnectzone.sigutil import get_publickey, verify_sig, is_valid_key_label
 from domainconnectzone.validate import *
 
 try:
@@ -2471,10 +2471,17 @@ class DomainConnect(object):
             string rebuilt from qs2dict.
         :type qs: str
 
-        :param sig: The signature to be verified
+        :param sig: The signature to be verified. Accepted raw (percent-
+            encoded, as in the query string), percent-decoded, or
+            form-decoded ('+' turned into a space); this is unambiguous
+            because base64 has neither '%' nor a space (draft-05 §8.3.4
+            step 7). A malformed escape or a non-base64 character fails
+            verification.
         :type sig: str
 
-        :param key: The key used to fetch the public key from DNS
+        :param key: The key used to fetch the public key from DNS. It must be
+            a single dc-key-label: an LDH label or an underscore label of at
+            most 63 octets; anything else raises InvalidSignature.
         :type key: str
 
         :param ignore_signature: If set, this method will return without verifying the signature
@@ -2488,6 +2495,10 @@ class DomainConnect(object):
 
         if not qs or not sig or not key:
             raise InvalidSignature('Missing data for signature verification')
+
+        # key must be a single dc-key-label (draft-05 §3, #83)
+        if not is_valid_key_label(key):
+            raise InvalidSignature('Invalid key: ' + repr(key))
 
         syncPubKeyDomain = self.data['syncPubKeyDomain']
         pubKey = get_publickey(key + '.' + syncPubKeyDomain)
