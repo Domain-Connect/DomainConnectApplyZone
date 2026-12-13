@@ -15,6 +15,12 @@ description: "draft-ietf-dconn-domainconnect-05 query-string handling"
 #   expect.filtered  (filter) the raw query string without the filtered
 #                    parameters, never decoded or re-encoded; this is the input
 #                    for signature verification
+#   expect.invalid   true: the query string is rejected (a '%' not followed by
+#                    two hex digits, or percent-encoded bytes that are not
+#                    UTF-8, in a name or value that is decoded)
+#
+# Filter names are compared with the decoded parameter name. "parse" decodes
+# every name and value; "filter" decodes names only, for the comparison.
 # =============================================================================
 
 tests:
@@ -108,6 +114,66 @@ tests:
       params:
         a: b=c
 
+  - id: d05_qs_parse_filter_matches_decoded_name
+    description: The filter matches the decoded name
+    input:
+      operation: parse
+      qs: a=1&si%67=x
+      filter: [sig]
+    expect:
+      params:
+        a: '1'
+
+  # #84 malformed percent-encoding is rejected (D7, strict)
+  - id: d05_qs_parse_malformed_escape_rejected
+    description: '''%'' followed by non-hex characters is rejected'
+    input:
+      operation: parse
+      qs: a=x%zz
+    expect:
+      invalid: true
+
+  - id: d05_qs_parse_truncated_escape_rejected
+    description: '''%'' followed by only one hex digit is rejected'
+    input:
+      operation: parse
+      qs: a=x%2&b=1
+    expect:
+      invalid: true
+
+  - id: d05_qs_parse_trailing_percent_rejected
+    description: A trailing '%' is rejected
+    input:
+      operation: parse
+      qs: a=x%
+    expect:
+      invalid: true
+
+  - id: d05_qs_parse_invalid_utf8_rejected
+    description: Percent-encoded bytes that are not UTF-8 are rejected
+    input:
+      operation: parse
+      qs: a=%E0
+    expect:
+      invalid: true
+
+  - id: d05_qs_parse_malformed_name_rejected
+    description: A malformed escape in a name is rejected
+    input:
+      operation: parse
+      qs: a%zz=1
+    expect:
+      invalid: true
+
+  - id: d05_qs_parse_malformed_filtered_value_rejected
+    description: A malformed escape in the value of a filtered parameter is rejected
+    input:
+      operation: parse
+      qs: a=1&sig=%zz
+      filter: [sig]
+    expect:
+      invalid: true
+
 
   # ---------------------------------------------------------------------------
   # #84 filtering: the raw string is kept, without decoding or re-encoding (§8.3.4 step 6)
@@ -138,3 +204,30 @@ tests:
       filter: [sig]
     expect:
       filtered: a=1
+
+  - id: d05_qs_filter_matches_decoded_name
+    description: The filter matches the decoded name; kept segments stay raw
+    input:
+      operation: filter
+      qs: a=x%2By&si%67=s
+      filter: [sig]
+    expect:
+      filtered: a=x%2By
+
+  - id: d05_qs_filter_malformed_value_kept_raw
+    description: Values are not decoded, so a malformed escape in a value is kept as received
+    input:
+      operation: filter
+      qs: a=x%zz&sig=s
+      filter: [sig]
+    expect:
+      filtered: a=x%zz
+
+  - id: d05_qs_filter_malformed_name_rejected
+    description: Names are decoded for the comparison, so a malformed escape in a name is rejected
+    input:
+      operation: filter
+      qs: a%zz=1&sig=s
+      filter: [sig]
+    expect:
+      invalid: true
