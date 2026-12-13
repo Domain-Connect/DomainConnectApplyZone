@@ -32,7 +32,7 @@ Today: `qs2dict('a=1&b=x%2By')` -> `{'a': '1', 'b': 'x%2By'}`; `qs2dict('a=b=c')
 | 4 | Additional tests for the decided edge cases (malformed `%`, filter-name matching) | done: 10 new YAML cases, `expect.invalid` in the harness; all new cases except `d05_qs_filter_malformed_value_kept_raw` fail before the fix |
 | 5 | Implement in `qsutil.py` | done: strict `_percent_decode` helper; pytest 856 passed, 184 xfailed; unittest OK |
 | 6 | Docstrings, README, CLAUDE.md | done: qsutil module/function docstrings, `verify_sig` `qs` param docstring, README query-string section + changed-behaviour note (double decoding), CLAUDE.md qsutil entry |
-| 7 | Full test suite (pytest + unittest discover), regression check sanity run | open |
+| 7 | Full test suite (pytest + unittest discover), regression check sanity run | done: pytest 856 passed, 184 xfailed; unittest OK (184 expected failures); regression check 2725 PRs OK in both passes, 0 failed |
 | 8 | PR ready, CI, merge (`--merge`) | open |
 
 ## Decisions / notes
