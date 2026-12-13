@@ -1,0 +1,37 @@
+version: "1.0"
+suite_type: process_records_sequence
+description: "Legacy multi-step process_records scenarios (compliance_mode legacy)"
+
+# =============================================================================
+# Same format as ../standard-strict/draft05_process_records_sequence_tests.yaml.
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #77 (decision Q4/4a): the merged SPF record is non-essential in legacy too
+  # ---------------------------------------------------------------------------
+  - id: legacy_seq_spfm_second_template_keeps_first
+    description: A second SPFM template merging into the SPF record keeps the first template (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p2.example
+          service_id: s2
+          unique_id: '2'
+          expect:
+            contains:
+              - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]

@@ -148,16 +148,6 @@ KNOWN_FAILURES = {
     "txt_matching_mode_none": 74,
     "txt_matching_mode_prefix": 74,
 
-    # #76 SPFM re-apply
-    "d05_seq_spfm_reapply_changed_rules": 76,
-    "d05_seq_spfm_reapply_same_rules": 76,
-
-    # #77 SPF provenance (builds on #87)
-    "d05_seq_spfm_pre_existing_rules_kept": 77,
-    "d05_seq_spfm_remove_drops_only_own_rules": 77,
-    "d05_seq_spfm_replace_drops_only_own_rules": 77,
-    "d05_seq_spfm_second_template_keeps_first": 77,
-
     # #79 IDN U-labels (D6)
     "d05_idn_alabel_conflicts_with_ulabel": 79,
     "d05_idn_cname_ulabel_owner_vs_alabel": 79,

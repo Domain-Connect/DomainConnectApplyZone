@@ -1508,3 +1508,24 @@ tests:
       delete_count: 0
       records:
         - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc: {record_id: '74688294'}}
+
+  # #77 (decision Q4/4a): the SPF record written by SPFM is non-essential in
+  # legacy as well, so replacing it never cascades to the contributing template.
+  - id: spfm_multi_aware_dc_essential_onapply
+    description: "SPFM multi-aware (legacy): the SPF record's _dc has essential OnApply, even if the SPFM record says Always"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', essential: Always}
+      domain: example.com
+      host: ""
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 6000, _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}

@@ -2739,7 +2739,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2760,7 +2760,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2781,7 +2781,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2802,7 +2802,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2823,7 +2823,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2844,7 +2844,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2865,7 +2865,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: NS, name: sub, data: ns1.example.net, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2886,7 +2886,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -2907,7 +2907,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
         - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
@@ -3071,7 +3071,7 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 0
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3097,8 +3097,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3117,8 +3117,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3137,8 +3137,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3157,8 +3157,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3177,8 +3177,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: TXT, name: '@', data: hello, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3197,8 +3197,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3217,8 +3217,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: NS, name: sub, data: ns1.example.net, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3237,8 +3237,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3257,8 +3257,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300, _dc2: [{preExisting: true}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3277,8 +3277,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 0
+      new_count: 2
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: TXT, name: '@', data: two=1, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
@@ -3299,8 +3299,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 2
+      delete_count: 2
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
@@ -3321,8 +3321,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      new_count: 2
+      delete_count: 2
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
@@ -3342,8 +3342,8 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -3533,6 +3533,9 @@ tests:
 
   # #75 (decision Q3/3a): an SPFM merge that yields exactly the existing SPF
   # record keeps that record (no delete + add); multi-aware, the owner is shared.
+  # #77 (D5, Q6): the SPF entries carry spfTerms and essential OnApply.
+  # #77 Q5(2): a record whose _dc2 changes is deleted and re-added (standard-
+  # strict), so the multi-aware case counts 1/1.
   - id: d05_identical_spfm_unchanged_kept
     description: 'SPFM: rules already present in the SPF record; the existing record is kept, not deleted and re-added'
     input:
@@ -3553,7 +3556,7 @@ tests:
     description: 'SPFM: multi-aware, rules already present in the owned SPF record; the record is shared, the owner appended'
     input:
       zone_records:
-        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
       template_records:
         - {type: SPFM, host: '@', spfRules: 'include:a.example'}
       domain: example.com
@@ -3564,10 +3567,10 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 0
-      delete_count: 0
+      new_count: 1
+      delete_count: 1
       records:
-        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
 
 
   # ---------------------------------------------------------------------------
@@ -4537,3 +4540,277 @@ tests:
       delete_count: 1
       records:
         - {type: CNAME, name: bücher, data: target.example.net, ttl: 300}
+
+
+  # ---------------------------------------------------------------------------
+  # #77 SPF provenance and non-essential SPF record (SPFM section, D5)
+  # Each instance contributing to the SPF record has its own _dc2 entry with
+  # essential: OnApply and its terms in spfTerms.  Terms not contributed by an
+  # instance (pre-existing or added by hand) are the base, stored in the
+  # preExisting sentinel's spfTerms.  The record is recomputed by folding the
+  # base and the contributions in _dc2 order with the term-level merge.
+  # ---------------------------------------------------------------------------
+  - id: d05_spfm_dc2_entry_has_spf_terms
+    description: 'SPFM multi-aware: the new SPF record has one entry with spfTerms and essential OnApply'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 6000, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+
+  - id: d05_spfm_template_essential_always_ignored
+    description: 'SPFM multi-aware: essential Always on the SPFM record is ignored, the entry is OnApply'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', essential: Always}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 6000, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+
+  - id: d05_spfm_pre_existing_base_in_sentinel
+    description: 'SPFM multi-aware: the terms of an unowned SPF record become the base in the preExisting sentinel'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example mx -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+
+  - id: d05_spfm_non_spf_owner_carried_over
+    description: 'SPFM multi-aware: an SPF record owned by a TXT template keeps that owner; its terms become the base'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example mx -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+
+  - id: d05_spfm_second_instance_carries_first_no_cascade
+    description: 'SPFM multi-aware: a second instance keeps the first entry; the replaced SPF record does not cascade'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+
+  - id: d05_spfm_reapply_replaces_own_terms
+    description: 'SPFM multi-aware re-apply: the previous instance terms are dropped, the base is kept'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example mx -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:c.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:c.example mx -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:c.example']}]}
+
+  - id: d05_spfm_cascade_last_contribution_deletes_record
+    description: 'SPFM multi-aware: removing the only contributing instance (no base) deletes the SPF record'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p3.example
+      service_id: s3
+      unique_id: '3'
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: CNAME, name: www, data: t.example.net, ttl: 300, _dc2: [{id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}]}
+
+  - id: d05_spfm_cascade_base_survives
+    description: 'SPFM multi-aware: removing the only contributing instance keeps the base terms; the record is unowned again'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example mx -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p3.example
+      service_id: s3
+      unique_id: '3'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: CNAME, name: www, data: t.example.net, ttl: 300, _dc2: [{id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: v=spf1 mx -all, ttl: 300}
+
+  - id: d05_spfm_hand_added_term_absorbed
+    description: 'SPFM multi-aware: a term added by hand joins the base'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ip4:192.0.2.0/24 ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ip4:192.0.2.0/24 ~all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [ip4:192.0.2.0/24, ~all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+
+  - id: d05_spfm_hand_removed_base_term_absorbed
+    description: 'SPFM multi-aware: a base term removed by hand leaves the base'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [-all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+
+  - id: d05_spfm_hand_removed_contributed_term_restored
+    description: 'SPFM multi-aware: a contributed term removed by hand comes back while its instance is applied'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+
+  - id: d05_spfm_qualifier_restored_on_removal
+    description: 'SPFM multi-aware: a base qualifier loosened by an instance is restored when the instance is removed'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:x.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [-include:x.example, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:x.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p3.example
+      service_id: s3
+      unique_id: '3'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: CNAME, name: www, data: t.example.net, ttl: 300, _dc2: [{id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: v=spf1 -include:x.example -all, ttl: 300}
+
+  - id: d05_spfm_order_only_difference_kept
+    description: 'SPFM multi-aware: rules already present; the recompute differs only in term order, so the data keeps its order (owner change: delete + add, Q5)'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 mx include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
