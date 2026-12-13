@@ -33,7 +33,7 @@ d05_sig_percent_encoded.
 | 8 | Remove #83 known failures; full test run | done |
 | 9 | Regression check | not needed (only `DomainConnect.verify_sig` touched) |
 | 10 | Docs: CLAUDE.md, README.adoc (three `sig` forms, raw `qs`, key label) | done |
-| 11 | Finish: ready, CI, merge | todo |
+| 11 | Finish: merged target (f6fcd96, clean), ready, CI, merge | in progress |
 
 ## Notes
 - Item 3 `a`/`t`: only `a=RS256` / `t=x509` (or absent) are accepted today, so
