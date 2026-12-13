@@ -22,10 +22,10 @@ conflict / identical-record detection compares names in a normalised form
 | 1 | Worktree, plan file, draft PR #118; target be7d0d5 (#70) merged in | done |
 | 2 | Read issue, D6, spec §3, #80 plan, code; corpus scan; collect design questions | done |
 | 3 | Design decisions from the user (Q1-Q14) | done |
-| 4 | Tests (YAML standard-strict, every RR type; Python tests for legacy) failing first | in progress |
-| 5 | validate.py label check + name key helper; DomainConnectImpl validation and comparisons | todo |
-| 6 | Remove #79 known failures; full test run | todo |
-| 7 | Regression tool (both passes), corpus impact | todo |
+| 4 | Tests: 174 new YAML `d05_idn_*` cases (standard-strict), `IdnRecordNameTests` (legacy + helpers); failing before impl. | done |
+| 5 | validate.py `is_valid_record_name`, `domain_name_key`; Impl `check_domain_and_host`, literal checks, normalised comparisons | done |
+| 6 | Removed 19 #79 known failures; 28 tests fail (see BLOCKED) | BLOCKED |
+| 7 | Regression tool: legacy 2718/2725, strict 2718/2725 (7 PRs, 8 links each) | BLOCKED |
 | 8 | CLAUDE.md, README | todo |
 | 9 | Finish: merge target, PR ready, CI, merge | todo |
 
@@ -261,3 +261,62 @@ Corpus links whose `domain` is not plain: `''` (PRs 1650, 1704, 3563),
   (sub-options: (b1) as for pointsTo: underscores and one trailing dot allowed;
   (b2) no underscore, no trailing dot). 5 links fail (`''` x3, the two
   whitespace ones); `sub` passes.
+
+## Implementation notes
+- `validate.is_valid_record_name(name, wildcard=False, trailing_dot=False)`;
+  the old validators (`is_valid_host_other`, `is_valid_host_cname_or_ns`,
+  `is_valid_host_srv`, `is_valid_name_srv`, `is_valid_pointsTo_host`) wrap it.
+- `validate.domain_name_key(name)`: lowercase, non-ASCII labels to A-label
+  (unconvertible labels stay lowercased). When #73 adds `_name_key`, it should
+  call (or be) this.
+- `check_domain_and_host(domain, host)` at the start of `process_records`
+  (after the mode/ttl_policy/extension checks, before crit).
+- `_check_literal_name`: a host/name/pointsTo/target without variable (and not
+  `''`/`@`) is checked before substitution -> `InvalidTemplate`.
+- Normalised: TXT/REDIR/SPFM/SRV/NS/other conflict rules, `_delete_ns_above`,
+  `check_conflict_with_self`, `_rrset_key`, SPF grouping (`spfm_seen` keyed by
+  `domain_name_key`; `spf_contributions` keeps the first form as display name;
+  `_spf_recompute` handles one owner once), `_find_identical_zone_record` and
+  `_share_identical_records` (name, and data of CNAME/APEXCNAME/MX/NS/SRV).
+- Not normalised: `_dc`/`_dc2` instance host (Q4 a); `resolve_variables`'
+  `endswith('.' + domain + '.')` (a template host written with the domain in
+  the other form is not made relative).
+
+## BLOCKED – round 4 (tests and regression)
+**B1. 27 existing standard-strict YAML tests now get InvalidTemplate instead of
+InvalidData** (all literal values, so Q6 applies): `d05_pct_escape_in_host_*`
+(a, aaaa, caa, cname, mx, ns, srv, txt), `d05_pct_escape_in_pointsto_*`
+(apexcname, cname, mx, ns), `d05_pct_escape_in_srv_target` (13, from #69:
+`%%` in a literal name), and `exception_a_host_too_long`,
+`exception_aaaa_host_too_long`, `exception_cname_host_too_long`,
+`exception_cname_pointsto_label_too_long`, `exception_cname_pointsto_too_long`,
+`exception_custom_invalid_host`, `exception_spfm_invalid_host`,
+`exception_srv_empty_label_in_name`, `exception_srv_invalid_target_host`,
+`exception_txt_host_with_space`, `exception_wildcard_dot_at`,
+`exception_wildcard_dot_star`, `exception_wildcard_middle_label`,
+`exception_wildcard_not_leftmost` (14, process_records_tests.yaml).
+(a) **Recommended** change their expectation to InvalidTemplate (and the
+CLAUDE.md #69 sentence "A literal % in a domain-name field ends in
+InvalidData"); (b) keep InvalidData for these and narrow Q6.
+
+**B2. My new test `IdnRecordNameTests.test_legacy_ulabel_accepted_in_host_and_pointsto`
+is wrong**: its template puts a CNAME and an SRV at the same name (`bücher`),
+which the existing self-conflict rule rejects (same with ASCII names). Fix: CNAME
+host `wüw` instead. (Auto mode blocked the edit; needs your OK.)
+
+**B3. Regression tool**: legacy 2718/2725 ok, standard-strict 2718/2725 ok;
+the same 7 PRs / 8 links fail in both modes:
+- Invalid `domain` parameter (Q14, expected), 6 links: PR 1650, 1704, 3563
+  (`''`), 1241 (`'example.com    '`), 1073 (`'example.com\xa0'`), 1102 (`'sub'`).
+- Case-insensitive self-conflict, 2 links of PR 1531 (`swai.ai.email`, host
+  `''` and `mail`): three CNAMEs `%dkim1%._domainkey`, `%dkim2%...`,
+  `%dkim3%...` with all three params `EXAMPLE`. `check_conflict_with_self`
+  compared names case-sensitively (the earlier new record is already
+  lowercased, the current one is not), so `EXAMPLE._domainkey` vs
+  `example._domainkey` slipped through; with lowercase params it raised
+  before as well. Now normalised (Q4) -> InvalidData. Options: (a)
+  **recommended** accept (a real conflict: three CNAMEs at one owner; record as
+  expect_error once you confirm); (b) keep the self-conflict check
+  case-sensitive for ASCII and normalise only U-/A-labels.
+- No other cause (no underscore/trailing-dot/single-label failures).
+No overrides were added.
