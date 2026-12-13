@@ -19,7 +19,8 @@ import tempfile
 import unittest
 
 from domainconnectzone import *
-from domainconnectzone.DomainConnectImpl import get_records_variables, process_records
+from domainconnectzone.DomainConnectImpl import get_records_variables, process_records, \
+    tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE
 
 if sys.version_info >= (3, 3):
     from unittest.mock import patch
@@ -269,6 +270,116 @@ class DomainConnectTests(unittest.TestCase):
         self.assertIn('subdomain', params)
         self.assertIsNone(params['issuer'])
         self.assertIsNone(params['subdomain'])
+
+
+class VariableTokenizerTests(unittest.TestCase):
+    """
+    tokenize_template_string(): the shared variable grammar of draft-05 §3
+    with the %% escape (decision D2, issue #69).  Protocol behaviour is
+    tested in the YAML suites; this covers the Python API of the tokenizer.
+    """
+
+    L = TOKEN_LITERAL
+    V = TOKEN_VARIABLE
+
+    def test_plain_text(self):
+        self.assertEqual(tokenize_template_string('abc'), [(self.L, 'abc')])
+
+    def test_empty(self):
+        self.assertEqual(tokenize_template_string(''), [])
+
+    def test_single_variable(self):
+        self.assertEqual(tokenize_template_string('%a%'), [(self.V, 'a')])
+
+    def test_variable_name_charset(self):
+        self.assertEqual(tokenize_template_string('%My-var_1%'), [(self.V, 'My-var_1')])
+
+    def test_text_and_variables(self):
+        self.assertEqual(tokenize_template_string('x.%a%.y.%domain%'),
+                         [(self.L, 'x.'), (self.V, 'a'), (self.L, '.y.'), (self.V, 'domain')])
+
+    def test_adjacent_variables(self):
+        self.assertEqual(tokenize_template_string('%a%%b%'), [(self.V, 'a'), (self.V, 'b')])
+
+    def test_escape_is_literal(self):
+        self.assertEqual(tokenize_template_string('100%%'), [(self.L, '100%')])
+
+    def test_escape_merges_into_one_literal(self):
+        self.assertEqual(tokenize_template_string('a%%2Bb%%40c'), [(self.L, 'a%2Bb%40c')])
+
+    def test_double_escape(self):
+        self.assertEqual(tokenize_template_string('%%%%'), [(self.L, '%%')])
+
+    def test_escape_then_variable(self):
+        self.assertEqual(tokenize_template_string('%%%a%'), [(self.L, '%'), (self.V, 'a')])
+
+    def test_variable_then_escape(self):
+        self.assertEqual(tokenize_template_string('%a%%%'), [(self.V, 'a'), (self.L, '%')])
+
+    def test_lone_percent_rejected(self):
+        for value in ('%', 'pct=100%', '%a', 'a%b', '%%%', '%%a%'):
+            with self.subTest(value=value):
+                with self.assertRaises(InvalidTemplate):
+                    tokenize_template_string(value)
+
+    def test_invalid_variable_name_rejected(self):
+        for value in ('%a b%', '%a.b%', '%ä%', '%{i}%', '%@%'):
+            with self.subTest(value=value):
+                with self.assertRaises(InvalidTemplate):
+                    tokenize_template_string(value)
+
+    def test_field_name_in_error(self):
+        with self.assertRaises(InvalidTemplate) as ctx:
+            tokenize_template_string('100%', 'data')
+        self.assertIn('data', str(ctx.exception))
+
+
+class GetRecordsVariablesGrammarTests(unittest.TestCase):
+    """
+    get_records_variables() uses the variable grammar of tokenize_template_string()
+    (decision D2, issue #69) in both compliance modes, for every RR type.
+    """
+
+    @staticmethod
+    def _record(rr_type, value):
+        if rr_type == 'SRV':
+            return {'type': 'SRV', 'name': '@', 'service': '_sip', 'protocol': '_tcp',
+                    'priority': 10, 'weight': 20, 'port': 5060, 'target': value, 'ttl': 300}
+        if rr_type in ('TXT', 'CAA'):
+            return {'type': rr_type, 'host': '@', 'data': value, 'ttl': 300}
+        return {'type': rr_type, 'host': '@', 'pointsTo': value, 'ttl': 300}
+
+    _TYPES = ['A', 'AAAA', 'CNAME', 'APEXCNAME', 'TXT', 'MX', 'NS', 'SRV', 'CAA']
+
+    def test_escape_is_not_a_variable(self):
+        for mode in ('legacy', 'standard-strict'):
+            for rr_type in self._TYPES:
+                with self.subTest(mode=mode, rr_type=rr_type):
+                    record = self._record(rr_type, 'x%%y.%a%')
+                    if rr_type == 'MX':
+                        record['priority'] = 10
+                    params = get_records_variables([record], compliance_mode=mode)
+                    self.assertEqual(set(params), {'a'})
+
+    def test_invalid_variable_name_rejected(self):
+        for mode in ('legacy', 'standard-strict'):
+            for rr_type in self._TYPES:
+                with self.subTest(mode=mode, rr_type=rr_type):
+                    record = self._record(rr_type, '%a b%')
+                    if rr_type == 'MX':
+                        record['priority'] = 10
+                    with self.assertRaises(InvalidTemplate):
+                        get_records_variables([record], compliance_mode=mode)
+
+    def test_lone_percent_rejected(self):
+        for mode in ('legacy', 'standard-strict'):
+            for rr_type in self._TYPES:
+                with self.subTest(mode=mode, rr_type=rr_type):
+                    record = self._record(rr_type, 'x%%%')
+                    if rr_type == 'MX':
+                        record['priority'] = 10
+                    with self.assertRaises(InvalidTemplate):
+                        get_records_variables([record], compliance_mode=mode)
 
 
 class DomainConnectDraft05Tests(unittest.TestCase):
