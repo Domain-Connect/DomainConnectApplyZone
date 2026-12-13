@@ -10,6 +10,11 @@ from base64 import b64decode, b64encode
 from dns.exception import (
     DNSException
 )
+def is_valid_key_label(key):
+    """ Returns True if key is a valid dc-key-label (draft-05 §3) """
+    raise NotImplementedError
+
+
 def verify_sig(public_key, signature, data):
     """ Verifies a signature """
     try:
