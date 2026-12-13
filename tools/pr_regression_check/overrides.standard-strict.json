@@ -140,7 +140,12 @@
             "params": {
               "domain": "example.com",
               "host": "",
-              "group": "spf",
+              "group": [
+                "spf",
+                "dmarc",
+                "tlsrpt",
+                "mtasts"
+              ],
               "spfRules": "include:zohomail.com ~all",
               "dmarcPolicy": "none",
               "rua": "dmarc-reports@example.com",
@@ -197,7 +202,15 @@
             "params": {
               "domain": "example.com",
               "host": "demo",
-              "group": "dkim1",
+              "group": [
+                "dkim1",
+                "dkim2",
+                "dkim3",
+                "dkimkey1",
+                "dkimkey2",
+                "spf",
+                "mailfrom"
+              ],
               "dkim1": "a",
               "dkim1target": "a.dkim.example.com",
               "dkim2": "b",
@@ -223,7 +236,15 @@
             "params": {
               "domain": "example.com",
               "host": "",
-              "group": "dkim1",
+              "group": [
+                "dkim1",
+                "dkim2",
+                "dkim3",
+                "dkimkey1",
+                "dkimkey2",
+                "spf",
+                "mailfrom"
+              ],
               "dkim1": "a",
               "dkim1target": "a.dkim.example.com",
               "dkim2": "b",
