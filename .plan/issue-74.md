@@ -17,7 +17,8 @@ Known failures to remove: the 18 entries tagged 74 in `test/known_failures.py`.
 | # | Step | Status |
 |---|------|--------|
 | 1 | Worktree from target (e7ee6ff), plan file, draft PR #115 | done |
-| 2 | Read D4, tests, code; uncommitted prototype to measure impact; collect design questions | done, BLOCKED |
+| 2 | Read D4, tests, code; uncommitted prototype to measure impact; collect design questions | done (answered) |
+| 2b | Decisions recorded | done |
 | 3 | Failing tests for open edge cases (per RR type) | |
 | 4 | Implement (end of process_records, standard-strict) | |
 | 5 | Remove known failures; full suite | |
@@ -34,7 +35,7 @@ Result: all 18 #74 known failures pass, nothing else changes (1279 passed,
 81 xfailed). Regression: legacy 2725/2725 OK; standard-strict 40 PRs / 90 links
 fail, all TTL-only (see Q7).
 
-## BLOCKED – decision needed
+## Design questions (answered, see Decisions)
 
 D4 settles the main rule (new record adopts the surviving RRset's lowest TTL;
 existing records never changed, return shape unchanged; new-only RRset gets
@@ -129,3 +130,22 @@ type where possible):
 
 ## Decisions
 - D4 (user, #74 comment): see Goal.
+- User, 2026-12-13: all recommendations accepted, Q4 changed for REDIR.
+- Q1 (a): standard-strict only.
+- Q2: survivors = zone records without `_delete`/`_replace` after sharing,
+  cascade and SPF recompute (incl. identical kept, `_dc2`-only re-adds).
+- Q3 (a): an SPF record rebuilt from an existing one counts as existing
+  (keeps its TTL); a newly created SPF record is rendered.
+- Q4: type + normalised owner name; SRV adds service + protocol; APEXCNAME own
+  type; custom by type name. REDIR301/302 records themselves have no TTL and
+  form no RRset; the records expanded from `redirect_records` are grouped by
+  their own type and name like any other record (they join existing RRsets and
+  the template's own records of that type/name).
+- Q5: per-record validate/clamp/policy first; joining a surviving RRset takes
+  the lowest existing TTL as is; new-only RRset takes the lowest policied TTL.
+- Q6 (a): existing records without a usable TTL are ignored; if none has one,
+  the new records form a new-only RRset.
+- Q7: record the 90 links / 40 PRs in overrides.standard-strict.json with
+  `--add-to-override-result "#74 D4: RRset TTL reconciliation"` after
+  re-checking they are TTL-only and limited to that list; anything else
+  (other diff, other link, legacy failure) -> BLOCKED.
