@@ -23,8 +23,8 @@ plain bug, so the fix goes into both modes.
 | 3 | Verify all paths; collect design questions | done; Q1-Q5 decided (all a) |
 | 4 | Tests (failing first): 5 strict `d05_spfm_two_records_*`, 5 legacy process_records, 3 legacy sequence, `TestProcessSpfmReplaceRecord` (test_spf.py); 16 failing as expected | done |
 | 5 | Implement: `process_spfm_record` merges into a `_replace` record and always returns it (both modes); `process_records` (non-provenance paths) joins the SPFM rules per host (`spfm_seen`) and keeps one SPF record; suite 965 passed / 167 xfailed | done |
-| 6 | Regression check; expected legacy failures for 1714/1478/3721 -> ask before override | pending |
-| 7 | Docs (CLAUDE.md SPFM rules, docstrings) | pending |
+| 6 | Regression check: strict 2725/2725 OK; legacy failed exactly on Templates PRs 1714, 1478, 3721 (intended); recorded as legacy overrides (pre-approved by the user); re-run legacy 2725/2725, strict 2725/2725 OK | done |
+| 7 | Docs: CLAUDE.md SPFM rule, `process_spfm_record` docstring | done |
 | 8 | Merge target, PR ready, CI, merge | pending |
 
 ## Verification (step 3), script run at 98b94e2
@@ -107,11 +107,24 @@ Legacy `_dc` is a single owner dict (strict keeps one `_dc2` entry per group).
 - 5b: omit `groupId` from `_dc` when the SPFM records at that host have
   different groupIds.
 
-### Note – regression check
-Fixing Q3 in legacy changes the recorded legacy results of Templates PRs 1714,
-1478 and 3721 (two SPF records today). Per instructions these will be reported
-as a BLOCKED message with the exact failing links; no overrides are added
-without approval.
+### Regression check – legacy overrides recorded (pre-approved by the user)
+`--compliance-mode legacy --add-to-override-result`, 7 links in
+`overrides.legacy.json`. Each failure was exactly two SPF TXT records at one
+host becoming one merged record (Q3a/Q4a); no other link failed, strict green.
+- https://github.com/Domain-Connect/Templates/pull/1714 `mailcore.uz.corporate-email`
+  (example.com host '' twice with different params, host 'mail'):
+  old `v=spf1 mx a:mail.mailcore.uz ~all` + `v=spf1 include:amazonses.com ~all` (ttl 6000);
+  new `v=spf1 mx a:mail.mailcore.uz include:amazonses.com ~all` (ttl 6000).
+- https://github.com/Domain-Connect/Templates/pull/1478 `trust1.io.product-review-ses`
+  (herohostinger.email host '' and 'mails'):
+  old `v=spf1 include:amazonses.com ~all` twice (ttl 3600); new once (ttl 3600).
+- https://github.com/Domain-Connect/Templates/pull/3721 `kodaflow.dev.site`
+  (example.com host '' and 'shop'):
+  old `v=spf1 include:_spf.google.com ~all` + `v=spf1 include:spf.protection.outlook.com ~all` (ttl 6000);
+  new `v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all` (ttl 6000).
+  The `send` SPF record is unchanged.
+Note: the merged record now sits in `new_records` at the position of the last
+SPFM record of its host (the earlier one is replaced).
 
 ## Decisions
 Decided by the user (all recommendations):
