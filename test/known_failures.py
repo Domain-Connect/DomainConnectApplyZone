@@ -53,47 +53,6 @@ KNOWN_FAILURES = {
     "d05_multi_group_entry_has_groupid": 67,
     "d05_multi_group_reapply_keeps_other_groups": 67,
 
-    # #68 re-substitution of parameter values
-    "d05_resubst_builtin_domain": 68,
-    "d05_resubst_custom_data": 68,
-    "d05_resubst_host_a": 68,
-    "d05_resubst_host_aaaa": 68,
-    "d05_resubst_host_caa": 68,
-    "d05_resubst_host_cname": 68,
-    "d05_resubst_host_mx": 68,
-    "d05_resubst_host_ns": 68,
-    "d05_resubst_host_srv": 68,
-    "d05_resubst_host_txt": 68,
-    "d05_resubst_pointsto_apexcname": 68,
-    "d05_resubst_pointsto_cname": 68,
-    "d05_resubst_pointsto_mx": 68,
-    "d05_resubst_pointsto_ns": 68,
-    "d05_resubst_spfrules": 68,
-    "d05_resubst_srv_target": 68,
-    "d05_resubst_txt_data": 68,
-
-    # #69 variable grammar, %% escape (D2)
-    "d05_pct_escape_custom_data": 69,
-    "d05_pct_escape_in_host_a": 69,
-    "d05_pct_escape_in_host_aaaa": 69,
-    "d05_pct_escape_in_host_caa": 69,
-    "d05_pct_escape_in_host_cname": 69,
-    "d05_pct_escape_in_host_mx": 69,
-    "d05_pct_escape_in_host_ns": 69,
-    "d05_pct_escape_in_host_srv": 69,
-    "d05_pct_escape_in_host_txt": 69,
-    "d05_pct_escape_in_pointsto_apexcname": 69,
-    "d05_pct_escape_in_pointsto_cname": 69,
-    "d05_pct_escape_in_pointsto_mx": 69,
-    "d05_pct_escape_in_pointsto_ns": 69,
-    "d05_pct_escape_in_srv_target": 69,
-    "d05_pct_escape_spfrules": 69,
-    "d05_pct_escape_then_variable": 69,
-    "d05_pct_escape_txt_spf_macro": 69,
-    "d05_pct_escape_txt_uri": 69,
-    "d05_pct_invalid_variable_name_rejected": 69,
-    "d05_vars_escaped_percent_is_not_a_variable": 69,
-
     # #70 SRV protocol / service
     "d05_srv_protocol_dccp": 70,
     "d05_srv_protocol_sctp": 70,
@@ -208,10 +167,10 @@ KNOWN_FAILURES = {
     "d05_seq_spfm_second_template_keeps_first": 77,
 
     # #78 spfRules validation and merge
-    # d05_spfm_macro_merge and d05_spfrules_invalid_6 also need the %% escape (#69).
+    # d05_spfrules_invalid_6 uses the %% escape (#69, done);
+    # it needs the spfRules parser of #78.
     "d05_spfm_existing_invalid_term_raises": 78,
     "d05_spfm_existing_redirect_raises": 78,
-    "d05_spfm_macro_merge": 78,
     "d05_spfm_term_not_substring": 78,
     "d05_spfm_uppercase_version_recognised": 78,
     "d05_spfrules_invalid_1": 78,
@@ -270,7 +229,6 @@ KNOWN_FAILURES = {
     "d05_vt_type_class_n": 81,
     "d05_vt_type_trailing_dash": 81,
     "d05_vt_variable_description_too_long": 81,
-    "d05_vt_variable_name_not_in_grammar": 81,
     "d05_vt_variable_name_reserved_redirect_uri": 81,
     "d05_vt_variable_name_reserved_state": 81,
     "d05_vt_version_leading_zero": 81,
