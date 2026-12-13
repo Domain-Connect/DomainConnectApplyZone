@@ -357,7 +357,9 @@ class DomainConnectTemplates(object):
         :raises: InvalidTemplate: If the template or one of its records lists in "crit"
             a name that is present and not understood, or has a "crit" that is not a
             list of strings (draft-05 §6.1.1, §6.2.1, #63).
-        :raises: InvalidData: If the ServiceId or ProviderId are invalid.
+        :raises: InvalidTemplate: If the template breaks a draft-05 syntax rule (#81, see
+            check_template_syntax); raised at the first error, naming the record
+            index and field.  providerId / serviceId errors are InvalidTemplate too.
         :raises: InvalidTemplate: If syncPubKeyDomain is not a dc-pubkey-domain or
             syncRedirectDomain is not a dc-host-list (draft-05 §3; IDNA2008 names,
             at least two labels, last label not all digits, no trailing dot, at most
