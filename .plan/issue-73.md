@@ -27,9 +27,9 @@ and SRV never delete an existing CNAME. Known failures (5, #73):
 | 6 | Remove #73 known failures; full test run | done (pytest 1517 passed, 44 xfailed) |
 | 7 | Regression tool (both passes), corpus impact | done: legacy 2725 OK, strict 2725 OK (with Q10 overrides) |
 | 8 | CLAUDE.md conflict rules, docs | done |
-| 9 | Old-style SRV owner name (Q11 decided; zone rewrite fails, Q12) | BLOCKED (Q12) |
+| 9 | Old-style SRV owner name (Q11, Q12 (b)) | done |
 | 9b | Merge target with #79 (54b4431); `_name_key` calls `validate.domain_name_key` | done: pytest 1723 passed / 25 xfailed; regression legacy 2725 OK, strict 2725 OK |
-| 10 | Finish: merge target, PR ready, CI, merge | todo |
+| 10 | Finish: merge target, PR ready, CI, merge | in progress |
 
 ## Baseline (be7d0d5)
 pytest: 1467 passed, 49 xfailed. Regression tool: legacy 2725 OK, standard-strict 2725 OK.
@@ -91,6 +91,7 @@ User, via coordinator, 2026-12-13: all recommendations accepted except Q9.
 - (#73 comment) A CNAME conflicts with any other record at the same owner
   name, including NS. The "non-NS" exception in CLAUDE.md goes away.
 ## Implementation notes
+(Superseded detail: the old-style SRV name-only fallback mentioned below was removed, Q11/Q12.)
 - Helpers: `_name_key`, `_srv_owner_prefix`, `_owner_name`, `_is_at_or_below`,
   `_delete_cname_conflicts`, `CNAME_COEXIST_TYPES` (before
   `process_txt_record`). The per-type `.lower()` name comparisons in the
@@ -191,7 +192,7 @@ Measured with the patch (scratchpad `srv-nofallback.patch`, not committed):
 - Overrides: taken from the target; #79 had recorded both PR 1531 links with
   the #73 reason, so the #73 entries were duplicates.
 
-## BLOCKED – decision needed (Q12)
+## Q12 (decided: (b))
 The Q11 rewrite fails. With the zone SRV as `name: '@'` + `_sip`/`tcp`, its
 owner name is `_sip._tcp`, but the template SRV of both cases is `name:
 _sip._tcp` + `_sip`/`tcp`, owner `_sip._tcp._sip._tcp`. Different owner
@@ -213,6 +214,19 @@ green.)
     to "kept + added" (delete 0, two SRV records).
 - Recommendation: (a): smallest change, the expectations stay as they are,
   and the cases still test a delete-and-re-add of an identical SRV in legacy.
+- Decision (user, 2026-12-13): (b). Done: the no-fallback rule is applied
+  (an old-style SRV's owner name is its `name` as given); in both legacy
+  cases zone and template SRV use `name: '@'` + `_sip`/`tcp` and the
+  expected record has `name: '@'`; `_case_diff` keeps upper case in target,
+  service (`_SIP`) and protocol (`TCP`). A comment on each case.
+
+## Final state
+- pytest: 1723 passed, 25 xfailed (after merging #79). #73 known failures
+  removed; no #73 markers left.
+- Regression tool: legacy 2725/2725 OK, standard-strict 2725/2725 OK. The
+  only links that change outcome are the 2 PR 1531 links (Q10,
+  `expect_error` in both modes, recorded with the #73 reason by #79's merge).
+- The #81 agent merges after this PR.
 
 ## Questions asked (decided, see Decisions)
 

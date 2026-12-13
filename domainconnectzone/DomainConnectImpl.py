@@ -1373,8 +1373,8 @@ def process_srv_record(template_record, zone_records):
 
     An srv record in the template will delete all existing srv records with
     the same DNS owner name (_service._proto[.name], #73 decision Q9, both
-    modes).  An existing SRV record without service or protocol is matched on
-    'name' alone.  An existing CNAME at the owner name is deleted by
+    modes).  The owner name of an existing SRV record without service or
+    protocol is its 'name' as given.  An existing CNAME at the owner name is deleted by
     _delete_cname_conflicts.
 
     :param template_record: The record from the template to process.
@@ -1410,12 +1410,7 @@ def process_srv_record(template_record, zone_records):
         if (zone_record['type'].upper() != 'SRV' or
                 '_replace' in zone_record):
             continue
-        if _srv_owner_prefix(zone_record) is None:
-            same = (_name_key(zone_record['name']) ==
-                    _name_key(new_record['name']))
-        else:
-            same = _owner_name(zone_record) == owner
-        if same:
+        if _owner_name(zone_record) == owner:
             zone_record['_delete'] = 1
 
     return new_record
