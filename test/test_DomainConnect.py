@@ -20,7 +20,8 @@ import unittest
 
 from domainconnectzone import *
 from domainconnectzone.DomainConnectImpl import get_records_variables, process_records, \
-    tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE
+    tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE, \
+    is_active_record, get_active_records, check_group_ids_match
 
 if sys.version_info >= (3, 3):
     from unittest.mock import patch
@@ -576,6 +577,180 @@ class ApplyModeTests(unittest.TestCase):
         template = self._template(syncPubKeyDomain='keys.example.net')
         new, deleted, final = self._apply(template, 'legacy', mode='sync',
                                           ignore_signature=True)
+        self.assertEqual(1, len(new))
+
+
+class GroupIdTests(unittest.TestCase):
+    """
+    groupId parameter matching no record (draft-05 §10.3, issue #66) and the
+    shared group-filtering helpers.  Protocol behaviour per RR type is in the
+    YAML suites (d05_group_no_match_raises_*).
+    """
+
+    _GROUPED = {'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300, 'groupId': 'g1'}
+    _GROUPED2 = {'type': 'TXT', 'host': '@', 'data': 'hello', 'ttl': 300, 'groupId': 'g2'}
+    _UNGROUPED = {'type': 'A', 'host': 'www', 'pointsTo': '192.0.2.2', 'ttl': 300}
+
+    def _records(self):
+        import copy
+        return copy.deepcopy([self._GROUPED, self._GROUPED2, self._UNGROUPED])
+
+    def _process(self, group_ids, mode, zone_records=None):
+        return process_records(self._records(), zone_records or [], 'example.com', '', {},
+                               group_ids, compliance_mode=mode)
+
+    # --- exception class --------------------------------------------------
+
+    def test_invalid_group_id_is_invalid_data(self):
+        self.assertTrue(issubclass(InvalidGroupId, InvalidData))
+
+    def test_invalid_group_id_exported(self):
+        import domainconnectzone
+        self.assertIs(domainconnectzone.InvalidGroupId, InvalidGroupId)
+
+    # --- is_active_record ---------------------------------------------------
+
+    def test_is_active_record_no_group_ids(self):
+        for group_ids in (None, [], ()):
+            self.assertTrue(is_active_record(self._GROUPED, group_ids))
+            self.assertTrue(is_active_record(self._UNGROUPED, group_ids))
+
+    def test_is_active_record_ungrouped_always_active(self):
+        self.assertTrue(is_active_record(self._UNGROUPED, ['g1']))
+        self.assertTrue(is_active_record(self._UNGROUPED, ['nope']))
+
+    def test_is_active_record_grouped(self):
+        self.assertTrue(is_active_record(self._GROUPED, ['g1']))
+        self.assertTrue(is_active_record(self._GROUPED, ['nope', 'g1']))
+        self.assertFalse(is_active_record(self._GROUPED, ['g2']))
+
+    # --- get_active_records -------------------------------------------------
+
+    def test_get_active_records(self):
+        records = self._records()
+        self.assertEqual(records, get_active_records(records, None))
+        self.assertEqual([records[0], records[2]], get_active_records(records, ['g1']))
+        self.assertEqual([records[2]], get_active_records(records, ['nope']))
+
+    # --- check_group_ids_match ----------------------------------------------
+
+    def test_check_group_ids_match_no_group_ids(self):
+        for group_ids in (None, [], ()):
+            check_group_ids_match(self._records(), group_ids)
+
+    def test_check_group_ids_match_match(self):
+        check_group_ids_match(self._records(), ['g1'])
+        check_group_ids_match(self._records(), ['g1', 'g2'])
+
+    def test_check_group_ids_match_partial_match(self):
+        # Q2 (provisional): unknown extra ids are ignored if another id matches.
+        check_group_ids_match(self._records(), ['nope', 'g2'])
+
+    def test_check_group_ids_match_no_match(self):
+        with self.assertRaises(InvalidGroupId):
+            check_group_ids_match(self._records(), ['nope'])
+        with self.assertRaises(InvalidGroupId):
+            check_group_ids_match(self._records(), ['nope', 'other'])
+
+    def test_check_group_ids_match_no_grouped_records(self):
+        with self.assertRaises(InvalidGroupId):
+            check_group_ids_match([self._UNGROUPED], ['g1'])
+
+    def test_check_group_ids_match_empty_template(self):
+        with self.assertRaises(InvalidGroupId):
+            check_group_ids_match([], ['g1'])
+
+    # --- process_records ----------------------------------------------------
+
+    def test_process_records_strict_no_match_raises_invalid_group_id(self):
+        with self.assertRaises(InvalidGroupId):
+            self._process(['nope'], 'standard-strict')
+
+    def test_process_records_strict_no_match_is_invalid_data(self):
+        with self.assertRaises(InvalidData):
+            self._process(['nope'], 'standard-strict')
+
+    def test_process_records_strict_no_match_leaves_zone_unchanged(self):
+        import copy
+        zone = [{'type': 'A', 'name': 'www', 'data': '192.0.2.9', 'ttl': 300}]
+        before = copy.deepcopy(zone)
+        with self.assertRaises(InvalidGroupId):
+            self._process(['nope'], 'standard-strict', zone)
+        self.assertEqual(before, zone)
+
+    def test_process_records_strict_partial_match_applies(self):
+        new, deleted, final = self._process(['nope', 'g1'], 'standard-strict')
+        self.assertEqual(2, len(new))
+
+    def test_process_records_strict_no_group_ids_applies_all(self):
+        for group_ids in (None, []):
+            new, deleted, final = self._process(group_ids, 'standard-strict')
+            self.assertEqual(3, len(new))
+
+    def test_process_records_legacy_no_match_applies_ungrouped(self):
+        new, deleted, final = self._process(['nope'], 'legacy')
+        self.assertEqual(1, len(new))
+        self.assertEqual('www', new[0]['name'])
+
+    # --- empty-string group ids (Q3: B) -------------------------------------
+    # standard-strict: check_group_ids_match ignores '' ids, so [''] is not a
+    # "supplied" groupId (Templates PR #2496).  Filtering (is_active_record)
+    # is unchanged.
+
+    def test_check_group_ids_match_empty_string_ignored(self):
+        check_group_ids_match(self._records(), [''])
+        check_group_ids_match([self._UNGROUPED], [''])
+        check_group_ids_match([], [''])
+
+    def test_check_group_ids_match_empty_string_and_match(self):
+        check_group_ids_match(self._records(), ['', 'g1'])
+
+    def test_check_group_ids_match_empty_string_and_no_match(self):
+        with self.assertRaises(InvalidGroupId):
+            check_group_ids_match(self._records(), ['', 'nope'])
+
+    def test_is_active_record_empty_string_unchanged(self):
+        # [''] is truthy: grouped records are filtered out, as before.
+        self.assertFalse(is_active_record(self._GROUPED, ['']))
+        self.assertTrue(is_active_record(self._UNGROUPED, ['']))
+
+    def test_process_records_empty_string_no_grouped_records(self):
+        import copy
+        for mode in ('standard-strict', 'legacy'):
+            records = copy.deepcopy([self._UNGROUPED,
+                                     {'type': 'TXT', 'host': '@', 'data': 'x', 'ttl': 300}])
+            new, deleted, final = process_records(records, [], 'example.com', '', {},
+                                                  [''], compliance_mode=mode)
+            self.assertEqual(2, len(new), mode)
+
+    def test_process_records_empty_string_and_group(self):
+        for mode in ('standard-strict', 'legacy'):
+            new, deleted, final = self._process(['', 'g1'], mode)
+            self.assertEqual({('A', '@'), ('A', 'www')},
+                             {(r['type'], r['name']) for r in new}, mode)
+
+    def test_process_records_strict_empty_string_and_no_match_raises(self):
+        with self.assertRaises(InvalidGroupId):
+            self._process(['', 'nope'], 'standard-strict')
+
+    def test_process_records_legacy_empty_string_applies_ungrouped(self):
+        new, deleted, final = self._process([''], 'legacy')
+        self.assertEqual([('A', 'www')], [(r['type'], r['name']) for r in new])
+
+    # --- apply_template -----------------------------------------------------
+
+    def _template(self):
+        return {'providerId': 'example.org', 'serviceId': 'groups',
+                'records': self._records()}
+
+    def test_apply_template_strict_no_match_raises_invalid_group_id(self):
+        dc = DomainConnect(template=self._template(), compliance_mode='standard-strict')
+        with self.assertRaises(InvalidGroupId):
+            dc.apply_template([], 'example.com', '', {}, group_ids=['nope'])
+
+    def test_apply_template_legacy_no_match_applies_ungrouped(self):
+        dc = DomainConnect(template=self._template(), compliance_mode='legacy')
+        new, deleted, final = dc.apply_template([], 'example.com', '', {}, group_ids=['nope'])
         self.assertEqual(1, len(new))
 
 

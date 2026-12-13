@@ -328,7 +328,7 @@ def add_override_entries(path, pr_number, action, reason, results):
         provider_id = template.get("providerId", "?")
         service_id = template.get("serviceId", "?")
         host = res["host"] or ""
-        params = normalize_params(res["params"])
+        params = override_params(res["params"])
         label = f"{provider_id}.{service_id} host={host!r} params={params}"
 
         entry = {"params": params, "action": action, "reason": reason}
@@ -411,6 +411,22 @@ def normalize_params(params):
         else:
             normalized[key] = value
     return normalized
+
+
+def override_params(params):
+    """
+    The params an override entry for a link is stored and matched by: like
+    normalize_params(), but a list of more than one element is kept in full
+    (in the link's order), so links differing only after the first element
+    (e.g. the editor's "group" selection) get different override keys.
+    """
+    keyed = {}
+    for key, value in (params or {}).items():
+        if isinstance(value, list) and len(value) > 1:
+            keyed[key] = list(value)
+        else:
+            keyed[key] = normalize_params({key: value})[key]
+    return keyed
 
 
 def replay_payload(payload, compliance_mode=COMPLIANCE_LEGACY):
@@ -553,7 +569,7 @@ def check_pr(pr, overrides=None, compliance_mode=COMPLIANCE_LEGACY):
     for payload in payloads:
         template = payload.get("template", {})
         saved_at = payload.get("saved_at")
-        params = normalize_params(payload.get("params", {}))
+        params = override_params(payload.get("params", {}))
         override = find_override(
             overrides, pr["number"],
             template.get("providerId", "?"), template.get("serviceId", "?"),

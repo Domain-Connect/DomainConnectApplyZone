@@ -140,7 +140,12 @@
             "params": {
               "domain": "example.com",
               "host": "",
-              "group": "spf",
+              "group": [
+                "spf",
+                "dmarc",
+                "tlsrpt",
+                "mtasts"
+              ],
               "spfRules": "include:zohomail.com ~all",
               "dmarcPolicy": "none",
               "rua": "dmarc-reports@example.com",
@@ -197,7 +202,15 @@
             "params": {
               "domain": "example.com",
               "host": "demo",
-              "group": "dkim1",
+              "group": [
+                "dkim1",
+                "dkim2",
+                "dkim3",
+                "dkimkey1",
+                "dkimkey2",
+                "spf",
+                "mailfrom"
+              ],
               "dkim1": "a",
               "dkim1target": "a.dkim.example.com",
               "dkim2": "b",
@@ -223,7 +236,15 @@
             "params": {
               "domain": "example.com",
               "host": "",
-              "group": "dkim1",
+              "group": [
+                "dkim1",
+                "dkim2",
+                "dkim3",
+                "dkimkey1",
+                "dkimkey2",
+                "spf",
+                "mailfrom"
+              ],
               "dkim1": "a",
               "dkim1target": "a.dkim.example.com",
               "dkim2": "b",
@@ -242,6 +263,163 @@
             "reason": "Intended draft-05 rejection (#78): malformed parameter value yields an invalid SPF term",
             "exception": "InvalidData",
             "message": "Invalid SPF term 'include:': empty argument"
+          }
+        ]
+      }
+    }
+  },
+  "3573": {
+    "socketcloud.co.il": {
+      "verify": {
+        "": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "",
+              "group": "1000",
+              "token": "Q7xK2mP9vR4tL8wN"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ],
+        "test": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "test",
+              "group": "1000",
+              "token": "Q7xK2mP9vR4tL8wN"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ]
+      },
+      "website": {
+        "": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "",
+              "group": "1000"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ],
+        "test": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "test",
+              "group": "1000"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ]
+      },
+      "subdomain": {
+        "test": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "test",
+              "group": "1000"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ]
+      }
+    }
+  },
+  "3433": {
+    "socketcloud.co.il": {
+      "website": {
+        "": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "",
+              "group": "1000",
+              "token": "Q7xK2mP9vR4tL8wN"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ],
+        "test": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "test",
+              "group": "1000",
+              "token": "Q7xK2mP9vR4tL8wN"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ]
+      },
+      "subdomain": {
+        "test": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "test",
+              "group": "1000",
+              "token": "Q7xK2mP9vR4tL8wN"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ]
+      },
+      "mail": {
+        "": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "",
+              "group": "1000",
+              "dkimkey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
+          }
+        ],
+        "test": [
+          {
+            "params": {
+              "domain": "matanr.dev",
+              "host": "test",
+              "group": "1000",
+              "dkimkey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#66): groupId matches no template record (\u00a710.3)",
+            "exception": "InvalidGroupId",
+            "message": "groupId parameter matches no template record: 1000"
           }
         ]
       }
@@ -360,7 +538,10 @@
             "params": {
               "domain": "example.com",
               "host": "",
-              "group": "security",
+              "group": [
+                "security",
+                "ses-security"
+              ],
               "sesDkim1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               "sesDkim3": "cccccccccccccccccccccccccccccccc",
               "mailuDkimKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
