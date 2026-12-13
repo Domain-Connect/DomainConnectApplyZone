@@ -21,26 +21,6 @@ under compliance_mode "legacy" (issue #90) and must always pass.
 
 KNOWN_FAILURES = {
 
-    # #79 IDN U-labels (D6)
-    "d05_idn_alabel_conflicts_with_ulabel": 79,
-    "d05_idn_cname_ulabel_owner_vs_alabel": 79,
-    "d05_idn_ulabel_conflicts_with_alabel": 79,
-    "d05_idn_ulabel_domain": 79,
-    "d05_idn_ulabel_host_a": 79,
-    "d05_idn_ulabel_host_aaaa": 79,
-    "d05_idn_ulabel_host_apexcname": 79,
-    "d05_idn_ulabel_host_caa": 79,
-    "d05_idn_ulabel_host_cname": 79,
-    "d05_idn_ulabel_host_mx": 79,
-    "d05_idn_ulabel_host_ns": 79,
-    "d05_idn_ulabel_host_param": 79,
-    "d05_idn_ulabel_host_srv": 79,
-    "d05_idn_ulabel_host_txt": 79,
-    "d05_idn_ulabel_identical_to_alabel": 79,
-    "d05_idn_ulabel_pointsto_cname": 79,
-    "d05_idn_ulabel_pointsto_mx": 79,
-    "d05_idn_ulabel_pointsto_ns": 79,
-    "d05_idn_ulabel_srv_target": 79,
 
     # #81 validate_template syntax rules
     "d05_vt_at_in_a_points_to": 81,

@@ -428,6 +428,63 @@ def _resolve_srv_field(template_record, field, is_valid, domain, host, params):
     return value
 
 
+def check_domain_and_host(domain, host):
+    """
+    Validates the applied domain and host (draft-05 §3, §9; #79, decisions
+    Q3 c / Q14 a; both compliance modes).  Both are lowercased first (Q2).
+
+    - domain must be a domain-name (validate.is_valid_domain_name: IDNA2008
+      labels, at least two labels, last label not all digits, no trailing dot,
+      63/253 octets in A-label form).
+    - host may be None, empty or "@"; otherwise it must be a valid record name
+      (validate.is_valid_record_name, no wildcard, no trailing dot).
+
+    :raises: InvalidData if either value is invalid
+    """
+    if not isinstance(domain, str) or not is_valid_domain_name(domain.lower()):
+        raise InvalidData('Invalid domain: {!r}'.format(domain))
+    if host is None or host == '' or host == '@':
+        return
+    if not isinstance(host, str) or not is_valid_record_name(host):
+        raise InvalidData('Invalid host: {!r}'.format(host))
+
+
+def _literal_field_text(value, field):
+    """
+    Returns the text of a template field written literally (no variable),
+    with %% unescaped; None if the field contains a variable or is not a
+    string.  Raises InvalidTemplate for a stray % (tokenizer).
+    """
+    if not isinstance(value, str):
+        return None
+    tokens = tokenize_template_string(value, field)
+    if any(kind == TOKEN_VARIABLE for kind, _ in tokens):
+        return None
+    return ''.join(text for _, text in tokens)
+
+
+# Literal checks (#79): a host may hold a leftmost wildcard; a host/name
+# written with a trailing "." is absolute, and pointsTo/target may end with
+# one "." (draft-05 §6.2).
+_LITERAL_HOST_CHECK = lambda t: is_valid_record_name(t, wildcard=True, trailing_dot=True)
+_LITERAL_NAME_CHECK = lambda t: is_valid_record_name(t, trailing_dot=True)
+
+
+def _check_literal_name(template_record, field, record_type, is_valid):
+    """
+    #79 (Q6, Q13 a): a host/name, pointsTo or target written literally in the
+    template is checked before substitution; an invalid one raises
+    InvalidTemplate.  Empty and "@" depend on the applied host/domain and are
+    checked after substitution only (InvalidData), like fields with a variable.
+    """
+    text = _literal_field_text(template_record.get(field), field)
+    if text is None or text == '' or text == '@':
+        return
+    if not is_valid(text):
+        raise InvalidTemplate('Invalid {} {} in template: {!r}'.format(
+            record_type, field, template_record[field]))
+
+
 def resolve_variables(input_, domain, host, params, recordKey):
     """
     Handles resolution of the variables in an input string from a template.
@@ -708,8 +765,9 @@ CNAME_COEXIST_TYPES = frozenset(['RRSIG', 'NSEC', 'KEY'])
 
 
 def _name_key(name):
-    """Comparison key of a zone-relative DNS name (case-insensitive)."""
-    return str(name).lower()
+    """Comparison key of a zone-relative DNS name: validate.domain_name_key
+    (#79, D6: lowercased, U-labels as A-labels)."""
+    return domain_name_key(str(name))
 
 
 def _srv_owner_prefix(record):
@@ -1527,6 +1585,12 @@ def process_apexcname_record(template_record, zone_records):
     return new_record
 
 
+def _same_name(a, b):
+    """True if two owner names are the same name (#79, D6: compared in
+    normalised form, so a U-label equals its A-label)."""
+    return domain_name_key(a) == domain_name_key(b)
+
+
 def check_conflict_with_self(new_record, new_records):
     """Raise InvalidData if new_record conflicts with a record of the same template.
 
@@ -1754,6 +1818,21 @@ def _dc2_remove_entries(zone_records, removed, flag, skip=None):
             zone_record[flag] = 1 if flag == '_delete' else True
 
 
+# Record types whose 'data' is a domain name (#79, D6, Q4 a)
+_DOMAIN_NAME_DATA_TYPES = {'CNAME', 'APEXCNAME', 'MX', 'NS', 'SRV'}
+
+
+def _compare_value(record, key):
+    """The value of record[key] as compared for identical records: a string;
+    the owner name and the domain-name data (CNAME, APEXCNAME, MX, NS, SRV
+    target) in normalised form, so a U-label equals its A-label (#79)."""
+    value = str(record.get(key, ''))
+    if key == 'name' or (key == 'data' and
+                         str(record.get('type', '')).upper() in _DOMAIN_NAME_DATA_TYPES):
+        return domain_name_key(value)
+    return value
+
+
 def _find_identical_zone_record(new_record, zone_records,
                                 skip=_RECORD_COMPARE_SKIP):
     """Return the zone record identical to new_record, or None.
@@ -1778,7 +1857,7 @@ def _find_identical_zone_record(new_record, zone_records,
         if '_delete' in zr or '_replace' in zr:
             continue
         keys = (set(new_record) | set(zr)) - skip
-        if all(str(new_record.get(k, '')) == str(zr.get(k, ''))
+        if all(_compare_value(new_record, k) == _compare_value(zr, k)
                for k in keys):
             return zr
     return None
@@ -1806,7 +1885,7 @@ def _share_identical_records(new_records, zone_records, multi_aware):
                 continue
             keys = (set(new_record) | set(zone_record)) - \
                 _RECORD_COMPARE_SKIP_STRICT
-            if all(str(new_record.get(k, '')) == str(zone_record.get(k, ''))
+            if all(_compare_value(new_record, k) == _compare_value(zone_record, k)
                    for k in keys):
                 match = zone_record
                 break
@@ -1975,17 +2054,21 @@ def _spf_recompute(zone_records, new_records, removed, contributions,
     A record left with no contribution and no stored base is deleted.
     """
     names = set(contributions)
+    # #79: one owner name in two forms (U-label / A-label) is handled once
+    name_keys = set(domain_name_key(n) for n in names)
     for zone_record in zone_records:
         if ('_delete' in zone_record or '_replace' in zone_record or
                 not _spf_tracked(zone_record)):
             continue
         if any(not _dc2_is_sentinel(e) and removed(e)
                for e in zone_record['_dc2']):
-            names.add(zone_record['name'])
+            if domain_name_key(zone_record['name']) not in name_keys:
+                name_keys.add(domain_name_key(zone_record['name']))
+                names.add(zone_record['name'])
 
     for name in sorted(names):
         records = [r for r in zone_records
-                   if r['name'] == name and _is_spf_txt(r) and
+                   if _same_name(r['name'], name) and _is_spf_txt(r) and
                    '_delete' not in r and '_replace' not in r]
         if name in contributions:
             if len(records) > 1:
@@ -2080,7 +2163,7 @@ def _rrset_key(record):
     are part of the key.
     """
     rtype = str(record.get('type', '')).upper()
-    key = (rtype, str(record.get('name', '')).lower())
+    key = (rtype, domain_name_key(str(record.get('name', ''))))
     if rtype == 'SRV':
         key += (str(record.get('service', '')).lower(),
                 str(record.get('protocol', '')).lower().lstrip('_'))
@@ -2337,11 +2420,17 @@ def process_records(template_records, zone_records, domain, host, params,
         of strings (both compliance modes, #63)
     :raises: InvalidGroupId (standard-strict) if group_ids is non-empty and
         matches no template record's groupId (draft-05 §10.3)
+    :raises: InvalidData if domain is not a domain-name or host is not a valid
+        record name (#79, both compliance modes), or a host/name, pointsTo or
+        target is invalid after substitution
+    :raises: InvalidTemplate if a host/name, pointsTo or target written
+        literally in the template (no variable) is invalid (#79)
     :raises: Exception if any of the input parameters are invalid
     """
     check_compliance_mode(compliance_mode)
     check_ttl_policy(ttl_policy)
     understood_extensions = check_understood_extensions(understood_extensions)
+    check_domain_and_host(domain, host)
 
     # "crit" must-understand markers on all template records, also inactive
     # ones (draft-05 §6.2.1, #63, D8); both compliance modes.  The caller's
@@ -2507,6 +2596,7 @@ def process_records(template_records, zone_records, domain, host, params,
 
         # Deal with the host/name
         if template_record_type == 'SRV':
+            _check_literal_name(template_record, 'name', 'SRV', _LITERAL_NAME_CHECK)
             template_record['name'] = resolve_variables(
                 template_record['name'], domain, host, params, 'name')
 
@@ -2541,6 +2631,8 @@ def process_records(template_records, zone_records, domain, host, params,
             template_record['host'] = '@'
 
         else:
+            _check_literal_name(template_record, 'host', template_record_type,
+                                _LITERAL_HOST_CHECK)
             orig_host = template_record['host']
             template_record['host'] = resolve_variables(
                 template_record['host'], domain, host, params, 'host')
@@ -2572,6 +2664,9 @@ def process_records(template_records, zone_records, domain, host, params,
             orig_pointsto = template_record['pointsTo']
             if template_record_type == 'NS' and orig_pointsto == '@':
                 raise InvalidData('Invalid data for NS pointsTo: @ would create a circular delegation')
+            if template_record_type in ['MX', 'CNAME', 'APEXCNAME', 'NS']:
+                _check_literal_name(template_record, 'pointsTo', template_record_type,
+                                    _LITERAL_NAME_CHECK)
             template_record['pointsTo'] = resolve_variables(
                 template_record['pointsTo'], domain, host, params, 'pointsTo')
 
@@ -2601,6 +2696,8 @@ def process_records(template_records, zone_records, domain, host, params,
                 UINT16_MAX)
 
         elif template_record_type == 'SRV':
+            _check_literal_name(template_record, 'target', 'SRV',
+                                lambda t: t == '.' or _LITERAL_NAME_CHECK(t))
             orig_target = template_record['target']
             template_record['target'] = resolve_variables(
                 template_record['target'], domain, host, params, 'target')
@@ -2676,9 +2773,12 @@ def process_records(template_records, zone_records, domain, host, params,
             spf_name = template_record['host'].lower()
             rule_terms = parse_spf_rules(template_record['spfRules'])
             if len([r for r in zone_records
-                    if r['name'] == spf_name and _is_spf_txt(r)]) > 1:
+                    if _same_name(r['name'], spf_name) and _is_spf_txt(r)]) > 1:
                 raise InvalidData('More than one SPF record at {!r} cannot be '
                                   'merged'.format(spf_name))
+            # #79: the same owner written as U-label and A-label is one name
+            spf_name = next((n for n in spf_contributions
+                             if _same_name(n, spf_name)), spf_name)
             # #67 (Q1 a): terms are kept per groupId
             if spf_name not in spf_contributions:
                 spf_contributions[spf_name] = (
@@ -2696,7 +2796,7 @@ def process_records(template_records, zone_records, domain, host, params,
             # #76 (Q3a, Q4a, Q5a): the rules of all SPFM records at one host
             # are joined in template order and merged once with the existing
             # SPF record; the TTL and the owner are those of the first one.
-            spf_name = template_record['host'].lower()
+            spf_name = domain_name_key(template_record['host'])
             seen = spfm_seen.get(spf_name)
             if seen is None:
                 seen = spfm_seen[spf_name] = {
@@ -2715,7 +2815,7 @@ def process_records(template_records, zone_records, domain, host, params,
                 seen['record'] = None
             # #74 (Q3 a): a record rebuilt from an existing SPF record keeps
             # its TTL and counts as an existing member of the TXT RRset
-            had_spf = any(r['name'] == spf_name and _is_spf_txt(r)
+            had_spf = any(_same_name(r['name'], spf_name) and _is_spf_txt(r)
                           for r in zone_records)
             new_record = process_spfm_record(template_record, zone_records,
                                              strict=strict)
@@ -2794,7 +2894,7 @@ def process_records(template_records, zone_records, domain, host, params,
                 new_records.append(new_record)
             if template_record_type == 'SPFM' and new_records and \
                     new_records[-1] is new_record:
-                spfm_seen[template_record['host'].lower()]['record'] = \
+                spfm_seen[domain_name_key(template_record['host'])]['record'] = \
                     new_record
 
     # standard-strict (#75, §10.4.1.3): an identical record is not a conflict;
