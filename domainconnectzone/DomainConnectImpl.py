@@ -750,6 +750,77 @@ def apply_ttl_policy(ttl, ttl_policy):
     return ttl
 
 
+# ---------------------------------------------------------------------------
+# Owner names and CNAME exclusivity (issue #73, draft-05 §10.4, RFC 2181
+# §10.1).  Conflict rules compare DNS owner names: for SRV the owner name is
+# _service._proto[.name] (the zone format keeps service and protocol apart
+# from 'name').  All owner-name comparisons go through _name_key, so that a
+# normalised key (e.g. IDN U-label vs A-label, #79) is plugged in in one place.
+# ---------------------------------------------------------------------------
+
+# Types that may share an owner name with a CNAME (RFC 2181 §10.1, RFC 4035
+# §2.5): DNSSEC signatures (RRSIG), NSEC and KEY.  Exempt in both directions
+# (#73, decision Q7).
+CNAME_COEXIST_TYPES = frozenset(['RRSIG', 'NSEC', 'KEY'])
+
+
+def _name_key(name):
+    """Comparison key of a zone-relative DNS name: validate.domain_name_key
+    (#79, D6: lowercased, U-labels as A-labels)."""
+    return domain_name_key(str(name))
+
+
+def _srv_owner_prefix(record):
+    """'_service._proto' of an SRV record, or None if a field is missing."""
+    service = record.get('service')
+    protocol = record.get('protocol')
+    if not service or not protocol:
+        return None
+    return '_{}._{}'.format(str(service).lstrip('_'), str(protocol).lstrip('_'))
+
+
+def _owner_name(record):
+    """Comparison key of the DNS owner name of a zone or new record.
+
+    The record's 'name' relative to the zone ('@' for the apex); for an SRV
+    record with service and protocol, _service._proto[.name].
+    """
+    name = str(record.get('name', ''))
+    if str(record.get('type', '')).upper() == 'SRV':
+        prefix = _srv_owner_prefix(record)
+        if prefix is not None:
+            name = prefix if name == '@' else prefix + '.' + name
+    return _name_key(name)
+
+
+def _is_at_or_below(owner, ancestor):
+    """True if owner name key *owner* is *ancestor* or a name below it."""
+    return owner == ancestor or owner.endswith('.' + ancestor)
+
+
+def _delete_cname_conflicts(new_record, zone_records):
+    """Flag the zone records that conflict with *new_record* as a CNAME.
+
+    draft-05 §10.4 (#73, both modes): a CNAME conflicts with every other
+    record at the same owner name, and every record conflicts with an
+    existing CNAME at its owner name.  RRSIG, NSEC and KEY coexist with a
+    CNAME (Q7).  APEXCNAME and REDIR301/REDIR302 keep their own rules (Q3).
+    """
+    record_type = new_record['type'].upper()
+    if (record_type in ('APEXCNAME', 'REDIR301', 'REDIR302') or
+            record_type in CNAME_COEXIST_TYPES):
+        return
+    owner = _owner_name(new_record)
+    for zone_record in zone_records:
+        zone_record_type = zone_record['type'].upper()
+        if ('_replace' in zone_record or
+                zone_record_type in CNAME_COEXIST_TYPES or
+                (record_type != 'CNAME' and zone_record_type != 'CNAME')):
+            continue
+        if _owner_name(zone_record) == owner:
+            zone_record['_delete'] = 1
+
+
 def process_txt_record(template_record, zone_records):
     """
     Will process a txt record from a template.
@@ -791,7 +862,7 @@ def process_txt_record(template_record, zone_records):
         # We conflict against TXT or CNAME with the same host
 
         if (zone_record_type not in ['TXT', 'CNAME'] or
-            domain_name_key(zone_record['name']) != domain_name_key(template_record['host']) or
+            _name_key(zone_record['name']) != _name_key(template_record['host']) or
             '_replace' in zone_record):
             continue
 
@@ -853,7 +924,7 @@ def process_redir_record(template_record, zone_records):
         # We conflict against REDIR301/302 or CNAME with the same host
 
         if (zone_record_type not in ['CNAME', 'REDIR301', 'REDIR302'] or
-            domain_name_key(zone_record['name']) != domain_name_key(template_record['host']) or
+            _name_key(zone_record['name']) != _name_key(template_record['host']) or
             '_replace' in zone_record):
             continue
 
@@ -1230,7 +1301,7 @@ def process_spfm_record(template_record, zone_records, strict=False):
 
     spf_records = [zone_record for zone_record in zone_records
                    if zone_record['type'].upper() == 'TXT' and
-                   domain_name_key(zone_record['name']) == domain_name_key(host) and
+                   _name_key(zone_record['name']) == _name_key(host) and
                    is_spf_record(zone_record['data'])]
 
     if strict:
@@ -1300,8 +1371,11 @@ def process_srv_record(template_record, zone_records):
 
     This results in marking zone_records for deletion, and returning the new record
 
-    An srv record in the template will delete all existing srv records of the
-    same name in the zone.
+    An srv record in the template will delete all existing srv records with
+    the same DNS owner name (_service._proto[.name], #73 decision Q9, both
+    modes).  The owner name of an existing SRV record without service or
+    protocol is its 'name' as given.  An existing CNAME at the owner name is deleted by
+    _delete_cname_conflicts.
 
     :param template_record: The record from the template to process.
     :type template_record: dict
@@ -1331,10 +1405,12 @@ def process_srv_record(template_record, zone_records):
                   'weight': int(template_record['weight']),
                   'port': int(template_record['port'])}
 
+    owner = _owner_name(new_record)
     for zone_record in zone_records:
-        if (zone_record['type'].upper() == 'SRV' and
-            domain_name_key(zone_record['name']) == domain_name_key(template_record['name']) and
-                '_replace' not in zone_record):
+        if (zone_record['type'].upper() != 'SRV' or
+                '_replace' in zone_record):
+            continue
+        if _owner_name(zone_record) == owner:
             zone_record['_delete'] = 1
 
     return new_record
@@ -1371,15 +1447,12 @@ def process_ns(template_record, zone_records):
     # Delete any record in the zone that conflicts with this new record.
     #
     # If the new record is at bar, delete bar, foo.bar, www.foo.bar, but not
-    # xbar
-    template_record_name = domain_name_key(template_record['host'])
+    # xbar.  Owner names: an SRV _sip._tcp is below an NS at _tcp (#73, Q2b).
+    template_record_name = _name_key(template_record['host'])
 
     for zone_record in zone_records:
-        zone_record_name = domain_name_key(zone_record['name'])
-
-        if ((zone_record_name == template_record_name or
-             zone_record_name.endswith('.' + template_record_name)) and
-            '_replace' not in zone_record):
+        if (_is_at_or_below(_owner_name(zone_record), template_record_name) and
+                '_replace' not in zone_record):
             zone_record['_delete'] = 1
 
     return new_record
@@ -1397,7 +1470,9 @@ def process_custom_record(template_record, zone_records):
     format.  An empty value or "@" in 'data' resolves to the applied fqdn
     ([host.]domain).
 
-    No existing zone records are deleted — the new record is simply added.
+    No other existing zone records are deleted (the new record is simply
+    added), except an existing CNAME at the same owner name, which
+    process_records deletes with _delete_cname_conflicts (#73).
 
     :param template_record: The record from the template to process.
     :type template_record: dict
@@ -1468,7 +1543,7 @@ def process_other_record(template_record, zone_records):
         zone_record_type = zone_record['type'].upper()
         
         if zone_record_type in _delete_map[record_type] and \
-            domain_name_key(zone_record['name']) == domain_name_key(template_record['host']) and \
+            _name_key(zone_record['name']) == _name_key(template_record['host']) and \
             '_replace' not in zone_record:
             zone_record['_delete'] = 1
 
@@ -1512,31 +1587,39 @@ def _same_name(a, b):
 
 
 def check_conflict_with_self(new_record, new_records):
-    # Mark records that conflict with self (affects only CNAME, APEXCNAME and NS)
-    new_name = domain_name_key(new_record['name'])
-    for zone_record in new_records:
-        zone_record_type = zone_record['type'].upper()
-        zone_name = domain_name_key(zone_record['name'])
+    """Raise InvalidData if new_record conflicts with a record of the same template.
+
+    CNAME and APEXCNAME conflict with any other record at the same owner
+    name; NS with any other record at or below its owner name (and the other
+    way round).  Owner names are DNS owner names (SRV: _service._proto[.name],
+    #73 decision Q5, both modes).  RRSIG, NSEC and KEY may coexist with a
+    CNAME (#73, Q7).
+    """
+    new_type = new_record['type'].upper()
+    new_owner = _owner_name(new_record)
+    for other in new_records:
+        other_type = other['type'].upper()
+        other_owner = _owner_name(other)
 
         error = False
-        if (new_record['type'] in ('CNAME', 'APEXCNAME') or zone_record['type'] in ('CNAME', 'APEXCNAME')) \
-            and zone_name == new_name:
+        if ((new_type in ('CNAME', 'APEXCNAME') or
+                other_type in ('CNAME', 'APEXCNAME')) and
+                other_owner == new_owner and
+                not ('APEXCNAME' not in (new_type, other_type) and
+                     (new_type in CNAME_COEXIST_TYPES or
+                      other_type in CNAME_COEXIST_TYPES))):
             error = True
 
-        if new_record['type'] == 'NS' \
-            and not (new_record['type'] == 'NS' and zone_record['type'] == 'NS') \
-            and (zone_name == new_name \
-                or zone_name.endswith('.' + new_name)):
+        if (new_type == 'NS' and other_type != 'NS' and
+                _is_at_or_below(other_owner, new_owner)):
             error = True
 
-        if zone_record['type'] == 'NS' \
-            and not (new_record['type'] == 'NS' and zone_record['type'] == 'NS') \
-            and (zone_name == new_name \
-                or new_name.endswith('.' + zone_name)):
+        if (other_type == 'NS' and new_type != 'NS' and
+                _is_at_or_below(new_owner, other_owner)):
             error = True
 
         if error:
-            raise InvalidData(f"Template record {new_record['type']} {new_record['name']} conflicts with other tempate record {zone_record['type']} {zone_record['name']}")
+            raise InvalidData(f"Template record {new_record['type']} {new_record['name']} conflicts with other tempate record {other['type']} {other['name']}")
 
 _CORE_TYPES = {'A', 'AAAA', 'CNAME', 'APEXCNAME', 'MX', 'NS', 'SRV', 'TXT', 'SPFM',
                'REDIR301', 'REDIR302'}
@@ -2148,14 +2231,12 @@ def _delete_ns_above(name, zone_records):
     rule: setting bar, foo.bar or www.foo.bar deletes the NS records of bar,
     but not of xbar.  Nothing is deleted for the apex '@'.
     """
+    name = _name_key(name)
     if name == '@':
         return
-    name = domain_name_key(name)
     for zone_record in zone_records:
         if zone_record['type'].upper() == 'NS':
-            zone_record_name = domain_name_key(zone_record['name'])
-            if ((name == zone_record_name or
-                    name.endswith('.' + zone_record_name)) and
+            if (_is_at_or_below(name, _owner_name(zone_record)) and
                     '_replace' not in zone_record):
                 zone_record['_delete'] = 1
 
@@ -2482,6 +2563,10 @@ def process_records(template_records, zone_records, domain, host, params,
     # records rebuilt from an existing SPF record), id -> record; the records
     # are kept referenced so that their ids stay unique
     ttl_kept = {}
+    # #73 (Q5): the SPF TXT records of this template's SPFM records, by host,
+    # for the template-internal conflict check (in the strict multi-aware
+    # path the SPF records are only built after the loop)
+    spf_self = []
 
     # Process each record in the template
     for template_record in template_records:
@@ -2669,6 +2754,14 @@ def process_records(template_records, zone_records, domain, host, params,
             if template_record['data'] == '@':
                 raise InvalidData(f'Invalid data "@" for custom RR type {template_record_type}')
 
+        if template_record_type == 'SPFM':
+            # #73 (Q5, both modes): the SPF TXT record conflicts with a CNAME
+            # at its host, in the template and in the zone
+            spf_owner = {'type': 'TXT', 'name': template_record['host']}
+            check_conflict_with_self(spf_owner, new_records + spf_self)
+            spf_self.append(spf_owner)
+            _delete_cname_conflicts(spf_owner, zone_records)
+
         # Handle the proper processing for each template record type
         if template_record_type in ['SPFM'] and spf_provenance:
             # #77: validate and collect; merged in _spf_recompute
@@ -2738,7 +2831,7 @@ def process_records(template_records, zone_records, domain, host, params,
                 new_record = process_other_record(template_record, zone_records)
 
         if new_record:
-            check_conflict_with_self(new_record, new_records)
+            check_conflict_with_self(new_record, new_records + spf_self)
 
         if new_record is not None:
             # Setting any record type that isn't an NS record has an extra delete
@@ -2749,7 +2842,12 @@ def process_records(template_records, zone_records, domain, host, params,
             # So if we set bar, foo.bar, www.foo.bar it should delete NS records
             # of bar. But not xbar.
             if template_record_type != 'NS':
-                _delete_ns_above(new_record['name'], zone_records)
+                _delete_ns_above(_owner_name(new_record), zone_records)
+
+            # #73 (draft-05 §10.4, both modes): CNAME exclusivity at the
+            # owner name (SPFM: done above for its host)
+            if template_record_type != 'SPFM':
+                _delete_cname_conflicts(new_record, zone_records)
 
 
             # If we are muti aware, store the information about the template
