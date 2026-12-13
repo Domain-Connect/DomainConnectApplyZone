@@ -179,6 +179,43 @@ def check_compliance_mode(compliance_mode):
     return compliance_mode
 
 
+#: Token kinds returned by :func:`tokenize_template_string`.
+TOKEN_LITERAL = 'literal'
+TOKEN_VARIABLE = 'variable'
+
+
+def tokenize_template_string(value, field=None):
+    """
+    Splits a template string field into literal text and variables
+    (draft-05 §3 ``named-variable``, decision D2 in issue #69).
+
+    The value is scanned left to right:
+
+    - ``%%`` is a literal ``%``
+    - ``%variable-name%`` is a variable, where
+      ``variable-name = 1*( ALPHA / DIGIT / "-" / "_" )``
+    - any other ``%`` raises InvalidTemplate
+
+    Only template text is tokenized. Parameter values substituted for the
+    variables must not be passed through this function again.
+
+    :param value: The template field value
+    :type value: str
+    :param field: Name of the field, used in the error message only
+    :type field: str
+
+    :return: List of ``(kind, text)`` tuples. ``kind`` is TOKEN_LITERAL
+        (``text`` is the unescaped literal text, never empty, and two literal
+        tokens never follow each other) or TOKEN_VARIABLE (``text`` is the
+        variable name without the ``%`` delimiters).
+    :rtype: list(tuple(str, str))
+
+    :raises: InvalidTemplate if a ``%`` is neither ``%%`` nor part of a
+        ``%variable-name%``
+    """
+    raise NotImplementedError
+
+
 def resolve_variables(input_, domain, host, params, recordKey):
     """
     Handles resolution of the variables in an input string from a template.
