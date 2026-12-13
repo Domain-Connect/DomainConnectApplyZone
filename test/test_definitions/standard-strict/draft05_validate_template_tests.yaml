@@ -8,6 +8,9 @@ description: "draft-ietf-dconn-domainconnect-05 template syntax validation"
 #
 # TEST CASE
 #   input.template  the template definition
+#   input.understood_extensions
+#                   optional list of extension names the caller understands,
+#                   for "crit" (decision D8, #63); passed to validate_template
 #   expect.valid    true if the template is accepted, false if it is rejected
 # =============================================================================
 
@@ -178,6 +181,455 @@ tests:
         records:
           - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: a b}
           - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect:
+      valid: false
+
+  # ---------------------------------------------------------------------------
+  # #63 crit must-understand (D8), with caller-declared understood_extensions
+  # ---------------------------------------------------------------------------
+  - id: d05_vt_crit_template_unknown_present
+    description: 'Template crit lists a present vendor property that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [vnd.example.unknown]
+        vnd.example.unknown: 1
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_template_unknown_unprefixed_present
+    description: 'Template crit lists a present, unknown unprefixed property -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [fooBar]
+        fooBar: 1
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_template_listed_absent
+    description: 'Template crit lists a property that is not present -> understood, accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [vnd.example.absent]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_template_caller_handled
+    description: 'Template crit lists draft-05 properties handled by the caller -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [logoUrl, syncRedirectDomain]
+        logoUrl: https://example.org/logo.png
+        syncRedirectDomain: example.org
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_template_declared_extension
+    description: 'Template crit lists a vendor property the caller declared as understood -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [vnd.example.foo]
+        vnd.example.foo: 1
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_template_undeclared_extension
+    description: 'Template crit lists a vendor property other than the declared one -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [vnd.example.bar]
+        vnd.example.bar: 1
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_template_not_a_list
+    description: 'Template crit is not a list -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: vnd.example.foo
+        vnd.example.foo: 1
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_unknown_present_a
+    description: 'A: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_a
+    description: 'A: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_aaaa
+    description: 'AAAA: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_aaaa
+    description: 'AAAA: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_cname
+    description: 'CNAME: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_cname
+    description: 'CNAME: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_apexcname
+    description: 'APEXCNAME: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_apexcname
+    description: 'APEXCNAME: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_txt
+    description: 'TXT: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: TXT, host: '@', data: hello, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_txt
+    description: 'TXT: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: TXT, host: '@', data: hello, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_mx
+    description: 'MX: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_mx
+    description: 'MX: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_ns
+    description: 'NS: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_ns
+    description: 'NS: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_srv
+    description: 'SRV: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_srv
+    description: 'SRV: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_present_caa
+    description: 'CAA: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_caa
+    description: 'CAA: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_defined_field
+    description: 'Record crit lists a draft-05 field (ttl) -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [ttl]}
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_listed_absent
+    description: 'Record crit lists a field that is not present -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.absent]}
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_unknown_unprefixed_present
+    description: 'Record crit lists a present, unknown unprefixed field -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [fooBar], fooBar: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_grouped
+    description: 'Record crit failing on a grouped record rejects the template (#63, D8)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+          - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g2, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_not_a_list
+    description: 'Record crit is not a list -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: vnd.example.foo, vnd.example.foo: x}
     expect:
       valid: false
 

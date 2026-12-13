@@ -25,7 +25,7 @@ except ImportError:
         STRICT_DIR, inject_tests, validate_case, validate_suites)
 
 SUITE_TYPE = "validate_template"
-_INPUT_KEYS = {"template"}
+_INPUT_KEYS = {"template", "understood_extensions"}  # D8, #63
 _EXPECT_KEYS = {"valid"}
 
 
@@ -39,12 +39,16 @@ def _make_test(case):
     inp, exp = case["input"], case["expect"]
     title = case.get("description", case["id"])
 
+    kwargs = {}
+    if "understood_extensions" in inp:
+        kwargs["understood_extensions"] = inp["understood_extensions"]
+
     def test_fn(self):
         if exp["valid"]:
-            self.validator.validate_template(inp["template"])
+            self.validator.validate_template(inp["template"], **kwargs)
         else:
             with self.assertRaises((InvalidTemplate, InvalidData), msg=title):
-                self.validator.validate_template(inp["template"])
+                self.validator.validate_template(inp["template"], **kwargs)
 
     test_fn.__doc__ = title
     return test_fn
