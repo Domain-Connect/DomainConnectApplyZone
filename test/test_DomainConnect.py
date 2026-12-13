@@ -692,6 +692,51 @@ class GroupIdTests(unittest.TestCase):
         self.assertEqual(1, len(new))
         self.assertEqual('www', new[0]['name'])
 
+    # --- empty-string group ids (Q3: B) -------------------------------------
+    # standard-strict: check_group_ids_match ignores '' ids, so [''] is not a
+    # "supplied" groupId (Templates PR #2496).  Filtering (is_active_record)
+    # is unchanged.
+
+    def test_check_group_ids_match_empty_string_ignored(self):
+        check_group_ids_match(self._records(), [''])
+        check_group_ids_match([self._UNGROUPED], [''])
+        check_group_ids_match([], [''])
+
+    def test_check_group_ids_match_empty_string_and_match(self):
+        check_group_ids_match(self._records(), ['', 'g1'])
+
+    def test_check_group_ids_match_empty_string_and_no_match(self):
+        with self.assertRaises(InvalidGroupId):
+            check_group_ids_match(self._records(), ['', 'nope'])
+
+    def test_is_active_record_empty_string_unchanged(self):
+        # [''] is truthy: grouped records are filtered out, as before.
+        self.assertFalse(is_active_record(self._GROUPED, ['']))
+        self.assertTrue(is_active_record(self._UNGROUPED, ['']))
+
+    def test_process_records_empty_string_no_grouped_records(self):
+        import copy
+        for mode in ('standard-strict', 'legacy'):
+            records = copy.deepcopy([self._UNGROUPED,
+                                     {'type': 'TXT', 'host': '@', 'data': 'x', 'ttl': 300}])
+            new, deleted, final = process_records(records, [], 'example.com', '', {},
+                                                  [''], compliance_mode=mode)
+            self.assertEqual(2, len(new), mode)
+
+    def test_process_records_empty_string_and_group(self):
+        for mode in ('standard-strict', 'legacy'):
+            new, deleted, final = self._process(['', 'g1'], mode)
+            self.assertEqual({('A', '@'), ('A', 'www')},
+                             {(r['type'], r['name']) for r in new}, mode)
+
+    def test_process_records_strict_empty_string_and_no_match_raises(self):
+        with self.assertRaises(InvalidGroupId):
+            self._process(['', 'nope'], 'standard-strict')
+
+    def test_process_records_legacy_empty_string_applies_ungrouped(self):
+        new, deleted, final = self._process([''], 'legacy')
+        self.assertEqual([('A', 'www')], [(r['type'], r['name']) for r in new])
+
     # --- apply_template -----------------------------------------------------
 
     def _template(self):
