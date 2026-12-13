@@ -41,14 +41,6 @@ KNOWN_FAILURES = {
     "d05_crit_record_unknown_present_txt": 63,
     "d05_crit_record_unknown_unprefixed_present": 63,
 
-    # #66 groupId matching no record
-    "d05_at_group_no_match_raises": 66,
-    "d05_group_no_grouped_records_raises": 66,
-    "d05_group_no_match_raises": 66,
-    "d05_seq_group_no_match_zone_unchanged": 66,
-    "group_apply_none_matching": 66,
-    "redir301_with_groupid_filtered_out": 66,
-
     # #67 multi-aware re-apply with groupId (builds on #87)
     "d05_multi_group_entry_has_groupid": 67,
     "d05_multi_group_reapply_keeps_other_groups": 67,

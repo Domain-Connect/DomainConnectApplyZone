@@ -3,5 +3,6 @@ from domainconnectzone.qsutil import qs2dict, qsfilter
 from domainconnectzone.DomainConnectImpl import \
     DomainConnect, process_records, \
     InvalidTemplate, HostRequired, \
-    InvalidSignature, MissingParameter, InvalidData, resolve_variables
+    InvalidSignature, MissingParameter, InvalidData, InvalidGroupId, \
+    resolve_variables
 from domainconnectzone.DomainConnectTemplates import DomainConnectTemplates

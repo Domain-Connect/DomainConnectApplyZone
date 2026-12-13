@@ -432,6 +432,141 @@ tests:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: A, name: www, data: 192.0.2.2, ttl: 300}
 
+  - id: d05_group_no_match_raises_a
+    description: group_ids [nope, other] match no groupId of a grouped A record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_aaaa
+    description: group_ids [nope, other] match no groupId of a grouped AAAA record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_cname
+    description: group_ids [nope, other] match no groupId of a grouped CNAME record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_apexcname
+    description: group_ids [nope, other] match no groupId of a grouped APEXCNAME record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_txt
+    description: group_ids [nope, other] match no groupId of a grouped TXT record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_mx
+    description: group_ids [nope, other] match no groupId of a grouped MX record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_ns
+    description: group_ids [nope, other] match no groupId of a grouped NS record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_srv
+    description: group_ids [nope, other] match no groupId of a grouped SRV record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
+  - id: d05_group_no_match_raises_caa
+    description: group_ids [nope, other] match no groupId of a grouped CAA record; an ungrouped A record exists -> InvalidData (§10.3)
+    input:
+      zone_records:
+        - {type: TXT, name: keep, data: keep, ttl: 300}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [nope, other]
+    expect:
+      exception: InvalidData
+
 
   # ---------------------------------------------------------------------------
   # #67 multi-aware re-apply with groupId is additive (§10.3.1)
