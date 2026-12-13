@@ -21,7 +21,7 @@ Known failures / expected failures to remove:
 |---|------|--------|
 | 1 | Worktree from target (f6fcd96), plan file, draft PR | done |
 | 2 | Collect design questions, BLOCKED | done (answered) |
-| 3 | Failing tests (YAML per RR type, strict + legacy as decided; unit tests) | todo |
+| 3 | Failing tests: 11 RR types x strict+legacy, edge cases, harness `exception`, unit tests (32 new failures, all expected) | done |
 | 4 | Implement in `get_records_variables` / `get_variable_names` | todo |
 | 5 | Remove known failures / expectedFailure decorators, full test run | todo |
 | 6 | Regression check (not required: apply_template/process_records/resolve_variables untouched; run anyway if cheap) | todo |

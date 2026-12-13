@@ -1,6 +1,6 @@
 import json
 import unittest
-from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidTemplate
+from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidGroupId, InvalidTemplate
 
 try:
     from .harness_utils import LEGACY, STRICT
@@ -271,15 +271,15 @@ class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
         result = DomainConnectTemplates.get_variable_names(self.template)
         self.assertEqual(result, {"domain": '', "host": '', "group": '', "d": None, "h": None})
 
-    # Legacy behaviour (compliance_mode "legacy", #90): contradicts draft-05
-    # §10.3, where records without groupId are always active, so "h" would be
-    # included (#82).  Standard-strict counterpart: TestGetVariableNamesDraft05.
+    # Records without groupId are always active (draft-05 §10.3), in both
+    # compliance modes (#82, a bug fix).  Standard-strict:
+    # TestGetVariableNamesDraft05.
     def test_get_variable_names_with_group(self):
         # Test with group
         result = DomainConnectTemplates.get_variable_names(
             self.template, group="a",
             compliance_mode=LEGACY)
-        self.assertEqual(result, {"d": None})
+        self.assertEqual(result, {"d": None, "h": None})
 
     def test_get_variable_names_with_variables(self):
         # Test with provided variables
@@ -531,6 +531,16 @@ class TestGetVariableNamesDraft05(unittest.TestCase):
         self.assertIn("d", result)
         self.assertIn("t", result)
         self.assertNotIn("u", result)
+
+    def test_get_variable_names_group_no_match_raises_strict(self):
+        with self.assertRaises(InvalidGroupId):
+            DomainConnectTemplates.get_variable_names(
+                self._GROUPED, group="nope", compliance_mode=STRICT)
+
+    def test_get_variable_names_group_no_match_legacy(self):
+        result = DomainConnectTemplates.get_variable_names(
+            self._GROUPED, group="nope", compliance_mode=LEGACY)
+        self.assertEqual(result, {"h": None})
 
 
 if __name__ == '__main__':
