@@ -28,11 +28,11 @@ a case sets it, and expect `InvalidTemplate`.
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Collect design questions, ask user | done (round 1); Q8 details open |
 | 3 | Tests: remove #63 known failures (19); add `CritTests` in test_DomainConnect.py (both modes, per RR type, API, order); see them fail | done (44 failing before impl.) |
-| 4 | Implement apply/process_records part (`check_understood_extensions`, `check_template_crit`, `check_record_crit`, constructor + `process_records` keyword) | done; 1 test failing, see BLOCKED Q-T |
+| 4 | Implement apply/process_records part (`check_understood_extensions`, `check_template_crit`, `check_record_crit`, constructor + `process_records` keyword) | done (Q-T test expectation fixed in round 2) |
 | 4b | `validate_template` part (Q8): `DomainConnectTemplates(..., understood_extensions)`, `validate_template(..., understood_extensions)`; 32 YAML `d05_vt_crit_*` cases (per RR type), `TestDomainConnectTemplatesCrit`; Q-T expectation fixed | done (31 failing before impl.) |
 | 5 | Full test suite + regression check (both passes) | apply part, after merging e7ee6ff (#72; mechanical conflict, both keywords kept): pytest 1311 passed / 80 xfailed / 1 failed (Q-T); regression legacy 2725/2725, strict 2725/2725 OK |
 | 6 | CLAUDE.md | done |
-| 7 | Target still e7ee6ff (merged); pytest 1347 passed / 80 xfailed; unittest discover OK (1427, 80 expected failures); PR ready, CI, merge | in progress |
+| 7 | Target still e7ee6ff (merged); pytest 1347 passed / 80 xfailed; unittest discover OK (1427, 80 expected failures); PR ready, CI green, merge (--merge) | done |
 
 ## Findings
 - Baseline at b7d2741: 1009 passed, 161 xfailed.
@@ -153,7 +153,7 @@ processing; they do not reach the output. No change proposed.
 - Q7: a key is present whatever its value (`null` included).
 - Q8 CHANGED: `DomainConnectTemplates.validate_template` also gets an
   `understood_extensions` argument; template- and record-level crit checks apply
-  there too. Open details: see BLOCKED below.
+  there too. Details: see "Q8 choices" and round 2.
 - Q9: unknown non-crit fields stay ignored; redirects unchanged.
 
 
@@ -184,3 +184,6 @@ processing; they do not reach the output. No change proposed.
   replaces it for that call.
 - Q-T: `test_redirect_records_not_checked` expects 2 new records (the redirect's
   A record and the REDIR301 record).
+
+## Open questions
+none
