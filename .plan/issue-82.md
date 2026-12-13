@@ -19,7 +19,8 @@ Known failures / expected failures to remove:
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree from target (f6fcd96), plan file, draft PR | done |
+| 1 | Worktree from target (f6fcd96), plan file, draft PR #110 | done |
+| 1b | Merged target 98b94e2 (#83); known_failures conflict resolved mechanically (both sides removed their entries); pytest 987 passed, 161 xfailed | done |
 | 2 | Collect design questions, BLOCKED | done (answered) |
 | 3 | Failing tests: 11 RR types x strict+legacy, edge cases, harness `exception`, unit tests (32 new failures, all expected) | done |
 | 4 | Implement: str -> [str], strict `check_group_ids_match`, `get_active_records(..., compliance_mode)`, print removed | done |
