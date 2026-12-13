@@ -109,12 +109,13 @@ query string, properly URL Encoded, without the sig or key values. This defaults
 
 |*Signature (sig)*
 |string
-|(optional) This is the signature. This defaults to None.
+|(optional) This is the signature. It is accepted raw (percent-encoded, as it appears in the query
+string), percent-decoded, or form-decoded ('+' turned into a space). This defaults to None.
 
 |*Key (key)*
 |string
 |(optional) This is the key into DNS on syncPubKeyDomain to read the public key for signature verification.
-This defaults to None.
+It must be a single DNS label (see verify_sig() below). This defaults to None.
 
 |*Ignore Signature (ignore_signature) *
 |Boolean
@@ -320,6 +321,30 @@ If the signature fails, an InvalidSignature exception is raised
 `qs` must be the query string exactly as received, minus `sig` and `key`, and must
 not be decoded or re-encoded (draft-05 §8.3.4). Use `qsfilter(qs, ['sig', 'key'])`
 to obtain it; do not rebuild it from the output of `qs2dict`.
+
+`sig` may be passed in any of three forms (draft-05 §8.3.4 step 7, D7):
+
+* raw, as it appears in the query string (percent-encoded, e.g. `...%2B...%3D%3D`),
+* percent-decoded (plain base64), or
+* form-decoded, i.e. after a form decoder turned `+` into a space.
+
+This is unambiguous because base64 contains neither `%` nor a space. After this
+normalisation the value is base64-decoded strictly; a malformed `%` escape or a
+character outside the base64 alphabet makes verification fail with
+`InvalidSignature`.
+
+`key` must be a single `dc-key-label` (draft-05 §3): either an LDH label
+(letters, digits and hyphens, 1-63 octets, no hyphen at either end; `xn--`
+labels included) or an underscore label (`_` followed only by letters, digits
+or hyphens, at most 63 octets in total, so `_dck_1` is invalid). Any other key,
+e.g. one containing a dot, raises `InvalidSignature` before any DNS lookup.
+
+The public key is read from the TXT records at `<key>.<syncPubKeyDomain>`
+(draft-05 §6.4). The character-strings of each record are concatenated, and
+the `d` fragments are joined in ascending order of `p`. A `p` that is not plain
+digits, a duplicate `p`, a record that is not valid UTF-8, or an `a`/`t`
+other than `RS256`/`x509` makes verification fail. These rules apply regardless
+of `compliance_mode`.
 
 ==== prompt
 
