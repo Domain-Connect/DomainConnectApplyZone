@@ -37,11 +37,11 @@ missing `ttl` field (`KeyError` today; required fields are #81).
 | 1 | Worktree from target (b16a133), plan file, draft PR | done |
 | 2 | Collect design questions, BLOCKED | done (answered) |
 | 2b | Merged target b7d2741 (#76) | done |
-| 3 | Failing tests per decisions (all RR types; legacy set where needed) | todo |
-| 4 | Implement numeric check + TTL policy | todo |
-| 5 | Remove known failures; full test run | todo |
-| 6 | Regression check (both passes) | todo |
-| 7 | CLAUDE.md, docstrings; PR ready, CI, merge | todo |
+| 3 | Failing tests: 176 YAML cases (standard-strict) + 14 Python tests (both modes, ctor/policy API) | done |
+| 4 | Implement `resolve_numeric_field`, `check_ttl_policy`, `apply_ttl_policy`, SPFM default ttl in main loop | done |
+| 5 | 62 known failures removed; pytest 1261 passed, 99 xfailed; unittest discover OK | done |
+| 6 | Regression check: legacy 2725/2725, standard-strict 2725/2725 OK | done |
+| 7 | CLAUDE.md, docstrings; #81 comment posted; PR ready, CI, merge | in progress |
 
 ## Design questions (answered, see Decisions)
 

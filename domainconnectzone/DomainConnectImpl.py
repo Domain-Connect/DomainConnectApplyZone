@@ -419,15 +419,122 @@ def resolve_variables(input_, domain, host, params, recordKey):
 
     return input_
 
-_INT_FIELD_RE = _re.compile(r'^%[^%]+%$')
+#: draft-05 §3 dc-ttl-value / dc-uint16-value, as decided in #72 (Q3): ASCII
+#: digits only, no leading zero (a single "0" is valid).
+_NUMBER_RE = _re.compile(r'(?:0|[1-9][0-9]*)\Z')
 
-def _is_int_field(value):
-    """Return True if value is a plain integer string or a single %variable% token."""
-    try:
-        int(value)
-        return True
-    except ValueError:
-        return bool(_INT_FIELD_RE.match(value))
+#: Largest value of a uint16 field (priority, weight, port; draft-05 §6.2).
+UINT16_MAX = 65535
+
+#: Largest TTL (RFC 2181 §8); a larger valid TTL is clamped to it (#72, Q6).
+TTL_MAX = 2147483647
+
+#: TTL of an SPFM record without "ttl" (used for a newly created SPF record).
+SPFM_DEFAULT_TTL = 6000
+
+
+def _is_plain_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def resolve_numeric_field(value, field, domain, host, params, maximum=None):
+    """
+    Resolve a numeric template field (ttl, priority, weight, port) and return
+    it as an int (draft-05 §3/§6.2, #72; both compliance modes).
+
+    The template value is a JSON integer (not a boolean), a string of digits,
+    or a string that is exactly one ``%variable%``.  A variable's value is a
+    string or a (non-boolean) integer.  After substitution the value must be
+    ASCII digits without a leading zero (a single ``0`` is valid).
+
+    :param maximum: If given, a larger value raises InvalidData.
+    :raises: InvalidData if the value is invalid or above *maximum*
+    :raises: InvalidTemplate if a % in the template value is not valid syntax
+    :raises: MissingParameter if the variable has no value
+    """
+    if _is_plain_int(value):
+        text = str(value)
+    elif isinstance(value, str):
+        if '%' in value:
+            tokens = tokenize_template_string(value, field)
+            if len(tokens) != 1 or tokens[0][0] != TOKEN_VARIABLE:
+                raise InvalidData('Invalid {} value (must be an integer or a single '
+                                  '%variable%): {!r}'.format(field, value))
+            name = tokens[0][1]
+            param = params.get(name) if name not in ('fqdn', 'domain', 'host') else None
+            if _is_plain_int(param):
+                text = str(param)
+            elif param is not None and not isinstance(param, str):
+                raise InvalidData('Invalid {} value from {}: {!r}'.format(field, value, param))
+            else:
+                text = resolve_variables(value, domain, host, params, field)
+        else:
+            text = value
+    else:
+        raise InvalidData('Invalid {} value (must be an integer or a single '
+                          '%variable%): {!r}'.format(field, value))
+
+    if not _NUMBER_RE.match(text):
+        raise InvalidData('Invalid {} value {!r} (from {!r}): must be digits without '
+                          'a leading zero'.format(field, text, value))
+    number = int(text)
+    if maximum is not None and number > maximum:
+        raise InvalidData('Invalid {} value {} (from {!r}): must not be greater than '
+                          '{}'.format(field, number, value, maximum))
+    return number
+
+
+def check_ttl_policy(ttl_policy):
+    """
+    Validate an optional TTL policy (decision D3, #72) and return it.
+
+    A policy is None (no policy), a range ``{'min': int, 'max': int}`` (either
+    key may be left out) or a raster ``{'raster': [int, ...]}`` (any order).
+    Values are non-negative (non-boolean) integers.
+
+    :raises: ValueError if the policy is invalid
+    """
+    if ttl_policy is None:
+        return None
+
+    def bad(why):
+        return ValueError('Invalid ttl_policy {!r}: {}'.format(ttl_policy, why))
+
+    if not isinstance(ttl_policy, dict) or not ttl_policy:
+        raise bad('expected {"min": .., "max": ..} or {"raster": [..]}')
+    keys = set(ttl_policy)
+    if keys == {'raster'}:
+        raster = ttl_policy['raster']
+        if not isinstance(raster, (list, tuple)) or not raster:
+            raise bad('raster must be a non-empty list')
+        values = list(raster)
+    elif keys <= {'min', 'max'}:
+        values = list(ttl_policy.values())
+    else:
+        raise bad('expected only "min"/"max" or only "raster"')
+    for v in values:
+        if not _is_plain_int(v) or v < 0:
+            raise bad('values must be non-negative integers')
+    if 'min' in ttl_policy and 'max' in ttl_policy and ttl_policy['min'] > ttl_policy['max']:
+        raise bad('min is greater than max')
+    return ttl_policy
+
+
+def apply_ttl_policy(ttl, ttl_policy):
+    """
+    Move a valid TTL to the nearest value allowed by *ttl_policy* (§6.2 "best
+    effort", D3, #72).  A range clamps to min/max; a raster takes the nearest
+    value, the lower one on a tie.  Without a policy the TTL is returned as is.
+    """
+    if not ttl_policy:
+        return ttl
+    if 'raster' in ttl_policy:
+        return min(sorted(ttl_policy['raster']), key=lambda v: abs(v - ttl))
+    if 'min' in ttl_policy and ttl < ttl_policy['min']:
+        return ttl_policy['min']
+    if 'max' in ttl_policy and ttl > ttl_policy['max']:
+        return ttl_policy['max']
+    return ttl
 
 
 def process_txt_record(template_record, zone_records):
@@ -1802,7 +1909,8 @@ def process_records(template_records, zone_records, domain, host, params,
                     group_ids, multi_aware=False, multi_instance=False,
                     provider_id=None, service_id=None, unique_id=None,
                     redirect_records=None,
-                    compliance_mode=DEFAULT_COMPLIANCE_MODE):
+                    compliance_mode=DEFAULT_COMPLIANCE_MODE,
+                    ttl_policy=None):
     """
     Process template records and generate new records and deletion rules for a zone.
 
@@ -1865,15 +1973,24 @@ def process_records(template_records, zone_records, domain, host, params,
     :type compliance_mode: str
         - default: "legacy"
 
+    :param ttl_policy: Optional TTL policy (decision D3, #72), see
+        check_ttl_policy(): {'min': int, 'max': int} or {'raster': [int, ...]}.
+        Valid TTLs of the template records are moved to the nearest allowed
+        value; existing records are not changed.
+    :type ttl_policy: dict or None
+
     :return: A tuple containing the new records, deleted records, and final records.
     :rtype: tuple
 
-    :raises: ValueError if compliance_mode is invalid
+    :raises: ValueError if compliance_mode or ttl_policy is invalid
+    :raises: InvalidData if a ttl/priority/weight/port value is invalid after
+        substitution (draft-05 §3/§6.2, #72; both compliance modes)
     :raises: InvalidGroupId (standard-strict) if group_ids is non-empty and
         matches no template record's groupId (draft-05 §10.3)
     :raises: Exception if any of the input parameters are invalid
     """
     check_compliance_mode(compliance_mode)
+    check_ttl_policy(ttl_policy)
 
     # standard-strict (draft-05 §10.3, #66): a groupId parameter that matches
     # no template record is an error; nothing is changed.  legacy applies the
@@ -2117,13 +2234,9 @@ def process_records(template_records, zone_records, domain, host, params,
                                       ' (from ' + orig_pointsto + ')')
 
         if template_record_type == 'MX':
-            raw_priority = str(template_record['priority'])
-            if not _is_int_field(raw_priority):
-                raise InvalidData(
-                    'Invalid priority value (must be an integer or a single %variable%): ' +
-                    raw_priority)
-            template_record['priority'] = resolve_variables(
-                raw_priority, domain, host, params, 'priority')
+            template_record['priority'] = resolve_numeric_field(
+                template_record['priority'], 'priority', domain, host, params,
+                UINT16_MAX)
 
         elif template_record_type == 'SRV':
             orig_target = template_record['target']
@@ -2147,13 +2260,16 @@ def process_records(template_records, zone_records, domain, host, params,
 
 
         # Resolve ttl variable substitution for all record types that have ttl
+        # (#72, Q8) an SPFM record without ttl uses the default, so the TTL
+        # policy covers it too
+        if template_record_type == 'SPFM' and 'ttl' not in template_record:
+            template_record['ttl'] = SPFM_DEFAULT_TTL
         if 'ttl' in template_record:
-            raw_ttl = str(template_record['ttl'])
-            if not _is_int_field(raw_ttl):
-                raise InvalidData(
-                    'Invalid ttl value (must be an integer or a single %variable%): ' +
-                    raw_ttl)
-            template_record['ttl'] = resolve_variables(raw_ttl, domain, host, params, 'ttl')
+            # draft-05 §6.2 (#72): dc-ttl-value; above TTL_MAX is clamped, then
+            # the optional TTL policy moves it to the nearest allowed value
+            ttl = resolve_numeric_field(template_record['ttl'], 'ttl',
+                                        domain, host, params)
+            template_record['ttl'] = apply_ttl_policy(min(ttl, TTL_MAX), ttl_policy)
 
         # SRV has a few more records that need to be processed and validated
         if template_record_type == 'SRV':
@@ -2166,13 +2282,9 @@ def process_records(template_records, zone_records, domain, host, params,
                                   ' (from ' + orig_service + ')')
 
             for _field in ('priority', 'weight', 'port'):
-                raw = str(template_record[_field])
-                if not _is_int_field(raw):
-                    raise InvalidData(
-                        'Invalid {} value (must be an integer or a single %variable%): {}'.format(
-                            _field, raw))
-                template_record[_field] = resolve_variables(
-                    raw, domain, host, params, _field)
+                template_record[_field] = resolve_numeric_field(
+                    template_record[_field], _field, domain, host, params,
+                    UINT16_MAX)
 
         # Handle variables in a TXT and SPFM record
         if template_record_type == 'TXT':
@@ -2535,7 +2647,8 @@ class DomainConnect(object):
                  template=None,  # Template data (if not using a file-based template)
                  redir_template_records=None,  # Redirect template records
                  apply_redir=None,  # Apply redirect flag
-                 compliance_mode=DEFAULT_COMPLIANCE_MODE):  # "standard-strict" or "legacy"
+                 compliance_mode=DEFAULT_COMPLIANCE_MODE,  # "standard-strict" or "legacy"
+                 ttl_policy=None):  # Optional TTL policy (D3, #72)
 
         """
         Initializes the DomainConnect object.
@@ -2563,10 +2676,16 @@ class DomainConnect(object):
         :type compliance_mode: str
             - default: "legacy"
 
-        :raises: ValueError: If compliance_mode is invalid.
+        :param ttl_policy: Optional TTL policy (decision D3, #72), passed on by
+            apply_template to process_records: {'min': int, 'max': int} (either
+            may be left out) or {'raster': [int, ...]}.
+        :type ttl_policy: dict or None
+
+        :raises: ValueError: If compliance_mode or ttl_policy is invalid.
         :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
         """
         self.compliance_mode = check_compliance_mode(compliance_mode)
+        self.ttl_policy = check_ttl_policy(ttl_policy)
         if (provider_id is None or service_id is None) and template is None:
             raise InvalidTemplate("Provide either providerId and ServiceId or template.")
         self._redir_template_records = redir_template_records
@@ -2788,7 +2907,8 @@ class DomainConnect(object):
                                multi_aware, multi_instance,
                                self.provider_id, self.service_id, unique_id,
                                redirect_records=self._redir_template_records,
-                               compliance_mode=self.compliance_mode)
+                               compliance_mode=self.compliance_mode,
+                               ttl_policy=self.ttl_policy)
 
     def is_sig_required(self):
         """ Will indicate if the template requires a signature """
