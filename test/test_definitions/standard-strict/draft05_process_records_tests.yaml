@@ -7887,7 +7887,7 @@ tests:
         - {type: A, name: xn--bcher-kva, data: 192.0.2.1, ttl: 300}
 
   - id: d05_idn_invalid_ulabel_rejected
-    description: A label that is not valid under IDNA2008 (U+2603) is rejected
+    description: A literal label that is not valid under IDNA2008 (U+2603) is rejected with InvalidTemplate (Q6)
     input:
       zone_records: []
       template_records:
@@ -7896,7 +7896,7 @@ tests:
       host: ''
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: d05_idn_ulabel_conflicts_with_alabel
     description: A U-label template record conflicts with the same name stored as an A-label
@@ -7961,6 +7961,2380 @@ tests:
       delete_count: 1
       records:
         - {type: CNAME, name: bücher, data: target.example.net, ttl: 300}
+
+  # #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008
+  # U-label; labels with "_" keep the old rule; 63/253 octets in A-label form;
+  # no whole-name extras), lowercased first (Q2), literal -> InvalidTemplate,
+  # runtime value -> InvalidData (Q6), domain checked with the full
+  # domain-name rule (Q14), names compared in normalised form (Q4).
+  - id: d05_idn_upper_ulabel_host_a
+    description: "A: U-label host with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "Bücher", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "A", name: "bücher", data: "192.0.2.1", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_a
+    description: "A: invalid U-label (U+2603) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "☃", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_a
+    description: "A: invalid U-label from a variable in host -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "%sub%", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_a
+    description: "A: invalid A-label xn--zz in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "xn--zz", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_a
+    description: "A: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "ab--cd", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_a
+    description: "A: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_a
+    description: "A: U-label of 63 octets in A-label form in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "A", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "192.0.2.1", ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_a
+    description: "A: host of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_a
+    description: "A: underscore label next to a U-label in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "_x.bücher", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "A", name: "_x.bücher", data: "192.0.2.1", ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_a
+    description: "A: U-label from a variable in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "%sub%", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "A", name: "bücher", data: "192.0.2.1", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_aaaa
+    description: "AAAA: U-label host with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "Bücher", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "AAAA", name: "bücher", data: "2001:db8::1", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_aaaa
+    description: "AAAA: invalid U-label (U+2603) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "☃", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_aaaa
+    description: "AAAA: invalid U-label from a variable in host -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "%sub%", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_aaaa
+    description: "AAAA: invalid A-label xn--zz in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "xn--zz", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_aaaa
+    description: "AAAA: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "ab--cd", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_aaaa
+    description: "AAAA: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_aaaa
+    description: "AAAA: U-label of 63 octets in A-label form in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "AAAA", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "2001:db8::1", ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_aaaa
+    description: "AAAA: host of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_aaaa
+    description: "AAAA: underscore label next to a U-label in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "_x.bücher", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "AAAA", name: "_x.bücher", data: "2001:db8::1", ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_aaaa
+    description: "AAAA: U-label from a variable in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "AAAA", host: "%sub%", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "AAAA", name: "bücher", data: "2001:db8::1", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_cname
+    description: "CNAME: U-label host with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "Bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_cname
+    description: "CNAME: invalid U-label (U+2603) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "☃", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_cname
+    description: "CNAME: invalid U-label from a variable in host -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "%sub%", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_cname
+    description: "CNAME: invalid A-label xn--zz in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "xn--zz", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_cname
+    description: "CNAME: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "ab--cd", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_cname
+    description: "CNAME: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_cname
+    description: "CNAME: U-label of 63 octets in A-label form in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_cname
+    description: "CNAME: host of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_cname
+    description: "CNAME: underscore label next to a U-label in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "_x.bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "_x.bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_cname
+    description: "CNAME: U-label from a variable in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "%sub%", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_txt
+    description: "TXT: U-label host with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "Bücher", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "TXT", name: "bücher", data: "hello", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_txt
+    description: "TXT: invalid U-label (U+2603) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "☃", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_txt
+    description: "TXT: invalid U-label from a variable in host -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "%sub%", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_txt
+    description: "TXT: invalid A-label xn--zz in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "xn--zz", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_txt
+    description: "TXT: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "ab--cd", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_txt
+    description: "TXT: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_txt
+    description: "TXT: U-label of 63 octets in A-label form in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "TXT", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "hello", ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_txt
+    description: "TXT: host of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_txt
+    description: "TXT: underscore label next to a U-label in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "_x.bücher", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "TXT", name: "_x.bücher", data: "hello", ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_txt
+    description: "TXT: U-label from a variable in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "%sub%", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "TXT", name: "bücher", data: "hello", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_mx
+    description: "MX: U-label host with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "Bücher", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "bücher", data: "target.example.net", priority: 10, ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_mx
+    description: "MX: invalid U-label (U+2603) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "☃", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_mx
+    description: "MX: invalid U-label from a variable in host -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "%sub%", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_mx
+    description: "MX: invalid A-label xn--zz in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "xn--zz", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_mx
+    description: "MX: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "ab--cd", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_mx
+    description: "MX: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_mx
+    description: "MX: U-label of 63 octets in A-label form in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "target.example.net", priority: 10, ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_mx
+    description: "MX: host of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_mx
+    description: "MX: underscore label next to a U-label in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "_x.bücher", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "_x.bücher", data: "target.example.net", priority: 10, ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_mx
+    description: "MX: U-label from a variable in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "%sub%", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "bücher", data: "target.example.net", priority: 10, ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_ns
+    description: "NS: U-label host with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "Bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_ns
+    description: "NS: invalid U-label (U+2603) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "☃", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_ns
+    description: "NS: invalid U-label from a variable in host -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "%sub%", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_ns
+    description: "NS: invalid A-label xn--zz in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "xn--zz", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_ns
+    description: "NS: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "ab--cd", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_ns
+    description: "NS: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_ns
+    description: "NS: U-label of 63 octets in A-label form in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_ns
+    description: "NS: host of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_ns
+    description: "NS: underscore label next to a U-label in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "_x.bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "_x.bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_ns
+    description: "NS: U-label from a variable in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "%sub%", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_srv
+    description: "SRV: U-label name with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "Bücher", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "bücher", data: "target.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_srv
+    description: "SRV: invalid U-label (U+2603) in a literal name -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "☃", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_srv
+    description: "SRV: invalid U-label from a variable in name -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "%sub%", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_srv
+    description: "SRV: invalid A-label xn--zz in a literal name -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "xn--zz", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_srv
+    description: "SRV: label with -- in positions 3-4 (not xn--) in a literal name -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "ab--cd", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_srv
+    description: "SRV: U-label of 64 octets in A-label form in a literal name -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_srv
+    description: "SRV: U-label of 63 octets in A-label form in name is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "target.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_srv
+    description: "SRV: name of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_srv
+    description: "SRV: underscore label next to a U-label in name is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "_x.bücher", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "_x.bücher", data: "target.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_srv
+    description: "SRV: U-label from a variable in name is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "%sub%", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "bücher", data: "target.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_caa
+    description: "CAA: U-label host with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "Bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CAA", name: "bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_caa
+    description: "CAA: invalid U-label (U+2603) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "☃", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_caa
+    description: "CAA: invalid U-label from a variable in host -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "%sub%", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "☃"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_caa
+    description: "CAA: invalid A-label xn--zz in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "xn--zz", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_caa
+    description: "CAA: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "ab--cd", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_caa
+    description: "CAA: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_caa
+    description: "CAA: U-label of 63 octets in A-label form in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CAA", name: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "0 issue \"ca.example.net\"", ttl: 300}
+
+  - id: d05_idn_name_too_long_host_literal_caa
+    description: "CAA: host of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_underscore_label_ulabel_host_caa
+    description: "CAA: underscore label next to a U-label in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "_x.bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CAA", name: "_x.bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_caa
+    description: "CAA: U-label from a variable in host is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CAA", host: "%sub%", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {sub: "bücher"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CAA", name: "bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_host_apexcname
+    description: "APEXCNAME: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "Bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "APEXCNAME", name: "@", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_host_literal_apexcname
+    description: "APEXCNAME: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "☃.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_host_variable_apexcname
+    description: "APEXCNAME: invalid U-label from a variable in pointsTo -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "☃.example"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_host_literal_apexcname
+    description: "APEXCNAME: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "xn--zz.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_host_literal_apexcname
+    description: "APEXCNAME: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "ab--cd.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_host_literal_apexcname
+    description: "APEXCNAME: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_63_octets_host_apexcname
+    description: "APEXCNAME: U-label of 63 octets in A-label form in pointsTo is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "APEXCNAME", name: "@", data: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example", ttl: 300}
+
+  - id: d05_idn_underscore_label_ulabel_host_apexcname
+    description: "APEXCNAME: underscore label next to a U-label in pointsTo is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "_x.bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "APEXCNAME", name: "@", data: "_x.bücher.example", ttl: 300}
+
+  - id: d05_idn_ulabel_host_variable_apexcname
+    description: "APEXCNAME: U-label from a variable in pointsTo is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "bücher.example"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "APEXCNAME", name: "@", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_pointsto_cname
+    description: "CNAME: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "Bücher.Example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_pointsto_literal_cname
+    description: "CNAME: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "☃.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_pointsto_variable_cname
+    description: "CNAME: invalid U-label from a variable in pointsTo -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "☃.example"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_pointsto_literal_cname
+    description: "CNAME: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "xn--zz.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_pointsto_literal_cname
+    description: "CNAME: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "ab--cd.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_pointsto_literal_cname
+    description: "CNAME: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_name_too_long_pointsto_literal_cname
+    description: "CNAME: pointsTo of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_ulabel_pointsto_variable_cname
+    description: "CNAME: U-label from a variable in pointsTo is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "bücher.example"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_alabel_pointsto_cname
+    description: "CNAME: valid A-label pointsTo is accepted and output as given"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "xn--bcher-kva.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "xn--bcher-kva.example", ttl: 300}
+
+  - id: d05_idn_single_label_pointsto_cname
+    description: "CNAME: single-label U-label pointsTo stays accepted (no whole-name rule, Q1 a)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "bücher", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "bücher", ttl: 300}
+
+  - id: d05_idn_underscore_inside_label_pointsto_cname
+    description: "CNAME: underscore inside a label in pointsTo stays accepted (Q11 d)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "dkim1_key.bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "dkim1_key.bücher.example", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_pointsto_mx
+    description: "MX: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "Bücher.Example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "www", data: "bücher.example", priority: 10, ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_pointsto_literal_mx
+    description: "MX: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "☃.example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_pointsto_variable_mx
+    description: "MX: invalid U-label from a variable in pointsTo -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "%target%", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "☃.example"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_pointsto_literal_mx
+    description: "MX: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "xn--zz.example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_pointsto_literal_mx
+    description: "MX: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "ab--cd.example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_pointsto_literal_mx
+    description: "MX: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_name_too_long_pointsto_literal_mx
+    description: "MX: pointsTo of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_ulabel_pointsto_variable_mx
+    description: "MX: U-label from a variable in pointsTo is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "%target%", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "bücher.example"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "www", data: "bücher.example", priority: 10, ttl: 300}
+
+  - id: d05_idn_alabel_pointsto_mx
+    description: "MX: valid A-label pointsTo is accepted and output as given"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "xn--bcher-kva.example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "www", data: "xn--bcher-kva.example", priority: 10, ttl: 300}
+
+  - id: d05_idn_single_label_pointsto_mx
+    description: "MX: single-label U-label pointsTo stays accepted (no whole-name rule, Q1 a)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "bücher", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "www", data: "bücher", priority: 10, ttl: 300}
+
+  - id: d05_idn_underscore_inside_label_pointsto_mx
+    description: "MX: underscore inside a label in pointsTo stays accepted (Q11 d)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "dkim1_key.bücher.example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "MX", name: "www", data: "dkim1_key.bücher.example", priority: 10, ttl: 300}
+
+  - id: d05_idn_upper_ulabel_pointsto_ns
+    description: "NS: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "Bücher.Example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "www", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_pointsto_literal_ns
+    description: "NS: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "☃.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_pointsto_variable_ns
+    description: "NS: invalid U-label from a variable in pointsTo -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "☃.example"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_pointsto_literal_ns
+    description: "NS: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "xn--zz.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_pointsto_literal_ns
+    description: "NS: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "ab--cd.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_pointsto_literal_ns
+    description: "NS: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_name_too_long_pointsto_literal_ns
+    description: "NS: pointsTo of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_ulabel_pointsto_variable_ns
+    description: "NS: U-label from a variable in pointsTo is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "bücher.example"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "www", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_alabel_pointsto_ns
+    description: "NS: valid A-label pointsTo is accepted and output as given"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "xn--bcher-kva.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "www", data: "xn--bcher-kva.example", ttl: 300}
+
+  - id: d05_idn_single_label_pointsto_ns
+    description: "NS: single-label U-label pointsTo stays accepted (no whole-name rule, Q1 a)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "bücher", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "www", data: "bücher", ttl: 300}
+
+  - id: d05_idn_underscore_inside_label_pointsto_ns
+    description: "NS: underscore inside a label in pointsTo stays accepted (Q11 d)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "dkim1_key.bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "NS", name: "www", data: "dkim1_key.bücher.example", ttl: 300}
+
+  - id: d05_idn_upper_ulabel_pointsto_srv
+    description: "SRV: U-label target with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "Bücher.Example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "www", data: "bücher.example", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_invalid_ulabel_pointsto_literal_srv
+    description: "SRV: invalid U-label (U+2603) in a literal target -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "☃.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_invalid_ulabel_pointsto_variable_srv
+    description: "SRV: invalid U-label from a variable in target -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "☃.example"}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_invalid_alabel_pointsto_literal_srv
+    description: "SRV: invalid A-label xn--zz in a literal target -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "xn--zz.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_reserved_label_pointsto_literal_srv
+    description: "SRV: label with -- in positions 3-4 (not xn--) in a literal target -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "ab--cd.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_label_too_long_pointsto_literal_srv
+    description: "SRV: U-label of 64 octets in A-label form in a literal target -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_name_too_long_pointsto_literal_srv
+    description: "SRV: target of 255 octets in A-label form (227 characters) -> InvalidTemplate"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_idn_ulabel_pointsto_variable_srv
+    description: "SRV: U-label from a variable in target is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "%target%", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {target: "bücher.example"}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "www", data: "bücher.example", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_alabel_pointsto_srv
+    description: "SRV: valid A-label target is accepted and output as given"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "xn--bcher-kva.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "www", data: "xn--bcher-kva.example", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_single_label_pointsto_srv
+    description: "SRV: single-label U-label target stays accepted (no whole-name rule, Q1 a)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "bücher", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "www", data: "bücher", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_underscore_inside_label_pointsto_srv
+    description: "SRV: underscore inside a label in target stays accepted (Q11 d)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "dkim1_key.bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "www", data: "dkim1_key.bücher.example", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_ulabel_conflicts_with_alabel_aaaa
+    description: "AAAA: U-label template record conflicts with the same owner stored as an A-label"
+    input:
+      zone_records:
+        - {type: "AAAA", name: "xn--bcher-kva", data: "2001:db8::9", ttl: 300}
+      template_records:
+        - {type: "AAAA", host: "bücher", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "AAAA", name: "bücher", data: "2001:db8::1", ttl: 300}
+
+  - id: d05_idn_ulabel_conflicts_with_alabel_cname
+    description: "CNAME: U-label template record conflicts with the same owner stored as an A-label"
+    input:
+      zone_records:
+        - {type: "CNAME", name: "xn--bcher-kva", data: "other.example.net", ttl: 300}
+      template_records:
+        - {type: "CNAME", host: "bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "CNAME", name: "bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_ulabel_conflicts_with_alabel_txt
+    description: "TXT: U-label template record conflicts with the same owner stored as an A-label"
+    input:
+      zone_records:
+        - {type: "TXT", name: "xn--bcher-kva", data: "other", ttl: 300}
+      template_records:
+        - {type: "TXT", host: "bücher", data: "hello", ttl: 300, txtConflictMatchingMode: "All"}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "TXT", name: "bücher", data: "hello", ttl: 300}
+
+  - id: d05_idn_ulabel_conflicts_with_alabel_mx
+    description: "MX: U-label template record conflicts with the same owner stored as an A-label"
+    input:
+      zone_records:
+        - {type: "MX", name: "xn--bcher-kva", data: "other.example.net", priority: 10, ttl: 300}
+      template_records:
+        - {type: "MX", host: "bücher", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "MX", name: "bücher", data: "target.example.net", priority: 10, ttl: 300}
+
+  - id: d05_idn_ulabel_conflicts_with_alabel_ns
+    description: "NS: U-label template record conflicts with the same owner stored as an A-label"
+    input:
+      zone_records:
+        - {type: "NS", name: "xn--bcher-kva", data: "other.example.net", ttl: 300}
+      template_records:
+        - {type: "NS", host: "bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "NS", name: "bücher", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_ulabel_conflicts_with_alabel_srv
+    description: "SRV: U-label template record conflicts with the same owner stored as an A-label"
+    input:
+      zone_records:
+        - {type: "SRV", name: "xn--bcher-kva", data: "other.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: "SRV", name: "bücher", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "SRV", name: "bücher", data: "target.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_ulabel_vs_alabel_owner_caa
+    description: "CAA: custom type has no conflict rule; the A-label record stays next to the U-label one"
+    input:
+      zone_records:
+        - {type: "CAA", name: "xn--bcher-kva", data: "0 issue \"other.example.net\"", ttl: 300}
+      template_records:
+        - {type: "CAA", host: "bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CAA", name: "xn--bcher-kva", data: "0 issue \"other.example.net\"", ttl: 300}
+        - {type: "CAA", name: "bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+
+  - id: d05_idn_ns_ulabel_zone_cut_alabel
+    description: "NS: delegation at a U-label owner deletes records below it stored under the A-label"
+    input:
+      zone_records:
+        - {type: "A", name: "www.xn--bcher-kva", data: "192.0.2.9", ttl: 300}
+      template_records:
+        - {type: "NS", host: "bücher", pointsTo: "ns1.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "NS", name: "bücher", data: "ns1.example.net", ttl: 300}
+
+  - id: d05_idn_alabel_host_param_vs_ulabel_zone
+    description: "A-label host parameter: template @ conflicts with the A record stored under the U-label"
+    input:
+      zone_records:
+        - {type: "A", name: "bücher", data: "192.0.2.9", ttl: 300}
+      template_records:
+        - {type: "A", host: "@", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: "xn--bcher-kva"
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "A", name: "xn--bcher-kva", data: "192.0.2.1", ttl: 300}
+
+  - id: d05_idn_rrset_ttl_ulabel_vs_alabel
+    description: "TXT (mode None) at a U-label owner joins the RRset stored under the A-label and adopts its TTL"
+    input:
+      zone_records:
+        - {type: "TXT", name: "xn--bcher-kva", data: "other", ttl: 3600}
+      template_records:
+        - {type: "TXT", host: "bücher", data: "hello", ttl: 300, txtConflictMatchingMode: "None"}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "TXT", name: "xn--bcher-kva", data: "other", ttl: 3600}
+        - {type: "TXT", name: "bücher", data: "hello", ttl: 3600}
+
+  - id: d05_idn_spfm_ulabel_merges_alabel_spf
+    description: "SPFM at a U-label owner merges into the SPF record stored under the A-label"
+    input:
+      zone_records:
+        - {type: "TXT", name: "xn--bcher-kva", data: "v=spf1 a ~all", ttl: 600}
+      template_records:
+        - {type: "SPFM", host: "bücher", spfRules: "include:x.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: "TXT", name: "bücher", data: "v=spf1 include:x.example a ~all", ttl: 600}
+
+  - id: d05_idn_ulabel_identical_to_alabel_a
+    description: "A: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+    input:
+      zone_records:
+        - {type: "A", name: "xn--bcher-kva", data: "192.0.2.1", ttl: 300}
+      template_records:
+        - {type: "A", host: "bücher", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "A", name: "xn--bcher-kva", data: "192.0.2.1", ttl: 300}
+
+  - id: d05_idn_ulabel_identical_to_alabel_aaaa
+    description: "AAAA: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+    input:
+      zone_records:
+        - {type: "AAAA", name: "xn--bcher-kva", data: "2001:db8::1", ttl: 300}
+      template_records:
+        - {type: "AAAA", host: "bücher", pointsTo: "2001:db8::1", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "AAAA", name: "xn--bcher-kva", data: "2001:db8::1", ttl: 300}
+
+  - id: d05_idn_ulabel_identical_to_alabel_cname
+    description: "CNAME: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+    input:
+      zone_records:
+        - {type: "CNAME", name: "xn--bcher-kva", data: "target.example.net", ttl: 300}
+      template_records:
+        - {type: "CNAME", host: "bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "xn--bcher-kva", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_ulabel_identical_to_alabel_mx
+    description: "MX: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+    input:
+      zone_records:
+        - {type: "MX", name: "xn--bcher-kva", data: "target.example.net", priority: 10, ttl: 300}
+      template_records:
+        - {type: "MX", host: "bücher", pointsTo: "target.example.net", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "MX", name: "xn--bcher-kva", data: "target.example.net", priority: 10, ttl: 300}
+
+  - id: d05_idn_ulabel_identical_to_alabel_ns
+    description: "NS: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+    input:
+      zone_records:
+        - {type: "NS", name: "xn--bcher-kva", data: "target.example.net", ttl: 300}
+      template_records:
+        - {type: "NS", host: "bücher", pointsTo: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "NS", name: "xn--bcher-kva", data: "target.example.net", ttl: 300}
+
+  - id: d05_idn_ulabel_identical_to_alabel_srv
+    description: "SRV: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+    input:
+      zone_records:
+        - {type: "SRV", name: "xn--bcher-kva", data: "target.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: "SRV", name: "bücher", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "target.example.net", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "xn--bcher-kva", data: "target.example.net", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_ulabel_identical_to_alabel_caa
+    description: "CAA: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+    input:
+      zone_records:
+        - {type: "CAA", name: "xn--bcher-kva", data: "0 issue \"ca.example.net\"", ttl: 300}
+      template_records:
+        - {type: "CAA", host: "bücher", data: "0 issue \"ca.example.net\"", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "CAA", name: "xn--bcher-kva", data: "0 issue \"ca.example.net\"", ttl: 300}
+
+  - id: d05_idn_ulabel_data_identical_to_alabel_cname
+    description: "CNAME: U-label pointsTo is identical to the same record whose data is the A-label (kept)"
+    input:
+      zone_records:
+        - {type: "CNAME", name: "www", data: "xn--bcher-kva.example", ttl: 300}
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "xn--bcher-kva.example", ttl: 300}
+
+  - id: d05_idn_ulabel_data_identical_to_alabel_apexcname
+    description: "APEXCNAME: U-label pointsTo is identical to the same record whose data is the A-label (kept)"
+    input:
+      zone_records:
+        - {type: "APEXCNAME", name: "@", data: "xn--bcher-kva.example", ttl: 300}
+      template_records:
+        - {type: "APEXCNAME", host: "@", pointsTo: "bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "APEXCNAME", name: "@", data: "xn--bcher-kva.example", ttl: 300}
+
+  - id: d05_idn_ulabel_data_identical_to_alabel_mx
+    description: "MX: U-label pointsTo is identical to the same record whose data is the A-label (kept)"
+    input:
+      zone_records:
+        - {type: "MX", name: "www", data: "xn--bcher-kva.example", priority: 10, ttl: 300}
+      template_records:
+        - {type: "MX", host: "www", pointsTo: "bücher.example", priority: 10, ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "MX", name: "www", data: "xn--bcher-kva.example", priority: 10, ttl: 300}
+
+  - id: d05_idn_ulabel_data_identical_to_alabel_ns
+    description: "NS: U-label pointsTo is identical to the same record whose data is the A-label (kept)"
+    input:
+      zone_records:
+        - {type: "NS", name: "www", data: "xn--bcher-kva.example", ttl: 300}
+      template_records:
+        - {type: "NS", host: "www", pointsTo: "bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "NS", name: "www", data: "xn--bcher-kva.example", ttl: 300}
+
+  - id: d05_idn_ulabel_data_identical_to_alabel_srv
+    description: "SRV: U-label target is identical to the same record whose data is the A-label (kept)"
+    input:
+      zone_records:
+        - {type: "SRV", name: "www", data: "xn--bcher-kva.example", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: "SRV", name: "www", service: "_sip", protocol: "_tcp", priority: 10, weight: 20, port: 5060, target: "bücher.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "SRV", name: "www", data: "xn--bcher-kva.example", protocol: "tcp", service: "_sip", priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_idn_alabel_data_identical_to_ulabel_cname
+    description: "CNAME: A-label pointsTo is identical to the same record whose data is the U-label (kept)"
+    input:
+      zone_records:
+        - {type: "CNAME", name: "www", data: "bücher.example", ttl: 300}
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "xn--bcher-kva.example", ttl: 300}
+      domain: "example.com"
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_domain_param_empty_rejected
+    description: "empty domain -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: ""
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_single_label_rejected
+    description: "single-label domain -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "sub"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_trailing_dot_rejected
+    description: "domain with a trailing dot -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com."
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_trailing_space_rejected
+    description: "domain with a trailing space -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com "
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_trailing_nbsp_rejected
+    description: "domain with a trailing no-break space -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com "
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_numeric_tld_rejected
+    description: "domain whose last label is all digits -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "192.0.2.1"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_underscore_rejected
+    description: "domain with an underscore label -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "_x.example.com"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_invalid_alabel_rejected
+    description: "domain with an invalid A-label -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "xn--zz.example"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_invalid_ulabel_rejected
+    description: "domain with an invalid U-label -> InvalidData (both modes)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "☃.example"
+      host: ""
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_domain_param_upper_ulabel
+    description: "U-label domain with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "@", ttl: 300}
+      domain: "Bücher.example"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "bücher.example", ttl: 300}
+
+  - id: d05_idn_domain_param_alabel
+    description: "A-label domain is accepted; @ in pointsTo resolves to it as given"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "CNAME", host: "www", pointsTo: "@", ttl: 300}
+      domain: "xn--bcher-kva.example"
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "CNAME", name: "www", data: "xn--bcher-kva.example", ttl: 300}
+
+  - id: d05_idn_host_param_invalid_ulabel_rejected
+    description: "host parameter with an invalid U-label -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "@", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: "bü☃"
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_host_param_invalid_alabel_rejected
+    description: "host parameter with an invalid A-label -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "@", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: "xn--zz"
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_host_param_empty_label_rejected
+    description: "host parameter with an empty label -> InvalidData"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "@", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: "a..b"
+      params: {}
+    expect:
+      exception: InvalidData
+
+  - id: d05_idn_host_param_upper_ulabel
+    description: "U-label host parameter with an uppercase letter is lowercased and accepted (Q2)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "@", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: "Bücher"
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "A", name: "bücher", data: "192.0.2.1", ttl: 300}
+
+  - id: d05_idn_host_param_underscore_label
+    description: "host parameter with an underscore label is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "TXT", host: "@", data: "hello", ttl: 300}
+      domain: "example.com"
+      host: "_token.bücher"
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "TXT", name: "_token.bücher", data: "hello", ttl: 300}
+
+  - id: d05_idn_host_param_ulabel_relative_host
+    description: "U-label host parameter is appended to a relative template host"
+    input:
+      zone_records: []
+      template_records:
+        - {type: "A", host: "www", pointsTo: "192.0.2.1", ttl: 300}
+      domain: "example.com"
+      host: "bücher"
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: "A", name: "www.bücher", data: "192.0.2.1", ttl: 300}
 
 
   # ---------------------------------------------------------------------------
