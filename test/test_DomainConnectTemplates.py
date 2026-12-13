@@ -55,7 +55,7 @@ class TestDomainConnectTemplates(unittest.TestCase):
                     {"type": "A", "groupId": "1", "host": "@", "pointsTo": "127.0.0.1", "ttl": 300},
                     {"type": "TXT", "groupId": "1", "host": "@", "data": "foo", "ttl": 300},
                     {"type": "SPFM", "groupId": "1", "host": "@", "spfRules": "include:foo.com", "ttl": 300},
-                    {'type': 'SRV', 'name': '_abc', 'target': '127.0.0.1', 'protocol': 'UDP', 'service': 'foo.com',
+                    {'type': 'SRV', 'name': '_abc', 'target': '127.0.0.1', 'protocol': '_udp', 'service': '_foo',
                      'priority': 10, 'weight': 10, 'port': 5, 'ttl': 400},
                     {'type': 'REDIR301', 'host': 'bar', 'target': 'http://www.bar.foo.com'},
                 ]
@@ -187,7 +187,8 @@ class TestDomainConnectTemplates(unittest.TestCase):
         invalid_template = self.template_base.copy()
         invalid_template["providerId"] = "invalid provider!"
         invalid_template["serviceId"] = "invalid service!"
-        with self.assertRaises(InvalidData):
+        # InvalidTemplate since #81 (user decision Q10)
+        with self.assertRaises(InvalidTemplate):
             self._dct.validate_template(invalid_template)
 
     def test_invalid_domain_names(self):
@@ -281,6 +282,45 @@ class TestDomainConnectTemplates(unittest.TestCase):
             {"type": "APEXCNAME", "host": "@", "pointsTo": "foo.com", "ttl": 3600}
         ]
         self._dct.validate_template(template)  # must not raise
+
+    def test_syntax_checks_run_with_schema(self):
+        # #81 (Q12): the code checks always run, also when a template.schema
+        # is present and the template passes it
+        import copy
+        template = copy.deepcopy(self.template_base)
+        template["records"][0]["essential"] = "No"
+        with self.assertRaises(InvalidTemplate):
+            self._dct.validate_template(template)
+
+    def test_schema_error_reported_first(self):
+        # #81 (Q12): the schema is validated before the new code checks
+        import copy
+        template = copy.deepcopy(self.template_base)
+        template["records"][0]["essential"] = "No"
+        template["providerName"] = 5  # schema: providerName is a string
+        with self.assertRaises(InvalidTemplate) as cm:
+            self._dct.validate_template(template)
+        self.assertIn("5 is not of type 'string'", str(cm.exception))
+
+    def test_error_names_record_index_and_field(self):
+        # #81 (Q11): validation stops at the first error; the message names
+        # the record index and the field
+        import copy
+        template = copy.deepcopy(self.template_base)
+        template["records"][2]["essential"] = "No"
+        template["records"][3]["port"] = 70000
+        with self.assertRaises(InvalidTemplate) as cm:
+            self._dct.validate_template(template)
+        self.assertIn("record 2", str(cm.exception))
+        self.assertIn("essential", str(cm.exception))
+        self.assertNotIn("port", str(cm.exception))
+
+    def test_missing_provider_id_raises_invalid_template(self):
+        # #81 (Q1, Q10): a missing providerId is InvalidTemplate, not KeyError
+        template = dict(self.template_base)
+        del template["providerId"]
+        with self.assertRaises(InvalidTemplate):
+            self._dct.validate_template(template)
 
 
 class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
@@ -471,7 +511,9 @@ class TestDomainConnectTemplatesUpdate(unittest.TestCase):
     }))
     def test_update_template_not_found(self, mock_open, mock_listdir, mock_access, mock_isdir):
         dct = DomainConnectTemplates('/valid/path')
-        template = {"providerId": "provider3", "serviceId": "service3", "records": []}
+        # providerName/serviceName: required since #81 (Q1)
+        template = {"providerId": "provider3", "providerName": "Provider 3", "serviceId": "service3",
+                    "serviceName": "Service 3", "records": []}
 
         with self.assertRaises(InvalidTemplate) as context:
             dct.update_template(template)
@@ -520,7 +562,9 @@ class TestDomainConnectTemplatesCreate(unittest.TestCase):
         {"providerId": "provider1", "serviceId": "service1", "records": []}
     ))
     def test_create_template_already_exists(self, mock_open, mock_access, mock_listdir):
-        template = {"providerId": "provider1", "serviceId": "service1", "records": [], "description": "foo"}
+        # providerName/serviceName: required since #81 (Q1)
+        template = {"providerId": "provider1", "providerName": "Provider 1", "serviceId": "service1",
+                    "serviceName": "Service 1", "records": [], "description": "foo"}
 
         with self.assertRaises(InvalidTemplate) as context:
             self._dct.create_template(template)

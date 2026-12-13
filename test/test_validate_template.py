@@ -6,8 +6,8 @@ Syntax validation of a template definition (draft-05 §3, §6), without any
 external JSON schema.
 
 expect.valid: true  -> the template is accepted
-expect.valid: false -> the template is rejected (Python: InvalidTemplate or
-                       InvalidData)
+expect.valid: false -> the template is rejected (Python: InvalidTemplate,
+                       #81 decision Q10)
 
 Python binding: DomainConnectTemplates.validate_template, on a template
 directory that has no template.schema.
@@ -16,7 +16,7 @@ import shutil
 import tempfile
 import unittest
 
-from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidTemplate
+from domainconnectzone import DomainConnectTemplates, InvalidTemplate
 
 try:
     from .harness_utils import STRICT_DIR, inject_tests, validate_case, validate_suites
@@ -47,7 +47,7 @@ def _make_test(case):
         if exp["valid"]:
             self.validator.validate_template(inp["template"], **kwargs)
         else:
-            with self.assertRaises((InvalidTemplate, InvalidData), msg=title):
+            with self.assertRaises(InvalidTemplate, msg=title):
                 self.validator.validate_template(inp["template"], **kwargs)
 
     test_fn.__doc__ = title

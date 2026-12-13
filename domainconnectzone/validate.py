@@ -323,3 +323,134 @@ def domain_name_key(name):
                 pass
         out.append(label)
     return '.'.join(out)
+
+
+# ---------------------------------------------------------------------------
+# Template definition syntax (draft-05 §3, §6.1, §6.2, §9.1.2; issue #81).
+# Used by DomainConnectTemplates.validate_template.
+# ---------------------------------------------------------------------------
+
+# dc-id = 1*63( ALPHA / DIGIT / "-" / "_" / "." ): providerId, serviceId, groupId
+_DC_ID_RE = re.compile(r'[A-Za-z0-9._-]{1,63}\Z')
+
+# dc-template-property / dc-record-field:
+#   dc-unprefixed-property = ( ALPHA / DIGIT ) *( ALPHA / DIGIT )
+#   dc-vnd-property        = "vnd." 1*ALPHA *( "." 1*ALPHA )
+_PROPERTY_NAME_RE = re.compile(r'(?:[A-Za-z0-9]+|vnd\.[A-Za-z]+(?:\.[A-Za-z]+)*)\Z')
+
+# dc-type-name = "A" / ( UALPHA *( UALPHA / DIGIT / "-" ) ( UALPHA / DIGIT ) ),
+# not of the reserved forms "TYPE"<n> / "CLASS"<n>; dc-rfc3597-type = "TYPE" 1*DIGIT
+_TYPE_NAME_RE = re.compile(r'(?:A|[A-Z][A-Z0-9-]*[A-Z0-9])\Z')
+_TYPE_RFC3597_RE = re.compile(r'TYPE[0-9]+\Z')
+_CLASS_N_RE = re.compile(r'CLASS[0-9]+\Z')
+
+# dc-conflict-prefix, as decided in #81 (Q4): non-empty printable ASCII
+# including space (%x20-7E); "%" is a literal character (never substituted).
+_CONFLICT_PREFIX_RE = re.compile(r'[\x20-\x7e]+\Z')
+
+#: dc-predefined-param (draft-05 §3): apply parameter names a template
+#: variable must not be named after (§9.1.2), except the built-in variables
+#: "domain" and "host".  Compared case-insensitively (#81, Q2).
+DC_PREDEFINED_PARAMS = frozenset([
+    'providerId', 'serviceId', 'domain', 'host', 'redirect_uri', 'state',
+    'providerName', 'serviceName', 'groupId', 'sig', 'key', 'crit',
+    'client_id', 'response_type', 'scope',
+])
+_RESERVED_VARIABLE_NAMES_LOWER = frozenset(n.lower() for n in DC_PREDEFINED_PARAMS)
+_BUILTIN_VARIABLE_NAMES = ('domain', 'host', 'fqdn')
+
+
+def is_valid_dc_id(value):
+    """
+    Returns True if value is a dc-id (draft-05 §3): a string of 1-63 letters,
+    digits, "-", "_" or ".".
+    """
+    return isinstance(value, str) and bool(_DC_ID_RE.match(value))
+
+
+def is_valid_property_name(name):
+    """
+    Returns True if name is a dc-template-property / dc-record-field
+    (draft-05 §3, §6.1.1, §6.2.1): letters and digits only, or "vnd." followed
+    by dot-separated labels of letters.
+    """
+    return isinstance(name, str) and bool(_PROPERTY_NAME_RE.match(name))
+
+
+def is_valid_record_type(value):
+    """
+    Returns True if value is a dc-record-type (draft-05 §3): an uppercase RR
+    TYPE mnemonic ("A", or [A-Z][A-Z0-9-]*[A-Z0-9]) that is not "CLASS"<n>, or
+    the RFC 3597 form "TYPE"<n>.  Case-sensitive.
+    """
+    if not isinstance(value, str):
+        return False
+    if _TYPE_RFC3597_RE.match(value):
+        return True
+    return bool(_TYPE_NAME_RE.match(value)) and not _CLASS_N_RE.match(value)
+
+
+def _is_unicode_assignable(char):
+    """
+    Unicode Assignable code point (RFC 9839 §4.3): not a surrogate, not a
+    noncharacter, not a C0 control other than TAB, LF and CR, not DEL and
+    not a C1 control.
+    """
+    o = ord(char)
+    if o < 0x20:
+        return char in '\t\n\r'
+    if 0x7f <= o <= 0x9f:
+        return False
+    if 0xd800 <= o <= 0xdfff:
+        return False
+    if 0xfdd0 <= o <= 0xfdef or (o & 0xfffe) == 0xfffe:
+        return False
+    return True
+
+
+def is_valid_assignable_text(value, min_length, max_length):
+    """
+    Returns True if value is a string of min_length..max_length Unicode
+    Assignable code points (draft-05 §3 dc-display-name: 1-255,
+    dc-description-text: 0-2048).  Lengths count code points.
+    """
+    return (isinstance(value, str) and min_length <= len(value) <= max_length
+            and all(_is_unicode_assignable(c) for c in value))
+
+
+def is_valid_dc_version(value):
+    """
+    Returns True if value is a dc-version (draft-05 §3): a JSON integer >= 1
+    (not a boolean, float or string).
+    """
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 1
+
+
+def is_valid_https_uri(value):
+    """
+    Returns True if value is a valid URI with scheme "https" (draft-05 §6.1
+    logoUrl).  The scheme is case-insensitive (RFC 3986 §3.1).
+    """
+    return (isinstance(value, str) and value[:8].lower() == 'https://'
+            and validators.url(value) is True)
+
+
+def is_valid_conflict_prefix(value):
+    """
+    Returns True if value is a txtConflictMatchingPrefix as decided in #81
+    (Q4): a non-empty string of printable ASCII characters including space.
+    """
+    return isinstance(value, str) and bool(_CONFLICT_PREFIX_RE.match(value))
+
+
+def is_reserved_variable_name(name):
+    """
+    Returns True if a template variable name collides with a reserved apply
+    parameter name (draft-05 §9.1.2; dc-predefined-param, compared
+    case-insensitively, #81 Q2).  The built-in variables "domain", "host" and
+    "fqdn" (exact case) are not reserved.  Names beginning with "dc." or
+    "vnd." cannot occur: a variable-name has no ".".
+    """
+    if name in _BUILTIN_VARIABLE_NAMES:
+        return False
+    return name.lower() in _RESERVED_VARIABLE_NAMES_LOWER

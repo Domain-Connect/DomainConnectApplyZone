@@ -468,7 +468,15 @@ templates = DomainConnectTemplates()
 templates.validate_template(template)
 ----
 
-If the template is invalid, it raises an `InvalidTemplate` or `InvalidData` exception.
+If the template is invalid, it raises an `InvalidTemplate` exception at the
+first error (before #81 an invalid `providerId`/`serviceId` raised `InvalidData`).
+The draft-05 syntax rules (§3, §6.1, §6.2, §9.1.2) are checked in code, also
+without a `template.schema`: required properties and fields, `dc-id`, display
+names and descriptions, `version`, supported `templateSpecVersion`, https
+`logoUrl`, booleans, property and field names, `crit`, record `type`,
+`essential`, `txtConflictMatchingMode`/`Prefix`, numeric literals, `@` usage,
+literal names, addresses, SRV protocol/service and `spfRules`, and variables
+named like reserved apply parameters (e.g. `%state%`, `%key%`).
 
 `syncPubKeyDomain` must be a `dc-pubkey-domain` and `syncRedirectDomain` a
 `dc-host-list` (draft-05 §3); otherwise, or if the value is not a string,
