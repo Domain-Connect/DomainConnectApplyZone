@@ -22,7 +22,7 @@ plain bug, so the fix goes into both modes.
 | 2 | Baseline: suite 950 passed / 167 xfailed; regression legacy 2725/2725, strict 2725/2725 OK (at 98b94e2) | done |
 | 3 | Verify all paths; collect design questions | done; Q1-Q5 decided (all a) |
 | 4 | Tests (failing first): 5 strict `d05_spfm_two_records_*`, 5 legacy process_records, 3 legacy sequence, `TestProcessSpfmReplaceRecord` (test_spf.py); 16 failing as expected | done |
-| 5 | Implement | pending |
+| 5 | Implement: `process_spfm_record` merges into a `_replace` record and always returns it (both modes); `process_records` (non-provenance paths) joins the SPFM rules per host (`spfm_seen`) and keeps one SPF record; suite 965 passed / 167 xfailed | done |
 | 6 | Regression check; expected legacy failures for 1714/1478/3721 -> ask before override | pending |
 | 7 | Docs (CLAUDE.md SPFM rules, docstrings) | pending |
 | 8 | Merge target, PR ready, CI, merge | pending |
