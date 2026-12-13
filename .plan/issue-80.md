@@ -20,7 +20,7 @@ reject values outside it. Known failures to remove (all #80):
 ## Steps
 | # | Step | Status |
 |---|------|--------|
-| 1 | Worktree, plan file, draft PR | done |
+| 1 | Worktree, plan file, draft PR (#116) | done |
 | 2 | Read issues, spec, tests, #63/#83 plans; corpus scan; collect design questions | done |
 | 3 | Design decisions from the user | BLOCKED |
 | 4 | Tests (YAML validate_template suite + Python API specifics), see them fail | todo |
