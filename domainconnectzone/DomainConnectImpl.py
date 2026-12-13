@@ -406,6 +406,28 @@ def tokenize_template_string(value, field=None):
     return tokens
 
 
+def _resolve_srv_field(template_record, field, is_valid, domain, host, params):
+    """
+    Resolves and validates the SRV protocol or service field (#70, both
+    compliance modes).  A value written literally in the template (no
+    variable) that fails is_valid raises InvalidTemplate; a value that came
+    from a variable is checked after substitution and raises InvalidData.
+
+    :return: the resolved value
+    """
+    orig = template_record[field]
+    has_variable = isinstance(orig, str) and any(
+        kind == TOKEN_VARIABLE for kind, _ in tokenize_template_string(orig, field))
+    if not has_variable:
+        if not is_valid(orig):
+            raise InvalidTemplate('Invalid SRV {} in template: {!r}'.format(field, orig))
+        return orig
+    value = resolve_variables(orig, domain, host, params, field)
+    if not is_valid(value):
+        raise InvalidData('Invalid data for SRV {}: {} (from {})'.format(field, value, orig))
+    return value
+
+
 def resolve_variables(input_, domain, host, params, recordKey):
     """
     Handles resolution of the variables in an input string from a template.
@@ -2400,18 +2422,16 @@ def process_records(template_records, zone_records, domain, host, params,
                 raise InvalidData('Invalid data for SRV name: ' +
                                   template_record['name'])
 
-            # Protocol must be resolved before it is used to build the host
-            orig_protocol = template_record['protocol']
-            template_record['protocol'] = resolve_variables(
-                template_record['protocol'], domain, host, params, 'protocol')
+            # Protocol must be resolved before it is used to build the host.
+            # dc-srv-protocol (#70); legacy also accepts it without "_".
+            template_record['protocol'] = _resolve_srv_field(
+                template_record, 'protocol',
+                lambda v: is_valid_srv_protocol(v, allow_no_underscore=not strict),
+                domain, host, params)
 
             protocol = template_record['protocol'].lower()
             if protocol.startswith('_'):
                 protocol = protocol[1:]
-            if protocol not in ['tcp', 'udp', 'tls']:
-                raise InvalidData('Invalid data for SRV protocol: ' +
-                                  template_record['protocol'] +
-                                  ' (from ' + orig_protocol + ')')
 
             srvhost = "_{}".format(protocol)
             if template_record['name'] != '@':
@@ -2523,13 +2543,10 @@ def process_records(template_records, zone_records, domain, host, params,
 
         # SRV has a few more records that need to be processed and validated
         if template_record_type == 'SRV':
-            orig_service = template_record['service']
-            template_record['service'] = resolve_variables(
-                template_record['service'], domain, host, params, 'service')
-            if not is_valid_pointsTo_host(template_record['service']):
-                raise InvalidData('Invalid data for SRV service: ' +
-                                  template_record['service'] +
-                                  ' (from ' + orig_service + ')')
+            # dc-srv-service with RFC 6335 service-name rules (#70)
+            template_record['service'] = _resolve_srv_field(
+                template_record, 'service', is_valid_srv_service,
+                domain, host, params)
 
             for _field in ('priority', 'weight', 'port'):
                 template_record[_field] = resolve_numeric_field(

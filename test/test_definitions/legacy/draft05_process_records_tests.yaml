@@ -1,0 +1,34 @@
+version: "1.0"
+suite_type: process_records
+description: "Legacy behaviour (compliance_mode legacy): draft-05 process_records cases"
+
+# =============================================================================
+# LEGACY SET: not part of the standard-strict conformance suite
+# =============================================================================
+# These cases describe the behaviour of this library before it was aligned with
+# draft-ietf-dconn-domainconnect-05.  Their expectations contradict draft-05.
+# They are run with compliance_mode "legacy" (issue #90) and must keep passing
+# there.  Other implementations should use ../standard-strict/ instead.
+#
+# Each case has a counterpart with the same id in
+# ../standard-strict/draft05_process_records_tests.yaml, aligned with draft-05.
+# The format is that of ../standard-strict/process_records_tests.yaml.
+# =============================================================================
+
+tests:
+  # Legacy behaviour. Under draft-05 (#70) instead: the SRV protocol must start with "_" (dc-srv-protocol, draft-05 §6.2).
+  # Standard-strict counterpart: same id in ../standard-strict/draft05_process_records_tests.yaml.
+  - id: d05_srv_protocol_without_underscore_rejected
+    description: "Legacy leniency: SRV protocol 'tcp' without leading underscore is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
