@@ -239,9 +239,41 @@ def is_valid_host_list(value):
     return all(is_valid_domain_name(dom) for dom in re.split(r' *, *', value))
 
 
+# ---------------------------------------------------------------------------
+# SRV protocol / service (draft-05 §3, §6.2, issue #70)
+# ---------------------------------------------------------------------------
+
+# dc-srv-protocol = "_tcp" / "_udp" / "_sctp" / "_dccp" (case-insensitive).
+SRV_PROTOCOLS = ('tcp', 'udp', 'sctp', 'dccp')
+
+# RFC 6335 §5.1 service name: 1-15 letters, digits and hyphens, at least one
+# letter, no hyphen at either end and no two hyphens in a row.
+_SRV_SERVICE_NAME_RE = re.compile(
+    r'(?=[A-Za-z0-9-]{1,15}\Z)(?=[0-9-]*[A-Za-z])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\Z')
+
+
 def is_valid_srv_protocol(value, allow_no_underscore=False):
-    raise NotImplementedError
+    """
+    Returns True if value is a dc-srv-protocol (draft-05 §3): "_tcp", "_udp",
+    "_sctp" or "_dccp", case-insensitive.  With allow_no_underscore (legacy
+    leniency, #70 Q1) the same names without the leading "_" are accepted too.
+    """
+    if not isinstance(value, str):
+        return False
+    name = value.lower()
+    if name.startswith('_'):
+        name = name[1:]
+    elif not allow_no_underscore:
+        return False
+    return name in SRV_PROTOCOLS
 
 
 def is_valid_srv_service(value):
-    raise NotImplementedError
+    """
+    Returns True if value is a dc-srv-service (draft-05 §3, a
+    dc-underscore-label) whose part after "_" is an RFC 6335 service name
+    (#70 Q3): 1-15 letters, digits or hyphens, at least one letter, no
+    leading, trailing or double hyphen.  Case-insensitive.
+    """
+    return (isinstance(value, str) and value.startswith('_')
+            and bool(_SRV_SERVICE_NAME_RE.match(value[1:])))

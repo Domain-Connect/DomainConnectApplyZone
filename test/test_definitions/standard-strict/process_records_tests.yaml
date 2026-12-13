@@ -2450,7 +2450,7 @@ tests:
       exception: InvalidData
 
   - id: exception_srv_invalid_service_host
-    description: "SRV with spaces in service host raises InvalidData"
+    description: "SRV with spaces in service host raises InvalidTemplate (literal template value, #70)"
     input:
       zone_records: []
       template_records:
@@ -2460,7 +2460,7 @@ tests:
       host: bar
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   - id: exception_srv_invalid_target_host
     description: "SRV with spaces in target raises InvalidData"
@@ -2502,7 +2502,7 @@ tests:
       exception: InvalidData
 
   - id: exception_srv_invalid_protocol
-    description: "SRV with an unrecognised protocol raises InvalidData"
+    description: "SRV with an unrecognised protocol raises InvalidTemplate (literal template value, #70)"
     input:
       zone_records: []
       template_records:
@@ -2512,7 +2512,7 @@ tests:
       host: bar
       params: {}
     expect:
-      exception: InvalidData
+      exception: InvalidTemplate
 
   # ---------------------------------------------------------------------------
   # Custom record types (CAA, TYPE<N>, etc.)
