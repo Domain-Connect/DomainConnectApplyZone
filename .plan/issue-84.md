@@ -28,7 +28,7 @@ Today: `qs2dict('a=1&b=x%2By')` -> `{'a': '1', 'b': 'x%2By'}`; `qs2dict('a=b=c')
 |---|------|--------|
 | 1 | Worktree, plan file, draft PR | done: draft PR #107 |
 | 2 | Tests: remove the 8 #84 entries from `known_failures.py`; see them fail | done: all 8 fail (4 `ValueError` on `=` in value, 4 values/names not decoded) |
-| 3 | Design questions to the user (see BLOCKED) | waiting |
+| 3 | Design questions to the user | done: all recommendations accepted |
 | 4 | Additional tests for the decided edge cases (malformed `%`, filter-name matching, ...) | open |
 | 5 | Implement in `qsutil.py` | open |
 | 6 | Docstrings, README, CLAUDE.md | open |
@@ -44,44 +44,22 @@ Today: `qs2dict('a=1&b=x%2By')` -> `{'a': '1', 'b': 'x%2By'}`; `qs2dict('a=b=c')
   `d05_qs_parse_filtered_equals_in_value`, `d05_qs_parse_name_decoded`,
   `d05_qs_parse_percent_decoded`, `d05_qs_parse_percent_space`, `d05_qs_parse_utf8`.
 
-## BLOCKED – decision needed
+## Resolved decisions (were: BLOCKED – decision needed)
+The user accepted all recommendations:
+- **Q1 (a): both modes, no API change.** `qsutil` gets no `compliance_mode`. README notes the
+  double-decoding risk for callers that already `unquote` the result.
+- **Q2 (c): strict.** A `%` not followed by two hex digits raises, and so does invalid UTF-8;
+  both raise `InvalidData`.
+- **Q3 (a): both filters compare the decoded name.** `qsfilter` still outputs kept segments raw.
+- **Q4 (a):** #84 documents `qs2dict`/`qsfilter` and that `verify_sig`'s `qs` must be the raw
+  `qsfilter` output; #83 documents the three `sig` forms.
+- Duplicate names keep the last value; a segment without `=` is dropped by `qs2dict` and kept
+  by `qsfilter` (existing tests).
 
-### Q1. Compliance mode
-`qsutil` has no `compliance_mode` today and the issue does not say whether #84 needs one.
-- (a) Both modes, no API change (recommended). Undecoded values ending up in the zone and
-  the `ValueError` on `=` are bugs; §8.3.2 is a MUST. Risk: a caller that already runs
-  `unquote` on `qs2dict`'s result would now decode twice (`%2525` -> `%`); worth a changelog note.
-- (b) Add `compliance_mode="legacy"` to `qs2dict` (default legacy, as #90): legacy keeps raw
-  values but gets the `=` split fix; `standard-strict` decodes. Fully compatible, but the
-  YAML harness would have to pass the mode, and the library default would keep the bug.
-
-### Q2. Malformed percent-encoding
-`urllib.parse.unquote` (default) leaves invalid escapes as is (`%zz` -> `%zz`, `a%` -> `a%`)
-and replaces invalid UTF-8 with U+FFFD (`%E0` -> `�`), i.e. silently changes the value,
-which §9.2.1 ("MUST reflect the exact original input value") argues against.
-- (a) Lenient everywhere: plain `unquote` (`%zz` kept, bad UTF-8 -> U+FFFD). No new exceptions.
-- (b) Lenient for `%` not followed by two hex digits (kept literally), but invalid UTF-8 raises.
-- (c) Strict: both a malformed escape and invalid UTF-8 raise (recommended): no value is ever
-  altered silently. Callers of `qs2dict` get a new exception.
-For (b)/(c): which exception? Options: `InvalidData` (recommended; already the library's
-"bad input data" exception, callers of `apply_template` already handle it), or `ValueError`
-(stdlib-like, but unlike the rest of the library).
-
-### Q3. Which name do the filters match?
-`qs2dict(qs, filter_items)` and `qsfilter(qs, filter_items)` compare names against `filter_items`.
-With decoding, an encoded name such as `si%67=...` (= `sig`) can occur.
-- (a) Both compare the **decoded** name (recommended): `qsfilter` still emits the kept segments
-  byte-for-byte raw, it only decodes the name for the comparison. Both functions then always
-  agree on what is `sig`/`key`.
-- (b) `qs2dict` compares the decoded name, `qsfilter` the raw name ("no decoding at all").
-  `si%67=x` would be removed from the params but stay in the signing input.
-- (c) Both compare the raw name.
-
-### Q4. Scope of the documentation
-D7 also asks to document the `verify_sig` contract (`qs` raw; `sig` raw, percent-decoded or
-form-decoded). Accepting the three `sig` forms is #83's code change (its tests are registered
-under #83).
-- (a) #84 documents `qs2dict`/`qsfilter` and states in the `verify_sig` docstring/README that
-  `qs` must be the raw `qsfilter` output; the `sig` forms are documented by #83 together with
-  its implementation (recommended).
-- (b) #84 documents the full D7 contract now, including `sig` forms that do not work yet.
+Derived from the above (no new decision):
+- `qs2dict` decodes every name and value, including values of filtered parameters, so a
+  malformed escape anywhere in the input raises (D7: "percent-decodes names and values").
+- `qsfilter` decodes names only (for the comparison), so a malformed name raises `InvalidData`,
+  while values are never decoded and a malformed value is passed through raw.
+- The `query_string` YAML suite gets `expect.invalid: true` ("the query string is rejected";
+  Python: `InvalidData`), following `verify_signature`'s `valid: false`.
