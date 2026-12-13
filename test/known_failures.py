@@ -196,8 +196,4 @@ KNOWN_FAILURES = {
     "d05_vt_variable_name_reserved_redirect_uri": 81,
     "d05_vt_variable_name_reserved_state": 81,
     "d05_vt_version_leading_zero": 81,
-
-    # #82 variables per group
-    "d05_vars_group_includes_ungrouped": 82,
-    "d05_vars_group_list": 82,
 }
