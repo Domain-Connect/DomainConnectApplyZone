@@ -28,7 +28,7 @@ reject values outside it. Known failures to remove (all #80):
 | 6 | Removed 3 #80 known failures; pytest 1469 passed / 59 xfailed; unittest discover 1528 OK (59 expected failures) | done |
 | 7 | Corpus: 0 of 3641 template versions rejected; regression tool legacy 2725/2725, standard-strict 2725/2725 OK | done |
 | 8 | CLAUDE.md, README.adoc | done |
-| 9 | Finish: merge target, ready, CI, merge | in progress |
+| 9 | Finish: target 6b58040 merged, PR #116 ready, CI green (3.7-3.12), merged (--merge) | done |
 
 ## Findings
 - Current check: `_validate_domain_name` with
