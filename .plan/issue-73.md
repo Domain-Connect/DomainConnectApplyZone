@@ -22,11 +22,11 @@ and SRV never delete an existing CNAME. Known failures (5, #73):
 | 1 | Worktree, plan file, draft PR | done |
 | 2 | Read issue, spec, code; baseline; corpus impact; collect design questions | done |
 | 3 | Design decisions from the user (Q1-Q9) | done |
-| 4 | Tests (YAML strict, every RR type incl. custom; legacy both-mode cases) failing first | in progress |
-| 5 | Implementation (owner-name helper, per-type conflict marking) | todo |
-| 6 | Remove #73 known failures; full test run | todo |
-| 7 | Regression tool (both passes), corpus impact | todo |
-| 8 | CLAUDE.md conflict rules, docs | todo |
+| 4 | Tests (YAML strict, every RR type incl. custom; legacy both-mode cases) failing first | done |
+| 5 | Implementation (owner-name helper, per-type conflict marking) | done |
+| 6 | Remove #73 known failures; full test run | done (pytest 1517 passed, 44 xfailed) |
+| 7 | Regression tool (both passes), corpus impact | BLOCKED (1 PR, Q10) |
+| 8 | CLAUDE.md conflict rules, docs | done |
 | 9 | Finish: merge target, PR ready, CI, merge | todo |
 
 ## Baseline (be7d0d5)
@@ -88,6 +88,61 @@ User, via coordinator, 2026-12-13: all recommendations accepted except Q9.
   here) and `_owner_name(record)`.
 - (#73 comment) A CNAME conflicts with any other record at the same owner
   name, including NS. The "non-NS" exception in CLAUDE.md goes away.
+## Implementation notes
+- Helpers: `_name_key`, `_srv_owner_prefix`, `_owner_name`, `_is_at_or_below`,
+  `_delete_cname_conflicts`, `CNAME_COEXIST_TYPES` (before
+  `process_txt_record`). The per-type `.lower()` name comparisons in the
+  conflict functions now use `_name_key` too.
+- `_delete_cname_conflicts` runs in the loop after each new record (SPFM: for
+  its host, in every path, before processing). `_delete_ns_above` gets the
+  owner name. `process_ns` compares zone owner names. `process_srv_record`
+  matches SRV by full owner name (fallback: `name` when the zone SRV has no
+  service/protocol, which keeps the legacy `duplicate_skip_srv` case).
+- `check_conflict_with_self` compares owner names via `_name_key`; SPFM hosts
+  are added as pseudo TXT records (`spf_self`) for the check.
+- Tests: 38 new strict cases (draft05_process_records_tests.yaml, after the #73
+  section), 10 legacy cases ("Bug fix in both modes (#73)"). Changed:
+  `srv_replace` (standard-strict) had zone service `_foo` vs template `_bar`
+  though its description says "same host/protocol/service"; under Q9 it would
+  keep the record, so the zone service is now `_bar` (and its target
+  127.0.0.2, otherwise it is an identical record, #75).
+
+## BLOCKED – decision needed (Q10)
+Regression tool after the implementation: legacy 2724/2725, standard-strict
+2724/2725. One new failure, the same in both passes:
+
+- Templates PR #1531 (https://github.com/Domain-Connect/Templates/pull/1531),
+  template `swai.ai.email`, links with host `''` and host `mail`, params
+  `dkim1=dkim2=dkim3=EXAMPLE`, groups `dkim,verification,mx`. Now
+  `InvalidData: Template record CNAME EXAMPLE._domainkey conflicts with other
+  tempate record CNAME example._domainkey`; before: accepted.
+- Cause: the template has three CNAMEs `%dkim1%._domainkey`,
+  `%dkim2%._domainkey`, `%dkim3%._domainkey`; the test link gives all three
+  the same placeholder, so all three are the same owner name. The old
+  `check_conflict_with_self` compared the raw name of the next record
+  (`EXAMPLE._domainkey`) case-sensitively with the already lowercased first
+  one (`example._domainkey`), so it missed the conflict and produced three
+  duplicate CNAMEs at one name. With a lowercase placeholder (`example`) the
+  old code raises the same `InvalidData` in both modes. The new code compares
+  owner names with `_name_key` (case-insensitive, Q5), so case no longer
+  matters. Real use (three distinct DKIM tokens) is unaffected.
+- Options:
+  - (a) Accept: the new `InvalidData` is right (DNS names are
+    case-insensitive; same as for lowercase input). Record the two links as
+    `expect_error` overrides in both overrides files
+    (`--add-to-override-error`, reason "#73 Q5: case-insensitive owner names
+    in check_conflict_with_self"), plus a YAML case pinning it.
+  - (b) Keep `check_conflict_with_self` case-sensitive (owner names without
+    `_name_key`). The link passes again, but the self-check stays
+    inconsistent (`EXAMPLE` passes, `example` raises), and #79's
+    normalised key would not reach it.
+  - (c) Treat template records that are identical after substitution (same
+    type, owner name, data; case-insensitive) as duplicates: no self-conflict,
+    emitted once. The link no longer raises but gives 1 CNAME instead of the
+    recorded 3, so it still needs a result override; also changes today's
+    `InvalidData` for lowercase input. Scope beyond #73.
+- Recommendation: (a).
+
 ## Questions asked (decided, see Decisions)
 
 Corpus impact for context: the prototype of the full rule (both modes, both
