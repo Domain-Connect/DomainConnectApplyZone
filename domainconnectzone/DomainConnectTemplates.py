@@ -5,7 +5,8 @@ from re import compile, search, match as re_match
 from jsonschema import validate, ValidationError
 
 from domainconnectzone import InvalidTemplate, InvalidData
-from domainconnectzone.DomainConnectImpl import get_records_variables, DEFAULT_COMPLIANCE_MODE
+from domainconnectzone.DomainConnectImpl import get_records_variables, DEFAULT_COMPLIANCE_MODE, \
+    check_understood_extensions, check_template_crit
 
 class DomainConnectTemplates(object):
     """
@@ -15,8 +16,18 @@ class DomainConnectTemplates(object):
     :type template_path: str or None
         If not provided, it defaults to the /templates subdirectory relative to file path.
         If 'template.schema' is available in the template directory it is loaded and assigned to self._schema.
+
+    :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
+        implements, in addition to the draft-05 template properties and record fields,
+        for "crit" (draft-05 §6.1.1, §6.2.1, #63).  Used by validate_template,
+        create_template and update_template; stored as the frozenset
+        self.understood_extensions.  Any iterable of str; default None (none).
+    :type understood_extensions: iterable of str or None
+
+    :raises: ValueError: If understood_extensions is invalid.
     """
-    def __init__(self, template_path=None):
+    def __init__(self, template_path=None, understood_extensions=None):
+        self.understood_extensions = check_understood_extensions(understood_extensions)
         if not template_path:
             self._template_path = os.path.dirname(os.path.realpath(__file__)) + '/templates'
         else:
@@ -94,12 +105,19 @@ class DomainConnectTemplates(object):
         if dom_val.search(name) is None:
             raise InvalidData("{} is not a valid domain name in label {}".format(name, label))
 
-    def validate_template(self, template):
+    def validate_template(self, template, understood_extensions=None):
         """
         Validate a template.
 
         :param template: The template to validate.
         :type template: dict
+        :param understood_extensions: Extension names understood for "crit" (#63);
+            when not None, replaces self.understood_extensions for this call.
+        :type understood_extensions: iterable of str or None
+        :raises: ValueError: If understood_extensions is invalid.
+        :raises: InvalidTemplate: If the template or one of its records lists in "crit"
+            a name that is present and not understood, or has a "crit" that is not a
+            list of strings (draft-05 §6.1.1, §6.2.1, #63).
         :raises: InvalidData: If the ServiceId or ProviderId are invalid.
         :raises: InvalidTemplate: If the template does not match the schema. Also raises an exception if any records contain variables in forbidden fields.
         """
@@ -117,6 +135,13 @@ class DomainConnectTemplates(object):
                 validate(template, self._schema)
             except ValidationError as ve:
                 raise InvalidTemplate("{}".format(ve.message))
+
+        # "crit" must-understand markers, template level and all records (#63, D8)
+        if understood_extensions is None:
+            understood = self.understood_extensions
+        else:
+            understood = check_understood_extensions(understood_extensions)
+        check_template_crit(template, understood)
 
         # Fields that must never contain any variable substitution
         _NO_VAR_FIELDS = {"groupId", "type", "essential",

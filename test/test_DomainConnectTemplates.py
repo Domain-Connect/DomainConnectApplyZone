@@ -500,6 +500,87 @@ class TestDomainConnectTemplatesCreate(unittest.TestCase):
         self.assertEqual(str(context.exception), "Template provider1 / service1 already exists.")
 
 
+
+class TestDomainConnectTemplatesCrit(unittest.TestCase):
+    """
+    "crit" in validate_template / create_template / update_template (#63, D8,
+    Q8): the constructor takes understood_extensions (stored as a frozenset);
+    a non-None validate_template argument replaces it for that call.
+    """
+
+    def setUp(self):
+        import tempfile
+        self._dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self._dir, ignore_errors=True)
+
+    @staticmethod
+    def _template(service_id='svc', **extra):
+        template = {'providerId': 'example.org', 'providerName': 'Example',
+                    'serviceId': service_id, 'serviceName': 'Service', 'version': 1,
+                    'records': [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}]}
+        template.update(extra)
+        return template
+
+    def _crit_template(self, name='vnd.example.foo', service_id='svc'):
+        return self._template(service_id=service_id, crit=[name], **{name: 1})
+
+    def _crit_record_template(self, name='vnd.example.foo'):
+        template = self._template()
+        template['records'][0].update({'crit': [name], name: 'x'})
+        return template
+
+    def test_default_no_extensions(self):
+        dct = DomainConnectTemplates(self._dir)
+        self.assertEqual(frozenset(), dct.understood_extensions)
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template())
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_record_template())
+
+    def test_constructor_extensions_used(self):
+        dct = DomainConnectTemplates(self._dir, understood_extensions=['vnd.example.foo'])
+        self.assertEqual(frozenset(['vnd.example.foo']), dct.understood_extensions)
+        dct.validate_template(self._crit_template())
+        dct.validate_template(self._crit_record_template())
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template('vnd.example.bar'))
+
+    def test_argument_replaces_constructor_extensions(self):
+        dct = DomainConnectTemplates(self._dir, understood_extensions=['vnd.example.foo'])
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template(),
+                                  understood_extensions=['vnd.example.bar'])
+        dct.validate_template(self._crit_template('vnd.example.bar'),
+                              understood_extensions=['vnd.example.bar'])
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template(), understood_extensions=[])
+        # None keeps the constructor's set
+        dct.validate_template(self._crit_template(), understood_extensions=None)
+
+    def test_create_and_update_use_constructor_extensions(self):
+        plain = DomainConnectTemplates(self._dir)
+        with self.assertRaises(InvalidTemplate):
+            plain.create_template(self._crit_template())
+        dct = DomainConnectTemplates(self._dir, understood_extensions=('vnd.example.foo',))
+        dct.create_template(self._crit_template())
+        updated = self._crit_template()
+        updated['serviceName'] = 'Updated'
+        dct.update_template(updated)
+        with self.assertRaises(InvalidTemplate):
+            plain.update_template(updated)
+
+    def test_invalid_extensions_rejected(self):
+        for value in ('vnd.a', 1, [1], ['vnd.a', None]):
+            with self.assertRaises(ValueError, msg=repr(value)):
+                DomainConnectTemplates(self._dir, understood_extensions=value)
+            dct = DomainConnectTemplates(self._dir)
+            with self.assertRaises(ValueError, msg=repr(value)):
+                dct.validate_template(self._template(), understood_extensions=value)
+
+
 class TestGetVariableNamesDraft05(unittest.TestCase):
     """
     draft-05 §10.3 for DomainConnectTemplates.get_variable_names (#82).

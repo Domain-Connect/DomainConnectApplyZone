@@ -591,6 +591,309 @@ class ApplyModeTests(unittest.TestCase):
         self.assertEqual(1, len(new))
 
 
+class CritTests(unittest.TestCase):
+    """
+    "crit" must-understand markers (#63, decision D8, draft-05 §6.1.1,
+    §6.2.1), in both compliance modes.  Every draft-05 template property and
+    record field is understood; callers declare more names with
+    understood_extensions.  A listed name that is present (whatever its value)
+    and not understood rejects the whole template with InvalidTemplate, also
+    on records excluded by group filtering.  The draft-05 YAML cases cover
+    standard-strict; these tests pin legacy and the Python API.
+    """
+
+    _MODES = ('standard-strict', 'legacy')
+    _RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}]
+
+    _TEMPLATE_PROPERTIES = (
+        'providerId', 'providerName', 'serviceId', 'serviceName', 'version',
+        'templateSpecVersion', 'logoUrl', 'description', 'variableDescription',
+        'syncBlock', 'shared', 'sharedProviderName', 'sharedServiceName',
+        'syncPubKeyDomain', 'syncRedirectDomain', 'multiInstance',
+        'warnPhishing', 'hostRequired', 'crit', 'records')
+
+    _RECORD_FIELDS = (
+        'type', 'groupId', 'essential', 'host', 'name', 'pointsTo', 'ttl',
+        'data', 'txtConflictMatchingMode', 'txtConflictMatchingPrefix',
+        'priority', 'weight', 'port', 'protocol', 'service', 'target',
+        'spfRules', 'crit')
+
+    # one record per RR type (SRV uses name), plus SPFM
+    _TYPED_RECORDS = [
+        {'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300},
+        {'type': 'AAAA', 'host': '@', 'pointsTo': '2001:db8::1', 'ttl': 300},
+        {'type': 'CNAME', 'host': 'www', 'pointsTo': 'target.example.net', 'ttl': 300},
+        {'type': 'APEXCNAME', 'host': '@', 'pointsTo': 'target.example.net', 'ttl': 300},
+        {'type': 'TXT', 'host': '@', 'data': 'hello', 'ttl': 300},
+        {'type': 'MX', 'host': '@', 'pointsTo': 'mx.example.net', 'priority': 10, 'ttl': 300},
+        {'type': 'NS', 'host': 'sub', 'pointsTo': 'ns1.example.net', 'ttl': 300},
+        {'type': 'SRV', 'name': '@', 'service': '_sip', 'protocol': '_tcp', 'priority': 10,
+         'weight': 20, 'port': 5060, 'target': 'sip.example.net', 'ttl': 300},
+        {'type': 'CAA', 'host': '@', 'data': '0 issue "ca.example.net"', 'ttl': 300},
+        {'type': 'SPFM', 'host': '@', 'spfRules': 'include:spf.example.net'},
+    ]
+
+    def _template(self, records=None, **extra):
+        template = {'providerId': 'example.org', 'serviceId': 'svc',
+                    'records': [dict(r) for r in (records or self._RECORDS)]}
+        template.update(extra)
+        return template
+
+    def _apply(self, template, mode, zone=None, host='', understood_extensions=None,
+               **kwargs):
+        ctor = {'compliance_mode': mode}
+        if understood_extensions is not None:
+            ctor['understood_extensions'] = understood_extensions
+        dc = DomainConnect(template=template, **ctor)
+        return dc.apply_template(zone if zone is not None else [],
+                                 'example.com', host, {}, **kwargs)
+
+    def _process(self, records, mode, group_ids=(), **kwargs):
+        return process_records(records, [], 'example.com', '', {}, group_ids,
+                               compliance_mode=mode, **kwargs)
+
+    # --- template level ---------------------------------------------------
+
+    def test_template_unknown_present_rejected(self):
+        for mode in self._MODES:
+            for name in ('vnd.example.unknown', 'fooBar'):
+                with self.assertRaisesRegex(InvalidTemplate, 'crit', msg=mode):
+                    self._apply(self._template(crit=[name], **{name: 1}), mode)
+
+    def test_template_present_with_null_value_rejected(self):
+        for mode in self._MODES:
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._apply(self._template(crit=['vnd.example.x'],
+                                           **{'vnd.example.x': None}), mode)
+
+    def test_template_listed_absent_applied(self):
+        for mode in self._MODES:
+            new, deleted, final = self._apply(
+                self._template(crit=['vnd.example.absent']), mode)
+            self.assertEqual(1, len(new), mode)
+
+    def test_template_declared_extension_applied(self):
+        for mode in self._MODES:
+            template = self._template(crit=['vnd.example.foo'], **{'vnd.example.foo': 1})
+            new, deleted, final = self._apply(
+                template, mode, understood_extensions=['vnd.example.foo'])
+            self.assertEqual(1, len(new), mode)
+
+    def test_template_declared_unprefixed_extension_applied(self):
+        for mode in self._MODES:
+            template = self._template(crit=['futureThing'], futureThing=1)
+            new, deleted, final = self._apply(
+                template, mode, understood_extensions=('futureThing',))
+            self.assertEqual(1, len(new), mode)
+
+    def test_template_undeclared_extension_rejected(self):
+        for mode in self._MODES:
+            template = self._template(crit=['vnd.example.bar'], **{'vnd.example.bar': 1})
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._apply(template, mode, understood_extensions={'vnd.example.foo'})
+
+    def test_template_all_draft05_properties_understood(self):
+        values = {
+            'providerName': 'Example', 'serviceName': 'Service', 'version': 1,
+            'templateSpecVersion': 1, 'logoUrl': 'https://example.org/logo.png',
+            'description': 'd', 'variableDescription': 'v', 'syncBlock': False,
+            'shared': False, 'sharedProviderName': False, 'sharedServiceName': False,
+            'syncPubKeyDomain': 'keys.example.org',
+            'syncRedirectDomain': 'example.org', 'multiInstance': False,
+            'warnPhishing': True, 'hostRequired': False,
+        }
+        for mode in self._MODES:
+            template = self._template(crit=list(self._TEMPLATE_PROPERTIES), **values)
+            new, deleted, final = self._apply(template, mode, ignore_signature=True)
+            self.assertEqual(1, len(new), mode)
+
+    def test_template_record_fields_not_understood_at_template_level(self):
+        # a record field name used as a template property is not understood there
+        for mode in self._MODES:
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._apply(self._template(crit=['pointsTo'], pointsTo='x'), mode)
+
+    def test_template_malformed_crit_rejected(self):
+        for value in ('vnd.example.x', None, 1, {'vnd.example.x': 1}, [1], ['ok', None]):
+            for mode in self._MODES:
+                with self.assertRaises(InvalidTemplate, msg='{!r} {}'.format(value, mode)):
+                    self._apply(self._template(crit=value), mode)
+
+    def test_template_empty_crit_applied(self):
+        # "MUST NOT be empty" is a syntax rule checked by validate_template (#81)
+        for mode in self._MODES:
+            new, deleted, final = self._apply(self._template(crit=[]), mode)
+            self.assertEqual(1, len(new), mode)
+
+    def test_template_rejection_does_not_touch_zone(self):
+        zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}]
+        for mode in self._MODES:
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._apply(self._template(crit=['vnd.x'], **{'vnd.x': 1}), mode, zone=zone)
+            self.assertNotIn('_delete', zone[0])
+
+    # --- record level -------------------------------------------------------
+
+    def test_record_unknown_present_rejected_each_type_apply(self):
+        for mode in self._MODES:
+            for rec in self._TYPED_RECORDS:
+                rec = dict(rec, crit=['vnd.example.unknown'], **{'vnd.example.unknown': 'x'})
+                with self.assertRaisesRegex(InvalidTemplate, 'crit',
+                                            msg='{} {}'.format(rec['type'], mode)):
+                    self._apply(self._template(records=self._RECORDS + [rec]), mode)
+
+    def test_record_unknown_present_rejected_each_type_process_records(self):
+        for mode in self._MODES:
+            for rec in self._TYPED_RECORDS:
+                for name in ('vnd.example.unknown', 'fooBar'):
+                    rec2 = dict(rec, crit=[name], **{name: 'x'})
+                    with self.assertRaisesRegex(InvalidTemplate, 'crit',
+                                                msg='{} {} {}'.format(rec['type'], name, mode)):
+                        self._process([dict(r) for r in self._RECORDS] + [rec2], mode)
+
+    def test_record_redir_unknown_present_rejected(self):
+        redirect = [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.9', 'ttl': 600}]
+        for mode in self._MODES:
+            for rtype in ('REDIR301', 'REDIR302'):
+                rec = {'type': rtype, 'host': 'www', 'target': 'https://example.net/',
+                       'crit': ['vnd.example.unknown'], 'vnd.example.unknown': 1}
+                with self.assertRaisesRegex(InvalidTemplate, 'crit', msg=rtype + mode):
+                    self._process([rec], mode, redirect_records=redirect)
+
+    def test_record_listed_absent_applied_each_type(self):
+        for mode in self._MODES:
+            for rec in self._TYPED_RECORDS:
+                rec = dict(rec, crit=['vnd.example.absent'])
+                new, deleted, final = self._process([rec], mode)
+                self.assertEqual(1, len(new), '{} {}'.format(rec['type'], mode))
+
+    def test_record_declared_extension_applied_each_type(self):
+        for mode in self._MODES:
+            for rec in self._TYPED_RECORDS:
+                rec = dict(rec, crit=['vnd.example.foo'], **{'vnd.example.foo': 'x'})
+                new, deleted, final = self._process(
+                    [rec], mode, understood_extensions=['vnd.example.foo'])
+                self.assertEqual(1, len(new), '{} {}'.format(rec['type'], mode))
+                self.assertNotIn('vnd.example.foo', new[0])
+                self.assertNotIn('crit', new[0])
+
+    def test_record_declared_extension_applied_via_apply_template(self):
+        for mode in self._MODES:
+            rec = dict(self._RECORDS[0], crit=['vnd.example.foo'], **{'vnd.example.foo': 1})
+            new, deleted, final = self._apply(self._template(records=[rec]), mode,
+                                              understood_extensions=['vnd.example.foo'])
+            self.assertEqual(1, len(new), mode)
+
+    def test_record_all_draft05_fields_understood_any_type(self):
+        # one global set of §6.2 fields, regardless of the record's type
+        for mode in self._MODES:
+            rec = {'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300,
+                   'groupId': 'g1', 'essential': 'OnApply', 'priority': 10,
+                   'weight': 1, 'port': 1, 'protocol': '_tcp', 'service': '_x',
+                   'target': 't.example.net', 'data': 'x', 'name': 'n',
+                   'txtConflictMatchingMode': 'None', 'txtConflictMatchingPrefix': 'x',
+                   'spfRules': 'a', 'crit': list(self._RECORD_FIELDS)}
+            new, deleted, final = self._process([rec], mode)
+            self.assertEqual(1, len(new), mode)
+
+    def test_record_template_property_not_understood_at_record_level(self):
+        for mode in self._MODES:
+            rec = dict(self._RECORDS[0], crit=['providerName'], providerName='x')
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._process([rec], mode)
+
+    def test_record_present_with_null_value_rejected(self):
+        for mode in self._MODES:
+            rec = dict(self._RECORDS[0], crit=['vnd.example.x'], **{'vnd.example.x': None})
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._process([rec], mode)
+
+    def test_record_inactive_rejects_template(self):
+        for mode in self._MODES:
+            records = [
+                {'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300, 'groupId': 'g1'},
+                {'type': 'TXT', 'host': '@', 'data': 'x', 'ttl': 300, 'groupId': 'g2',
+                 'crit': ['vnd.example.unknown'], 'vnd.example.unknown': 1},
+            ]
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._process([dict(r) for r in records], mode, group_ids=['g1'])
+            with self.assertRaises(InvalidTemplate, msg=mode):
+                self._apply(self._template(records=records), mode, group_ids=['g1'])
+
+    def test_record_malformed_crit_rejected(self):
+        for value in ('vnd.example.x', None, 1, {'vnd.example.x': 1}, [1], ['ok', None]):
+            for mode in self._MODES:
+                rec = dict(self._RECORDS[0], crit=value)
+                with self.assertRaises(InvalidTemplate, msg='{!r} {}'.format(value, mode)):
+                    self._process([rec], mode)
+
+    def test_record_empty_crit_applied(self):
+        for mode in self._MODES:
+            new, deleted, final = self._process([dict(self._RECORDS[0], crit=[])], mode)
+            self.assertEqual(1, len(new), mode)
+
+    def test_redirect_records_not_checked(self):
+        # the caller's own redirect_records are not template records
+        redirect = [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.9', 'ttl': 600,
+                     'crit': ['vnd.example.unknown'], 'vnd.example.unknown': 1}]
+        rec = {'type': 'REDIR301', 'host': 'www', 'target': 'https://example.net/'}
+        for mode in self._MODES:
+            new, deleted, final = self._process([rec], mode, redirect_records=redirect)
+            self.assertEqual(2, len(new), mode)  # redirect A record + REDIR301
+
+    # --- order --------------------------------------------------------------
+
+    def test_order_template_spec_version_before_crit(self):
+        template = self._template(templateSpecVersion=2, crit=['vnd.x'], **{'vnd.x': 1})
+        with self.assertRaisesRegex(InvalidTemplate, 'templateSpecVersion'):
+            self._apply(template, 'legacy')
+
+    def test_order_crit_before_syncblock(self):
+        template = self._template(syncBlock=True, crit=['vnd.x'], **{'vnd.x': 1})
+        with self.assertRaisesRegex(InvalidTemplate, 'crit'):
+            self._apply(template, 'legacy')
+
+    def test_order_record_crit_before_host_required_and_signature(self):
+        rec = dict(self._RECORDS[0], crit=['vnd.x'], **{'vnd.x': 1})
+        for extra in ({'hostRequired': True}, {'syncPubKeyDomain': 'keys.example.net'}):
+            with self.assertRaisesRegex(InvalidTemplate, 'crit', msg=repr(extra)):
+                self._apply(self._template(records=[rec], **extra), 'legacy')
+
+    def test_order_record_crit_before_group_check(self):
+        rec = dict(self._RECORDS[0], crit=['vnd.x'], **{'vnd.x': 1})
+        with self.assertRaisesRegex(InvalidTemplate, 'crit'):
+            self._process([rec], 'standard-strict', group_ids=['nope'])
+
+    def test_order_record_crit_before_redir_check(self):
+        rec = {'type': 'REDIR301', 'host': 'www', 'target': 'https://example.net/',
+               'crit': ['vnd.x'], 'vnd.x': 1}
+        with self.assertRaisesRegex(InvalidTemplate, 'crit'):
+            self._process([rec], 'legacy')
+
+    # --- understood_extensions value ------------------------------------------
+
+    def test_understood_extensions_default_none(self):
+        dc = DomainConnect(template=self._template())
+        self.assertEqual(frozenset(), dc.understood_extensions)
+
+    def test_understood_extensions_iterables_accepted(self):
+        template = self._template(crit=['vnd.a'], **{'vnd.a': 1})
+        for value in (['vnd.a'], ('vnd.a',), {'vnd.a'}, frozenset(['vnd.a']),
+                      (n for n in ['vnd.a'])):
+            dc = DomainConnect(template=template, understood_extensions=value)
+            self.assertEqual(frozenset(['vnd.a']), dc.understood_extensions)
+            new, deleted, final = dc.apply_template([], 'example.com', '', {})
+            self.assertEqual(1, len(new))
+
+    def test_understood_extensions_invalid_rejected(self):
+        for value in ('vnd.a', b'vnd.a', 1, [1], ['vnd.a', None], [b'vnd.a']):
+            with self.assertRaises(ValueError, msg=repr(value)):
+                DomainConnect(template=self._template(), understood_extensions=value)
+            with self.assertRaises(ValueError, msg=repr(value)):
+                self._process([dict(self._RECORDS[0])], 'legacy',
+                              understood_extensions=value)
+
+
 class GroupIdTests(unittest.TestCase):
     """
     groupId parameter matching no record (draft-05 §10.3, issue #66) and the
