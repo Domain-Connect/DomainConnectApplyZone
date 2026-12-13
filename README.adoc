@@ -308,6 +308,10 @@ dc.verify_sig(qs, sig, key)
 
 If the signature fails, an InvalidSignature exception is raised
 
+`qs` must be the query string exactly as received, minus `sig` and `key`, and must
+not be decoded or re-encoded (draft-05 §8.3.4). Use `qsfilter(qs, ['sig', 'key'])`
+to obtain it; do not rebuild it from the output of `qs2dict`.
+
 ==== prompt
 
 This method is useful for testing. It will prompt the user for all values for all
@@ -519,7 +523,16 @@ print(variable_names)
 
 Several helper functions are included for dealing with query strings.
 
-=== qs2dict(qs, filter=[])
+Encoding contract (draft-05 §8.3.2, §8.3.4):
+
+* `qs2dict` percent-decodes parameter names and values per RFC 3986 (UTF-8).
+  `+` is *not* a space: it stays a literal plus, so a space has to be sent as `%20`.
+* `qsfilter` works on the raw string: the kept parameters are returned exactly as
+  received, never decoded or re-encoded.
+* Both split a parameter on the first `=` only, so a value may contain `=`.
+* Both compare the *decoded* parameter name with `filter_items`.
+
+=== qs2dict(qs, filter_items=[])
 
 This will convert a query string (qs) of the form a=1&b=2&c=3&d=4 to a dictionary of the form
 `{'a': '1', 'b': '2', 'c': '3', 'd': '4'}`.
@@ -534,11 +547,29 @@ import domainconnectzone
 qs = 'a=1&b=2&c=3&d=4'
 params = domainconnectzone.qsutil.qs2dict(qs, ['c', 'd'])
 # params contains {'a': '1', 'b': '2'}
+
+params = domainconnectzone.qsutil.qs2dict('ip=10.0.0.1&txt=x%2By%20z&v=a+b&e=k=v')
+# params contains {'ip': '10.0.0.1', 'txt': 'x+y z', 'v': 'a+b', 'e': 'k=v'}
 ----
 
-=== qsfilter(qs, filter=[])
+Parameters without `=` are ignored; if a name occurs twice, the last value wins.
+A `%` that is not followed by two hex digits, or percent-encoded bytes that are
+not valid UTF-8, raise `InvalidData`. This applies to every name and value,
+including the values of filtered parameters.
 
-This is similar to the above but returns the results as a string.
+NOTE: Changed behaviour (issue #84): earlier versions returned names and values
+undecoded and raised `ValueError` on a value containing `=`. Callers that
+percent-decode the result of `qs2dict` themselves (e.g. with
+`urllib.parse.unquote`) must stop doing so, otherwise values are decoded twice
+(`%2525` would become `%` instead of `%25`). The change applies regardless of
+`compliance_mode`.
+
+=== qsfilter(qs, filter_items=[])
+
+This is similar to the above but returns the results as a string. The kept
+parameters are not decoded or re-encoded, so with `filter_items=['sig', 'key']`
+the result is the signing input (the received query string minus `sig` and
+`key`, draft-05 §8.3.4) that `verify_sig()` expects as `qs`.
 
 [source,python]
 ----
@@ -547,7 +578,13 @@ import domainconnectzone
 qs = 'a=1&b=2&c=3&d=4'
 qs2 = domainconnectzone.qsutil.qsfilter(qs, ['c', 'd'])
 # qs2 contains 'a=1&b=2'
+
+qs2 = domainconnectzone.qsutil.qsfilter('a=x%2By&b=k=v&sig=abc%3D&key=_dck1', ['sig', 'key'])
+# qs2 contains 'a=x%2By&b=k=v'
 ----
+
+Only the names are decoded (for the comparison with `filter_items`); a malformed
+escape in a name raises `InvalidData`. Values are never decoded.
 
 == Unit testing and test coverage
 

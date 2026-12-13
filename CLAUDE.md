@@ -67,7 +67,7 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
 
 - **[sigutil.py](domainconnectzone/sigutil.py)** — `verify_sig`, `generate_sig`, `get_publickey`. Public keys are fetched from DNS TXT records at `{key}.{syncPubKeyDomain}` in a segmented format: `p=<index>,d=<data>` fragments, concatenated in `p` order. Each `d` value is used as given, with only surrounding whitespace stripped (#88). A literal `\n` is not removed.
 
-- **[qsutil.py](domainconnectzone/qsutil.py)** — `qs2dict(qs)` and `qsfilter(qs, filter_items)` for parsing/filtering query strings (used in the async signature flow).
+- **[qsutil.py](domainconnectzone/qsutil.py)** — `qs2dict(qs, filter_items)` and `qsfilter(qs, filter_items)` for parsing/filtering query strings (used in the async signature flow). Encoding contract (D7, #84): `qs2dict` strictly percent-decodes names and values per RFC 3986/UTF-8 (`+` stays a literal plus; a malformed `%` escape or invalid UTF-8 raises `InvalidData`). `qsfilter` returns kept parameters raw (never decoded/re-encoded) — its output is the `qs` signing input for `verify_sig`. Both split on the first `=` only and match `filter_items` against the decoded name (`qsfilter` decodes names only). No `compliance_mode`: same behaviour in both modes.
 
 - **[validate.py](domainconnectzone/validate.py)** — Input validation helpers for IP addresses, hostnames, and DNS record fields.
 

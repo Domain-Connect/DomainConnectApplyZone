@@ -2177,7 +2177,10 @@ class DomainConnect(object):
         This method will raise an exception if the signature fails.
         It will return if it succeeds.
 
-        :param qs: The query string without sig= or key=
+        :param qs: The query string exactly as received, without sig= or
+            key=. It must not be decoded or re-encoded (draft-05 §8.3.4 step
+            6); use qsutil.qsfilter(qs, ['sig', 'key']) to obtain it, not a
+            string rebuilt from qs2dict.
         :type qs: str
 
         :param sig: The signature to be verified
