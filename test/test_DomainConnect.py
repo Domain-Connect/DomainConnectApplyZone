@@ -624,6 +624,22 @@ class GroupIdTests(unittest.TestCase):
         self.assertTrue(is_active_record(self._GROUPED, ['nope', 'g1']))
         self.assertFalse(is_active_record(self._GROUPED, ['g2']))
 
+    def test_is_active_record_empty_id_strict(self):
+        # #67 (option b): under standard-strict '' counts as "not supplied"
+        strict = 'standard-strict'
+        self.assertTrue(is_active_record(self._GROUPED, [''], compliance_mode=strict))
+        self.assertTrue(is_active_record(self._GROUPED2, [''], compliance_mode=strict))
+        self.assertTrue(is_active_record(self._UNGROUPED, [''], compliance_mode=strict))
+        self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], compliance_mode=strict))
+        self.assertFalse(is_active_record(self._GROUPED2, ['', 'g1'], compliance_mode=strict))
+
+    def test_is_active_record_empty_id_legacy(self):
+        # legacy: '' is a real id (unchanged), also the default mode
+        for kwargs in ({}, {'compliance_mode': 'legacy'}):
+            self.assertFalse(is_active_record(self._GROUPED, [''], **kwargs))
+            self.assertTrue(is_active_record(self._UNGROUPED, [''], **kwargs))
+            self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], **kwargs))
+
     # --- get_active_records -------------------------------------------------
 
     def test_get_active_records(self):
@@ -631,6 +647,16 @@ class GroupIdTests(unittest.TestCase):
         self.assertEqual(records, get_active_records(records, None))
         self.assertEqual([records[0], records[2]], get_active_records(records, ['g1']))
         self.assertEqual([records[2]], get_active_records(records, ['nope']))
+
+    def test_get_active_records_empty_id(self):
+        records = self._records()
+        strict = 'standard-strict'
+        self.assertEqual(records, get_active_records(records, [''], compliance_mode=strict))
+        self.assertEqual([records[0], records[2]],
+                         get_active_records(records, ['', 'g1'], compliance_mode=strict))
+        self.assertEqual([records[2]], get_active_records(records, ['']))
+        self.assertEqual([records[2]],
+                         get_active_records(records, [''], compliance_mode='legacy'))
 
     # --- check_group_ids_match ----------------------------------------------
 
@@ -694,8 +720,8 @@ class GroupIdTests(unittest.TestCase):
 
     # --- empty-string group ids (Q3: B) -------------------------------------
     # standard-strict: check_group_ids_match ignores '' ids, so [''] is not a
-    # "supplied" groupId (Templates PR #2496).  Filtering (is_active_record)
-    # is unchanged.
+    # "supplied" groupId (Templates PR #2496).  #67 (option b): the
+    # standard-strict filter drops '' as well; legacy filtering is unchanged.
 
     def test_check_group_ids_match_empty_string_ignored(self):
         check_group_ids_match(self._records(), [''])
@@ -729,6 +755,15 @@ class GroupIdTests(unittest.TestCase):
             self.assertEqual({('A', '@'), ('A', 'www')},
                              {(r['type'], r['name']) for r in new}, mode)
 
+    def test_process_records_strict_empty_string_applies_all(self):
+        # #67 (option b): [''] behaves like no groupId parameter
+        new, deleted, final = self._process([''], 'standard-strict')
+        self.assertEqual(3, len(new))
+
+    def test_process_records_legacy_empty_string_applies_ungrouped(self):
+        new, deleted, final = self._process([''], 'legacy')
+        self.assertEqual([('A', 'www')], [(r['type'], r['name']) for r in new])
+
     def test_process_records_strict_empty_string_and_no_match_raises(self):
         with self.assertRaises(InvalidGroupId):
             self._process(['', 'nope'], 'standard-strict')
@@ -752,6 +787,21 @@ class GroupIdTests(unittest.TestCase):
         dc = DomainConnect(template=self._template(), compliance_mode='legacy')
         new, deleted, final = dc.apply_template([], 'example.com', '', {}, group_ids=['nope'])
         self.assertEqual(1, len(new))
+
+    def test_apply_template_strict_group_reapply_keeps_instance_id(self):
+        # #67 (Q4 a): apply_template generates a uuid, but a group re-apply
+        # into an existing instance keeps that instance's id.
+        owner = {'id': '1', 'providerId': 'example.org', 'serviceId': 'groups',
+                 'host': '', 'essential': 'Always'}
+        zone = [dict(type='TXT', name='@', data='hello', ttl=300,
+                     _dc2=[dict(owner, groupId='g2')]),
+                dict(type='A', name='www', data='192.0.2.2', ttl=300,
+                     _dc2=[dict(owner)])]
+        dc = DomainConnect(template=self._template(), compliance_mode='standard-strict')
+        new, deleted, final = dc.apply_template(zone, 'example.com', '', {},
+                                                group_ids=['g1'], multi_aware=True)
+        self.assertEqual({'1'}, {e['id'] for r in final for e in r['_dc2']})
+        self.assertIn(('TXT', '@'), {(r['type'], r['name']) for r in final})
 
 
 if __name__ == '__main__':
