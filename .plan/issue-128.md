@@ -16,7 +16,7 @@ Docs, docstrings (text only), `setup.py` version and a new CHANGELOG.md. No beha
       exception classes, `#:` comments on checks constants, contradictions below
 - [x] setup.py 4.8.0, CHANGELOG.md
 - [x] pytest 5327 passed + 271 subtests; `sphinx-build -W` clean
-- [ ] PR, CI green (do not merge)
+- [x] PR #129, CI green (all test jobs pass; build/deploy skipped). Not merged.
 
 ## Docstring / code contradictions found (fixed as text, following the code)
 1. `check_group_ids_match` docstring: "Only the check ignores them; is_active_record
