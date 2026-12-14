@@ -14,7 +14,9 @@ tests:
       steps:
       - template:
           providerId: provider.example
+          providerName: Provider Example
           serviceId: test
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
           - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
@@ -30,12 +32,16 @@ tests:
       steps:
       - template:
           providerId: p.example
+          providerName: Provider Example
           serviceId: s
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example'}
       - template:
           providerId: p.example
+          providerName: Provider Example
           serviceId: s
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:b.example'}
         expect:
@@ -51,13 +57,17 @@ tests:
       steps:
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example'}
           - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
       - template:
           providerId: p2.example
+          providerName: Provider Example
           serviceId: s2
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:b.example'}
         expect:
@@ -67,7 +77,9 @@ tests:
           spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:c.example'}
           - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
@@ -87,13 +99,17 @@ tests:
       steps:
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example'}
           - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
       - template:
           providerId: p2.example
+          providerName: Provider Example
           serviceId: s2
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:b.example'}
         expect:
@@ -103,7 +119,9 @@ tests:
           spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
       - template:
           providerId: p3.example
+          providerName: Provider Example
           serviceId: s3
+          serviceName: Test
           records:
           - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
         expect:
@@ -120,13 +138,17 @@ tests:
       steps:
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example'}
           - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
       - template:
           providerId: p3.example
+          providerName: Provider Example
           serviceId: s3
+          serviceName: Test
           records:
           - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
         expect:
@@ -143,13 +165,17 @@ tests:
         steps:
         - template:
             providerId: p1.example
+            providerName: Provider Example
             serviceId: s1
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
             - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
         - template:
             providerId: p2.example
+            providerName: Provider Example
             serviceId: s2
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
             - {type: TXT, host: '@', data: two=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: two=}
@@ -160,7 +186,9 @@ tests:
             - {name: example.com., type: TXT, ttl: 300, rdata: '"two=1"'}
         - template:
             providerId: p3.example
+            providerName: Provider Example
             serviceId: s3
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
           expect:
@@ -181,13 +209,17 @@ tests:
         steps:
         - template:
             providerId: p1.example
+            providerName: Provider Example
             serviceId: s1
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
             - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
         - template:
             providerId: p3.example
+            providerName: Provider Example
             serviceId: s3
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
           expect:
@@ -205,7 +237,9 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
             - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
@@ -213,7 +247,9 @@ tests:
           - web
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
             - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
@@ -226,7 +262,9 @@ tests:
             - {name: example.com., type: TXT, ttl: 300, rdata: '"shared"'}
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: web=new, ttl: 300, groupId: web, txtConflictMatchingMode: None}
             - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
@@ -248,7 +286,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
           - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
@@ -259,7 +299,9 @@ tests:
           spf_terms: {example.com.: ['include:a.example', ~all]}
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
           - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
@@ -270,7 +312,9 @@ tests:
           spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a2.example', groupId: a}
           - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}

@@ -21,13 +21,17 @@ tests:
       steps:
       - template:
           providerId: e.d.org
+          providerName: Provider Example
           serviceId: t1
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400, essential: Always}
         host: ''
       - template:
           providerId: e.d.org
+          providerName: Provider Example
           serviceId: t1
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500}
         host: ''
@@ -47,13 +51,17 @@ tests:
       steps:
       - template:
           providerId: e.d.org
+          providerName: Provider Example
           serviceId: t1
+          serviceName: Test
           records:
           - {type: TXT, host: '@', data: dataold, ttl: 400, essential: Always}
         host: ''
       - template:
           providerId: e.d.org
+          providerName: Provider Example
           serviceId: t1
+          serviceName: Test
           records:
           - {type: TXT, host: '@', data: datanew, ttl: 500, txtConflictMatchingMode: None}
         host: ''
@@ -75,14 +83,18 @@ tests:
       steps:
       - template:
           providerId: e.d.org
+          providerName: Provider Example
           serviceId: t1
+          serviceName: Test
           multiInstance: true
           records:
           - {type: TXT, host: '@', data: olddata, ttl: 400, essential: Always}
         host: ''
       - template:
           providerId: e.d.org
+          providerName: Provider Example
           serviceId: t1
+          serviceName: Test
           multiInstance: true
           records:
           - {type: TXT, host: '@', data: newdata, ttl: 500, txtConflictMatchingMode: None}

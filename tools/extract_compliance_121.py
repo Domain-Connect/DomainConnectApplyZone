@@ -40,6 +40,8 @@ COMP = os.path.join(ROOT, "compliance")
 
 PLACEHOLDER_PROVIDER = "provider.example"
 PLACEHOLDER_SERVICE = "test"
+PLACEHOLDER_PROVIDER_NAME = "Provider Example"   # Q12
+PLACEHOLDER_SERVICE_NAME = "Test"
 
 EXPORT_TYPES = {
     "process_records": "apply",
@@ -288,7 +290,9 @@ def template_for(st, inp):
     if st == "process_records":
         t = collections.OrderedDict()
         t["providerId"] = inp.get("provider_id") or PLACEHOLDER_PROVIDER
+        t["providerName"] = PLACEHOLDER_PROVIDER_NAME
         t["serviceId"] = inp.get("service_id") or PLACEHOLDER_SERVICE
+        t["serviceName"] = PLACEHOLDER_SERVICE_NAME
         if inp.get("multi_instance"):
             t["multiInstance"] = True
         t["records"] = copy.deepcopy(inp["template_records"])
@@ -897,7 +901,9 @@ def rebuild_steps(zone, domain, final_multi_instance, final_pid_sid):
                             groups.add(e["groupId"])
             t = collections.OrderedDict()
             t["providerId"] = k[1]
+            t["providerName"] = PLACEHOLDER_PROVIDER_NAME
             t["serviceId"] = k[2]
+            t["serviceName"] = PLACEHOLDER_SERVICE_NAME
             if pidsid[(k[1], k[2])] > 1 or (final_multi_instance and (k[1], k[2]) == final_pid_sid):
                 t["multiInstance"] = True
             t["records"] = recs

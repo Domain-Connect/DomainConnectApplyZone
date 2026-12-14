@@ -44,14 +44,18 @@ tests:
         steps:
         - template:
             providerId: e.d.org
+            providerName: Provider Example
             serviceId: t1
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: olddata, ttl: 400, essential: Always}
           host: ''
         - template:
             providerId: e.d.org
+            providerName: Provider Example
             serviceId: t1
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: newdata, ttl: 500, txtConflictMatchingMode: None}
@@ -83,14 +87,18 @@ tests:
         steps:
         - template:
             providerId: e.d.org
+            providerName: Provider Example
             serviceId: t1
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: olddata, ttl: 400, essential: Always}
           host: ''
         - template:
             providerId: e.d.org
+            providerName: Provider Example
             serviceId: t1
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: newdata, ttl: 500, txtConflictMatchingMode: None}

@@ -18,7 +18,9 @@ tests:
       steps:
       - template:
           providerId: exampleservice.domainconnect.org
+          providerName: Provider Example
           serviceId: template1
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 1800, essential: Always}
           - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
@@ -57,7 +59,9 @@ tests:
       steps:
       - template:
           providerId: exampleservice.domainconnect.org
+          providerName: Provider Example
           serviceId: testmultiinstance
+          serviceName: Test
           multiInstance: true
           records:
           - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}

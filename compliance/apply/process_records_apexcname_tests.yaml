@@ -23,7 +23,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, pointsTo: target.example.com, ttl: 600}
       zone: []
@@ -43,7 +45,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, host: '@', pointsTo: target.example.com, ttl: 600}
       zone: []
@@ -63,7 +67,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, host: sub, pointsTo: target.example.com, ttl: 600}
       zone: []
@@ -80,7 +86,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, host: notfoo.com., pointsTo: target.example.com, ttl: 600}
       zone: []
@@ -97,7 +105,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, pointsTo: target.example.com, ttl: 600}
       zone:
@@ -124,7 +134,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, pointsTo: target.example.com, ttl: 600}
       zone:
@@ -147,7 +159,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, pointsTo: target1.example.com, ttl: 600}
         - {type: APEXCNAME, pointsTo: target2.example.com, ttl: 600}
@@ -165,7 +179,9 @@ tests:
       params: {target: target.example.com}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: APEXCNAME, pointsTo: '%target%', ttl: 600}
       zone: []

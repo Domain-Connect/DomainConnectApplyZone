@@ -13,7 +13,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: '@', spfRules: foo}
     expect:
@@ -26,7 +28,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: '@', spfRules: foo}
       zone:
@@ -43,7 +47,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: '@', spfRules: foo}
       zone:
@@ -56,7 +62,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: '@', spfRules: foo, ttl: 300}
     expect:
@@ -67,7 +75,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: '@', spfRules: foo}
     expect:
@@ -78,7 +88,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: '@', spfRules: foo, ttl: 300}
       zone:
@@ -115,7 +127,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: _underscore, spfRules: foo}
     expect:
@@ -126,7 +140,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SPFM, host: mail_sub, spfRules: foo}
     expect:
@@ -187,7 +203,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SRV, name: '@', target: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
     augmentation:
@@ -197,7 +215,9 @@ tests:
     input:
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: SRV, name: '@', target: SIP.EXAMPLE.COM., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: TCP, service: _SIP}
     augmentation:

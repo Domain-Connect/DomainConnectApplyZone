@@ -14,7 +14,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: web}
           - {type: TXT, host: '@', data: verify=1, ttl: 300, essential: Always, groupId: verify}
@@ -25,7 +27,9 @@ tests:
         - web
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: web}
           - {type: TXT, host: '@', data: verify=2, ttl: 300, groupId: verify, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: verify=}
@@ -64,7 +68,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: A, host: k, pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: keep}
           - {type: A, host: g, pointsTo: 192.0.2.2, ttl: 300, essential: Always, groupId: g}
@@ -75,7 +81,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: A, host: k, pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
           - {type: A, host: g, pointsTo: 192.0.2.3, ttl: 300, groupId: g}
@@ -116,7 +124,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: AAAA, host: k, pointsTo: '2001:db8::1', ttl: 300, essential: Always, groupId: keep}
           - {type: AAAA, host: g, pointsTo: '2001:db8::2', ttl: 300, essential: Always, groupId: g}
@@ -127,7 +137,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: AAAA, host: k, pointsTo: '2001:db8::1', ttl: 300, groupId: keep}
           - {type: AAAA, host: g, pointsTo: '2001:db8::3', ttl: 300, groupId: g}
@@ -168,7 +180,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: CNAME, host: k, pointsTo: keep.example.net, ttl: 300, essential: Always, groupId: keep}
           - {type: CNAME, host: g, pointsTo: old.example.net, ttl: 300, essential: Always, groupId: g}
@@ -179,7 +193,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: CNAME, host: k, pointsTo: keep.example.net, ttl: 300, groupId: keep}
           - {type: CNAME, host: g, pointsTo: new.example.net, ttl: 300, groupId: g}
@@ -220,7 +236,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, essential: Always, groupId: keep}
           - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
@@ -231,7 +249,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, groupId: keep}
           - {type: TXT, host: g, data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
@@ -272,7 +292,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
           - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
@@ -283,7 +305,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep, ttl: 300, txtConflictMatchingMode: None, groupId: keep}
           - {type: TXT, host: g, data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
@@ -324,7 +348,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: MX, host: k, pointsTo: mx1.example.net, priority: 10, ttl: 300, essential: Always, groupId: keep}
           - {type: MX, host: g, pointsTo: mx2.example.net, priority: 10, ttl: 300, essential: Always, groupId: g}
@@ -335,7 +361,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: MX, host: k, pointsTo: mx1.example.net, priority: 10, ttl: 300, groupId: keep}
           - {type: MX, host: g, pointsTo: mx3.example.net, priority: 10, ttl: 300, groupId: g}
@@ -376,7 +404,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: NS, host: k, pointsTo: ns1.example.net, ttl: 300, essential: Always, groupId: keep}
           - {type: NS, host: g, pointsTo: ns2.example.net, ttl: 300, essential: Always, groupId: g}
@@ -387,7 +417,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: NS, host: k, pointsTo: ns1.example.net, ttl: 300, groupId: keep}
           - {type: NS, host: g, pointsTo: ns3.example.net, ttl: 300, groupId: g}
@@ -428,7 +460,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: SRV, name: k, target: keep.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always, groupId: keep}
           - {type: SRV, name: g, target: old.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always, groupId: g}
@@ -439,7 +473,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: SRV, name: k, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: keep.example.net, ttl: 300, groupId: keep}
           - {type: SRV, name: g, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: new.example.net, ttl: 300, groupId: g}
@@ -480,7 +516,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: CAA, host: k, data: 0 issue "keep.example.net", ttl: 300, essential: Always, groupId: keep}
           - {type: CAA, host: g, data: 0 issue "old.example.net", ttl: 300, essential: Always, groupId: g}
@@ -491,7 +529,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: CAA, host: k, data: 0 issue "keep.example.net", ttl: 300, groupId: keep}
           - {type: CAA, host: g, data: 0 issue "new.example.net", ttl: 300, groupId: g}
@@ -532,7 +572,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
           - {type: TXT, host: x, data: gone, ttl: 300, essential: OnApply, groupId: gone}
@@ -542,7 +584,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
           - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
@@ -579,7 +623,9 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: other
+            serviceName: Test
             records:
             - {type: TXT, host: k, data: other, ttl: 300, essential: Always, groupId: g}
           host: ''
@@ -587,7 +633,9 @@ tests:
           - g
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
           host: ''
@@ -621,7 +669,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           multiInstance: true
           records:
           - {type: TXT, host: k1, data: keep1, ttl: 300, essential: Always, groupId: keep}
@@ -632,7 +682,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           multiInstance: true
           records:
           - {type: TXT, host: k2, data: keep2, ttl: 300, essential: Always, groupId: keep}
@@ -643,7 +695,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k1, data: keep1, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
           - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
@@ -685,7 +739,9 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
@@ -695,7 +751,9 @@ tests:
           - g
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
@@ -736,7 +794,9 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: keep}
             - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
@@ -745,7 +805,9 @@ tests:
           - keep
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
             - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
@@ -781,14 +843,18 @@ tests:
       steps:
       - template:
           providerId: example.net
+          providerName: Provider Example
           serviceId: other
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
           - {type: TXT, host: o, data: other, ttl: 300, essential: Always}
         host: ''
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
         host: ''
@@ -796,7 +862,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
           - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
@@ -833,7 +901,9 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: shared, ttl: 300, essential: Always, groupId: web}
           host: ''
@@ -841,7 +911,9 @@ tests:
           - web
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: groups
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
             - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
@@ -876,7 +948,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep=old, ttl: 300, essential: Always, groupId: keep}
           - {type: TXT, host: g, data: g=old, ttl: 300, essential: Always, groupId: g}
@@ -886,7 +960,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
           - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
@@ -921,7 +997,9 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep=old, ttl: 300, essential: Always, groupId: keep}
           - {type: TXT, host: g, data: g=old, ttl: 300, essential: Always, groupId: g}
@@ -931,7 +1009,9 @@ tests:
         - keep
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: groups
+          serviceName: Test
           records:
           - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
           - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
@@ -967,14 +1047,18 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: other
+          serviceName: Test
           records:
           - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
           - {type: TXT, host: other, data: hello, ttl: 300, essential: Always}
         host: ''
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: svc
+          serviceName: Test
           records:
           - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
         host: ''
@@ -1002,14 +1086,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: multi
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: token=1, ttl: 3600, essential: Always}
           host: ''
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: multi
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: token=2, ttl: 300, txtConflictMatchingMode: None}
@@ -1041,14 +1129,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: multi
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: token=1, ttl: 3600, essential: Always}
           host: ''
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: multi
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: token=2, ttl: 300, txtConflictMatchingMode: None}
@@ -1071,13 +1163,17 @@ tests:
         steps:
         - template:
             providerId: p1.example
+            providerName: Provider Example
             serviceId: s1
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: hello, ttl: 3600, essential: Always}
           host: ''
         - template:
             providerId: p2.example
+            providerName: Provider Example
             serviceId: s2
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
             - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
@@ -1114,13 +1210,17 @@ tests:
         steps:
         - template:
             providerId: p1.example
+            providerName: Provider Example
             serviceId: s1
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: hello, ttl: 3600, essential: Always}
           host: ''
         - template:
             providerId: p2.example
+            providerName: Provider Example
             serviceId: s2
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
             - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
@@ -1142,13 +1242,17 @@ tests:
       steps:
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: TXT, host: '@', data: old, ttl: 60, essential: Always}
         host: ''
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
         host: ''
@@ -1176,14 +1280,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
           host: ''
@@ -1210,14 +1318,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
           host: ''
@@ -1244,14 +1356,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
           host: ''
@@ -1278,14 +1394,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
           host: ''
@@ -1322,14 +1442,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: hello, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: hello, ttl: 300}
           host: ''
@@ -1366,14 +1490,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
           host: ''
@@ -1400,14 +1528,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
           host: ''
@@ -1434,14 +1566,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: SRV, name: '@', target: sip.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
           host: ''
@@ -1468,14 +1604,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
           host: ''
@@ -1512,13 +1652,17 @@ tests:
         steps:
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: two=1, ttl: 300}
           host: ''
@@ -1546,14 +1690,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
             - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: TXT, host: other, data: two-token, ttl: 300, txtConflictMatchingMode: All}
           host: ''
@@ -1580,14 +1728,18 @@ tests:
       steps:
       - template:
           providerId: example.org
+          providerName: Provider Example
           serviceId: one
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
           - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
         host: ''
       - template:
           providerId: example.net
+          providerName: Provider Example
           serviceId: two
+          serviceName: Test
           records:
           - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
         host: ''
@@ -1616,21 +1768,27 @@ tests:
         steps:
         - template:
             providerId: x.example
+            providerName: Provider Example
             serviceId: multi
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: token=1, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: x.example
+            providerName: Provider Example
             serviceId: multi
+            serviceName: Test
             multiInstance: true
             records:
             - {type: TXT, host: '@', data: token=2, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: y.example
+            providerName: Provider Example
             serviceId: other
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: token=1-new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: token=1}
           host: ''
@@ -1659,20 +1817,26 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
             - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.com.test
+            providerName: Provider Example
             serviceId: three
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
           host: ''
@@ -1704,14 +1868,18 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
             - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: OnApply}
           host: ''
         - template:
             providerId: example.com.test
+            providerName: Provider Example
             serviceId: three
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
           host: ''
@@ -1744,20 +1912,26 @@ tests:
         steps:
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
             - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.net
+            providerName: Provider Example
             serviceId: two
+            serviceName: Test
             records:
             - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: example.org
+            providerName: Provider Example
             serviceId: one
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
           host: ''
@@ -1789,13 +1963,17 @@ tests:
         steps:
         - template:
             providerId: p1.example
+            providerName: Provider Example
             serviceId: s1
+            serviceName: Test
             records:
             - {type: TXT, host: '@', data: v=spf1 mx -all, ttl: 300, essential: Always}
           host: ''
         - template:
             providerId: p2.example
+            providerName: Provider Example
             serviceId: s2
+            serviceName: Test
             records:
             - {type: SPFM, host: '@', spfRules: 'include:b.example'}
           host: ''
@@ -1822,13 +2000,17 @@ tests:
       steps:
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example'}
         host: ''
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:c.example'}
         host: ''
@@ -1855,14 +2037,18 @@ tests:
       steps:
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:a.example'}
           - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
         host: ''
       - template:
           providerId: p3.example
+          providerName: Provider Example
           serviceId: s3
+          serviceName: Test
           records:
           - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
         host: ''
@@ -1889,14 +2075,18 @@ tests:
       steps:
       - template:
           providerId: p1.example
+          providerName: Provider Example
           serviceId: s1
+          serviceName: Test
           records:
           - {type: SPFM, host: '@', spfRules: 'include:x.example'}
           - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
         host: ''
       - template:
           providerId: p3.example
+          providerName: Provider Example
           serviceId: s3
+          serviceName: Test
           records:
           - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
         host: ''

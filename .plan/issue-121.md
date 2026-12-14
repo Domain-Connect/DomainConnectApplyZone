@@ -19,9 +19,13 @@ PR target: the same integration branch.
       0 missing; 3117 extra ids (other mode of `both` cases, legacy runs of compliance cases).
       Mapping: `.plan/issue-121-lists.md` section F, raw: `.plan/issue-121-parity.json`.
 - [x] README in `compliance/`, CLAUDE.md test layout + standing rule, test/README.md
-- [ ] **Checkpoint 2: WAITING for approval of lists A (project-specific), B (rebuilt sequences),
-      C (new skip_legacy/legacy entries) in `.plan/issue-121-lists.md`, and Q12, Q13 below**
-- [ ] Delete extraction script, full test run, PR, merge
+- [x] Checkpoint 2: lists A, B, C approved; Q12 (a); Q13 changed (see answers below)
+- [x] Q12: placeholders `providerName: Provider Example`, `serviceName: Test` added to every
+      synthesised template (process_records-derived apply cases, original sequence steps and rebuilt
+      steps); extraction re-run, same numbers, 5320 tests pass
+- [ ] **Q13 vendored templates: WAITING for Q14/Q15 below** (shared template files, reference format)
+- [ ] Delete extraction script, full test run (pytest + unittest discover), update lists/numbers
+- [ ] Open PR (do NOT merge; user reviews PR and format details first)
 
 ## User decisions recorded
 
@@ -378,3 +382,55 @@ with `inputs.provider_id/service_id`, check that the compliance inline template 
 of `test/test_definitions/templates/<providerId>.<serviceId>.json`. Recommendation: add it.
 
 Approvals needed before merge: lists A, B, C in `.plan/issue-121-lists.md`.
+
+## Checkpoint 2 answers (user, relayed)
+
+- A (78 project-specific), B (48 rebuilt sequences), C (162 recorded legacy entries + 29 twins
+  reduced to overrides): approved.
+- Q12: (a), placeholders providerName `Provider Example`, serviceName `Test`; re-run extraction. Done.
+- Q13 (changed): no meta drift check. Vendor the needed template files into
+  `compliance/templates/<providerId>.<serviceId>.json`; cases that load a file today reference the
+  vendored file instead of carrying an inline template; this library's harness loads it from that
+  folder (file lookup incl. case-insensitive ids stays tested). README and schema must say how a case
+  references a vendored template. Template files also used by other tests: list them and STOP to ask
+  (move or keep both); otherwise `git mv`.
+- After that: delete extraction script, full tests, update lists/numbers, open PR, do NOT merge.
+
+## Open questions (Q13 follow-up, WAITING)
+
+Cases that load a template file today (all in apply_template_tests.yaml: 10 `apply` cases + the
+final step of 2 rebuilt sequences) use these five files of `test/test_definitions/templates/`:
+
+| file | other users |
+|---|---|
+| exampleservice.domainconnect.org.template1.json | `test/test_DomainConnect.py` (constructor test, `self.template_dir`) |
+| exampleservice.domainconnect.org.template2.json | `test/test_DomainConnect.py` (4 signature tests via `_test_sig`) |
+| exampleservice.domainconnect.org.testmultiinstance.json | project-specific `d05_at_dc2_random_id` (standard-strict/draft05_apply_template_tests.yaml, loads by provider_id/service_id from `TEMPLATE_DIR`) |
+| exampleservice.domainconnect.org.templatehostrequired.json | none -> will be `git mv`ed |
+| exampleservice.domainconnect.org.templateredir.json | none -> will be `git mv`ed |
+
+(`Test.py` at the repo root also names template1/template2/templateredir but reads
+`test/templates`, which does not exist; it is an old manual script, not part of the test run.
+`test/test_definitions/templates/template.schema` is not used by these tests.)
+
+Q14. **Shared template files** (template1, template2, testmultiinstance). Options:
+(a) move them too (`git mv`) and point the other users at `compliance/templates/`
+(`test_DomainConnect.py` `self.template_dir`, and `TEMPLATE_DIR` for the project-specific YAML
+harness); `test/test_definitions/templates/` then keeps only `template.schema`;
+(b) keep both copies (vendored copy in `compliance/templates/`, original stays for the other tests).
+Recommendation: (a), one copy, no drift.
+
+Q15. **How a case references a vendored template** (visible to other implementations). Options:
+(a) `input.template_file: exampleservice.domainconnect.org.template1.json` (file name in `compliance/templates/`);
+(b) `input.template_ref: {providerId: ..., serviceId: ...}`, meaning the file
+`templates/<providerId>.<serviceId>.json`; ids are matched case-insensitively, and
+`template_apply_case_insensitive` carries its mixed-case ids (`eXampleservice.domaincOnnect.org`)
+in the compliance case, so case-insensitive lookup becomes a compliance requirement;
+(c) as (b), but the compliance case always has the ids as in the file; the mixed-case ids of
+`template_apply_case_insensitive` stay library-only in the augmentation (`inputs.provider_id`),
+so the suite takes no position on case-insensitive lookup.
+In all options the schema makes `template` and the reference mutually exclusive (exactly one),
+and this library's harness loads the file from `compliance/templates/` via
+`DomainConnect(provider_id, service_id, <compliance/templates>)`.
+Recommendation: (c) — `template_ref` names the template the way Domain Connect does
+(providerId + serviceId) without making the suite rule on case-insensitive lookup.

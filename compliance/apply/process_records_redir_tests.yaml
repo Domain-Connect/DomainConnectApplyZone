@@ -22,7 +22,9 @@ tests:
       params: {target: example.com}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR301, host: '@', target: 'http://%target%'}
       zone:
@@ -47,7 +49,9 @@ tests:
       params: {target: example.com}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR301, host: www, target: 'http://%target%'}
         - {type: REDIR301, host: '@', target: 'http://www.%fqdn%'}
@@ -72,7 +76,9 @@ tests:
       - a
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR301, host: '@', target: 'http://example.com', groupId: b}
       zone:
@@ -91,7 +97,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR302, host: '@', target: 'http://example.com'}
       zone:
@@ -116,7 +124,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR301, host: '@', target: '', ttl: 600}
       zone: []
@@ -133,7 +143,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR302, host: '@', target: 'http://ijfjiör@@@a:43244434::', ttl: 600}
       zone: []
@@ -150,7 +162,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR301, host: '@', target: '', ttl: 600}
       zone: []
@@ -172,7 +186,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR301, host: '@', target: 'http://example.net'}
       zone:
@@ -195,7 +211,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR302, host: '@', target: 'http://example.net'}
         - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
@@ -218,7 +236,9 @@ tests:
       params: {}
       template:
         providerId: provider.example
+        providerName: Provider Example
         serviceId: test
+        serviceName: Test
         records:
         - {type: REDIR301, host: www, target: 'http://example.net'}
         - {type: REDIR301, host: '@', target: 'http://example.org'}
