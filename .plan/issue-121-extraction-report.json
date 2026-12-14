@@ -803,7 +803,7 @@
    "",
    false,
    "sequence",
-   "assert: None != {'mx', '-all'} : Rules of a pre-existing SPF record survive removal of the contributing template (step 2)"
+   "assert: None != {'-all', 'mx'} : Rules of a pre-existing SPF record survive removal of the contributing template (step 2)"
   ],
   [
    "d05_seq_shared_record_remove_one_owner",

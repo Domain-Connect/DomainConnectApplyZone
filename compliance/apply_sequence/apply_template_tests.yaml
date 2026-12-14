@@ -12,8 +12,6 @@ tests:
   - id: template_multi_aware_reapply
     description: Re-applying a multi-aware template with a new unique_id replaces old records
     kind: tracking
-    tags:
-    - multi-instance
     input:
       domain: foo.com
       zone: []
@@ -21,7 +19,6 @@ tests:
       - template:
           providerId: exampleservice.domainconnect.org
           serviceId: template1
-          multiInstance: true
           records:
           - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 1800, essential: Always}
           - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}

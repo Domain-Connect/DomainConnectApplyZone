@@ -10,11 +10,17 @@ PR target: the same integration branch.
 - [x] Baseline: `pytest test/` 2203 passed; `unittest discover ./test` Ran 2203, OK.
       `KNOWN_FAILURES` is empty. Test ids saved for the parity check.
 - [x] Checkpoint 1: format proposal approved with the answers below
-- [ ] Extraction script (one-off), generate `compliance/`, augmentations, legacy overrides
-- [ ] Harness rewrite + meta tests
-- [ ] Parity check (before/after numbers)
-- [ ] Approval lists: skip_legacy list, non-exportable list, lossy conversions
-- [ ] README in `compliance/`, CLAUDE.md, test/README.md
+- [x] Extraction script `tools/extract_compliance_121.py` (one-off), generated `compliance/`, augmentations, legacy overrides
+- [x] Harness rewrite (`test/compliance_utils.py`, all YAML harnesses) + meta tests (`test/test_compliance_meta.py`)
+- [x] Parity check: before 2203 tests, all pass; after 5320 tests, all pass (pytest and unittest discover).
+      Every old id is still there (1114 unchanged ids) or mapped (1089: 1036 suffix
+      `__tracking`/`__non_tracking` of the mode the case was written for, 53 moved to
+      `ProcessRecordsSequenceTests`/`LegacyProcessRecordsSequenceTests` as rebuilt sequences);
+      0 missing; 3117 extra ids (other mode of `both` cases, legacy runs of compliance cases).
+      Mapping: `.plan/issue-121-lists.md` section F, raw: `.plan/issue-121-parity.json`.
+- [x] README in `compliance/`, CLAUDE.md test layout + standing rule, test/README.md
+- [ ] **Checkpoint 2: WAITING for approval of lists A (project-specific), B (rebuilt sequences),
+      C (new skip_legacy/legacy entries) in `.plan/issue-121-lists.md`, and Q12, Q13 below**
 - [ ] Delete extraction script, full test run, PR, merge
 
 ## User decisions recorded
@@ -311,3 +317,64 @@ Compliance inlines the file content (`input.template`). Should this library's
 harness still load the file (augmentation `inputs: {provider_id, service_id}`,
 binding `apply_template` from `TEMPLATE_DIR`), so file lookup incl.
 case-insensitive ids stays tested? Recommendation: yes.
+
+## Extraction results (checkpoint 2)
+
+Numbers (details and full lists: `.plan/issue-121-lists.md`, raw: `.plan/issue-121-extraction-report.json`):
+
+- Exported: 1668 cases. apply 1005 (all kind both), apply_sequence 61
+  (13 original + 48 rebuilt; kinds: 32 both, 29 tracking), validate_template 560,
+  verify_signature 24, public_key 18 (kind not applicable). No case came out `non-tracking`:
+  every case written without multi_aware gives the same outcome and DNS zone with it.
+- Project-specific: 78 (list A): 45 ttl_policy, 15 understood_extensions, 15 stored ownership
+  not rebuildable (4 legacy `_dc` input = migration, 2 instance without id, 9 not reproducible:
+  hand edits of SPF records, a stored CNAME `data: '@'`, ...), d05_at_mode_unknown,
+  d05_at_dc2_random_id, d05_at_pubkey_domain_invalid_ignore_signature.
+- Rebuilt as sequences (Q3): 48 (list B).
+- Legacy: 29 legacy twins became overrides (only differing fields, twin reason kept);
+  162 cases got a new legacy entry recording today's legacy result (241 runs; list C).
+- Lossy (Q9 i): 9 cases, library input / expected records kept in the augmentation (list D).
+- Filled (Q9 ii): 2 cases (list E); the third count-only case is project-specific (`_dc` input).
+- DomainConnectProxy: with the local override, the proxy output equals the harness converter
+  for every record (0 mismatches).
+- Library code unchanged (so no regression-check run needed). Test-side only:
+  `harness_utils.EXCEPTION_MAP` gained `InvalidGroupId` (exception class of the
+  other-mode run of some `both` cases).
+
+## Implementation choices (format details, for review)
+
+- File names: compliance `compliance/<suite_type>/<source file name>`; augmentation
+  `standard-strict/<stem>.augmentation.yaml`; legacy `legacy/<stem>.override.yaml`; rebuilt
+  sequences `compliance/apply_sequence/<source file name>` with `<stem>.sequence.augmentation.yaml`
+  / `<stem>.sequence.override.yaml`. Project-specific cases stay in their old files (old format);
+  files left empty were deleted.
+- Legacy override entry: `reason` (string), `input`, `expect`, `augmentation`, optional
+  `tracking` / `non-tracking` sections for one run of a `both` case; `null` removes a key;
+  sequences replace `steps` as a whole.
+- Augmentation extras beyond the proposal: `records` / `zone_records` (lossy, Q9 i),
+  `zone_unchanged` (sequence step), step-level `binding` (rebuilt `apply_template` cases).
+  Ownership compared only when the `ownership` key is present (alternate-mode runs compare DNS only).
+- `spf_terms: {name: null}` = no SPF record there (needed by one recorded legacy entry).
+- A sequence step without `expect` must succeed.
+- validate_template / verify_signature / public_key: no legacy run (those library functions
+  have no compliance_mode); augmentation entries must be `{}`.
+- Comments: each compliance case keeps the comment block that preceded it in the source
+  (section titles, `# draft-05 (#NN)` notes); "Legacy counterpart" lines were dropped.
+- Rebuilt steps carry `providerId`/`serviceId` of the stored instance, `essential` from the
+  entry, `multiInstance: true` only if the stored zone holds several instances of that template
+  or the final template is multiInstance; `unique_id` = stored id (augmentation).
+
+## Open questions (checkpoint 2, WAITING)
+
+Q12. **Placeholder templates lack providerName/serviceName.** draft-05 templates require
+`providerName` and `serviceName`; a third-party runner that validates templates would reject the
+~1000 process_records-derived cases. Options: (a) add placeholders `providerName: Provider Example`,
+`serviceName: Test` to those inline templates (the library harness ignores them for the
+process_records binding); (b) leave as is and say in the README that those templates contain only
+what the apply needs. Recommendation: (a).
+
+Q13. **Meta check inline template == template file** (invited at Q11). For augmentation entries
+with `inputs.provider_id/service_id`, check that the compliance inline template equals the JSON
+of `test/test_definitions/templates/<providerId>.<serviceId>.json`. Recommendation: add it.
+
+Approvals needed before merge: lists A, B, C in `.plan/issue-121-lists.md`.

@@ -19,7 +19,7 @@ tests:
       non-tracking: {new_count: 0, delete_count: 0, ownership: [], exception: null}
       tracking: {exception: null}
   d05_rrset_ttl_redir_rendered_joins_existing:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no'
     tracking:
       expect:
         zone:
@@ -47,7 +47,7 @@ tests:
         - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
         - {type: A, name: '@', data: 127.0.0.2, ttl: 600}
   d05_rrset_ttl_redir_rendered_with_template_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no'
     tracking:
       expect:
         zone:

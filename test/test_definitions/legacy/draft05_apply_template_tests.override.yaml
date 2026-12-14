@@ -9,16 +9,9 @@ suite_type: legacy_override
 compliance: apply/draft05_apply_template_tests.yaml
 tests:
   d05_at_group_no_match_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    augmentation: {exception: null}

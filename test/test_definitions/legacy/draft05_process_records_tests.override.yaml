@@ -9,183 +9,95 @@ suite_type: legacy_override
 compliance: apply/draft05_process_records_tests.yaml
 tests:
   d05_group_no_match_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: www.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: www.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_grouped_records_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_apexcname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_group_no_match_raises_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-        - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
   d05_multi_group_entry_has_groupid:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     tracking:
       augmentation:
         ownership:
@@ -198,7 +110,7 @@ tests:
           rdata: '"hello"'
           _dc: {id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always}
   d05_multi_group_empty_id_applies_all_types:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     tracking:
       expect: {zone: []}
     non-tracking:
@@ -214,7 +126,7 @@ tests:
       non-tracking: {new_count: 1, delete_count: 0, ownership: [], exception: null}
       tracking: {exception: null}
   d05_existing_cname_under_spfm_multi_aware:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #73 Q5/Q10: owner names are compared case-insensitively (Templates PR 1531).'
     tracking:
       augmentation:
         ownership:
@@ -223,141 +135,74 @@ tests:
           rdata: '"v=spf1 include:spf.example.net ~all"'
           _dc: {id: '2', providerId: example.org, serviceId: svc, host: '', essential: OnApply}
   d05_rrset_ttl_txt_none_mode:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
   d05_rrset_ttl_txt_prefix_mode:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"a=new"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"b=keep"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"a=new"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"b=keep"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"a=new"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"b=keep"'}
   d05_rrset_ttl_custom:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "new.example.net"}
-        - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "old.example.net"}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "new.example.net"}
-        - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "old.example.net"}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "new.example.net"}
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "old.example.net"}
   d05_rrset_ttl_existing_differ_lowest:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"a"'}
-        - {name: example.com., type: TXT, ttl: 1800, rdata: '"b"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"a"'}
-        - {name: example.com., type: TXT, ttl: 1800, rdata: '"b"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"a"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"b"'}
   d05_rrset_ttl_new_rrset_lowest_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-        - {name: example.com., type: A, ttl: 600, rdata: 192.0.2.2}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-        - {name: example.com., type: A, ttl: 600, rdata: 192.0.2.2}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: A, ttl: 600, rdata: 192.0.2.2}
   d05_rrset_ttl_new_rrset_lowest_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
-        - {name: example.com., type: AAAA, ttl: 600, rdata: '2001:db8::2'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
-        - {name: example.com., type: AAAA, ttl: 600, rdata: '2001:db8::2'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      - {name: example.com., type: AAAA, ttl: 600, rdata: '2001:db8::2'}
   d05_rrset_ttl_new_rrset_lowest_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
-        - {name: example.com., type: TXT, ttl: 600, rdata: '"second"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
-        - {name: example.com., type: TXT, ttl: 600, rdata: '"second"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: example.com., type: TXT, ttl: 600, rdata: '"second"'}
   d05_rrset_ttl_new_rrset_lowest_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
-        - {name: example.com., type: MX, ttl: 600, rdata: 10 second.example.net.}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
-        - {name: example.com., type: MX, ttl: 600, rdata: 10 second.example.net.}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      - {name: example.com., type: MX, ttl: 600, rdata: 10 second.example.net.}
   d05_rrset_ttl_new_rrset_lowest_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
-        - {name: sub.example.com., type: NS, ttl: 600, rdata: second.example.net.}
-    non-tracking:
-      expect:
-        zone:
-        - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
-        - {name: sub.example.com., type: NS, ttl: 600, rdata: second.example.net.}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      - {name: sub.example.com., type: NS, ttl: 600, rdata: second.example.net.}
   d05_rrset_ttl_new_rrset_lowest_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
-        - {name: _sip._tcp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 second.example.net.}
-    non-tracking:
-      expect:
-        zone:
-        - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
-        - {name: _sip._tcp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 second.example.net.}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 second.example.net.}
   d05_rrset_ttl_new_rrset_lowest_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
-        - {name: example.com., type: CAA, ttl: 600, rdata: 0 issue "second.example.net"}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
-        - {name: example.com., type: CAA, ttl: 600, rdata: 0 issue "second.example.net"}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
+    expect:
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      - {name: example.com., type: CAA, ttl: 600, rdata: 0 issue "second.example.net"}
   d05_rrset_ttl_identical_kept_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
       expect:
         zone:
@@ -370,7 +215,7 @@ tests:
         - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
       augmentation: {new_count: 2, delete_count: 1}
   d05_rrset_ttl_identical_kept_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
       expect:
         zone:
@@ -383,7 +228,7 @@ tests:
         - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
       augmentation: {new_count: 2, delete_count: 1}
   d05_rrset_ttl_identical_kept_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
       expect:
         zone:
@@ -396,7 +241,7 @@ tests:
         - {name: example.com., type: MX, ttl: 300, rdata: 20 second.example.net.}
       augmentation: {new_count: 2, delete_count: 1}
   d05_rrset_ttl_identical_kept_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
       expect:
         zone:
@@ -409,7 +254,7 @@ tests:
         - {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
       augmentation: {new_count: 2, delete_count: 1}
   d05_rrset_ttl_identical_kept_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
       expect:
         zone:
@@ -422,7 +267,7 @@ tests:
         - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 second.example.net.}
       augmentation: {new_count: 2, delete_count: 1}
   d05_rrset_ttl_identical_kept_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
       expect:
         zone:
@@ -435,7 +280,7 @@ tests:
         - {name: example.com., type: TXT, ttl: 300, rdata: '"second"'}
         - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
   d05_rrset_ttl_identical_kept_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
       expect:
         zone:
@@ -448,7 +293,7 @@ tests:
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "second.example.net"}
         - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
   d05_rrset_ttl_identical_kept_apexcname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     non-tracking:
       expect:
         outcome: success
@@ -457,85 +302,46 @@ tests:
         - {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
       augmentation: {exception: null}
   d05_rrset_ttl_owner_name_case_insensitive:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: www.example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: www.example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
+    expect:
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
   d05_rrset_ttl_existing_without_ttl_ignored:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: example.com., type: TXT, rdata: '"nottl"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
-        - {name: example.com., type: TXT, rdata: '"nottl"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q6): existing records without a usable TTL are ignored'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
+      - {name: example.com., type: TXT, rdata: '"nottl"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
   d05_rrset_ttl_existing_only_without_ttl:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
-        - {name: example.com., type: TXT, ttl: 600, rdata: '"two"'}
-        - {name: example.com., type: TXT, rdata: '"nottl"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
-        - {name: example.com., type: TXT, ttl: 600, rdata: '"two"'}
-        - {name: example.com., type: TXT, rdata: '"nottl"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q6): existing records without a usable TTL are ignored'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+      - {name: example.com., type: TXT, ttl: 600, rdata: '"two"'}
+      - {name: example.com., type: TXT, rdata: '"nottl"'}
   d05_rrset_ttl_spf_new_joins_existing_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
   d05_rrset_ttl_spf_new_only_lowest:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
   d05_rrset_ttl_spf_merged_keeps_ttl:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"other"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"other"'}
-        - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
+    expect:
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"other"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
   d05_rrset_ttl_spf_merged_multi_aware:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
     tracking:
       expect:
         zone:
@@ -557,7 +363,7 @@ tests:
         - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:a.example mx -all"'}
         - {name: example.com., type: TXT, ttl: 300, rdata: '"verify=1"'}
   d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
     tracking:
       expect:
         zone:
@@ -575,7 +381,7 @@ tests:
         - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
         - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
   d05_identical_different_ttl_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -586,7 +392,7 @@ tests:
         - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -597,7 +403,7 @@ tests:
         - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -608,21 +414,21 @@ tests:
         - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_apexcname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
         - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
         - {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
   d05_identical_different_ttl_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
         - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
         - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
   d05_identical_different_ttl_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -633,7 +439,7 @@ tests:
         - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -644,7 +450,7 @@ tests:
         - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -655,14 +461,14 @@ tests:
         - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       expect:
         zone:
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
         - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
   d05_identical_unowned_sentinel_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       augmentation:
         ownership:
@@ -671,7 +477,7 @@ tests:
           rdata: 192.0.2.1
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       augmentation:
         ownership:
@@ -680,7 +486,7 @@ tests:
           rdata: 2001:db8::1
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       augmentation:
         ownership:
@@ -689,7 +495,7 @@ tests:
           rdata: target.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_apexcname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       expect:
         zone:
@@ -703,7 +509,7 @@ tests:
           rdata: target.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       expect:
         zone:
@@ -717,7 +523,7 @@ tests:
           rdata: '"hello"'
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       augmentation:
         ownership:
@@ -726,7 +532,7 @@ tests:
           rdata: 10 mx.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       augmentation:
         ownership:
@@ -735,7 +541,7 @@ tests:
           rdata: ns1.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       augmentation:
         ownership:
@@ -744,7 +550,7 @@ tests:
           rdata: 10 20 5060 sip.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       expect:
         zone:
@@ -758,7 +564,7 @@ tests:
           rdata: 0 issue "ca.example.net"
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_kept_despite_sibling_conflict_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     non-tracking:
       expect:
         zone:
@@ -766,7 +572,7 @@ tests:
         - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
       augmentation: {new_count: 2, delete_count: 1}
   d05_identical_kept_despite_sibling_conflict_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     non-tracking:
       expect:
         zone:
@@ -774,7 +580,7 @@ tests:
         - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
       augmentation: {new_count: 2, delete_count: 1}
   d05_identical_kept_despite_sibling_conflict_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     non-tracking:
       expect:
         zone:
@@ -782,7 +588,7 @@ tests:
         - {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
       augmentation: {new_count: 2, delete_count: 1}
   d05_identical_kept_despite_sibling_conflict_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     non-tracking:
       expect:
         zone:
@@ -790,7 +596,7 @@ tests:
         - {name: example.com., type: MX, ttl: 300, rdata: 20 mx2.example.net.}
       augmentation: {new_count: 2, delete_count: 1}
   d05_identical_kept_despite_sibling_conflict_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     non-tracking:
       expect:
         zone:
@@ -798,7 +604,7 @@ tests:
         - {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
       augmentation: {new_count: 2, delete_count: 1}
   d05_identical_kept_despite_sibling_conflict_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     non-tracking:
       expect:
         zone:
@@ -806,7 +612,7 @@ tests:
         - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 20 20 5060 sip2.example.net.}
       augmentation: {new_count: 2, delete_count: 1}
   d05_identical_kept_despite_sibling_conflict_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     tracking:
       expect:
         zone:
@@ -814,7 +620,7 @@ tests:
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
   d05_dc2_output:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #87 _dc2 ownership list (D5); cascade by instance id'
     tracking:
       augmentation:
         ownership:
@@ -827,266 +633,140 @@ tests:
           rdata: '"hello"'
           _dc: {id: '1', providerId: x.example, serviceId: multi, host: '', essential: OnApply}
   d05_spfrules_invalid_1:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 v=spf1 include:a.example.net ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 v=spf1 include:a.example.net ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 v=spf1 include:a.example.net ~all"'}
+    augmentation: {exception: null}
   d05_spfrules_invalid_2:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all ~all"'}
+    augmentation: {exception: null}
   d05_spfrules_invalid_3:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 all ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 all ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 all ~all"'}
+    augmentation: {exception: null}
   d05_spfrules_invalid_4:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 garbage!! ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 garbage!! ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 garbage!! ~all"'}
+    augmentation: {exception: null}
   d05_spfrules_invalid_5:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include: ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include: ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include: ~all"'}
+    augmentation: {exception: null}
   d05_spfrules_invalid_6:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{x}.example.net ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{x}.example.net ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{x}.example.net ~all"'}
+    augmentation: {exception: null}
   d05_spfm_existing_redirect_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example redirect=_spf.example.net"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example redirect=_spf.example.net"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example redirect=_spf.example.net"'}
+    augmentation: {exception: null}
   d05_spfm_existing_invalid_term_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example garbage!! -all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example garbage!! -all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example garbage!! -all"'}
+    augmentation: {exception: null}
   d05_spfm_multiple_spf_records_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all"'}
+    augmentation: {exception: null}
   d05_spfm_existing_two_exp_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx exp=a.example exp=b.example -all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx exp=a.example exp=b.example -all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx exp=a.example exp=b.example -all"'}
+    augmentation: {exception: null}
   d05_spfrules_redirect_rejected:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 redirect=_spf.example.net ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 redirect=_spf.example.net ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 redirect=_spf.example.net ~all"'}
+    augmentation: {exception: null}
   d05_spfrules_version_modifier_rejected:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example V=SPF1 ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example V=SPF1 ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example V=SPF1 ~all"'}
+    augmentation: {exception: null}
   d05_spfm_exp_different_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exp=b.example mx exp=a.example -all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exp=b.example mx exp=a.example -all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exp=b.example mx exp=a.example -all"'}
+    augmentation: {exception: null}
   d05_spfrules_empty_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+    augmentation: {exception: null}
   d05_spfrules_whitespace_only_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    augmentation: {exception: null}
   d05_spfrules_empty_after_substitution_raises:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    augmentation: {exception: null}
   d05_spfrules_invalid_after_substitution:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all ~all"'}
-      augmentation: {exception: null}
-    non-tracking:
-      expect:
-        outcome: success
-        zone:
-        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all ~all"'}
-      augmentation: {exception: null}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all ~all"'}
+    augmentation: {exception: null}
   d05_idn_ulabel_identical_to_alabel:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 IDN U-labels are accepted and kept in the given form (D6)'
     tracking:
       expect:
         zone:
         - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
         - {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
   d05_idn_rrset_ttl_ulabel_vs_alabel:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
-    tracking:
-      expect:
-        zone:
-        - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
-        - {name: xn--bcher-kva.example.com., type: TXT, ttl: 3600, rdata: '"other"'}
-    non-tracking:
-      expect:
-        zone:
-        - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
-        - {name: xn--bcher-kva.example.com., type: TXT, ttl: 3600, rdata: '"other"'}
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    expect:
+      zone:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: xn--bcher-kva.example.com., type: TXT, ttl: 3600, rdata: '"other"'}
   d05_idn_ulabel_identical_to_alabel_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1097,7 +777,7 @@ tests:
         - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_identical_to_alabel_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1108,7 +788,7 @@ tests:
         - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_identical_to_alabel_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1119,7 +799,7 @@ tests:
         - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_identical_to_alabel_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1130,7 +810,7 @@ tests:
         - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_identical_to_alabel_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1141,7 +821,7 @@ tests:
         - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_identical_to_alabel_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1152,14 +832,14 @@ tests:
         - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_identical_to_alabel_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
         - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
         - {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
   d05_idn_ulabel_data_identical_to_alabel_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1170,14 +850,14 @@ tests:
         - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_data_identical_to_alabel_apexcname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
         - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
         - {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
   d05_idn_ulabel_data_identical_to_alabel_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1188,7 +868,7 @@ tests:
         - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_data_identical_to_alabel_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1199,7 +879,7 @@ tests:
         - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_ulabel_data_identical_to_alabel_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1210,7 +890,7 @@ tests:
         - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_idn_alabel_data_identical_to_ulabel_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
       expect:
         zone:
@@ -1221,7 +901,7 @@ tests:
         - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_spfm_dc2_entry_has_spf_terms:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     tracking:
       augmentation:
         ownership:
@@ -1230,7 +910,7 @@ tests:
           rdata: '"v=spf1 include:a.example ~all"'
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
   d05_spfm_template_essential_always_ignored:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     tracking:
       augmentation:
         ownership:
@@ -1239,7 +919,7 @@ tests:
           rdata: '"v=spf1 include:a.example ~all"'
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
   d05_spfm_pre_existing_base_in_sentinel:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     tracking:
       augmentation:
         ownership:

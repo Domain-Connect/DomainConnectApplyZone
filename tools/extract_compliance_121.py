@@ -80,6 +80,15 @@ class SourceFile(object):
             self.block_start.append(j)
             self.comments.append([l for l in self.lines[j:s]])
         self.head_end = self.block_start[0] if starts else len(self.lines)
+        section = None
+        k = 0
+        for i, l in enumerate(self.lines):
+            m = re.match(r"^\s*#\s*(#[0-9]+\b.*)$", l)
+            if m:
+                section = m.group(1).strip()
+            if k < len(starts) and i == starts[k]:
+                SECTION.setdefault(self.suite["tests"][k]["id"], section)
+                k += 1
 
     def write_without(self, drop_ids, out_path):
         """Write the file with the cases in *drop_ids* removed (text level)."""
@@ -101,6 +110,9 @@ class SourceFile(object):
             f.write(text)
         assert [c["id"] for c in yaml.safe_load(text)["tests"]] == [ids[i] for i in keep]
         return True
+
+
+SECTION = {}   # case id -> title of the "# #NN ..." section it is in
 
 
 def load_sources(directory):
@@ -938,10 +950,10 @@ def order_index(perm, k):
 def build_rebuilt(st, case, fname):
     inp = case["input"]
     domain = inp["domain"]
-    pid_sid = (inp.get("provider_id"), inp.get("service_id"))
+    final_template, _ = template_for(st, inp)
+    pid_sid = (final_template["providerId"], final_template["serviceId"])
     initial, steps = rebuild_steps(inp.get("zone_records") or [], domain,
-                                   bool(inp.get("multi_instance")) or st == "apply_template",
-                                   pid_sid)
+                                   bool(final_template.get("multiInstance")), pid_sid)
     cc1, aug1, _ = build_apply(st, case, fname, force_kind=cu.TRACKING)
     final = collections.OrderedDict()
     final["template"] = cc1["input"]["template"]
@@ -1035,6 +1047,19 @@ class Out(object):
         self.overrides = []  # (id, ovr)
 
 
+def recorded_reason(comments, cid):
+    """Reason of a legacy entry recorded at extraction, from the strict case's draft-05 note."""
+    notes = []
+    for l in comments:
+        m = re.match(r"\s*#\s*draft-05 \((#[0-9, #]+)\):\s*(.*)", l)
+        if m:
+            notes.append("Under draft-05 ({}) instead: {}".format(m.group(1), m.group(2)))
+    if not notes and SECTION.get(cid):
+        notes.append("Strict section: {}".format(SECTION[cid]))
+    text = "Legacy behaviour (today's result, recorded at extraction, #121)."
+    return " ".join([text] + notes)
+
+
 def twin_reason(tf, ti):
     lines = [l.strip().lstrip("#").strip() for l in tf.comments[ti]
              if l.strip().startswith("#") and "counterpart" not in l and "---" not in l]
@@ -1126,8 +1151,7 @@ def main():
             if fails:
                 if ovr is None:
                     ovr = collections.OrderedDict()
-                    ovr["reason"] = ("Recorded at extraction (#121): today's legacy result "
-                                     "differs from the strict expectation.")
+                    ovr["reason"] = recorded_reason(comments, cid)
                 for track, err in fails.items():
                     c, a = (cc, aug) if not ovr else cu.apply_override(cc, aug, ovr, track)
                     if o.suite == "apply":
@@ -1155,6 +1179,14 @@ def main():
                                 ovr[k] = v
                     LEGACY_RECORDED.append((cid, sect if cc["kind"] == cu.BOTH else "",
                                             cid in twins, summ, err))
+                t, n = ovr.get(cu.TRACKING), ovr.get(cu.NON_TRACKING)
+                if t is not None and t == n:
+                    del ovr[cu.TRACKING], ovr[cu.NON_TRACKING]
+                    for k, v in t.items():
+                        if k in ovr and isinstance(ovr[k], dict):
+                            ovr[k].update(v)
+                        else:
+                            ovr[k] = v
                 still = legacy_failures(o.suite, cc, aug, o.binding, ovr)
                 if still:
                     REPORT["legacy_still_failing"].append((cid, still))

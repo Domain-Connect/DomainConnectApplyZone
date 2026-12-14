@@ -6,8 +6,11 @@ This directory contains the test suite for the `domainconnectzone` library.
 
 | File | Purpose |
 |------|---------|
-| `test_definitions/standard-strict/` | **Standard-strict set**: language-agnostic conformance suites for draft-ietf-dconn-domainconnect-05. Reusable by any implementation. |
-| `test_definitions/legacy/` | **Legacy set**: only the cases whose expectation is this library's pre-draft-05 behaviour, which draft-05 changes. Not for other implementations. |
+| `../compliance/` | **Compliance suite** (#121): implementation-agnostic cases with plain DNS records, the leading test set. See `../compliance/README.md`. |
+| `test_definitions/standard-strict/` | `*.augmentation.yaml`: what only this library checks for each compliance case; plus the project-specific strict cases in the format below. |
+| `test_definitions/legacy/` | `*.override.yaml`: legacy overrides of compliance cases; plus legacy twins / legacy-only cases of project-specific tests. Not for other implementations. |
+| `compliance_utils.py` | Conversion, comparison rules, augmentation/override merging and runners for the compliance suite |
+| `test_compliance_meta.py` | Meta tests of the compliance suite, augmentations and legacy overrides |
 | `test_definitions/templates/` | Template JSON files used by `apply_template` test cases (shared by both sets) |
 | `test_process_records.py` | Harness for `suite_type: process_records` |
 | `test_apply_template.py` | Harness for `suite_type: apply_template` |
@@ -29,6 +32,13 @@ This directory contains the test suite for the `domainconnectzone` library.
 ## Compliance test suites
 
 ### What they are
+
+> Since #121 the implementation-agnostic cases live in `../compliance/`
+> (format: `../compliance/README.md`). The format described in this section is
+> that of the remaining **project-specific** cases in
+> `test_definitions/standard-strict/` and `test_definitions/legacy/`.
+> Before adding a test, ask whether it adds value to the compliance suite;
+> only if not, add it here.
 
 The YAML files in `test_definitions/standard-strict/` are self-contained,
 language-agnostic test specifications for

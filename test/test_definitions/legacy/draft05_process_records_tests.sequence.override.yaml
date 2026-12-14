@@ -9,7 +9,7 @@ suite_type: legacy_override
 compliance: apply_sequence/draft05_process_records_tests.yaml
 tests:
   d05_multi_group_reapply_keeps_other_groups:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -59,7 +59,7 @@ tests:
           rdata: 192.0.2.1
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
   d05_multi_group_reapply_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -111,7 +111,7 @@ tests:
           rdata: 192.0.2.1
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -163,7 +163,7 @@ tests:
           rdata: 2001:db8::1
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -215,7 +215,7 @@ tests:
           rdata: keep.example.net.
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_apexcname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -267,7 +267,7 @@ tests:
           rdata: keep.example.net.
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -319,7 +319,7 @@ tests:
           rdata: '"keep"'
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -371,7 +371,7 @@ tests:
           rdata: 10 mx1.example.net.
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -423,7 +423,7 @@ tests:
           rdata: ns1.example.net.
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -475,7 +475,7 @@ tests:
           rdata: 10 20 5060 keep.example.net.
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -527,7 +527,7 @@ tests:
           rdata: 0 issue "keep.example.net"
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_unmatched_group_entry_removed:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -573,7 +573,7 @@ tests:
           rdata: '"keep"'
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_new_instance_uses_unique_id:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     tracking:
       input:
         steps:
@@ -616,7 +616,7 @@ tests:
             rdata: '"other"'
             _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}
   d05_multi_group_reapply_several_instances:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -679,7 +679,7 @@ tests:
           rdata: '"keep1"'
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_multi_instance_unchanged:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     tracking:
       input:
         steps:
@@ -730,7 +730,7 @@ tests:
             rdata: '"plain=old"'
             _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
   d05_multi_group_reapply_conflict_no_cascade_into_instance:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     tracking:
       input:
         steps:
@@ -776,7 +776,7 @@ tests:
             rdata: '"keep"'
             _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_reapply_conflict_cascades_other_instance:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -827,7 +827,7 @@ tests:
           rdata: '"keep"'
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_multi_group_identical_record_second_group_entry:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     tracking:
       input:
         steps:
@@ -871,7 +871,7 @@ tests:
             rdata: '"shared"'
             _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
   d05_multi_group_empty_id_is_full_reapply:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -916,7 +916,7 @@ tests:
           rdata: '"g=old"'
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
   d05_multi_group_empty_id_and_group_is_group_reapply:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     input:
       steps:
       - template:
@@ -962,7 +962,7 @@ tests:
           rdata: '"keep=old"'
           _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
   d05_cname_deleted_by_caa_cascades:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #73 Q5/Q10: owner names are compared case-insensitively (Templates PR 1531).'
     input:
       steps:
       - template:
@@ -996,7 +996,7 @@ tests:
           rdata: 0 issue "ca.example.net"
           _dc: {id: '2', providerId: example.org, serviceId: svc, host: '', essential: Always}
   d05_rrset_ttl_multi_instance:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     tracking:
       input:
         steps:
@@ -1065,7 +1065,7 @@ tests:
         - binding: process_records
           inputs: {provider_id: example.org, service_id: multi, unique_id: '2'}
   d05_rrset_ttl_shared_record_counts:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q2): a record re-reported only because its _dc2 changed is a survivor'
     tracking:
       input:
         steps:
@@ -1137,7 +1137,7 @@ tests:
         - binding: process_records
           inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
   d05_rrset_ttl_replaced_previous_instance_does_not_count:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q2): a record re-reported only because its _dc2 changed is a survivor'
     input:
       steps:
       - template:
@@ -1170,7 +1170,7 @@ tests:
           rdata: '"new"'
           _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: Always}
   d05_identical_shared_multi_aware_a:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1204,7 +1204,7 @@ tests:
             rdata: 192.0.2.1
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_shared_multi_aware_aaaa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1238,7 +1238,7 @@ tests:
             rdata: 2001:db8::1
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_shared_multi_aware_cname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1272,7 +1272,7 @@ tests:
             rdata: target.example.net.
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_shared_multi_aware_apexcname:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1316,7 +1316,7 @@ tests:
             rdata: '"one-token"'
             _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
   d05_identical_shared_multi_aware_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1360,7 +1360,7 @@ tests:
             rdata: '"one-token"'
             _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
   d05_identical_shared_multi_aware_mx:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1394,7 +1394,7 @@ tests:
             rdata: 10 mx.example.net.
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_shared_multi_aware_ns:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1428,7 +1428,7 @@ tests:
             rdata: ns1.example.net.
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_shared_multi_aware_srv:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1462,7 +1462,7 @@ tests:
             rdata: 10 20 5060 sip.example.net.
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_shared_multi_aware_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
       input:
         steps:
@@ -1506,7 +1506,7 @@ tests:
             rdata: '"one-token"'
             _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
   d05_identical_unowned_sentinel_reapply_drops_dc2:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       input:
         steps:
@@ -1540,7 +1540,7 @@ tests:
             rdata: '"two=1"'
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_cascade_drops_dc2:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
       input:
         steps:
@@ -1575,7 +1575,7 @@ tests:
             rdata: '"two-token"'
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_identical_unowned_sentinel_record_conflict:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     input:
       steps:
       - template:
@@ -1610,7 +1610,7 @@ tests:
           rdata: 192.0.2.2
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_dc2_conflict_removes_only_that_instance:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #87 _dc2 ownership list (D5); cascade by instance id'
     tracking:
       input:
         steps:
@@ -1653,7 +1653,7 @@ tests:
             rdata: '"token=1-new"'
             _dc: {id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}
   d05_dc2_remove_one_owner_keeps_shared_record:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #87 _dc2 ownership list (D5); cascade by instance id'
     tracking:
       input:
         steps:
@@ -1698,7 +1698,7 @@ tests:
             rdata: 192.0.2.1
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_dc2_cascade_only_essential_always:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #87 _dc2 ownership list (D5); cascade by instance id'
     tracking:
       input:
         steps:
@@ -1738,7 +1738,7 @@ tests:
             rdata: 192.0.2.1
             _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
   d05_dc2_reapply_keeps_record_shared_with_other_instance:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #87 _dc2 ownership list (D5); cascade by instance id'
     tracking:
       input:
         steps:
@@ -1783,7 +1783,7 @@ tests:
             rdata: 192.0.2.1
             _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
   d05_spfm_non_spf_owner_carried_over:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     tracking:
       input:
         steps:
@@ -1817,7 +1817,7 @@ tests:
             rdata: '"v=spf1 include:b.example mx -all"'
             _dc: {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply}
   d05_spfm_reapply_replaces_own_terms:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     input:
       steps:
       - template:
@@ -1850,7 +1850,7 @@ tests:
           rdata: '"v=spf1 include:c.example include:a.example mx -all"'
           _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
   d05_spfm_cascade_base_survives:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     input:
       steps:
       - template:
@@ -1884,7 +1884,7 @@ tests:
           rdata: t.example.net.
           _dc: {id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}
   d05_spfm_qualifier_restored_on_removal:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     input:
       steps:
       - template:

@@ -140,21 +140,21 @@ tests:
       - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
       - {name: other.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
   duplicate_skip_txt:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121).'
     tracking:
       expect:
         zone:
         - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello World\""'}
         - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
   duplicate_skip_txt_case_diff:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121).'
     tracking:
       expect:
         zone:
         - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello World\""'}
         - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
   duplicate_skip_txt_at_vs_empty:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121).'
     tracking:
       expect:
         zone:
@@ -207,7 +207,7 @@ tests:
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_caa:
-    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121).'
     tracking:
       expect:
         zone:
