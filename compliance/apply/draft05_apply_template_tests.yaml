@@ -1,18 +1,17 @@
 # Domain Connect compliance suite (apply).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/draft05_apply_template_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply
-description: draft-ietf-dconn-domainconnect-05 conformance tests for apply_template
+description: "Applying a template: draft-05 template-level rules (crit, templateSpecVersion, syncBlock, apply mode, signatures, groups)"
 tests:
 
   # ---------------------------------------------------------------------------
-  # #63 template-level and record-level "crit" (D8)
+  # template-level and record-level "crit"
   # ---------------------------------------------------------------------------
   - id: d05_at_crit_template_unknown_present
-    description: Template crit lists a present vendor property the caller did not declare -> InvalidTemplate
+    description: Template crit lists a present vendor property the caller did not declare -> error
     kind: both
     input:
       domain: example.com
@@ -32,7 +31,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_crit_template_unknown_unprefixed_present
-    description: Template crit lists a present, unknown unprefixed property -> InvalidTemplate
+    description: Template crit lists a present, unknown unprefixed property -> error
     kind: both
     input:
       domain: example.com
@@ -137,10 +136,10 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #64 templateSpecVersion
+  # templateSpecVersion
   # ---------------------------------------------------------------------------
   - id: d05_at_template_spec_version_2
-    description: templateSpecVersion 2 is not supported -> InvalidTemplate
+    description: templateSpecVersion 2 is not supported -> error
     kind: both
     input:
       domain: example.com
@@ -199,10 +198,10 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   # ---------------------------------------------------------------------------
-  # #65 syncBlock and apply mode (D1)
+  # syncBlock and apply mode
   # ---------------------------------------------------------------------------
   - id: d05_at_syncblock_mode_default
-    description: syncBlock true, mode omitted (sync) -> InvalidTemplate
+    description: syncBlock true, mode omitted (sync) -> error
     kind: both
     input:
       domain: example.com
@@ -220,7 +219,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_syncblock_mode_sync
-    description: syncBlock true, mode sync -> InvalidTemplate
+    description: syncBlock true, mode sync -> error
     kind: both
     input:
       domain: example.com
@@ -326,7 +325,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_at_sig_mode_sync_missing
-    description: Template with syncPubKeyDomain, mode sync, no sig/key -> InvalidSignature
+    description: Template with syncPubKeyDomain, mode sync, no sig/key -> error
     kind: both
     tags:
     - signature
@@ -471,7 +470,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_at_sig_mode_async_invalid
-    description: Template with syncPubKeyDomain, mode async, invalid sig -> InvalidSignature
+    description: Template with syncPubKeyDomain, mode async, invalid sig -> error
     kind: both
     tags:
     - signature
@@ -499,7 +498,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_sig_mode_async_only_sig
-    description: Template with syncPubKeyDomain, mode async, sig without key -> InvalidSignature
+    description: Template with syncPubKeyDomain, mode async, sig without key -> error
     kind: both
     tags:
     - signature
@@ -526,7 +525,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_sig_mode_async_only_key
-    description: Template with syncPubKeyDomain, mode async, key without sig -> InvalidSignature
+    description: Template with syncPubKeyDomain, mode async, key without sig -> error
     kind: both
     tags:
     - signature
@@ -553,13 +552,13 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #80 syncPubKeyDomain checked before signature verification (user decision Q5)
+  # syncPubKeyDomain checked before signature verification
   #     Pre-flight order: mode, templateSpecVersion, crit, syncBlock,
   #     hostRequired, syncPubKeyDomain, signature.  Only when a signature is
-  #     verified (not with ignore_signature, not in async without sig/key).
+  #     verified (not in async mode without sig/key).
   # ---------------------------------------------------------------------------
   - id: d05_at_pubkey_domain_underscore_valid
-    description: syncPubKeyDomain with a leading underscore label, valid sig/key -> applied (#80)
+    description: syncPubKeyDomain with a leading underscore label, valid sig/key -> applied
     kind: both
     tags:
     - signature
@@ -590,7 +589,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_at_pubkey_domain_invalid_sync
-    description: Invalid syncPubKeyDomain (empty label), mode sync, sig/key -> InvalidTemplate (#80)
+    description: Invalid syncPubKeyDomain (empty label), mode sync, sig/key -> error
     kind: both
     tags:
     - signature
@@ -618,7 +617,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_pubkey_domain_trailing_dot_sync
-    description: syncPubKeyDomain with a trailing dot, mode sync, valid sig/key -> InvalidTemplate (#80)
+    description: syncPubKeyDomain with a trailing dot, mode sync, valid sig/key -> error
     kind: both
     tags:
     - signature
@@ -646,7 +645,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_pubkey_domain_invalid_sync_no_sig
-    description: Invalid syncPubKeyDomain, mode sync, no sig/key -> InvalidTemplate, checked before the signature (#80)
+    description: Invalid syncPubKeyDomain, mode sync, no sig/key -> error, checked before the signature
     kind: both
     tags:
     - signature
@@ -671,7 +670,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_pubkey_domain_invalid_default_mode
-    description: Invalid syncPubKeyDomain, mode omitted, sig/key -> InvalidTemplate (#80)
+    description: Invalid syncPubKeyDomain, mode omitted, sig/key -> error
     kind: both
     tags:
     - signature
@@ -698,7 +697,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_pubkey_domain_invalid_async_with_sig
-    description: Invalid syncPubKeyDomain, mode async, sig/key passed (verified) -> InvalidTemplate (#80)
+    description: Invalid syncPubKeyDomain, mode async, sig/key passed (verified) -> error
     kind: both
     tags:
     - signature
@@ -726,7 +725,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_pubkey_domain_invalid_async_no_sig
-    description: Invalid syncPubKeyDomain, mode async, no sig/key (nothing verified) -> applied (#80)
+    description: Invalid syncPubKeyDomain, mode async, no sig/key (nothing verified) -> applied
     kind: both
     tags:
     - signature
@@ -754,7 +753,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_at_pubkey_domain_invalid_host_required_first
-    description: 'Invalid syncPubKeyDomain and hostRequired without host -> HostRequired (checked earlier, #80)'
+    description: 'Invalid syncPubKeyDomain and hostRequired without host -> error (checked earlier)'
     kind: both
     tags:
     - signature
@@ -783,10 +782,10 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #66 groupId parameter matching no template record
+  # groupId parameter matching no template record
   # ---------------------------------------------------------------------------
   - id: d05_at_group_no_match_raises
-    description: group_ids matching no record's groupId -> InvalidData
+    description: group_ids matching no record's groupId -> error
     kind: both
     input:
       domain: example.com
@@ -806,7 +805,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_at_ttl_invalid
-    description: Negative TTL -> InvalidData
+    description: Negative TTL -> error
     kind: both
     input:
       domain: example.com

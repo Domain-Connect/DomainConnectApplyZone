@@ -1,15 +1,14 @@
 # Domain Connect compliance suite (apply_sequence).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/draft05_process_records_sequence_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply_sequence
-description: draft-ietf-dconn-domainconnect-05 multi-step process_records scenarios
+description: "Several applies on one zone: re-apply, shared records, groups, SPF merge"
 tests:
 
   # ---------------------------------------------------------------------------
-  # #66 a groupId parameter matching no record changes nothing
+  # a groupId parameter matching no record changes nothing
   # ---------------------------------------------------------------------------
   - id: d05_seq_group_no_match_zone_unchanged
     description: The failed apply leaves the zone unchanged
@@ -32,7 +31,7 @@ tests:
         expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #76 re-applying an SPFM template keeps the SPF record
+  # re-applying an SPFM template keeps the SPF record
   # ---------------------------------------------------------------------------
   - id: d05_seq_spfm_reapply_same_rules
     description: Re-apply with the same rules
@@ -92,7 +91,7 @@ tests:
           spf_terms: {example.com.: ['include:b.example', ~all]}
 
   # ---------------------------------------------------------------------------
-  # #77 the merged SPF record is non-essential and tracks rules per instance (§9.4)
+  # the merged SPF record is non-essential and tracks rules per instance (§9.4)
   # ---------------------------------------------------------------------------
   - id: d05_seq_spfm_second_template_keeps_first
     description: A second SPFM template merging into the SPF record keeps the first template
@@ -237,7 +236,7 @@ tests:
           spf_terms: {example.com.: [mx, -all]}
 
   # ---------------------------------------------------------------------------
-  # #75 / #87 shared records survive removal of one owner (§10.4.1.3, §10.5)
+  # shared records survive removal of one owner (§10.4.1.3, §10.5)
   # ---------------------------------------------------------------------------
   - id: d05_seq_shared_record_remove_one_owner
     description: An identical record applied by two templates is shared; removing one owner keeps it
@@ -339,7 +338,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"one=new"'}
 
   # ---------------------------------------------------------------------------
-  # #67 multi-aware re-apply with groupId is additive (§10.3.1, decision Q1 a)
+  # Tracking re-apply with groupId is additive (§10.3.1)
   # ---------------------------------------------------------------------------
   - id: d05_seq_group_shared_record_two_groups
     description: A record written by groups web and verify of one instance survives a re-apply of group web that no longer writes it

@@ -1,18 +1,17 @@
 # Domain Connect compliance suite (apply_sequence).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/draft05_process_records_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply_sequence
-description: draft-ietf-dconn-domainconnect-05 conformance tests for process_records (stored ownership rebuilt as earlier apply steps)
+description: "Several applies on one zone: draft-05 ownership rules (re-apply, groups, shared records, SPF provenance)"
 tests:
 
   # ---------------------------------------------------------------------------
-  # #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # tracking re-apply with groupId is additive (§10.3.1)
   # ---------------------------------------------------------------------------
   - id: d05_multi_group_reapply_keeps_other_groups
-    description: 'Re-apply with group_ids [verify]: records of group web stay, group verify and ungrouped records of the instance are replaced; the instance keeps its id and entries carry groupId'
+    description: 'Re-apply with group_ids [verify]: records of group web stay, group verify and ungrouped records of the instance are replaced; it stays the same instance'
     kind: tracking
     input:
       domain: example.com
@@ -52,7 +51,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_a
-    description: 'A: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'A: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -92,7 +91,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_aaaa
-    description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -132,7 +131,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_cname
-    description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -172,7 +171,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_apexcname
-    description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the TXT record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep, replaces the TXT record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     tags:
     - apexcname
@@ -214,7 +213,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_txt
-    description: 'TXT: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'TXT: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -254,7 +253,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_mx
-    description: 'MX: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'MX: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -294,7 +293,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_ns
-    description: 'NS: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'NS: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -334,7 +333,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_srv
-    description: 'SRV: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'SRV: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -374,7 +373,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_caa
-    description: 'CAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new entries keep the existing instance id 1 (not unique_id 9) and carry groupId'
+    description: 'CAA: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     kind: tracking
     input:
       domain: example.com
@@ -414,7 +413,7 @@ tests:
           - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
 
   - id: d05_multi_group_reapply_unmatched_group_entry_removed
-    description: 'Re-apply with group_ids [g, gone]: the entry of group gone (no longer in the template) is removed as well (Q3 a)'
+    description: 'Re-apply with group_ids [g, gone]: the records of group gone (no longer in the template) are removed as well'
     kind: tracking
     input:
       domain: example.com
@@ -452,7 +451,7 @@ tests:
           - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
 
   - id: d05_multi_group_reapply_new_instance_uses_unique_id
-    description: 'Group apply without an existing instance of the template: the entries get unique_id (Q4 a)'
+    description: 'Group apply without an existing instance of the template creates a new instance'
     kind: both
     input:
       domain: example.com
@@ -486,7 +485,7 @@ tests:
           - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
 
   - id: d05_multi_group_reapply_several_instances
-    description: 'Two existing instances of the template on the host: the group entries of both are removed, other groups stay, the new entries get unique_id (Q4 a, sub i)'
+    description: 'Two existing instances of the template on the host: the group''s records of both are removed, other groups stay; the new records form a new instance'
     kind: tracking
     tags:
     - multi-instance
@@ -540,7 +539,7 @@ tests:
           - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
 
   - id: d05_multi_group_multi_instance_unchanged
-    description: 'multiInstance with group_ids: nothing of the existing instance is removed, the apply is a new instance (Q5 a)'
+    description: 'multiInstance with group_ids: nothing of the existing instance is removed, the apply is a new instance'
     kind: both
     tags:
     - multi-instance
@@ -580,7 +579,7 @@ tests:
           - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
 
   - id: d05_multi_group_reapply_conflict_no_cascade_into_instance
-    description: A new record of group g deletes a conflicting essential record of group keep of the same instance; this does not cascade into the instance, the other keep record stays (Q6 b)
+    description: A new record of group g deletes a conflicting essential record of group keep of the same instance; this does not cascade into the instance, the other keep record stays
     kind: both
     input:
       domain: example.com
@@ -617,7 +616,7 @@ tests:
           - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
 
   - id: d05_multi_group_reapply_conflict_cascades_other_instance
-    description: 'Group re-apply: a deleted essential record of another template still cascades into that template (Q6 b only spares the re-applied instance)'
+    description: 'Group re-apply: a deleted essential record of another template still cascades into that template (only the re-applied instance is spared)'
     kind: tracking
     input:
       domain: example.com
@@ -661,7 +660,7 @@ tests:
           - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
 
   - id: d05_multi_group_identical_record_second_group_entry
-    description: 'A record written by group web is identical to the record of group verify: it is shared and gets a second entry of the same instance with groupId verify (Q1 a); its _dc2 changes, so it is deleted and re-added (Q5(2))'
+    description: 'A record written by group web is identical to the record of group verify: it is shared by both groups of the same instance'
     kind: both
     input:
       domain: example.com
@@ -695,7 +694,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"shared"'}
 
   - id: d05_multi_group_empty_id_is_full_reapply
-    description: 'group_ids [""] under standard-strict is "not supplied": all records are applied and the re-apply replaces the whole instance'
+    description: 'group_ids [""] is "not supplied": all records are applied and the re-apply replaces the whole instance'
     kind: tracking
     input:
       domain: example.com
@@ -732,7 +731,7 @@ tests:
           - {name: g.example.com., type: TXT, ttl: 300, rdata: '"g=new"'}
 
   - id: d05_multi_group_empty_id_and_group_is_group_reapply
-    description: 'group_ids ["", g] under standard-strict behaves like [g]: group keep stays'
+    description: 'group_ids ["", g] behaves like [g]: group keep stays'
     kind: tracking
     input:
       domain: example.com
@@ -770,7 +769,7 @@ tests:
           - {name: g.example.com., type: TXT, ttl: 300, rdata: '"g=new"'}
 
   - id: d05_cname_deleted_by_caa_cascades
-    description: 'Multi-aware: a CAA deletes a CNAME owned with essential Always by another instance, which cascades (its other record is deleted too)'
+    description: 'Tracking: a CAA deletes a CNAME owned with essential Always by another instance, which cascades (its other record is deleted too)'
     kind: tracking
     input:
       domain: example.com
@@ -833,9 +832,9 @@ tests:
           - {name: example.com., type: TXT, ttl: 3600, rdata: '"token=1"'}
           - {name: example.com., type: TXT, ttl: 3600, rdata: '"token=2"'}
 
-  # #74 (Q2): a record re-reported only because its _dc2 changed is a survivor
+  # A record whose only change is a new owner counts as surviving
   - id: d05_rrset_ttl_shared_record_counts
-    description: 'Multi-aware: a record shared with the new instance (delete + add of _dc2 only) keeps its TTL; a sibling adopts it'
+    description: 'Tracking: a record shared with the new instance (only its owners change) keeps its TTL; a sibling adopts it'
     kind: both
     input:
       domain: example.com
@@ -866,7 +865,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
 
   - id: d05_rrset_ttl_replaced_previous_instance_does_not_count
-    description: 'Multi-aware re-apply: the previous instance''s record (_replace) is not a survivor; the new record keeps its TTL'
+    description: 'Tracking re-apply: the previous instance''s record that is replaced is not a survivor; the new record keeps its TTL'
     kind: tracking
     input:
       domain: example.com
@@ -895,10 +894,10 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
 
   # ---------------------------------------------------------------------------
-  # #75 byte-identical records are not a conflict (§10.4.1.3)
+  # byte-identical records are not a conflict (§10.4.1.3)
   # ---------------------------------------------------------------------------
   - id: d05_identical_shared_multi_aware_a
-    description: 'A: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'A: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -929,7 +928,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_aaaa
-    description: 'AAAA: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'AAAA: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -960,7 +959,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_cname
-    description: 'CNAME: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'CNAME: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -991,7 +990,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_apexcname
-    description: 'APEXCNAME: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'APEXCNAME: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     tags:
     - apexcname
@@ -1024,7 +1023,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_txt
-    description: 'TXT: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'TXT: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -1055,7 +1054,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_mx
-    description: 'MX: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'MX: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -1086,7 +1085,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_ns
-    description: 'NS: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'NS: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -1117,7 +1116,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_srv
-    description: 'SRV: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'SRV: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -1148,7 +1147,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_shared_multi_aware_caa
-    description: 'CAA: multi-aware, a byte-identical record owned by another template is shared; that template is not removed'
+    description: 'CAA: tracking, a byte-identical record owned by another template is shared; that template is not removed'
     kind: both
     input:
       domain: example.com
@@ -1179,7 +1178,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
 
   - id: d05_identical_unowned_sentinel_reapply_drops_dc2
-    description: Re-apply removes the previous instance from a shared record; only the sentinel is left, so _dc2 is dropped and the record stays unowned
+    description: Re-apply removes the previous instance from a shared pre-existing record; the record stays, unowned again
     kind: both
     input:
       domain: example.com
@@ -1210,7 +1209,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"two=1"'}
 
   - id: d05_identical_unowned_sentinel_cascade_drops_dc2
-    description: Cascade removes the owning instance from a shared record; only the sentinel is left, so _dc2 is dropped and the record stays unowned
+    description: Cascade removes the owning instance from a shared pre-existing record; the record stays, unowned again
     kind: both
     input:
       domain: example.com
@@ -1242,7 +1241,7 @@ tests:
           - {name: other.example.com., type: TXT, ttl: 300, rdata: '"two-token"'}
 
   - id: d05_identical_unowned_sentinel_record_conflict
-    description: A shared record with sentinel that conflicts is deleted; only the real instance cascades (the sentinel is not essential)
+    description: A shared pre-existing record that conflicts is deleted; only the owning template instance cascades (the pre-existing part is not essential)
     kind: tracking
     input:
       domain: example.com
@@ -1275,7 +1274,7 @@ tests:
           - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"unowned"'}
 
   # ---------------------------------------------------------------------------
-  # #87 _dc2 ownership list (D5); cascade by instance id
+  # Ownership per template instance; the cascade removes exactly the owning instances
   # ---------------------------------------------------------------------------
   - id: d05_dc2_conflict_removes_only_that_instance
     description: A conflict with one instance of a multiInstance template removes only that instance
@@ -1390,7 +1389,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
 
   - id: d05_dc2_reapply_keeps_record_shared_with_other_instance
-    description: Re-applying a template removes the previous instance's entry from a shared record; the record is kept with its other owner
+    description: Re-applying a template removes the previous instance from a shared record; the record is kept with its other owner
     kind: both
     input:
       domain: example.com
@@ -1429,7 +1428,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
 
   - id: d05_spfm_non_spf_owner_carried_over
-    description: 'SPFM multi-aware: an SPF record owned by a TXT template keeps that owner; its terms become the base'
+    description: 'SPFM, tracking: an SPF record owned by a TXT template keeps that owner; its terms become the base'
     kind: both
     tags:
     - spfm
@@ -1460,7 +1459,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example mx -all"'}
 
   - id: d05_spfm_reapply_replaces_own_terms
-    description: 'SPFM multi-aware re-apply: the previous instance terms are dropped, the base is kept'
+    description: 'SPFM, tracking re-apply: the previous instance terms are dropped, the base is kept'
     kind: tracking
     tags:
     - spfm
@@ -1492,7 +1491,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:c.example mx -all"'}
 
   - id: d05_spfm_cascade_base_survives
-    description: 'SPFM multi-aware: removing the only contributing instance keeps the base terms; the record is unowned again'
+    description: 'SPFM, tracking: removing the only contributing instance keeps the base terms; the record is unowned again'
     kind: tracking
     tags:
     - spfm
@@ -1526,7 +1525,7 @@ tests:
           - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
 
   - id: d05_spfm_qualifier_restored_on_removal
-    description: 'SPFM multi-aware: a base qualifier loosened by an instance is restored when the instance is removed'
+    description: 'SPFM, tracking: a base qualifier loosened by an instance is restored when the instance is removed'
     kind: tracking
     tags:
     - spfm

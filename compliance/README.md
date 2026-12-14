@@ -129,28 +129,23 @@ that is not `multiInstance` on the same host replaces the earlier instance. A
 ## Expectations of `apply` and `apply_sequence`
 
 `expect` describes the result of one apply: the apply of an `apply` case, or
-one step of an `apply_sequence` case. The keys mean the same in both:
+one step of an `apply_sequence` case. The same rules apply to both:
 
 | Key | Meaning |
 |---|---|
-| `outcome` | `success`: the apply must be accepted. `error`: the apply must be rejected. Required. |
+| `outcome` | `success`: the apply must be accepted. `error`: the apply must be rejected. Required when `expect` is given. |
 | `zone` | The **whole** zone after the apply, compared by the comparison rules below. |
 | `contains` | Records that must be in the zone after the apply. Other records may be there too. |
 | `spf_terms` | Owner name → the terms after `v=spf1` of the **single** SPF record at that name, compared as a set. `null` means there must be no SPF record at that name. Two or more SPF records at the name fail the check. |
 
-**Error.** With `outcome: error` the apply must be rejected as a whole, and the
-zone must stay exactly as it was. In a sequence, the next step starts from the
-zone before the failed step. The suite does not check which error is raised.
-`zone`, `contains` and `spf_terms` are not allowed with `error`.
-
-**Where a single apply and a sequence step differ.** The keys mean the same in
-both, but what is allowed differs:
-
-| | `apply` case | `apply_sequence` step |
-|---|---|---|
-| `expect` | required | optional. A step without `expect` must succeed, and nothing else is checked. |
-| `outcome: success` | needs `zone` | `zone`, `contains` and `spf_terms` are all optional and can be combined |
-| `contains`, `spf_terms` | not allowed | allowed |
+- `expect` is optional. Without `expect` the apply must succeed, and nothing
+  else is checked.
+- **Success.** With `outcome: success`, `zone`, `contains` and `spf_terms` are
+  all optional and can be combined. Each one given is checked.
+- **Error.** With `outcome: error` the apply must be rejected as a whole, and
+  the zone must stay exactly as it was. In a sequence, the next step starts
+  from the zone before the failed step. The suite does not check which error
+  is raised. `zone`, `contains` and `spf_terms` are not allowed with `error`.
 
 ## Comparison rules
 

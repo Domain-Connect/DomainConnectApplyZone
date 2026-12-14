@@ -1,15 +1,14 @@
 # Domain Connect compliance suite (apply).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/apply_template_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply
-description: Domain Connect apply_template compliance tests
+description: "Applying a template file: signatures, hostRequired, redirects"
 tests:
 
   # ---------------------------------------------------------------------------
-  # Basic apply_template tests
+  # Basic applies of template files
   # ---------------------------------------------------------------------------
   - id: template_apply_basic
     description: Apply template1 to empty zone
@@ -27,7 +26,7 @@ tests:
       - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
 
   - id: template_apply_ignore_sig
-    description: Apply template2 (sig required) with ignore_signature=true
+    description: Apply template2 (signature required in sync mode) in async mode without a signature
     kind: both
     tags:
     - signature
@@ -148,7 +147,7 @@ tests:
       - {name: bar.foo.com., type: CNAME, ttl: 1800, rdata: foo.com.}
 
   - id: exception_template_host_required_missing
-    description: Template with hostRequired=true raises HostRequired when host is absent
+    description: Template with hostRequired=true is rejected when host is absent
     kind: both
     input:
       domain: foo.com
@@ -158,11 +157,10 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # Multi-aware / multi-instance tests
+  # Tracking / multi-instance tests
   # ---------------------------------------------------------------------------
-  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
   - id: template_multi_simple
-    description: Apply multi-instance template with an explicit unique_id
+    description: Apply a multi-instance template
     kind: both
     tags:
     - multi-instance
@@ -177,9 +175,8 @@ tests:
       zone:
       - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foo"'}
 
-  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
   - id: template_multi_simple_no_id
-    description: Apply multi-instance template with no unique_id (random id assigned)
+    description: Apply a multi-instance template (instance id chosen by the provider)
     kind: both
     tags:
     - multi-instance

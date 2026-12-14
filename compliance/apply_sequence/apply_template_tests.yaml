@@ -1,16 +1,15 @@
 # Domain Connect compliance suite (apply_sequence).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/apply_template_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply_sequence
-description: Domain Connect apply_template compliance tests (stored ownership rebuilt as earlier apply steps)
+description: "Several applies of template files on one zone: re-apply and multiple instances"
 tests:
 
-  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5); the identical A record is shared, not replaced (§10.4.1.3).
+  # draft-05: the identical A record is shared, not replaced (§10.4.1.3).
   - id: template_multi_aware_reapply
-    description: Re-applying a multi-aware template with a new unique_id replaces old records
+    description: Re-applying a template (as a new instance) replaces the old records
     kind: tracking
     input:
       domain: foo.com
@@ -34,9 +33,8 @@ tests:
           - {name: foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
           - {name: foo.com., type: TXT, ttl: 1800, rdata: '"bar"'}
 
-  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
   - id: template_multi_instance_add_no_conflict
-    description: Adding a second multi-instance record with a different unique_id does not conflict
+    description: Adding a second instance of a multi-instance template does not conflict
     kind: both
     tags:
     - multi-instance

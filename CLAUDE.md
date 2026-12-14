@@ -109,7 +109,7 @@ A compliance case of kind `both` runs twice in this library, as `test_<id>__trac
 | `test_public_key.py` | YAML harness: compliance `public_key` (public key assembly from TXT records, `sigutil.get_publickey`) |
 | `test_template_variables.py` | YAML harness — `suite_type: template_variables` (project-specific; variables of active records, `get_records_variables`) |
 | `test_query_string.py` | YAML harness — `suite_type: query_string` (project-specific; `qsutil`) |
-| `test_compliance_meta.py` | Meta tests: schema, unique ids, augmentation ⇔ compliance id (no orphans), `skip_legacy` ⇔ legacy override |
+| `test_compliance_meta.py` | Meta tests: schema, unique ids, augmentation ⇔ compliance id (no orphans), `skip_legacy` ⇔ legacy override; self tests that `contains`/`spf_terms` of an apply case are evaluated (`_check_success` in `compliance_utils.py`) |
 | `compliance_utils.py` | Compliance ⇔ library-model record conversion, comparison rules, loading/merging of augmentations and legacy overrides, runners, `inject_compliance` (not a test module) |
 | `harness_utils.py` | Shared helpers for the YAML harnesses: set folders, `inject_suite_sets`, DNS mock, exception map (not a test module) |
 | `known_failures.py` | `KNOWN_FAILURES`: strict/compliance case id → issue number, wrapped in `unittest.expectedFailure` (never applied to legacy runs) |

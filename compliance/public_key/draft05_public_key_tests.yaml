@@ -1,11 +1,10 @@
 # Domain Connect compliance suite (public_key).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/draft05_public_key_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: public_key
-description: draft-ietf-dconn-domainconnect-05 public key TXT records
+description: "Public key assembly from TXT records (draft-05)"
 tests:
 
   # ---------------------------------------------------------------------------
@@ -60,7 +59,7 @@ tests:
     expect: {key: null}
 
   # ---------------------------------------------------------------------------
-  # #83 character-strings, malformed and inconsistent fragments
+  # character-strings, malformed and inconsistent fragments
   # ---------------------------------------------------------------------------
   - id: d05_pubkey_fragment_split_over_strings
     description: A fragment longer than 255 octets is split into character-strings, which are concatenated
@@ -113,7 +112,7 @@ tests:
     expect: {key: null}
 
   # ---------------------------------------------------------------------------
-  # #83 decided details: p must be plain ASCII digits; records without p/d
+  # p must be plain ASCII digits; records without p/d
   # and unknown keys are ignored
   # ---------------------------------------------------------------------------
   - id: d05_pubkey_index_with_plus_sign

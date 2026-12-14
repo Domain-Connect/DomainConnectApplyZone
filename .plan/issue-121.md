@@ -466,3 +466,20 @@ Recommendation: (c) — `template_ref` names the template the way Domain Connect
   comment of each file ("Extracted from DomainConnectApplyZone test/test_definitions/standard-strict/..."),
   suite `description`s naming `process_records`/`apply_template`, and carried case comments and
   case descriptions mentioning `_dc2`, `multi-aware`, `unique_id`, legacy.
+
+## PR review round 2 (user answers on round 1, relayed)
+
+1. Neutralise all: done. Headers of all compliance YAML files are three neutral lines; suite
+   `description`s are neutral. Case comments and descriptions were rewritten in draft-05 wording
+   (exception names -> "is rejected", `(#NN)` / decision references, `multi-aware` -> tracking,
+   `_dc2` / sentinel wording -> ownership / pre-existing). Data unchanged (checked: only
+   description keys and comments differ). Texts where the meaning may have shifted are listed in
+   the round-2 report.
+2. Unify the expect rules: done. Schema `applyCase.expect` is just `applyExpect` and optional; on
+   success `zone`/`contains`/`spf_terms` all optional and combinable; none on error. `run_apply`
+   defaults `expect` to `{outcome: success}`. README states one set of rules for both.
+   The check happens in `test/compliance_utils.py`, `_check_success` (called by `run_apply` and
+   `run_sequence`). Self tests `ComplianceHarnessSelfTests` in `test/test_compliance_meta.py`:
+   wrong `spf_terms` / `contains` in an apply case fail, in all 8 runs (process_records /
+   apply_template x standard-strict / legacy x tracking / non-tracking); a case without expect
+   passes and fails on a library error.

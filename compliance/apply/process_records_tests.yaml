@@ -1,11 +1,10 @@
 # Domain Connect compliance suite (apply).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/process_records_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply
-description: Domain Connect process_records compliance tests
+description: "Applying a template: record types, conflict rules, variables, groups, multiple instances, SPF merge"
 tests:
 
   # ---------------------------------------------------------------------------
@@ -181,7 +180,7 @@ tests:
       - {name: _foo._udp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
 
   - id: srv_underscore_service_and_protocol_on_apex
-    description: 'SRV at apex with underscore-prefixed service and protocol labels (_sip._tls) is added (from PR #44)'
+    description: 'SRV at apex with underscore-prefixed service and protocol labels (_sip._tls) is added'
     kind: both
     input:
       domain: example.com
@@ -201,7 +200,7 @@ tests:
       - {name: _sip._sctp.example.com., type: SRV, ttl: 3600, rdata: 10 20 443 sip.example.net.}
 
   - id: srv_protocol_and_service_variables
-    description: 'SRV protocol and service support %variable% substitution (from PR #44)'
+    description: 'SRV protocol and service support %variable% substitution'
     kind: both
     input:
       domain: example.com
@@ -244,7 +243,7 @@ tests:
   # ---------------------------------------------------------------------------
   # SPFM
   # ---------------------------------------------------------------------------
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_merge_new
     description: SPFM creates a new SPF TXT record when none exists
     kind: both
@@ -271,7 +270,7 @@ tests:
       - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
       - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
 
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_merge_existing
     description: SPFM merges rules into an existing SPF TXT record
     kind: both
@@ -299,7 +298,7 @@ tests:
       - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
       - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example include:bar.example -all"'}
 
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_rule_already_present
     description: SPFM does nothing when the rule is already present
     kind: both
@@ -323,7 +322,7 @@ tests:
       zone:
       - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example -all"'}
 
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_new_uses_template_ttl
     description: SPFM uses the template ttl when creating a new SPF record
     kind: both
@@ -346,7 +345,7 @@ tests:
       zone:
       - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:foo.example ~all"'}
 
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_new_defaults_ttl_6000
     description: SPFM falls back to ttl 6000 when template has no ttl and no existing record
     kind: both
@@ -369,7 +368,7 @@ tests:
       zone:
       - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
 
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_merge_keeps_existing_ttl
     description: SPFM merge keeps the ttl from the existing SPF record, ignoring any template ttl
     kind: both
@@ -709,7 +708,7 @@ tests:
       - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
       - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
 
-  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
   - id: txt_matching_mode_none
     description: TXT with txtConflictMatchingMode=None adds without deleting existing TXTs
     kind: both
@@ -761,7 +760,7 @@ tests:
       - {name: foo.com., type: TXT, ttl: 500, rdata: '"xyz456"'}
       - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
 
-  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
   - id: txt_matching_mode_prefix
     description: TXT with txtConflictMatchingMode=Prefix deletes TXTs starting with specified prefix
     kind: both
@@ -1091,7 +1090,7 @@ tests:
       - {name: foo.com., type: MX, ttl: 400, rdata: 10 foo.com.}
 
   - id: param_at_in_pointsto_a_with_host
-    description: '@ in A pointsTo raises InvalidData — fqdn is not a valid IPv4'
+    description: '@ in A pointsTo is rejected — fqdn is not a valid IPv4'
     kind: both
     input:
       domain: foo.com
@@ -1108,7 +1107,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_at_in_pointsto_a_without_host
-    description: '@ in A pointsTo raises InvalidData — fqdn is not a valid IPv4'
+    description: '@ in A pointsTo is rejected — fqdn is not a valid IPv4'
     kind: both
     input:
       domain: foo.com
@@ -1125,7 +1124,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_at_in_pointsto_aaaa_with_host
-    description: '@ in AAAA pointsTo raises InvalidData — fqdn is not a valid IPv6'
+    description: '@ in AAAA pointsTo is rejected — fqdn is not a valid IPv6'
     kind: both
     input:
       domain: foo.com
@@ -1142,7 +1141,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_at_in_pointsto_aaaa_without_host
-    description: '@ in AAAA pointsTo raises InvalidData — fqdn is not a valid IPv6'
+    description: '@ in AAAA pointsTo is rejected — fqdn is not a valid IPv6'
     kind: both
     input:
       domain: foo.com
@@ -1159,7 +1158,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_at_in_pointsto_ns_with_host
-    description: '@ in NS pointsTo raises InvalidData — circular delegation'
+    description: '@ in NS pointsTo is rejected — circular delegation'
     kind: both
     input:
       domain: foo.com
@@ -1176,7 +1175,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_at_in_pointsto_ns_without_host
-    description: '@ in NS pointsTo raises InvalidData — circular delegation'
+    description: '@ in NS pointsTo is rejected — circular delegation'
     kind: both
     input:
       domain: foo.com
@@ -1193,7 +1192,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_empty_pointsto_a
-    description: Empty pointsTo in A raises InvalidData
+    description: Empty pointsTo in A is rejected
     kind: both
     input:
       domain: foo.com
@@ -1210,7 +1209,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_empty_pointsto_aaaa
-    description: Empty pointsTo in AAAA raises InvalidData
+    description: Empty pointsTo in AAAA is rejected
     kind: both
     input:
       domain: foo.com
@@ -1227,7 +1226,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_empty_pointsto_cname
-    description: Empty pointsTo in CNAME raises InvalidData
+    description: Empty pointsTo in CNAME is rejected
     kind: both
     input:
       domain: foo.com
@@ -1244,7 +1243,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_empty_pointsto_mx
-    description: Empty pointsTo in MX raises InvalidData
+    description: Empty pointsTo in MX is rejected
     kind: both
     input:
       domain: foo.com
@@ -1261,7 +1260,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_empty_pointsto_ns
-    description: Empty pointsTo in NS raises InvalidData
+    description: Empty pointsTo in NS is rejected
     kind: both
     input:
       domain: foo.com
@@ -1278,7 +1277,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_empty_target_srv
-    description: Empty target in SRV raises InvalidData
+    description: Empty target in SRV is rejected
     kind: both
     input:
       domain: foo.com
@@ -1315,7 +1314,7 @@ tests:
       - {name: _foo._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 bar.foo.com.}
 
   - id: param_at_in_target_srv_without_host
-    description: '@ in SRV name and target with no host resolve to apex / domain (issue #29)'
+    description: '@ in SRV name and target with no host resolve to apex / domain'
     kind: both
     input:
       domain: foo.com
@@ -1395,7 +1394,7 @@ tests:
       - {name: foo.com., type: TXT, ttl: 400, rdata: '""'}
 
   - id: param_at_in_data_custom_with_host
-    description: '@ in custom record data raises InvalidData — @ resolution is not supported for custom types'
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
     kind: both
     input:
       domain: foo.com
@@ -1412,7 +1411,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_at_in_data_custom_without_host
-    description: '@ in custom record data raises InvalidData — @ resolution is not supported for custom types'
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
     kind: both
     input:
       domain: foo.com
@@ -1429,7 +1428,7 @@ tests:
     expect: {outcome: error}
 
   - id: param_empty_data_custom
-    description: Empty data in custom record raises InvalidData
+    description: Empty data in custom record is rejected
     kind: both
     input:
       domain: foo.com
@@ -1526,7 +1525,7 @@ tests:
       - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
 
   - id: param_missing_variable
-    description: Missing variable raises MissingParameter
+    description: Missing variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -1589,9 +1588,9 @@ tests:
       zone:
       - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
 
-  # draft-05 (#66): a groupId parameter matching no record is an error (draft-05 §10.3).
+  # draft-05: a groupId parameter matching no record is an error (draft-05 §10.3).
   - id: group_apply_none_matching
-    description: group_ids contains no matching group -> InvalidData, no changes
+    description: group_ids contains no matching group -> error, no changes
     kind: both
     input:
       domain: foo.com
@@ -1641,7 +1640,7 @@ tests:
   # Exception / validation
   # ---------------------------------------------------------------------------
   - id: exception_cname_at_apex
-    description: CNAME at the apex raises InvalidData
+    description: CNAME at the apex is rejected
     kind: both
     input:
       domain: foo.com
@@ -1658,7 +1657,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_empty_pointsto
-    description: CNAME with empty pointsTo raises InvalidData
+    description: CNAME with empty pointsTo is rejected
     kind: both
     input:
       domain: foo.com
@@ -1675,7 +1674,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_empty_pointsto_from_variable
-    description: CNAME with pointsTo resolved to empty string raises InvalidData
+    description: CNAME with pointsTo resolved to empty string is rejected
     kind: both
     input:
       domain: foo.com
@@ -1692,7 +1691,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_empty_pointsto_missing_parameter
-    description: CNAME with missing variable raises MissingParameter
+    description: CNAME with missing variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -1709,7 +1708,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_pointsto_too_long
-    description: 'CNAME with pointsTo exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'CNAME with pointsTo exceeding max DNS name length is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -1726,7 +1725,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_pointsto_label_too_long
-    description: 'CNAME with a single label > 63 chars raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'CNAME with a single label > 63 chars is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -1743,7 +1742,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_host_too_long
-    description: 'CNAME with host exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'CNAME with host exceeding max DNS name length is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -1760,7 +1759,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_trailing_dot_in_host
-    description: CNAME with trailing dot in host raises InvalidData
+    description: CNAME with trailing dot in host is rejected
     kind: both
     input:
       domain: foo.com
@@ -1777,7 +1776,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_a_trailing_dot_in_host
-    description: A record with trailing dot in host raises InvalidData
+    description: A record with trailing dot in host is rejected
     kind: both
     input:
       domain: foo.com
@@ -1794,7 +1793,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_a_host_too_long
-    description: 'A record with host exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'A record with host exceeding max DNS name length is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -1811,7 +1810,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_aaaa_trailing_dot_in_host
-    description: AAAA record with trailing dot in host raises InvalidData
+    description: AAAA record with trailing dot in host is rejected
     kind: both
     input:
       domain: foo.com
@@ -1828,7 +1827,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_aaaa_host_too_long
-    description: 'AAAA record with host exceeding max DNS name length raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'AAAA record with host exceeding max DNS name length is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -1845,7 +1844,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_host_too_long
-    description: SRV record with host exceeding max DNS name length raises InvalidData
+    description: SRV record with host exceeding max DNS name length is rejected
     kind: both
     input:
       domain: foo.com
@@ -1862,7 +1861,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_host_trailing_dot
-    description: SRV record with trailing dot in host raises InvalidData
+    description: SRV record with trailing dot in host is rejected
     kind: both
     input:
       domain: foo.com
@@ -1879,7 +1878,7 @@ tests:
     expect: {outcome: error}
 
   - id: srv_at_name_on_apex
-    description: 'SRV with @ name at apex (no host) resolves to apex (issue #29)'
+    description: 'SRV with @ name at apex (no host) resolves to apex'
     kind: both
     input:
       domain: foo.com
@@ -2079,7 +2078,7 @@ tests:
       - {name: _sip._tcp._sip._tcp.baz.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
 
   - id: exception_srv_name_absolute_outside_domain_with_host
-    description: SRV absolute name outside the domain raises InvalidData (host set)
+    description: SRV absolute name outside the domain is rejected (host set)
     kind: both
     input:
       domain: foo.com
@@ -2096,7 +2095,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_name_absolute_outside_domain_no_host
-    description: SRV absolute name outside the domain raises InvalidData (no host)
+    description: SRV absolute name outside the domain is rejected (no host)
     kind: both
     input:
       domain: foo.com
@@ -2113,7 +2112,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_name_absolute_domain_suffix_not_label_boundary
-    description: SRV absolute name ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: SRV absolute name ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2130,7 +2129,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_a_host_absolute_domain_suffix_not_label_boundary
-    description: A absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: A absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2147,7 +2146,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_a_wildcard_host_absolute_domain_suffix_not_label_boundary
-    description: A wildcard absolute host ending in the domain string but not on a label boundary (*.www.notfoo.com.) raises InvalidData
+    description: A wildcard absolute host ending in the domain string but not on a label boundary (*.www.notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2164,7 +2163,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_aaaa_host_absolute_domain_suffix_not_label_boundary
-    description: AAAA absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: AAAA absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2181,7 +2180,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_cname_host_absolute_domain_suffix_not_label_boundary
-    description: CNAME absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: CNAME absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2198,7 +2197,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_txt_host_absolute_domain_suffix_not_label_boundary
-    description: TXT absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: TXT absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2215,7 +2214,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_mx_host_absolute_domain_suffix_not_label_boundary
-    description: MX absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: MX absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2232,7 +2231,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_ns_host_absolute_domain_suffix_not_label_boundary
-    description: NS absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: NS absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2249,7 +2248,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_caa_host_absolute_domain_suffix_not_label_boundary
-    description: CAA (custom) absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: CAA (custom) absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     input:
       domain: foo.com
@@ -2306,7 +2305,7 @@ tests:
       - {name: _sip._tcp._sip._tcp.bar.foo.com.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
 
   - id: exception_a_empty_pointsto
-    description: A record with empty pointsTo raises InvalidData
+    description: A record with empty pointsTo is rejected
     kind: both
     input:
       domain: foo.com
@@ -2323,7 +2322,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_a_incorrect_ip
-    description: A record with non-IP pointsTo raises InvalidData
+    description: A record with non-IP pointsTo is rejected
     kind: both
     input:
       domain: foo.com
@@ -2340,7 +2339,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_aaaa_ipv4_mismatch
-    description: AAAA record with IPv4 address raises InvalidData
+    description: AAAA record with IPv4 address is rejected
     kind: both
     input:
       domain: foo.com
@@ -2357,7 +2356,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_a_ipv6_mismatch
-    description: A record with IPv6 address raises InvalidData
+    description: A record with IPv6 address is rejected
     kind: both
     input:
       domain: foo.com
@@ -2374,7 +2373,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_invalid_record_type
-    description: An entirely invalid record type string raises TypeError
+    description: An entirely invalid record type string is rejected
     kind: both
     input:
       domain: foo.com
@@ -2391,7 +2390,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_variable_not_closed
-    description: An unclosed %variable raises InvalidTemplate
+    description: An unclosed %variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -2407,7 +2406,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_underscore_host
     description: SPFM with leading-underscore host is allowed
     kind: both
@@ -2653,7 +2652,7 @@ tests:
       zone:
       - {name: tinkermail_verify.foo.com., type: TXT, ttl: 300, rdata: '"somevalue"'}
 
-  # draft-05 (#78): 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
   - id: spfm_underscore_middle_host
     description: SPFM with underscore in the middle of host is allowed
     kind: both
@@ -2697,7 +2696,7 @@ tests:
       - {name: _foo._udp._sip_old.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
 
   - id: exception_txt_host_with_space
-    description: 'TXT with a host containing a space raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'TXT with a host containing a space is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -2714,7 +2713,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_invalid_service_host
-    description: 'SRV with spaces in service host raises InvalidTemplate (literal template value, #70)'
+    description: 'SRV with spaces in service host is rejected (literal template value)'
     kind: both
     input:
       domain: foo.com
@@ -2731,7 +2730,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_invalid_target_host
-    description: 'SRV with spaces in target raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'SRV with spaces in target is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -2748,7 +2747,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_empty_label_in_name
-    description: 'SRV name with an empty label (bad..name) raises InvalidTemplate (literal name, #79 Q6) (from PR #44)'
+    description: 'SRV name with an empty label (bad..name) is rejected (literal name)'
     kind: both
     input:
       domain: example.com
@@ -2765,7 +2764,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_empty_protocol
-    description: 'SRV protocol resolving to an empty string raises InvalidData (from PR #44)'
+    description: 'SRV protocol resolving to an empty string is rejected'
     kind: both
     input:
       domain: example.com
@@ -2782,7 +2781,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_srv_invalid_protocol
-    description: 'SRV with an unrecognised protocol raises InvalidTemplate (literal template value, #70)'
+    description: 'SRV with an unrecognised protocol is rejected (literal template value)'
     kind: both
     input:
       domain: foo.com
@@ -2821,7 +2820,7 @@ tests:
       zone:
       - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "letsencrypt.org"}
 
-  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
   - id: custom_caa_no_conflict_delete
     description: Applying a custom record does NOT delete existing records of the same type/host
     kind: both
@@ -2867,7 +2866,7 @@ tests:
       - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "example.com"}
 
   - id: custom_caa_data_at_raises_invalid_data
-    description: '@ in custom record data raises InvalidData — @ resolution is not supported for custom types'
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
     kind: both
     input:
       domain: foo.com
@@ -2904,7 +2903,7 @@ tests:
       - {name: bar.foo.com., type: TYPE256, ttl: 3600, rdata: \# 4 c0000201}
 
   - id: exception_custom_invalid_type_rejected
-    description: A completely invalid record type string raises TypeError
+    description: A completely invalid record type string is rejected
     kind: both
     input:
       domain: foo.com
@@ -2921,7 +2920,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_custom_invalid_host
-    description: 'Custom record with an invalid host raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'Custom record with an invalid host is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -2938,7 +2937,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_custom_empty_data
-    description: Custom record with empty data field raises InvalidData
+    description: Custom record with empty data field is rejected
     kind: both
     input:
       domain: foo.com
@@ -2955,7 +2954,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_spfm_invalid_host
-    description: 'SPFM with an invalid host (hyphen-leading label) raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'SPFM with an invalid host (hyphen-leading label) is rejected (literal name)'
     kind: both
     tags:
     - spfm
@@ -3361,7 +3360,7 @@ tests:
       - {name: '*.bar.foo.com.', type: TXT, ttl: 6000, rdata: '"v=spf1 include:example.com ~all"'}
 
   - id: exception_wildcard_not_leftmost
-    description: 'Wildcard ''*'' in non-leftmost position raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'Wildcard ''*'' in non-leftmost position is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -3378,7 +3377,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_wildcard_middle_label
-    description: 'Wildcard in a middle label like ''_bar.*.foo'' raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'Wildcard in a middle label like ''_bar.*.foo'' is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -3395,7 +3394,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_wildcard_dot_star
-    description: 'Host ''*.*'' (two wildcards / wildcard label) raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'Host ''*.*'' (two wildcards / wildcard label) is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -3412,7 +3411,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_wildcard_dot_at
-    description: 'Host ''*.@'' is syntactically invalid and raises InvalidTemplate (literal name, #79 Q6)'
+    description: 'Host ''*.@'' is syntactically invalid and is rejected (literal name)'
     kind: both
     input:
       domain: foo.com
@@ -3736,7 +3735,7 @@ tests:
   # ---------------------------------------------------------------------------
 
   - id: ttl_two_vars_invalid
-    description: ttl with two adjacent %variables% is rejected (InvalidData)
+    description: ttl with two adjacent %variables% is rejected
     kind: both
     input:
       domain: foo.com
@@ -3753,7 +3752,7 @@ tests:
     expect: {outcome: error}
 
   - id: ttl_const_prefix_invalid
-    description: ttl with a constant prefix before a variable is rejected (InvalidData)
+    description: ttl with a constant prefix before a variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -3770,7 +3769,7 @@ tests:
     expect: {outcome: error}
 
   - id: ttl_const_suffix_invalid
-    description: ttl with a constant suffix after a variable is rejected (InvalidData)
+    description: ttl with a constant suffix after a variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -3787,7 +3786,7 @@ tests:
     expect: {outcome: error}
 
   - id: mx_priority_two_vars_invalid
-    description: MX priority with two adjacent %variables% is rejected (InvalidData)
+    description: MX priority with two adjacent %variables% is rejected
     kind: both
     input:
       domain: foo.com
@@ -3804,7 +3803,7 @@ tests:
     expect: {outcome: error}
 
   - id: mx_priority_const_prefix_invalid
-    description: MX priority with a constant prefix before a variable is rejected (InvalidData)
+    description: MX priority with a constant prefix before a variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -3821,7 +3820,7 @@ tests:
     expect: {outcome: error}
 
   - id: mx_priority_const_suffix_invalid
-    description: MX priority with a constant suffix after a variable is rejected (InvalidData)
+    description: MX priority with a constant suffix after a variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -3838,7 +3837,7 @@ tests:
     expect: {outcome: error}
 
   - id: srv_priority_two_vars_invalid
-    description: SRV priority with two adjacent %variables% is rejected (InvalidData)
+    description: SRV priority with two adjacent %variables% is rejected
     kind: both
     input:
       domain: foo.com
@@ -3855,7 +3854,7 @@ tests:
     expect: {outcome: error}
 
   - id: srv_priority_const_prefix_invalid
-    description: SRV priority with a constant prefix before a variable is rejected (InvalidData)
+    description: SRV priority with a constant prefix before a variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -3872,7 +3871,7 @@ tests:
     expect: {outcome: error}
 
   - id: srv_weight_two_vars_invalid
-    description: SRV weight with two adjacent %variables% is rejected (InvalidData)
+    description: SRV weight with two adjacent %variables% is rejected
     kind: both
     input:
       domain: foo.com
@@ -3889,7 +3888,7 @@ tests:
     expect: {outcome: error}
 
   - id: srv_weight_const_suffix_invalid
-    description: SRV weight with a constant suffix after a variable is rejected (InvalidData)
+    description: SRV weight with a constant suffix after a variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -3906,7 +3905,7 @@ tests:
     expect: {outcome: error}
 
   - id: srv_port_two_vars_invalid
-    description: SRV port with two adjacent %variables% is rejected (InvalidData)
+    description: SRV port with two adjacent %variables% is rejected
     kind: both
     input:
       domain: foo.com
@@ -3923,7 +3922,7 @@ tests:
     expect: {outcome: error}
 
   - id: srv_port_const_prefix_invalid
-    description: SRV port with a constant prefix before a variable is rejected (InvalidData)
+    description: SRV port with a constant prefix before a variable is rejected
     kind: both
     input:
       domain: foo.com
@@ -3964,13 +3963,13 @@ tests:
   # Tested for every RR type (A, AAAA, CNAME, TXT, MX, NS, SRV, custom CAA).
   #
   # Pattern 1 — host: "%var%"
-  #   var=''          → apex (@)  [CNAME: apex is invalid → InvalidData]
+  #   var=''          → apex (@)  [CNAME: apex is invalid → error]
   #   var='sub'       → simple subdomain
   #   var='child.sub' → multi-label (dot in value)
   #   var='_dkim'     → underscore label
   #
   # Pattern 2 — host: "%var%.subdomain"  (SRV: name: "%var%._tcp")
-  #   var=''          → empty leading label → InvalidData
+  #   var=''          → empty leading label → error
   #   var='sub'       → sub.subdomain
   #   var='child.sub' → child.sub.subdomain
   #   var='_dkim'     → _dkim.subdomain
@@ -4058,7 +4057,7 @@ tests:
       - {name: _dkim.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
 
   - id: param_var_prefix_in_host_a_empty_raises
-    description: 'A: host ''%var%.subdomain'' with var='''' produces empty leading label → InvalidData'
+    description: 'A: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -4216,7 +4215,7 @@ tests:
       - {name: _v6host.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
 
   - id: param_var_prefix_in_host_aaaa_empty_raises
-    description: 'AAAA: host ''%var%.subdomain'' with var='''' produces empty leading label → InvalidData'
+    description: 'AAAA: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -4294,7 +4293,7 @@ tests:
 
   # --- CNAME ---
   - id: param_var_in_host_cname_empty_apex_raises
-    description: 'CNAME: host ''%var%'' with var='''' resolves to apex — apex CNAME is InvalidData'
+    description: 'CNAME: host ''%var%'' with var='''' resolves to apex — apex CNAME is an error'
     kind: both
     input:
       domain: foo.com
@@ -4371,7 +4370,7 @@ tests:
       - {name: _alias.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
 
   - id: param_var_prefix_in_host_cname_empty_raises
-    description: 'CNAME: host ''%var%.subdomain'' with var='''' produces empty leading label → InvalidData'
+    description: 'CNAME: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -4529,7 +4528,7 @@ tests:
       - {name: _dmarc.foo.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none"'}
 
   - id: param_var_prefix_in_host_txt_empty_raises
-    description: 'TXT: host ''%var%.subdomain'' with var='''' produces empty leading label → InvalidData'
+    description: 'TXT: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -4687,7 +4686,7 @@ tests:
       - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
 
   - id: param_var_prefix_in_host_mx_empty_raises
-    description: 'MX: host ''%var%.subdomain'' with var='''' produces empty leading label → InvalidData'
+    description: 'MX: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -4845,7 +4844,7 @@ tests:
       - {name: _ns.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
 
   - id: param_var_prefix_in_host_ns_empty_raises
-    description: 'NS: host ''%var%.subdomain'' with var='''' produces empty leading label → InvalidData'
+    description: 'NS: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -4923,7 +4922,7 @@ tests:
 
   # --- SRV (uses 'name' field instead of 'host') ---
   - id: param_var_in_host_srv_empty_resolves_to_apex
-    description: 'SRV: name ''%var%'' with var='''' resolves to apex (@) (issue #29)'
+    description: 'SRV: name ''%var%'' with var='''' resolves to apex (@)'
     kind: both
     input:
       domain: foo.com
@@ -5003,7 +5002,7 @@ tests:
       - {name: _sip._tcp._xmpp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
 
   - id: param_var_prefix_in_host_srv_empty_raises
-    description: 'SRV: name ''%var%._tcp'' with var='''' produces empty leading label → InvalidData'
+    description: 'SRV: name ''%var%._tcp'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -5161,7 +5160,7 @@ tests:
       - {name: _pki.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
 
   - id: param_var_prefix_in_host_caa_empty_raises
-    description: 'CAA (custom): host ''%var%.subdomain'' with var='''' produces empty leading label → InvalidData'
+    description: 'CAA (custom): host ''%var%.subdomain'' with var='''' produces empty leading label → error'
     kind: both
     input:
       domain: foo.com
@@ -5304,7 +5303,7 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
 
-  # draft-05 (#74): a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
   - id: duplicate_dont_skip_txt_case_diff
     description: 'TXT: Record with case difference in content is added.'
     kind: both
@@ -5327,7 +5326,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello WORLD\""'}
 
-  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
   - id: duplicate_skip_a
     description: 'A: an identical record already in the zone is not a conflict; it is kept and not re-added'
     kind: both
@@ -5349,7 +5348,7 @@ tests:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
 
-  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
   - id: duplicate_skip_aaaa
     description: 'AAAA: an identical record already in the zone is not a conflict; it is kept and not re-added'
     kind: both
@@ -5371,7 +5370,7 @@ tests:
       zone:
       - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
 
-  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
   - id: duplicate_skip_cname
     description: 'CNAME: an identical record already in the zone is not a conflict; it is kept and not re-added'
     kind: both
@@ -5393,7 +5392,7 @@ tests:
       zone:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: example.com.}
 
-  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
   - id: duplicate_skip_mx
     description: 'MX: an identical record already in the zone is not a conflict; it is kept and not re-added'
     kind: both
@@ -5415,7 +5414,7 @@ tests:
       zone:
       - {name: example.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
 
-  # draft-05 (#75): a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
+  # draft-05: a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
   - id: duplicate_skip_srv
     description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added'
     kind: both
@@ -5437,7 +5436,7 @@ tests:
       zone:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
 
-  # draft-05 (#75): a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
+  # draft-05: a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
   - id: duplicate_skip_srv_case_diff
     description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added (case difference)'
     kind: both
@@ -5459,7 +5458,7 @@ tests:
       zone:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
 
-  # draft-05 (#75): a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
   - id: duplicate_skip_ns
     description: 'NS: an identical record already in the zone is not a conflict; it is kept and not re-added'
     kind: both

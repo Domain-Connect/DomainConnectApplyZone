@@ -593,7 +593,7 @@ def _check_success(testcase, aug, domain, new, deleted, final, expect, msg):
 
 def run_apply(testcase, case, aug, binding, mode, track):
     """Run one ``apply`` compliance case."""
-    inp, expect = case["input"], case.get("expect") or {}
+    inp, expect = case["input"], case.get("expect") or {"outcome": "success"}
     msg = case.get("description", case["id"])
     domain = inp["domain"]
     a = effective_aug(aug, track)

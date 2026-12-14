@@ -309,8 +309,7 @@
       "required": [
         "id",
         "kind",
-        "input",
-        "expect"
+        "input"
       ],
       "properties": {
         "id": {
@@ -363,37 +362,7 @@
           "additionalProperties": false
         },
         "expect": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/applyExpect"
-            }
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "contains"
-                ]
-              },
-              {
-                "required": [
-                  "spf_terms"
-                ]
-              }
-            ]
-          },
-          "if": {
-            "properties": {
-              "outcome": {
-                "const": "success"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "zone"
-            ]
-          }
+          "$ref": "#/$defs/applyExpect"
         }
       },
       "additionalProperties": false

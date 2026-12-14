@@ -1,11 +1,10 @@
 # Domain Connect compliance suite (verify_signature).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/draft05_verify_signature_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: verify_signature
-description: draft-ietf-dconn-domainconnect-05 signature verification
+description: "Signature verification of the synchronous flow (draft-05)"
 tests:
 
   # ---------------------------------------------------------------------------
@@ -76,7 +75,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #83 sig encodings (D7), key label, key records
+  # sig encodings, key label, key records
   # ---------------------------------------------------------------------------
   - id: d05_sig_percent_encoded
     description: sig as it appears in the raw query string (percent-encoded)
@@ -148,7 +147,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #83 decided details: dc-key-label rule (LDH or underscore label, 1-63
+  # dc-key-label rule (LDH or underscore label, 1-63
   # octets), malformed sig escape, strict base64
   # ---------------------------------------------------------------------------
   - id: d05_sig_key_ldh_label

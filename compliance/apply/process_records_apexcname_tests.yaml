@@ -1,11 +1,10 @@
 # Domain Connect compliance suite (apply).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/process_records_apexcname_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply
-description: Domain Connect process_records compliance tests — APEXCNAME
+description: "Applying a template: APEXCNAME"
 tests:
 
   # ---------------------------------------------------------------------------
@@ -57,7 +56,7 @@ tests:
       - {name: foo.com., type: APEXCNAME, ttl: 600, rdata: target.example.com.}
 
   - id: apexcname_host_non_apex_rejected
-    description: APEXCNAME with host other than '@' raises InvalidData
+    description: APEXCNAME with host other than '@' is rejected
     kind: both
     tags:
     - apexcname
@@ -76,7 +75,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_apexcname_host_absolute_domain_suffix_not_label_boundary
-    description: APEXCNAME absolute host ending in the domain string but not on a label boundary (notfoo.com.) raises InvalidData
+    description: APEXCNAME absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
     kind: both
     tags:
     - apexcname
@@ -149,7 +148,7 @@ tests:
       - {name: sub.foo.com., type: A, ttl: 300, rdata: 5.6.7.8}
 
   - id: apexcname_conflict_itself
-    description: Two APEXCNAME records in same template raise InvalidData
+    description: Two APEXCNAME records in same template are rejected
     kind: both
     tags:
     - apexcname

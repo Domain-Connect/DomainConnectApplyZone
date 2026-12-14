@@ -261,6 +261,13 @@ augmentation per compliance case without orphans, that `skip_legacy` is
 set exactly when a legacy override exists, and that every `template_ref` names
 a file in `../compliance/templates/` with the same ids.
 
+`expect` of an `apply` case and of a sequence step is checked by the same
+function, `_check_success` in `test/compliance_utils.py` (called by
+`run_apply` and `run_sequence`): `zone`, `contains` and `spf_terms` are
+evaluated in every run (tracking / non-tracking, standard-strict / legacy).
+The self tests `ComplianceHarnessSelfTests` in `test_compliance_meta.py` prove
+it: an apply case with a wrong `contains` or `spf_terms` must fail.
+
 ### Origin
 
 The compliance suite was extracted once (issue #121, script in git history) from this library's

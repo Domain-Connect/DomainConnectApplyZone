@@ -1,11 +1,10 @@
 # Domain Connect compliance suite (apply).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/process_records_redir_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply
-description: Domain Connect process_records compliance tests — REDIR301/REDIR302
+description: "Applying a template: REDIR301/REDIR302"
 tests:
 
   # ---------------------------------------------------------------------------
@@ -62,9 +61,9 @@ tests:
       - {name: foo.com., type: REDIR301, rdata: 'http://www.foo.com'}
       - {name: www.foo.com., type: REDIR301, rdata: 'http://example.com'}
 
-  # draft-05 (#66): a groupId parameter matching no record is an error (draft-05 §10.3).
+  # draft-05: a groupId parameter matching no record is an error (draft-05 §10.3).
   - id: redir301_with_groupid_filtered_out
-    description: group_ids matches no record (REDIR301 in another group) -> InvalidData
+    description: group_ids matches no record (REDIR301 in another group) -> error
     kind: both
     tags:
     - redirect
@@ -114,7 +113,7 @@ tests:
       - {name: bar.foo.com., type: REDIR302, rdata: 'http://example.com'}
 
   - id: exception_redir301_empty_target
-    description: REDIR301 with empty target raises InvalidData
+    description: REDIR301 with empty target is rejected
     kind: both
     tags:
     - redirect
@@ -133,7 +132,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_redir302_invalid_target
-    description: REDIR302 with an invalid URL target raises InvalidData
+    description: REDIR302 with an invalid URL target is rejected
     kind: both
     tags:
     - redirect
@@ -152,7 +151,7 @@ tests:
     expect: {outcome: error}
 
   - id: exception_redir301_missing_redirect_records
-    description: REDIR301 without redirect_records raises InvalidTemplate
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
     kind: both
     tags:
     - redirect
@@ -171,12 +170,12 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #74 RRset TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no
-  # RRset; the records expanded from redirect_records are grouped by their own
+  # RRset TTL: a REDIR301/REDIR302 record has no TTL and forms no
+  # RRset; the records a provider adds to serve a redirect are grouped by their own
   # type and name like any other record.
   # ---------------------------------------------------------------------------
   - id: d05_rrset_ttl_redir_rendered_joins_existing
-    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept, #75) and adopts its TTL'
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
     kind: both
     tags:
     - redirect

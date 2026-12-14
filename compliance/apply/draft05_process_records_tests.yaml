@@ -1,18 +1,17 @@
 # Domain Connect compliance suite (apply).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/draft05_process_records_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: apply
-description: draft-ietf-dconn-domainconnect-05 conformance tests for process_records
+description: "Applying a template: draft-05 rules for records, variables, groups, conflicts, ownership and SPF"
 tests:
 
   # ---------------------------------------------------------------------------
-  # #63 record-level "crit" (D8): an unknown field listed in crit and present in the record rejects the whole template
+  # record-level "crit": an unknown field listed in crit and present in the record rejects the whole template
   # ---------------------------------------------------------------------------
   - id: d05_crit_record_unknown_present_a
-    description: 'A: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'A: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -30,7 +29,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_aaaa
-    description: 'AAAA: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'AAAA: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -48,7 +47,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_cname
-    description: 'CNAME: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'CNAME: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -66,7 +65,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_apexcname
-    description: 'APEXCNAME: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'APEXCNAME: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     tags:
     - apexcname
@@ -86,7 +85,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_txt
-    description: 'TXT: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'TXT: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -104,7 +103,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_mx
-    description: 'MX: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'MX: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -122,7 +121,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_ns
-    description: 'NS: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'NS: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -140,7 +139,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_srv
-    description: 'SRV: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'SRV: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -158,7 +157,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_crit_record_unknown_present_caa
-    description: 'CAA: record crit lists a present vendor field the caller did not declare -> InvalidTemplate'
+    description: 'CAA: record crit lists a present vendor field the caller did not declare -> error'
     kind: both
     input:
       domain: example.com
@@ -358,7 +357,7 @@ tests:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
 
   - id: d05_crit_record_unknown_unprefixed_present
-    description: Record crit lists a present, unknown unprefixed field -> InvalidTemplate
+    description: Record crit lists a present, unknown unprefixed field -> error
     kind: both
     input:
       domain: example.com
@@ -395,7 +394,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_crit_record_inactive_rejects_template
-    description: Record crit failing on a record excluded by group filtering still rejects the whole template (D8, spec#233)
+    description: Record crit failing on a record excluded by group filtering still rejects the whole template
     kind: both
     input:
       domain: example.com
@@ -435,10 +434,10 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   # ---------------------------------------------------------------------------
-  # #66 groupId parameter matching no template record
+  # groupId parameter matching no template record
   # ---------------------------------------------------------------------------
   - id: d05_group_no_match_raises
-    description: group_ids matching no record's groupId -> InvalidData, even though ungrouped records exist (§10.3)
+    description: group_ids matching no record's groupId -> error, even though ungrouped records exist (§10.3)
     kind: both
     input:
       domain: example.com
@@ -459,7 +458,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_grouped_records_raises
-    description: group_ids given but the template has no grouped records at all -> InvalidData
+    description: group_ids given but the template has no grouped records at all -> error
     kind: both
     input:
       domain: example.com
@@ -505,7 +504,7 @@ tests:
       - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
 
   - id: d05_group_no_match_raises_a
-    description: group_ids [nope, other] match no groupId of a grouped A record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped A record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -527,7 +526,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_aaaa
-    description: group_ids [nope, other] match no groupId of a grouped AAAA record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped AAAA record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -549,7 +548,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_cname
-    description: group_ids [nope, other] match no groupId of a grouped CNAME record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped CNAME record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -571,7 +570,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_apexcname
-    description: group_ids [nope, other] match no groupId of a grouped APEXCNAME record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped APEXCNAME record; an ungrouped A record exists -> error (§10.3)
     kind: both
     tags:
     - apexcname
@@ -595,7 +594,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_txt
-    description: group_ids [nope, other] match no groupId of a grouped TXT record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped TXT record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -617,7 +616,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_mx
-    description: group_ids [nope, other] match no groupId of a grouped MX record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped MX record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -639,7 +638,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_ns
-    description: group_ids [nope, other] match no groupId of a grouped NS record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped NS record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -661,7 +660,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_srv
-    description: group_ids [nope, other] match no groupId of a grouped SRV record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped SRV record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -683,7 +682,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_group_no_match_raises_caa
-    description: group_ids [nope, other] match no groupId of a grouped CAA record; an ungrouped A record exists -> InvalidData (§10.3)
+    description: group_ids [nope, other] match no groupId of a grouped CAA record; an ungrouped A record exists -> error (§10.3)
     kind: both
     input:
       domain: example.com
@@ -705,7 +704,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_multi_group_entry_has_groupid
-    description: Multi-aware apply writes the record's groupId into its _dc2 entry
+    description: Tracking apply of a grouped record (its group is part of its ownership)
     kind: both
     input:
       domain: example.com
@@ -729,7 +728,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
 
   - id: d05_multi_group_empty_id_applies_all_types
-    description: group_ids [""] under standard-strict applies the grouped records of every RR type, like no groupId parameter
+    description: group_ids [""] applies the grouped records of every RR type, like no groupId parameter
     kind: both
     tags:
     - apexcname
@@ -769,10 +768,10 @@ tests:
       - {name: a.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
 
   # ---------------------------------------------------------------------------
-  # #68 variable expressions coming from parameter values are not substituted again (§9.2.2)
+  # variable expressions coming from parameter values are not substituted again (§9.2.2)
   # ---------------------------------------------------------------------------
   - id: d05_resubst_host_a
-    description: 'A: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'A: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -789,7 +788,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_aaaa
-    description: 'AAAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'AAAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -806,7 +805,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_cname
-    description: 'CNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'CNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -823,7 +822,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_apexcname
-    description: 'APEXCNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'APEXCNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     tags:
     - apexcname
@@ -842,7 +841,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_txt
-    description: 'TXT: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'TXT: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -859,7 +858,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_mx
-    description: 'MX: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'MX: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -876,7 +875,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_ns
-    description: 'NS: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'NS: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -893,7 +892,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_srv
-    description: 'SRV: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'SRV: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -910,7 +909,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_host_caa
-    description: 'CAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> InvalidData'
+    description: 'CAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
     kind: both
     input:
       domain: example.com
@@ -987,7 +986,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"%domain%.example.com"'}
 
   - id: d05_resubst_pointsto_cname
-    description: 'CNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    description: 'CNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
     kind: both
     input:
       domain: example.com
@@ -1004,7 +1003,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_pointsto_apexcname
-    description: 'APEXCNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    description: 'APEXCNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
     kind: both
     tags:
     - apexcname
@@ -1023,7 +1022,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_pointsto_mx
-    description: 'MX: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    description: 'MX: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
     kind: both
     input:
       domain: example.com
@@ -1040,7 +1039,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_pointsto_ns
-    description: 'NS: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> InvalidData'
+    description: 'NS: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
     kind: both
     input:
       domain: example.com
@@ -1057,7 +1056,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_resubst_srv_target
-    description: SRV target %a%%b%.example.net with a='%b%' keeps the literal %b% -> InvalidData
+    description: SRV target %a%%b%.example.net with a='%b%' keeps the literal %b% -> error
     kind: both
     input:
       domain: example.com
@@ -1096,7 +1095,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%-%-.x.example.net ~all"'}
 
   # ---------------------------------------------------------------------------
-  # #69 variable-name grammar and %% escape (D2, spec#232)
+  # variable-name grammar and %% escape
   # ---------------------------------------------------------------------------
   - id: d05_pct_escape_txt_spf_macro
     description: 'TXT data: %% is a literal percent (SPF macro)'
@@ -1221,7 +1220,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"xy"'}
 
   - id: d05_pct_lone_percent_rejected
-    description: A lone % that is neither %% nor a variable -> InvalidTemplate
+    description: A lone % that is neither %% nor a variable -> error
     kind: both
     input:
       domain: example.com
@@ -1238,7 +1237,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_invalid_variable_name_rejected
-    description: '%a b% is not a valid variable expression -> InvalidTemplate'
+    description: '%a b% is not a valid variable expression -> error'
     kind: both
     input:
       domain: example.com
@@ -1295,7 +1294,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"x"'}
 
   - id: d05_pct_escape_in_host_a
-    description: 'A: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'A: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1312,7 +1311,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_aaaa
-    description: 'AAAA: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'AAAA: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1329,7 +1328,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_cname
-    description: 'CNAME: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'CNAME: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1346,7 +1345,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_apexcname
-    description: 'APEXCNAME: %% in host/name gives a literal % in a domain name -> InvalidData'
+    description: 'APEXCNAME: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     tags:
     - apexcname
@@ -1365,7 +1364,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_txt
-    description: 'TXT: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'TXT: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1382,7 +1381,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_mx
-    description: 'MX: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'MX: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1399,7 +1398,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_ns
-    description: 'NS: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'NS: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1416,7 +1415,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_srv
-    description: 'SRV: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'SRV: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1433,7 +1432,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_host_caa
-    description: 'CAA: %% in host/name gives a literal % in a domain name -> InvalidTemplate'
+    description: 'CAA: %% in host/name gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1450,7 +1449,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_pointsto_cname
-    description: 'CNAME: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
+    description: 'CNAME: %% in pointsTo gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1467,7 +1466,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_pointsto_apexcname
-    description: 'APEXCNAME: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
+    description: 'APEXCNAME: %% in pointsTo gives a literal % in a domain name -> error'
     kind: both
     tags:
     - apexcname
@@ -1486,7 +1485,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_pointsto_mx
-    description: 'MX: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
+    description: 'MX: %% in pointsTo gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1503,7 +1502,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_pointsto_ns
-    description: 'NS: %% in pointsTo gives a literal % in a domain name -> InvalidTemplate'
+    description: 'NS: %% in pointsTo gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1520,7 +1519,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_pct_escape_in_srv_target
-    description: 'SRV: %% in target gives a literal % in a domain name -> InvalidTemplate'
+    description: 'SRV: %% in target gives a literal % in a domain name -> error'
     kind: both
     input:
       domain: example.com
@@ -1537,7 +1536,7 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #70 SRV protocol and service grammar, #71 SRV target "."
+  # SRV protocol and service grammar, SRV target "."
   # ---------------------------------------------------------------------------
   - id: d05_srv_protocol_tcp
     description: SRV protocol _tcp is accepted (dc-srv-protocol)
@@ -1620,7 +1619,7 @@ tests:
       - {name: _sip._dccp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
   - id: d05_srv_protocol_tls_rejected
-    description: SRV protocol _tls is not a dc-srv-protocol -> InvalidTemplate
+    description: SRV protocol _tls is not a dc-srv-protocol -> error
     kind: both
     input:
       domain: example.com
@@ -1636,9 +1635,9 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # draft-05 (#70): the SRV protocol must start with "_" (dc-srv-protocol, draft-05 §6.2).
+  # draft-05: the SRV protocol must start with "_" (dc-srv-protocol, draft-05 §6.2).
   - id: d05_srv_protocol_without_underscore_rejected
-    description: SRV protocol 'tcp' without leading underscore is not a dc-srv-protocol -> InvalidTemplate
+    description: SRV protocol 'tcp' without leading underscore is not a dc-srv-protocol -> error
     kind: both
     input:
       domain: example.com
@@ -1655,7 +1654,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_without_underscore_rejected
-    description: SRV service 'sip' without leading underscore -> InvalidTemplate
+    description: SRV service 'sip' without leading underscore -> error
     kind: both
     input:
       domain: example.com
@@ -1672,7 +1671,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_multi_label_rejected
-    description: SRV service with several labels -> InvalidTemplate
+    description: SRV service with several labels -> error
     kind: both
     input:
       domain: example.com
@@ -1689,7 +1688,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_hostname_rejected
-    description: SRV service that is a host name -> InvalidTemplate
+    description: SRV service that is a host name -> error
     kind: both
     input:
       domain: example.com
@@ -1786,7 +1785,7 @@ tests:
       - {name: _abcdefghijklmno._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
   - id: d05_srv_service_16_chars_rejected
-    description: SRV service longer than 15 characters after the underscore (RFC 6335) -> InvalidTemplate
+    description: SRV service longer than 15 characters after the underscore (RFC 6335) -> error
     kind: both
     input:
       domain: example.com
@@ -1803,7 +1802,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_no_letter_rejected
-    description: SRV service without a letter (RFC 6335) -> InvalidTemplate
+    description: SRV service without a letter (RFC 6335) -> error
     kind: both
     input:
       domain: example.com
@@ -1820,7 +1819,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_leading_hyphen_rejected
-    description: SRV service with a leading hyphen (RFC 6335) -> InvalidTemplate
+    description: SRV service with a leading hyphen (RFC 6335) -> error
     kind: both
     input:
       domain: example.com
@@ -1837,7 +1836,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_trailing_hyphen_rejected
-    description: SRV service with a trailing hyphen (RFC 6335) -> InvalidTemplate
+    description: SRV service with a trailing hyphen (RFC 6335) -> error
     kind: both
     input:
       domain: example.com
@@ -1854,7 +1853,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_double_hyphen_rejected
-    description: SRV service with two consecutive hyphens (RFC 6335) -> InvalidTemplate
+    description: SRV service with two consecutive hyphens (RFC 6335) -> error
     kind: both
     input:
       domain: example.com
@@ -1871,7 +1870,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_underscore_only_rejected
-    description: SRV service that is only an underscore -> InvalidTemplate
+    description: SRV service that is only an underscore -> error
     kind: both
     input:
       domain: example.com
@@ -1888,7 +1887,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_invalid_char_rejected
-    description: SRV service with a character outside letters, digits and hyphen -> InvalidTemplate
+    description: SRV service with a character outside letters, digits and hyphen -> error
     kind: both
     input:
       domain: example.com
@@ -1905,7 +1904,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_protocol_tls_without_underscore_rejected
-    description: SRV protocol tls is not a dc-srv-protocol -> InvalidTemplate
+    description: SRV protocol tls is not a dc-srv-protocol -> error
     kind: both
     input:
       domain: example.com
@@ -1922,7 +1921,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_protocol_variable_invalid
-    description: SRV protocol from a variable that resolves to an invalid value -> InvalidData
+    description: SRV protocol from a variable that resolves to an invalid value -> error
     kind: both
     input:
       domain: example.com
@@ -1939,7 +1938,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_variable_invalid
-    description: SRV service from a variable that resolves to an invalid value -> InvalidData
+    description: SRV service from a variable that resolves to an invalid value -> error
     kind: both
     input:
       domain: example.com
@@ -1956,7 +1955,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_service_variable_rfc6335_invalid
-    description: SRV service from a variable that breaks the RFC 6335 rules -> InvalidData
+    description: SRV service from a variable that breaks the RFC 6335 rules -> error
     kind: both
     input:
       domain: example.com
@@ -2033,10 +2032,10 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 .}
 
   # ---------------------------------------------------------------------------
-  # #72 numeric fields after substitution; TTL policy (D3)
+  # Numeric fields after substitution
   # ---------------------------------------------------------------------------
   - id: d05_ttl_negative_a
-    description: 'A: negative ttl -> InvalidData'
+    description: 'A: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2053,7 +2052,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_aaaa
-    description: 'AAAA: negative ttl -> InvalidData'
+    description: 'AAAA: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2070,7 +2069,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_cname
-    description: 'CNAME: negative ttl -> InvalidData'
+    description: 'CNAME: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2087,7 +2086,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_apexcname
-    description: 'APEXCNAME: negative ttl -> InvalidData'
+    description: 'APEXCNAME: negative ttl -> error'
     kind: both
     tags:
     - apexcname
@@ -2106,7 +2105,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_txt
-    description: 'TXT: negative ttl -> InvalidData'
+    description: 'TXT: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2123,7 +2122,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_mx
-    description: 'MX: negative ttl -> InvalidData'
+    description: 'MX: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2140,7 +2139,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_ns
-    description: 'NS: negative ttl -> InvalidData'
+    description: 'NS: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2157,7 +2156,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_srv
-    description: 'SRV: negative ttl -> InvalidData'
+    description: 'SRV: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2174,7 +2173,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_caa
-    description: 'CAA: negative ttl -> InvalidData'
+    description: 'CAA: negative ttl -> error'
     kind: both
     input:
       domain: example.com
@@ -2191,7 +2190,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_a
-    description: 'A: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'A: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2208,7 +2207,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_aaaa
-    description: 'AAAA: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'AAAA: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2225,7 +2224,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_cname
-    description: 'CNAME: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'CNAME: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2242,7 +2241,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_apexcname
-    description: 'APEXCNAME: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'APEXCNAME: ttl variable with a non-numeric value -> error'
     kind: both
     tags:
     - apexcname
@@ -2261,7 +2260,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_txt
-    description: 'TXT: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'TXT: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2278,7 +2277,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_mx
-    description: 'MX: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'MX: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2295,7 +2294,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_ns
-    description: 'NS: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'NS: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2312,7 +2311,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_srv
-    description: 'SRV: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'SRV: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2329,7 +2328,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_numeric_caa
-    description: 'CAA: ttl variable with a non-numeric value -> InvalidData (not ValueError)'
+    description: 'CAA: ttl variable with a non-numeric value -> error'
     kind: both
     input:
       domain: example.com
@@ -2346,7 +2345,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_a
-    description: 'A: ttl variable with a negative value -> InvalidData'
+    description: 'A: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2363,7 +2362,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_aaaa
-    description: 'AAAA: ttl variable with a negative value -> InvalidData'
+    description: 'AAAA: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2380,7 +2379,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_cname
-    description: 'CNAME: ttl variable with a negative value -> InvalidData'
+    description: 'CNAME: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2397,7 +2396,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_apexcname
-    description: 'APEXCNAME: ttl variable with a negative value -> InvalidData'
+    description: 'APEXCNAME: ttl variable with a negative value -> error'
     kind: both
     tags:
     - apexcname
@@ -2416,7 +2415,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_txt
-    description: 'TXT: ttl variable with a negative value -> InvalidData'
+    description: 'TXT: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2433,7 +2432,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_mx
-    description: 'MX: ttl variable with a negative value -> InvalidData'
+    description: 'MX: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2450,7 +2449,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_ns
-    description: 'NS: ttl variable with a negative value -> InvalidData'
+    description: 'NS: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2467,7 +2466,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_srv
-    description: 'SRV: ttl variable with a negative value -> InvalidData'
+    description: 'SRV: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2484,7 +2483,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_negative_caa
-    description: 'CAA: ttl variable with a negative value -> InvalidData'
+    description: 'CAA: ttl variable with a negative value -> error'
     kind: both
     input:
       domain: example.com
@@ -2521,7 +2520,7 @@ tests:
       - {name: example.com., type: A, ttl: 1, rdata: 192.0.2.1}
 
   - id: d05_mx_priority_negative
-    description: MX priority -1 -> InvalidData
+    description: MX priority -1 -> error
     kind: both
     input:
       domain: example.com
@@ -2558,7 +2557,7 @@ tests:
       - {name: example.com., type: MX, ttl: 300, rdata: 65535 mx.example.net.}
 
   - id: d05_mx_priority_65536
-    description: MX priority 65536 -> InvalidData
+    description: MX priority 65536 -> error
     kind: both
     input:
       domain: example.com
@@ -2575,7 +2574,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_non_numeric
-    description: MX priority variable with a non-numeric value -> InvalidData (not ValueError)
+    description: MX priority variable with a non-numeric value -> error
     kind: both
     input:
       domain: example.com
@@ -2592,7 +2591,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_65536
-    description: MX priority variable 65536 -> InvalidData
+    description: MX priority variable 65536 -> error
     kind: both
     input:
       domain: example.com
@@ -2609,7 +2608,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_negative
-    description: SRV priority -1 -> InvalidData
+    description: SRV priority -1 -> error
     kind: both
     input:
       domain: example.com
@@ -2646,7 +2645,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 65535 20 5060 sip.example.net.}
 
   - id: d05_srv_priority_65536
-    description: SRV priority 65536 -> InvalidData
+    description: SRV priority 65536 -> error
     kind: both
     input:
       domain: example.com
@@ -2663,7 +2662,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_non_numeric
-    description: SRV priority variable with a non-numeric value -> InvalidData (not ValueError)
+    description: SRV priority variable with a non-numeric value -> error
     kind: both
     input:
       domain: example.com
@@ -2680,7 +2679,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_99999
-    description: SRV priority variable 99999 -> InvalidData
+    description: SRV priority variable 99999 -> error
     kind: both
     input:
       domain: example.com
@@ -2697,7 +2696,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_negative
-    description: SRV weight -1 -> InvalidData
+    description: SRV weight -1 -> error
     kind: both
     input:
       domain: example.com
@@ -2734,7 +2733,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 65535 5060 sip.example.net.}
 
   - id: d05_srv_weight_65536
-    description: SRV weight 65536 -> InvalidData
+    description: SRV weight 65536 -> error
     kind: both
     input:
       domain: example.com
@@ -2751,7 +2750,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_non_numeric
-    description: SRV weight variable with a non-numeric value -> InvalidData (not ValueError)
+    description: SRV weight variable with a non-numeric value -> error
     kind: both
     input:
       domain: example.com
@@ -2768,7 +2767,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_99999
-    description: SRV weight variable 99999 -> InvalidData
+    description: SRV weight variable 99999 -> error
     kind: both
     input:
       domain: example.com
@@ -2785,7 +2784,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_negative
-    description: SRV port -1 -> InvalidData
+    description: SRV port -1 -> error
     kind: both
     input:
       domain: example.com
@@ -2822,7 +2821,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 65535 sip.example.net.}
 
   - id: d05_srv_port_65536
-    description: SRV port 65536 -> InvalidData
+    description: SRV port 65536 -> error
     kind: both
     input:
       domain: example.com
@@ -2839,7 +2838,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_non_numeric
-    description: SRV port variable with a non-numeric value -> InvalidData (not ValueError)
+    description: SRV port variable with a non-numeric value -> error
     kind: both
     input:
       domain: example.com
@@ -2856,7 +2855,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_99999
-    description: SRV port variable 99999 -> InvalidData
+    description: SRV port variable 99999 -> error
     kind: both
     input:
       domain: example.com
@@ -2873,12 +2872,12 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #72 decisions (Q1-Q10): ASCII digits only, no leading zeros (a single 0 is
-  # valid), TTL clamped to 2147483647, policy for SPFM / REDIR, policy validation
+  # Rules: ASCII digits only, no leading zeros (a single 0 is
+  # valid), TTL clamped to 2147483647
   # ---------------------------------------------------------------------------
 
   - id: d05_ttl_leading_zero_a
-    description: 'A: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'A: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -2895,7 +2894,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_aaaa
-    description: 'AAAA: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'AAAA: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -2912,7 +2911,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_cname
-    description: 'CNAME: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'CNAME: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -2929,7 +2928,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_apexcname
-    description: 'APEXCNAME: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'APEXCNAME: ttl ''0300'' (leading zero) -> error'
     kind: both
     tags:
     - apexcname
@@ -2948,7 +2947,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_txt
-    description: 'TXT: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'TXT: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -2965,7 +2964,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_mx
-    description: 'MX: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'MX: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -2982,7 +2981,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_ns
-    description: 'NS: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'NS: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -2999,7 +2998,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_srv
-    description: 'SRV: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'SRV: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3016,7 +3015,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_caa
-    description: 'CAA: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'CAA: ttl ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3033,7 +3032,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_leading_zero_spfm
-    description: 'SPFM: ttl ''0300'' (leading zero) -> InvalidData'
+    description: 'SPFM: ttl ''0300'' (leading zero) -> error'
     kind: both
     tags:
     - spfm
@@ -3460,7 +3459,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"v=spf1 include:spf.example.net ~all"'}
 
   - id: d05_ttl_variable_leading_zero_a
-    description: 'A: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'A: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3477,7 +3476,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_aaaa
-    description: 'AAAA: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'AAAA: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3494,7 +3493,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_cname
-    description: 'CNAME: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'CNAME: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3511,7 +3510,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_apexcname
-    description: 'APEXCNAME: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'APEXCNAME: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     tags:
     - apexcname
@@ -3530,7 +3529,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_txt
-    description: 'TXT: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'TXT: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3547,7 +3546,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_mx
-    description: 'MX: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'MX: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3564,7 +3563,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_ns
-    description: 'NS: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'NS: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3581,7 +3580,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_srv
-    description: 'SRV: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'SRV: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3598,7 +3597,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_caa
-    description: 'CAA: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'CAA: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     input:
       domain: example.com
@@ -3615,7 +3614,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_zero_spfm
-    description: 'SPFM: ttl variable ''0300'' (leading zero) -> InvalidData'
+    description: 'SPFM: ttl variable ''0300'' (leading zero) -> error'
     kind: both
     tags:
     - spfm
@@ -3714,7 +3713,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_ttl_literal_plus
-    description: ttl literal '+300' -> InvalidData
+    description: ttl literal '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -3731,7 +3730,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_plus
-    description: ttl variable value '+300' -> InvalidData
+    description: ttl variable value '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -3748,7 +3747,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_leading_space
-    description: ttl literal ' 300' -> InvalidData
+    description: ttl literal ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -3765,7 +3764,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_leading_space
-    description: ttl variable value ' 300' -> InvalidData
+    description: ttl variable value ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -3782,7 +3781,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_trailing_space
-    description: ttl literal '300 ' -> InvalidData
+    description: ttl literal '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -3799,7 +3798,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_trailing_space
-    description: ttl variable value '300 ' -> InvalidData
+    description: ttl variable value '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -3816,7 +3815,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_underscore
-    description: ttl literal '1_000' -> InvalidData
+    description: ttl literal '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -3833,7 +3832,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_underscore
-    description: ttl variable value '1_000' -> InvalidData
+    description: ttl variable value '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -3850,7 +3849,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_non_ascii_digits
-    description: ttl literal '٣٠٠' -> InvalidData
+    description: ttl literal '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -3867,7 +3866,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_non_ascii_digits
-    description: ttl variable value '٣٠٠' -> InvalidData
+    description: ttl variable value '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -3884,7 +3883,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_empty
-    description: ttl literal '' -> InvalidData
+    description: ttl literal '' -> error
     kind: both
     input:
       domain: example.com
@@ -3901,7 +3900,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_empty
-    description: ttl variable value '' -> InvalidData
+    description: ttl variable value '' -> error
     kind: both
     input:
       domain: example.com
@@ -3918,7 +3917,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_decimal
-    description: ttl literal '300.0' -> InvalidData
+    description: ttl literal '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -3935,7 +3934,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_decimal
-    description: ttl variable value '300.0' -> InvalidData
+    description: ttl variable value '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -3952,7 +3951,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_hex
-    description: ttl literal '0x1f' -> InvalidData
+    description: ttl literal '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -3969,7 +3968,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_hex
-    description: ttl variable value '0x1f' -> InvalidData
+    description: ttl variable value '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -3986,7 +3985,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_float
-    description: ttl JSON float 300.0 -> InvalidData
+    description: ttl JSON float 300.0 -> error
     kind: both
     input:
       domain: example.com
@@ -4003,7 +4002,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_literal_bool
-    description: ttl JSON boolean true -> InvalidData
+    description: ttl JSON boolean true -> error
     kind: both
     input:
       domain: example.com
@@ -4040,7 +4039,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_ttl_variable_bool_param
-    description: ttl variable whose parameter value is a boolean -> InvalidData
+    description: ttl variable whose parameter value is a boolean -> error
     kind: both
     input:
       domain: example.com
@@ -4057,7 +4056,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_variable_float_param
-    description: ttl variable whose parameter value is a float -> InvalidData
+    description: ttl variable whose parameter value is a float -> error
     kind: both
     input:
       domain: example.com
@@ -4074,7 +4073,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_negative_spfm
-    description: 'SPFM: negative ttl -> InvalidData'
+    description: 'SPFM: negative ttl -> error'
     kind: both
     tags:
     - spfm
@@ -4093,7 +4092,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_leading_zero
-    description: MX priority '010' (leading zero) -> InvalidData
+    description: MX priority '010' (leading zero) -> error
     kind: both
     input:
       domain: example.com
@@ -4110,7 +4109,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_leading_zero
-    description: MX priority variable '010' -> InvalidData
+    description: MX priority variable '010' -> error
     kind: both
     input:
       domain: example.com
@@ -4147,7 +4146,7 @@ tests:
       - {name: example.com., type: MX, ttl: 300, rdata: 0 mx.example.net.}
 
   - id: d05_mx_priority_literal_plus
-    description: MX priority literal '+300' -> InvalidData
+    description: MX priority literal '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -4164,7 +4163,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_plus
-    description: MX priority variable value '+300' -> InvalidData
+    description: MX priority variable value '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -4181,7 +4180,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_leading_space
-    description: MX priority literal ' 300' -> InvalidData
+    description: MX priority literal ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -4198,7 +4197,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_leading_space
-    description: MX priority variable value ' 300' -> InvalidData
+    description: MX priority variable value ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -4215,7 +4214,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_trailing_space
-    description: MX priority literal '300 ' -> InvalidData
+    description: MX priority literal '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -4232,7 +4231,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_trailing_space
-    description: MX priority variable value '300 ' -> InvalidData
+    description: MX priority variable value '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -4249,7 +4248,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_underscore
-    description: MX priority literal '1_000' -> InvalidData
+    description: MX priority literal '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -4266,7 +4265,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_underscore
-    description: MX priority variable value '1_000' -> InvalidData
+    description: MX priority variable value '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -4283,7 +4282,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_non_ascii_digits
-    description: MX priority literal '٣٠٠' -> InvalidData
+    description: MX priority literal '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -4300,7 +4299,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_non_ascii_digits
-    description: MX priority variable value '٣٠٠' -> InvalidData
+    description: MX priority variable value '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -4317,7 +4316,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_empty
-    description: MX priority literal '' -> InvalidData
+    description: MX priority literal '' -> error
     kind: both
     input:
       domain: example.com
@@ -4334,7 +4333,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_empty
-    description: MX priority variable value '' -> InvalidData
+    description: MX priority variable value '' -> error
     kind: both
     input:
       domain: example.com
@@ -4351,7 +4350,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_decimal
-    description: MX priority literal '300.0' -> InvalidData
+    description: MX priority literal '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -4368,7 +4367,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_decimal
-    description: MX priority variable value '300.0' -> InvalidData
+    description: MX priority variable value '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -4385,7 +4384,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_hex
-    description: MX priority literal '0x1f' -> InvalidData
+    description: MX priority literal '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -4402,7 +4401,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_variable_hex
-    description: MX priority variable value '0x1f' -> InvalidData
+    description: MX priority variable value '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -4419,7 +4418,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_float
-    description: MX priority JSON float 10.0 -> InvalidData
+    description: MX priority JSON float 10.0 -> error
     kind: both
     input:
       domain: example.com
@@ -4436,7 +4435,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_mx_priority_literal_bool
-    description: MX priority JSON boolean true -> InvalidData
+    description: MX priority JSON boolean true -> error
     kind: both
     input:
       domain: example.com
@@ -4473,7 +4472,7 @@ tests:
       - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
 
   - id: d05_srv_priority_leading_zero
-    description: SRV priority '010' (leading zero) -> InvalidData
+    description: SRV priority '010' (leading zero) -> error
     kind: both
     input:
       domain: example.com
@@ -4490,7 +4489,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_leading_zero
-    description: SRV priority variable '010' -> InvalidData
+    description: SRV priority variable '010' -> error
     kind: both
     input:
       domain: example.com
@@ -4527,7 +4526,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 0 20 5060 sip.example.net.}
 
   - id: d05_srv_priority_literal_plus
-    description: SRV priority literal '+300' -> InvalidData
+    description: SRV priority literal '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -4544,7 +4543,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_plus
-    description: SRV priority variable value '+300' -> InvalidData
+    description: SRV priority variable value '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -4561,7 +4560,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_leading_space
-    description: SRV priority literal ' 300' -> InvalidData
+    description: SRV priority literal ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -4578,7 +4577,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_leading_space
-    description: SRV priority variable value ' 300' -> InvalidData
+    description: SRV priority variable value ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -4595,7 +4594,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_trailing_space
-    description: SRV priority literal '300 ' -> InvalidData
+    description: SRV priority literal '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -4612,7 +4611,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_trailing_space
-    description: SRV priority variable value '300 ' -> InvalidData
+    description: SRV priority variable value '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -4629,7 +4628,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_underscore
-    description: SRV priority literal '1_000' -> InvalidData
+    description: SRV priority literal '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -4646,7 +4645,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_underscore
-    description: SRV priority variable value '1_000' -> InvalidData
+    description: SRV priority variable value '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -4663,7 +4662,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_non_ascii_digits
-    description: SRV priority literal '٣٠٠' -> InvalidData
+    description: SRV priority literal '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -4680,7 +4679,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_non_ascii_digits
-    description: SRV priority variable value '٣٠٠' -> InvalidData
+    description: SRV priority variable value '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -4697,7 +4696,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_empty
-    description: SRV priority literal '' -> InvalidData
+    description: SRV priority literal '' -> error
     kind: both
     input:
       domain: example.com
@@ -4714,7 +4713,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_empty
-    description: SRV priority variable value '' -> InvalidData
+    description: SRV priority variable value '' -> error
     kind: both
     input:
       domain: example.com
@@ -4731,7 +4730,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_decimal
-    description: SRV priority literal '300.0' -> InvalidData
+    description: SRV priority literal '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -4748,7 +4747,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_decimal
-    description: SRV priority variable value '300.0' -> InvalidData
+    description: SRV priority variable value '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -4765,7 +4764,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_hex
-    description: SRV priority literal '0x1f' -> InvalidData
+    description: SRV priority literal '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -4782,7 +4781,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_variable_hex
-    description: SRV priority variable value '0x1f' -> InvalidData
+    description: SRV priority variable value '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -4799,7 +4798,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_float
-    description: SRV priority JSON float -> InvalidData
+    description: SRV priority JSON float -> error
     kind: both
     input:
       domain: example.com
@@ -4816,7 +4815,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_priority_literal_bool
-    description: SRV priority JSON boolean -> InvalidData
+    description: SRV priority JSON boolean -> error
     kind: both
     input:
       domain: example.com
@@ -4833,7 +4832,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_leading_zero
-    description: SRV weight '00020' (leading zero) -> InvalidData
+    description: SRV weight '00020' (leading zero) -> error
     kind: both
     input:
       domain: example.com
@@ -4850,7 +4849,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_leading_zero
-    description: SRV weight variable '00020' -> InvalidData
+    description: SRV weight variable '00020' -> error
     kind: both
     input:
       domain: example.com
@@ -4887,7 +4886,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 0 5060 sip.example.net.}
 
   - id: d05_srv_weight_literal_plus
-    description: SRV weight literal '+300' -> InvalidData
+    description: SRV weight literal '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -4904,7 +4903,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_plus
-    description: SRV weight variable value '+300' -> InvalidData
+    description: SRV weight variable value '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -4921,7 +4920,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_leading_space
-    description: SRV weight literal ' 300' -> InvalidData
+    description: SRV weight literal ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -4938,7 +4937,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_leading_space
-    description: SRV weight variable value ' 300' -> InvalidData
+    description: SRV weight variable value ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -4955,7 +4954,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_trailing_space
-    description: SRV weight literal '300 ' -> InvalidData
+    description: SRV weight literal '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -4972,7 +4971,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_trailing_space
-    description: SRV weight variable value '300 ' -> InvalidData
+    description: SRV weight variable value '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -4989,7 +4988,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_underscore
-    description: SRV weight literal '1_000' -> InvalidData
+    description: SRV weight literal '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -5006,7 +5005,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_underscore
-    description: SRV weight variable value '1_000' -> InvalidData
+    description: SRV weight variable value '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -5023,7 +5022,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_non_ascii_digits
-    description: SRV weight literal '٣٠٠' -> InvalidData
+    description: SRV weight literal '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -5040,7 +5039,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_non_ascii_digits
-    description: SRV weight variable value '٣٠٠' -> InvalidData
+    description: SRV weight variable value '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -5057,7 +5056,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_empty
-    description: SRV weight literal '' -> InvalidData
+    description: SRV weight literal '' -> error
     kind: both
     input:
       domain: example.com
@@ -5074,7 +5073,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_empty
-    description: SRV weight variable value '' -> InvalidData
+    description: SRV weight variable value '' -> error
     kind: both
     input:
       domain: example.com
@@ -5091,7 +5090,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_decimal
-    description: SRV weight literal '300.0' -> InvalidData
+    description: SRV weight literal '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -5108,7 +5107,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_decimal
-    description: SRV weight variable value '300.0' -> InvalidData
+    description: SRV weight variable value '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -5125,7 +5124,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_hex
-    description: SRV weight literal '0x1f' -> InvalidData
+    description: SRV weight literal '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -5142,7 +5141,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_variable_hex
-    description: SRV weight variable value '0x1f' -> InvalidData
+    description: SRV weight variable value '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -5159,7 +5158,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_float
-    description: SRV weight JSON float -> InvalidData
+    description: SRV weight JSON float -> error
     kind: both
     input:
       domain: example.com
@@ -5176,7 +5175,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_weight_literal_bool
-    description: SRV weight JSON boolean -> InvalidData
+    description: SRV weight JSON boolean -> error
     kind: both
     input:
       domain: example.com
@@ -5193,7 +5192,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_leading_zero
-    description: SRV port '00080' (leading zero) -> InvalidData
+    description: SRV port '00080' (leading zero) -> error
     kind: both
     input:
       domain: example.com
@@ -5210,7 +5209,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_leading_zero
-    description: SRV port variable '00080' -> InvalidData
+    description: SRV port variable '00080' -> error
     kind: both
     input:
       domain: example.com
@@ -5247,7 +5246,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 0 sip.example.net.}
 
   - id: d05_srv_port_literal_plus
-    description: SRV port literal '+300' -> InvalidData
+    description: SRV port literal '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -5264,7 +5263,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_plus
-    description: SRV port variable value '+300' -> InvalidData
+    description: SRV port variable value '+300' -> error
     kind: both
     input:
       domain: example.com
@@ -5281,7 +5280,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_leading_space
-    description: SRV port literal ' 300' -> InvalidData
+    description: SRV port literal ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -5298,7 +5297,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_leading_space
-    description: SRV port variable value ' 300' -> InvalidData
+    description: SRV port variable value ' 300' -> error
     kind: both
     input:
       domain: example.com
@@ -5315,7 +5314,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_trailing_space
-    description: SRV port literal '300 ' -> InvalidData
+    description: SRV port literal '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -5332,7 +5331,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_trailing_space
-    description: SRV port variable value '300 ' -> InvalidData
+    description: SRV port variable value '300 ' -> error
     kind: both
     input:
       domain: example.com
@@ -5349,7 +5348,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_underscore
-    description: SRV port literal '1_000' -> InvalidData
+    description: SRV port literal '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -5366,7 +5365,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_underscore
-    description: SRV port variable value '1_000' -> InvalidData
+    description: SRV port variable value '1_000' -> error
     kind: both
     input:
       domain: example.com
@@ -5383,7 +5382,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_non_ascii_digits
-    description: SRV port literal '٣٠٠' -> InvalidData
+    description: SRV port literal '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -5400,7 +5399,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_non_ascii_digits
-    description: SRV port variable value '٣٠٠' -> InvalidData
+    description: SRV port variable value '٣٠٠' -> error
     kind: both
     input:
       domain: example.com
@@ -5417,7 +5416,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_empty
-    description: SRV port literal '' -> InvalidData
+    description: SRV port literal '' -> error
     kind: both
     input:
       domain: example.com
@@ -5434,7 +5433,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_empty
-    description: SRV port variable value '' -> InvalidData
+    description: SRV port variable value '' -> error
     kind: both
     input:
       domain: example.com
@@ -5451,7 +5450,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_decimal
-    description: SRV port literal '300.0' -> InvalidData
+    description: SRV port literal '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -5468,7 +5467,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_decimal
-    description: SRV port variable value '300.0' -> InvalidData
+    description: SRV port variable value '300.0' -> error
     kind: both
     input:
       domain: example.com
@@ -5485,7 +5484,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_hex
-    description: SRV port literal '0x1f' -> InvalidData
+    description: SRV port literal '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -5502,7 +5501,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_variable_hex
-    description: SRV port variable value '0x1f' -> InvalidData
+    description: SRV port variable value '0x1f' -> error
     kind: both
     input:
       domain: example.com
@@ -5519,7 +5518,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_float
-    description: SRV port JSON float -> InvalidData
+    description: SRV port JSON float -> error
     kind: both
     input:
       domain: example.com
@@ -5536,7 +5535,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_srv_port_literal_bool
-    description: SRV port JSON boolean -> InvalidData
+    description: SRV port JSON boolean -> error
     kind: both
     input:
       domain: example.com
@@ -5553,7 +5552,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_ttl_redir_records_negative
-    description: 'REDIR301: a negative TTL in the redirect records -> InvalidData'
+    description: 'REDIR301: a negative TTL in the redirect records -> error'
     kind: both
     tags:
     - redirect
@@ -5572,7 +5571,7 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #73 CNAME exclusivity at the same owner name (§10.4, RFC 2181 §10.1)
+  # CNAME exclusivity at the same owner name (§10.4, RFC 2181 §10.1)
   # ---------------------------------------------------------------------------
   - id: d05_cname_over_existing_ns
     description: CNAME template record deletes an existing NS at the same owner name (CNAME conflicts with any other record, §10.4)
@@ -5956,10 +5955,10 @@ tests:
       zone:
       - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
 
-  # #73 decisions (user, 2026-12-13): SRV compared by its full owner name
-  # (service._proto[.name]) in every conflict rule, also SRV vs SRV (Q9) and the
-  # NS rule (Q2b); RRSIG/NSEC/KEY coexist with a CNAME (Q7); template-internal
-  # conflicts use owner names (Q5); a deleted CNAME cascades as usual (Q4).
+  # Rules: SRV compared by its full owner name
+  # (service._proto[.name]) in every conflict rule, also SRV vs SRV and the
+  # NS rule; RRSIG/NSEC/KEY coexist with a CNAME; template-internal
+  # conflicts use owner names; a deleted CNAME cascades as usual.
   - id: d05_cname_over_existing_type256
     description: CNAME template record deletes an existing TYPE256 record at the same owner name
     kind: both
@@ -6003,7 +6002,7 @@ tests:
       - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
 
   - id: d05_existing_cname_under_redir301
-    description: REDIR301 (expanded via redirect_records) deletes an existing CNAME at the same owner name
+    description: REDIR301 (served by provider-added records) deletes an existing CNAME at the same owner name
     kind: both
     tags:
     - redirect
@@ -6395,7 +6394,7 @@ tests:
       - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
   - id: d05_self_cname_srv_owner_conflict
-    description: A template with CNAME _sip._tcp and SRV _sip/_tcp/@ (same owner name) raises InvalidData
+    description: A template with CNAME _sip._tcp and SRV _sip/_tcp/@ (same owner name) is rejected
     kind: both
     input:
       domain: example.com
@@ -6413,7 +6412,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_self_srv_cname_owner_conflict
-    description: A template with SRV _sip/_tcp/@ and then CNAME _sip._tcp (same owner name) raises InvalidData
+    description: A template with SRV _sip/_tcp/@ and then CNAME _sip._tcp (same owner name) is rejected
     kind: both
     input:
       domain: example.com
@@ -6431,7 +6430,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_self_ns_srv_below_conflict
-    description: A template with NS _tcp and SRV _sip/_tcp/@ (owner name below the delegation) raises InvalidData
+    description: A template with NS _tcp and SRV _sip/_tcp/@ (owner name below the delegation) is rejected
     kind: both
     input:
       domain: example.com
@@ -6449,7 +6448,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_self_cname_caa_conflict
-    description: A template with a CNAME and a CAA at the same owner name raises InvalidData
+    description: A template with a CNAME and a CAA at the same owner name is rejected
     kind: both
     input:
       domain: example.com
@@ -6466,9 +6465,9 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # #73 Q5/Q10: owner names are compared case-insensitively (Templates PR 1531).
+  # Owner names are compared case-insensitively (Templates PR 1531).
   - id: d05_self_cname_owner_case_diff_conflict
-    description: 'Two CNAMEs of one template whose owner names differ only in case (%k1%=EXAMPLE, %k2%=example) conflict: InvalidData (DNS names are case-insensitive)'
+    description: 'Two CNAMEs of one template whose owner names differ only in case (%k1%=EXAMPLE, %k2%=example) conflict: error (DNS names are case-insensitive)'
     kind: both
     input:
       domain: example.com
@@ -6486,7 +6485,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_self_cname_spfm_conflict
-    description: A template with a CNAME and an SPFM at the same owner name raises InvalidData
+    description: A template with a CNAME and an SPFM at the same owner name is rejected
     kind: both
     tags:
     - spfm
@@ -6506,7 +6505,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_self_cname_spfm_conflict_multi_aware
-    description: 'Multi-aware: a template with a CNAME and then an SPFM at the same owner name raises InvalidData'
+    description: 'Tracking: a template with a CNAME and then an SPFM at the same owner name is rejected'
     kind: both
     tags:
     - spfm
@@ -6526,7 +6525,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_self_spfm_cname_conflict_multi_aware
-    description: 'Multi-aware: a template with an SPFM and then a CNAME at the same owner name raises InvalidData'
+    description: 'Tracking: a template with an SPFM and then a CNAME at the same owner name is rejected'
     kind: both
     tags:
     - spfm
@@ -6546,7 +6545,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_self_spfm_cname_conflict_spf_present
-    description: A template with an SPFM whose rules are already present and a CNAME at the same owner name raises InvalidData
+    description: A template with an SPFM whose rules are already present and a CNAME at the same owner name is rejected
     kind: both
     tags:
     - spfm
@@ -6567,7 +6566,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_existing_cname_under_spfm_multi_aware
-    description: 'Multi-aware: SPFM template record deletes an existing CNAME at the same owner name'
+    description: 'Tracking: SPFM template record deletes an existing CNAME at the same owner name'
     kind: both
     tags:
     - spfm
@@ -6698,7 +6697,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
   # ---------------------------------------------------------------------------
-  # #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL
+  # RRset TTL: a new record joining a surviving RRset adopts its TTL
   # ---------------------------------------------------------------------------
   - id: d05_rrset_ttl_txt_none_mode
     description: TXT (mode None) joining an existing TXT RRset adopts the existing TTL; the existing record is unchanged
@@ -6946,7 +6945,7 @@ tests:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "second.example.net"}
 
   - id: d05_rrset_ttl_new_rrset_cname
-    description: 'CNAME: two CNAME template records at the same owner name cannot form an RRset -> InvalidData'
+    description: 'CNAME: two CNAME template records at the same owner name cannot form an RRset -> error'
     kind: both
     input:
       domain: example.com
@@ -6964,7 +6963,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_rrset_ttl_new_rrset_apexcname
-    description: 'APEXCNAME: two APEXCNAME template records cannot form an RRset -> InvalidData'
+    description: 'APEXCNAME: two APEXCNAME template records cannot form an RRset -> error'
     kind: both
     tags:
     - apexcname
@@ -6983,10 +6982,10 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;
+  # a record kept as identical keeps its RRset alive;
   # a sibling template record adopts the existing TTL
   - id: d05_rrset_ttl_identical_kept_a
-    description: 'A: an identical record is kept (#75); the new A record joins its RRset and adopts its TTL'
+    description: 'A: an identical record is kept; the new A record joins its RRset and adopts its TTL'
     kind: both
     input:
       domain: example.com
@@ -7009,7 +7008,7 @@ tests:
       - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.2}
 
   - id: d05_rrset_ttl_identical_kept_aaaa
-    description: 'AAAA: an identical record is kept (#75); the new AAAA record joins its RRset and adopts its TTL'
+    description: 'AAAA: an identical record is kept; the new AAAA record joins its RRset and adopts its TTL'
     kind: both
     input:
       domain: example.com
@@ -7032,7 +7031,7 @@ tests:
       - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::2'}
 
   - id: d05_rrset_ttl_identical_kept_mx
-    description: 'MX: an identical record is kept (#75); the new MX record joins its RRset and adopts its TTL'
+    description: 'MX: an identical record is kept; the new MX record joins its RRset and adopts its TTL'
     kind: both
     input:
       domain: example.com
@@ -7055,7 +7054,7 @@ tests:
       - {name: example.com., type: MX, ttl: 3600, rdata: 20 second.example.net.}
 
   - id: d05_rrset_ttl_identical_kept_ns
-    description: 'NS: an identical record is kept (#75); the new NS record joins its RRset and adopts its TTL'
+    description: 'NS: an identical record is kept; the new NS record joins its RRset and adopts its TTL'
     kind: both
     input:
       domain: example.com
@@ -7078,7 +7077,7 @@ tests:
       - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns2.example.net.}
 
   - id: d05_rrset_ttl_identical_kept_srv
-    description: 'SRV: an identical record is kept (#75); the new SRV record of the same service joins its RRset and adopts its TTL'
+    description: 'SRV: an identical record is kept; the new SRV record of the same service joins its RRset and adopts its TTL'
     kind: both
     input:
       domain: example.com
@@ -7101,7 +7100,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 second.example.net.}
 
   - id: d05_rrset_ttl_identical_kept_txt
-    description: 'TXT: an identical record is kept (#75); the new TXT record joins its RRset and adopts its TTL'
+    description: 'TXT: an identical record is kept; the new TXT record joins its RRset and adopts its TTL'
     kind: both
     input:
       domain: example.com
@@ -7124,7 +7123,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
 
   - id: d05_rrset_ttl_identical_kept_caa
-    description: 'CAA: an identical record is kept (#75); the new CAA record joins its RRset and adopts its TTL'
+    description: 'CAA: an identical record is kept; the new CAA record joins its RRset and adopts its TTL'
     kind: both
     input:
       domain: example.com
@@ -7147,7 +7146,7 @@ tests:
       - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "second.example.net"}
 
   - id: d05_rrset_ttl_identical_kept_cname
-    description: 'CNAME: an identical CNAME cannot get a sibling in its RRset -> InvalidData'
+    description: 'CNAME: an identical CNAME cannot get a sibling in its RRset -> error'
     kind: both
     input:
       domain: example.com
@@ -7166,7 +7165,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_rrset_ttl_identical_kept_apexcname
-    description: 'APEXCNAME: an identical APEXCNAME cannot get a sibling in its RRset -> InvalidData'
+    description: 'APEXCNAME: an identical APEXCNAME cannot get a sibling in its RRset -> error'
     kind: both
     tags:
     - apexcname
@@ -7251,7 +7250,7 @@ tests:
       - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
       - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
 
-  # #74 (Q4): SRV records of different services are separate RRsets
+  # SRV records of different services are separate RRsets
   - id: d05_rrset_ttl_srv_services_separate
     description: 'SRV: records at the same name with different services are separate RRsets and keep their TTLs'
     kind: both
@@ -7296,7 +7295,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
       - {name: _sip._udp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 sip.example.net.}
 
-  # #74 (Q6): existing records without a usable TTL are ignored
+  # existing records without a usable TTL are ignored
   - id: d05_rrset_ttl_existing_without_ttl_ignored
     description: An existing record without ttl is ignored; the lowest TTL of the other surviving records is adopted
     kind: both
@@ -7345,7 +7344,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
       - {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
 
-  # #74 (Q3 a): SPF records
+  # SPF records
   - id: d05_rrset_ttl_spf_new_joins_existing_txt
     description: 'SPFM: a newly created SPF record joins the surviving TXT RRset and adopts its TTL'
     kind: both
@@ -7422,7 +7421,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"other"'}
 
   - id: d05_rrset_ttl_spf_merged_multi_aware
-    description: 'SPFM multi-aware: the recomputed SPF record keeps the existing TTL; a new TXT record adopts it'
+    description: 'SPFM, tracking: the recomputed SPF record keeps the existing TTL; a new TXT record adopts it'
     kind: both
     tags:
     - spfm
@@ -7447,7 +7446,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"verify=1"'}
 
   - id: d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt
-    description: 'SPFM multi-aware: a newly created SPF record joins the surviving TXT RRset and adopts its TTL'
+    description: 'SPFM, tracking: a newly created SPF record joins the surviving TXT RRset and adopts its TTL'
     kind: both
     tags:
     - spfm
@@ -7662,13 +7661,13 @@ tests:
       - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
 
   # ---------------------------------------------------------------------------
-  # #75 pre-existing record without owner that becomes shared (decision Q1/1a):
-  # a sentinel entry {preExisting: true} is placed first in _dc2.  It is never
-  # an instance: never removed by re-apply or cascade, never matched by an
-  # instance without id; when only the sentinel is left, _dc2 is dropped.
+  # Pre-existing record without owner that becomes shared: it counts as
+  # part of the existing configuration, which is never
+  # removed by re-apply or cascade; when its last template owner is removed,
+  # the record stays, unowned again.
   # ---------------------------------------------------------------------------
   - id: d05_identical_unowned_sentinel_a
-    description: 'A: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'A: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7689,7 +7688,7 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_identical_unowned_sentinel_aaaa
-    description: 'AAAA: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'AAAA: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7710,7 +7709,7 @@ tests:
       - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
 
   - id: d05_identical_unowned_sentinel_cname
-    description: 'CNAME: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'CNAME: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7731,7 +7730,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
 
   - id: d05_identical_unowned_sentinel_apexcname
-    description: 'APEXCNAME: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'APEXCNAME: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     tags:
     - apexcname
@@ -7754,7 +7753,7 @@ tests:
       - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
 
   - id: d05_identical_unowned_sentinel_txt
-    description: 'TXT: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'TXT: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7775,7 +7774,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
 
   - id: d05_identical_unowned_sentinel_mx
-    description: 'MX: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'MX: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7796,7 +7795,7 @@ tests:
       - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
 
   - id: d05_identical_unowned_sentinel_ns
-    description: 'NS: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'NS: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7817,7 +7816,7 @@ tests:
       - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
 
   - id: d05_identical_unowned_sentinel_srv
-    description: 'SRV: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'SRV: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7838,7 +7837,7 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
   - id: d05_identical_unowned_sentinel_caa
-    description: 'CAA: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first'
+    description: 'CAA: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
     kind: both
     input:
       domain: example.com
@@ -7859,10 +7858,10 @@ tests:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
 
   # ---------------------------------------------------------------------------
-  # #75 (decision Q3/3b): a zone record identical to ANY resolved record of the
+  # a zone record identical to ANY resolved record of the
   # template is kept, even if another record of the same template would
   # conflict with it ("regardless of the conflict-detection rules", §10.4.1.3).
-  # CNAME/APEXCNAME: two records at one host conflict with each other -> InvalidData.
+  # CNAME/APEXCNAME: two records at one host conflict with each other -> error.
   # ---------------------------------------------------------------------------
   - id: d05_identical_kept_despite_sibling_conflict_a
     description: 'A: a zone record identical to one template record is kept although another template record would conflict with it'
@@ -8026,7 +8025,7 @@ tests:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca1.example.net"}
 
   - id: d05_identical_kept_despite_sibling_conflict_cname
-    description: 'CNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> InvalidData'
+    description: 'CNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> error'
     kind: both
     input:
       domain: example.com
@@ -8045,7 +8044,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_identical_kept_despite_sibling_conflict_apexcname
-    description: 'APEXCNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> InvalidData'
+    description: 'APEXCNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> error'
     kind: both
     tags:
     - apexcname
@@ -8065,11 +8064,9 @@ tests:
       - {name: example.com., type: APEXCNAME, ttl: 300, rdata: two.example.net.}
     expect: {outcome: error}
 
-  # #75 (decision Q3/3a): an SPFM merge that yields exactly the existing SPF
-  # record keeps that record (no delete + add); multi-aware, the owner is shared.
-  # #77 (D5, Q6): the SPF entries carry spfTerms and essential OnApply.
-  # #77 Q5(2): a record whose _dc2 changes is deleted and re-added (standard-
-  # strict), so the multi-aware case counts 1/1.
+  # an SPFM merge that yields exactly the existing SPF
+  # record keeps that record; with tracking, the record becomes shared.
+  # The SPF record is non-essential.
   - id: d05_identical_spfm_unchanged_kept
     description: 'SPFM: rules already present in the SPF record; the existing record is kept, not deleted and re-added'
     kind: both
@@ -8094,7 +8091,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
 
   - id: d05_dc2_output
-    description: Multi-aware output carries _dc2 (a list of ownership entries), not _dc
+    description: Tracking apply (ownership is kept per template instance)
     kind: both
     input:
       domain: example.com
@@ -8116,10 +8113,10 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
 
   # ---------------------------------------------------------------------------
-  # #78 spfRules validation and term-level merge (§6.2, §9.4)
+  # spfRules validation and term-level merge (§6.2, §9.4)
   # ---------------------------------------------------------------------------
   - id: d05_spfrules_invalid_1
-    description: spfRules 'v=spf1 include:a.example.net' contains the version -> InvalidData
+    description: spfRules 'v=spf1 include:a.example.net' contains the version -> error
     kind: both
     tags:
     - spfm
@@ -8138,7 +8135,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_invalid_2
-    description: spfRules 'include:a.example.net -all' contains an all term -> InvalidData
+    description: spfRules 'include:a.example.net -all' contains an all term -> error
     kind: both
     tags:
     - spfm
@@ -8157,7 +8154,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_invalid_3
-    description: spfRules 'all' is an all term -> InvalidData
+    description: spfRules 'all' is an all term -> error
     kind: both
     tags:
     - spfm
@@ -8176,7 +8173,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_invalid_4
-    description: spfRules 'garbage!!' is not an RFC 7208 term -> InvalidData
+    description: spfRules 'garbage!!' is not an RFC 7208 term -> error
     kind: both
     tags:
     - spfm
@@ -8195,7 +8192,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_invalid_5
-    description: spfRules 'include:' has an empty domain-spec -> InvalidData
+    description: spfRules 'include:' has an empty domain-spec -> error
     kind: both
     tags:
     - spfm
@@ -8214,7 +8211,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_invalid_6
-    description: spfRules 'exists:%%{x}.example.net' has an invalid macro letter -> InvalidData
+    description: spfRules 'exists:%%{x}.example.net' has an invalid macro letter -> error
     kind: both
     tags:
     - spfm
@@ -8256,7 +8253,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:a.example.net -all"'}
 
   - id: d05_spfm_existing_redirect_raises
-    description: An existing SPF record with redirect= cannot be merged -> InvalidData, nothing is dropped silently
+    description: An existing SPF record with redirect= cannot be merged -> error, nothing is dropped silently
     kind: both
     tags:
     - spfm
@@ -8276,7 +8273,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfm_existing_invalid_term_raises
-    description: An existing SPF record with an invalid term cannot be merged -> InvalidData
+    description: An existing SPF record with an invalid term cannot be merged -> error
     kind: both
     tags:
     - spfm
@@ -8434,7 +8431,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example a -all mx"'}
 
   - id: d05_spfm_multiple_spf_records_raises
-    description: More than one SPF record at the host cannot be merged -> InvalidData
+    description: More than one SPF record at the host cannot be merged -> error
     kind: both
     tags:
     - spfm
@@ -8455,7 +8452,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfm_existing_two_exp_raises
-    description: An existing SPF record with two exp= modifiers cannot be merged -> InvalidData
+    description: An existing SPF record with two exp= modifiers cannot be merged -> error
     kind: both
     tags:
     - spfm
@@ -8475,7 +8472,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_redirect_rejected
-    description: spfRules containing a redirect= modifier -> InvalidData
+    description: spfRules containing a redirect= modifier -> error
     kind: both
     tags:
     - spfm
@@ -8494,7 +8491,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_version_modifier_rejected
-    description: spfRules containing a v= term (in any case) -> InvalidData
+    description: spfRules containing a v= term (in any case) -> error
     kind: both
     tags:
     - spfm
@@ -8581,7 +8578,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
 
   - id: d05_spfm_exp_different_raises
-    description: Merging a different exp= would give two exp= modifiers -> InvalidData
+    description: Merging a different exp= would give two exp= modifiers -> error
     kind: both
     tags:
     - spfm
@@ -8669,7 +8666,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
 
   - id: d05_spfrules_empty_raises
-    description: Empty spfRules -> InvalidData (an SPFM record must contribute at least one term)
+    description: Empty spfRules -> error (an SPFM record must contribute at least one term)
     kind: both
     tags:
     - spfm
@@ -8688,7 +8685,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_whitespace_only_raises
-    description: spfRules with only whitespace -> InvalidData, also when an SPF record exists
+    description: spfRules with only whitespace -> error, also when an SPF record exists
     kind: both
     tags:
     - spfm
@@ -8708,7 +8705,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfrules_empty_after_substitution_raises
-    description: spfRules that is empty after variable substitution -> InvalidData
+    description: spfRules that is empty after variable substitution -> error
     kind: both
     tags:
     - spfm
@@ -8728,7 +8725,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_spfm_least_restrictive_loosens_existing
-    description: A template rule with a less restrictive qualifier replaces the existing one in place (Q14)
+    description: A template rule with a less restrictive qualifier replaces the existing one in place
     kind: both
     tags:
     - spfm
@@ -8751,7 +8748,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx -all"'}
 
   - id: d05_spfm_least_restrictive_existing_kept
-    description: A template rule with a more restrictive qualifier leaves the existing record unchanged (Q14)
+    description: A template rule with a more restrictive qualifier leaves the existing record unchanged
     kind: both
     tags:
     - spfm
@@ -8774,7 +8771,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
 
   - id: d05_spfm_least_restrictive_pass_wins
-    description: A pass (no qualifier) rule wins over neutral in the existing record (Q14)
+    description: A pass (no qualifier) rule wins over neutral in the existing record
     kind: both
     tags:
     - spfm
@@ -8797,7 +8794,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
 
   - id: d05_spfm_least_restrictive_within_rules
-    description: The same rule twice in spfRules is added once with the least restrictive qualifier (Q14)
+    description: The same rule twice in spfRules is added once with the least restrictive qualifier
     kind: both
     tags:
     - spfm
@@ -8841,7 +8838,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example ip4:192.0.2.1 ~all"'}
 
   - id: d05_spfrules_invalid_after_substitution
-    description: A variable expanding to an invalid term -> InvalidData
+    description: A variable expanding to an invalid term -> error
     kind: both
     tags:
     - spfm
@@ -8860,7 +8857,7 @@ tests:
     expect: {outcome: error}
 
   # ---------------------------------------------------------------------------
-  # #79 IDN U-labels are accepted and kept in the given form (D6)
+  # IDN U-labels are accepted and kept in the given form
   # ---------------------------------------------------------------------------
   - id: d05_idn_ulabel_host_a
     description: 'A: U-label host/name is accepted and output as given'
@@ -9185,7 +9182,7 @@ tests:
       - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_idn_invalid_ulabel_rejected
-    description: A literal label that is not valid under IDNA2008 (U+2603) is rejected with InvalidTemplate (Q6)
+    description: A literal label that is not valid under IDNA2008 (U+2603) is rejected
     kind: both
     input:
       domain: example.com
@@ -9285,13 +9282,13 @@ tests:
       zone:
       - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
 
-  # #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008
+  # Per-label rule: NR-LDH, valid xn-- A-label or IDNA2008
   # U-label; labels with "_" keep the old rule; 63/253 octets in A-label form;
-  # no whole-name extras), lowercased first (Q2), literal -> InvalidTemplate,
-  # runtime value -> InvalidData (Q6), domain checked with the full
-  # domain-name rule (Q14), names compared in normalised form (Q4).
+  # no whole-name extras), lowercased first, literal -> error,
+  # runtime value -> error, domain checked with the full
+  # domain-name rule, names compared in normalised form.
   - id: d05_idn_upper_ulabel_host_a
-    description: 'A: U-label host with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'A: U-label host with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -9311,7 +9308,7 @@ tests:
       - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_idn_invalid_ulabel_host_literal_a
-    description: 'A: invalid U-label (U+2603) in a literal host -> InvalidTemplate'
+    description: 'A: invalid U-label (U+2603) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9328,7 +9325,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_a
-    description: 'A: invalid U-label from a variable in host -> InvalidData'
+    description: 'A: invalid U-label from a variable in host -> error'
     kind: both
     input:
       domain: example.com
@@ -9345,7 +9342,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_a
-    description: 'A: invalid A-label xn--zz in a literal host -> InvalidTemplate'
+    description: 'A: invalid A-label xn--zz in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9362,7 +9359,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_a
-    description: 'A: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate'
+    description: 'A: label with -- in positions 3-4 (not xn--) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9379,7 +9376,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_a
-    description: 'A: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate'
+    description: 'A: U-label of 64 octets in A-label form in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9416,7 +9413,7 @@ tests:
       - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_idn_name_too_long_host_literal_a
-    description: 'A: host of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'A: host of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -9473,7 +9470,7 @@ tests:
       - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   - id: d05_idn_upper_ulabel_host_aaaa
-    description: 'AAAA: U-label host with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'AAAA: U-label host with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -9493,7 +9490,7 @@ tests:
       - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
 
   - id: d05_idn_invalid_ulabel_host_literal_aaaa
-    description: 'AAAA: invalid U-label (U+2603) in a literal host -> InvalidTemplate'
+    description: 'AAAA: invalid U-label (U+2603) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9510,7 +9507,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_aaaa
-    description: 'AAAA: invalid U-label from a variable in host -> InvalidData'
+    description: 'AAAA: invalid U-label from a variable in host -> error'
     kind: both
     input:
       domain: example.com
@@ -9527,7 +9524,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_aaaa
-    description: 'AAAA: invalid A-label xn--zz in a literal host -> InvalidTemplate'
+    description: 'AAAA: invalid A-label xn--zz in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9544,7 +9541,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_aaaa
-    description: 'AAAA: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate'
+    description: 'AAAA: label with -- in positions 3-4 (not xn--) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9561,7 +9558,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_aaaa
-    description: 'AAAA: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate'
+    description: 'AAAA: U-label of 64 octets in A-label form in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9598,7 +9595,7 @@ tests:
       - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
 
   - id: d05_idn_name_too_long_host_literal_aaaa
-    description: 'AAAA: host of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'AAAA: host of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -9655,7 +9652,7 @@ tests:
       - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
 
   - id: d05_idn_upper_ulabel_host_cname
-    description: 'CNAME: U-label host with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'CNAME: U-label host with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -9675,7 +9672,7 @@ tests:
       - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
 
   - id: d05_idn_invalid_ulabel_host_literal_cname
-    description: 'CNAME: invalid U-label (U+2603) in a literal host -> InvalidTemplate'
+    description: 'CNAME: invalid U-label (U+2603) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9692,7 +9689,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_cname
-    description: 'CNAME: invalid U-label from a variable in host -> InvalidData'
+    description: 'CNAME: invalid U-label from a variable in host -> error'
     kind: both
     input:
       domain: example.com
@@ -9709,7 +9706,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_cname
-    description: 'CNAME: invalid A-label xn--zz in a literal host -> InvalidTemplate'
+    description: 'CNAME: invalid A-label xn--zz in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9726,7 +9723,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_cname
-    description: 'CNAME: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate'
+    description: 'CNAME: label with -- in positions 3-4 (not xn--) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9743,7 +9740,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_cname
-    description: 'CNAME: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate'
+    description: 'CNAME: U-label of 64 octets in A-label form in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9780,7 +9777,7 @@ tests:
       - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
 
   - id: d05_idn_name_too_long_host_literal_cname
-    description: 'CNAME: host of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'CNAME: host of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -9837,7 +9834,7 @@ tests:
       - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
 
   - id: d05_idn_upper_ulabel_host_txt
-    description: 'TXT: U-label host with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'TXT: U-label host with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -9857,7 +9854,7 @@ tests:
       - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
 
   - id: d05_idn_invalid_ulabel_host_literal_txt
-    description: 'TXT: invalid U-label (U+2603) in a literal host -> InvalidTemplate'
+    description: 'TXT: invalid U-label (U+2603) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9874,7 +9871,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_txt
-    description: 'TXT: invalid U-label from a variable in host -> InvalidData'
+    description: 'TXT: invalid U-label from a variable in host -> error'
     kind: both
     input:
       domain: example.com
@@ -9891,7 +9888,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_txt
-    description: 'TXT: invalid A-label xn--zz in a literal host -> InvalidTemplate'
+    description: 'TXT: invalid A-label xn--zz in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9908,7 +9905,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_txt
-    description: 'TXT: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate'
+    description: 'TXT: label with -- in positions 3-4 (not xn--) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9925,7 +9922,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_txt
-    description: 'TXT: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate'
+    description: 'TXT: U-label of 64 octets in A-label form in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -9962,7 +9959,7 @@ tests:
       - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
 
   - id: d05_idn_name_too_long_host_literal_txt
-    description: 'TXT: host of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'TXT: host of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -10019,7 +10016,7 @@ tests:
       - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
 
   - id: d05_idn_upper_ulabel_host_mx
-    description: 'MX: U-label host with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'MX: U-label host with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -10039,7 +10036,7 @@ tests:
       - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
 
   - id: d05_idn_invalid_ulabel_host_literal_mx
-    description: 'MX: invalid U-label (U+2603) in a literal host -> InvalidTemplate'
+    description: 'MX: invalid U-label (U+2603) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10056,7 +10053,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_mx
-    description: 'MX: invalid U-label from a variable in host -> InvalidData'
+    description: 'MX: invalid U-label from a variable in host -> error'
     kind: both
     input:
       domain: example.com
@@ -10073,7 +10070,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_mx
-    description: 'MX: invalid A-label xn--zz in a literal host -> InvalidTemplate'
+    description: 'MX: invalid A-label xn--zz in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10090,7 +10087,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_mx
-    description: 'MX: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate'
+    description: 'MX: label with -- in positions 3-4 (not xn--) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10107,7 +10104,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_mx
-    description: 'MX: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate'
+    description: 'MX: U-label of 64 octets in A-label form in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10144,7 +10141,7 @@ tests:
       - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
 
   - id: d05_idn_name_too_long_host_literal_mx
-    description: 'MX: host of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'MX: host of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -10201,7 +10198,7 @@ tests:
       - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
 
   - id: d05_idn_upper_ulabel_host_ns
-    description: 'NS: U-label host with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'NS: U-label host with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -10221,7 +10218,7 @@ tests:
       - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
 
   - id: d05_idn_invalid_ulabel_host_literal_ns
-    description: 'NS: invalid U-label (U+2603) in a literal host -> InvalidTemplate'
+    description: 'NS: invalid U-label (U+2603) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10238,7 +10235,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_ns
-    description: 'NS: invalid U-label from a variable in host -> InvalidData'
+    description: 'NS: invalid U-label from a variable in host -> error'
     kind: both
     input:
       domain: example.com
@@ -10255,7 +10252,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_ns
-    description: 'NS: invalid A-label xn--zz in a literal host -> InvalidTemplate'
+    description: 'NS: invalid A-label xn--zz in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10272,7 +10269,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_ns
-    description: 'NS: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate'
+    description: 'NS: label with -- in positions 3-4 (not xn--) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10289,7 +10286,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_ns
-    description: 'NS: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate'
+    description: 'NS: U-label of 64 octets in A-label form in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10326,7 +10323,7 @@ tests:
       - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: NS, ttl: 300, rdata: target.example.net.}
 
   - id: d05_idn_name_too_long_host_literal_ns
-    description: 'NS: host of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'NS: host of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -10383,7 +10380,7 @@ tests:
       - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
 
   - id: d05_idn_upper_ulabel_host_srv
-    description: 'SRV: U-label name with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'SRV: U-label name with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -10403,7 +10400,7 @@ tests:
       - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
 
   - id: d05_idn_invalid_ulabel_host_literal_srv
-    description: 'SRV: invalid U-label (U+2603) in a literal name -> InvalidTemplate'
+    description: 'SRV: invalid U-label (U+2603) in a literal name -> error'
     kind: both
     input:
       domain: example.com
@@ -10420,7 +10417,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_srv
-    description: 'SRV: invalid U-label from a variable in name -> InvalidData'
+    description: 'SRV: invalid U-label from a variable in name -> error'
     kind: both
     input:
       domain: example.com
@@ -10437,7 +10434,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_srv
-    description: 'SRV: invalid A-label xn--zz in a literal name -> InvalidTemplate'
+    description: 'SRV: invalid A-label xn--zz in a literal name -> error'
     kind: both
     input:
       domain: example.com
@@ -10454,7 +10451,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_srv
-    description: 'SRV: label with -- in positions 3-4 (not xn--) in a literal name -> InvalidTemplate'
+    description: 'SRV: label with -- in positions 3-4 (not xn--) in a literal name -> error'
     kind: both
     input:
       domain: example.com
@@ -10471,7 +10468,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_srv
-    description: 'SRV: U-label of 64 octets in A-label form in a literal name -> InvalidTemplate'
+    description: 'SRV: U-label of 64 octets in A-label form in a literal name -> error'
     kind: both
     input:
       domain: example.com
@@ -10508,7 +10505,7 @@ tests:
       - {name: _sip._tcp.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
 
   - id: d05_idn_name_too_long_host_literal_srv
-    description: 'SRV: name of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'SRV: name of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -10565,7 +10562,7 @@ tests:
       - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
 
   - id: d05_idn_upper_ulabel_host_caa
-    description: 'CAA: U-label host with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'CAA: U-label host with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -10585,7 +10582,7 @@ tests:
       - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
 
   - id: d05_idn_invalid_ulabel_host_literal_caa
-    description: 'CAA: invalid U-label (U+2603) in a literal host -> InvalidTemplate'
+    description: 'CAA: invalid U-label (U+2603) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10602,7 +10599,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_caa
-    description: 'CAA: invalid U-label from a variable in host -> InvalidData'
+    description: 'CAA: invalid U-label from a variable in host -> error'
     kind: both
     input:
       domain: example.com
@@ -10619,7 +10616,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_caa
-    description: 'CAA: invalid A-label xn--zz in a literal host -> InvalidTemplate'
+    description: 'CAA: invalid A-label xn--zz in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10636,7 +10633,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_caa
-    description: 'CAA: label with -- in positions 3-4 (not xn--) in a literal host -> InvalidTemplate'
+    description: 'CAA: label with -- in positions 3-4 (not xn--) in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10653,7 +10650,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_caa
-    description: 'CAA: U-label of 64 octets in A-label form in a literal host -> InvalidTemplate'
+    description: 'CAA: U-label of 64 octets in A-label form in a literal host -> error'
     kind: both
     input:
       domain: example.com
@@ -10690,7 +10687,7 @@ tests:
       - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
 
   - id: d05_idn_name_too_long_host_literal_caa
-    description: 'CAA: host of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'CAA: host of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -10747,7 +10744,7 @@ tests:
       - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
 
   - id: d05_idn_upper_ulabel_host_apexcname
-    description: 'APEXCNAME: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'APEXCNAME: U-label pointsTo with an uppercase letter is lowercased and accepted'
     kind: both
     tags:
     - apexcname
@@ -10769,7 +10766,7 @@ tests:
       - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
 
   - id: d05_idn_invalid_ulabel_host_literal_apexcname
-    description: 'APEXCNAME: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate'
+    description: 'APEXCNAME: invalid U-label (U+2603) in a literal pointsTo -> error'
     kind: both
     tags:
     - apexcname
@@ -10788,7 +10785,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_host_variable_apexcname
-    description: 'APEXCNAME: invalid U-label from a variable in pointsTo -> InvalidData'
+    description: 'APEXCNAME: invalid U-label from a variable in pointsTo -> error'
     kind: both
     tags:
     - apexcname
@@ -10807,7 +10804,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_host_literal_apexcname
-    description: 'APEXCNAME: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate'
+    description: 'APEXCNAME: invalid A-label xn--zz in a literal pointsTo -> error'
     kind: both
     tags:
     - apexcname
@@ -10826,7 +10823,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_host_literal_apexcname
-    description: 'APEXCNAME: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate'
+    description: 'APEXCNAME: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> error'
     kind: both
     tags:
     - apexcname
@@ -10845,7 +10842,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_host_literal_apexcname
-    description: 'APEXCNAME: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate'
+    description: 'APEXCNAME: U-label of 64 octets in A-label form in a literal pointsTo -> error'
     kind: both
     tags:
     - apexcname
@@ -10930,7 +10927,7 @@ tests:
       - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
 
   - id: d05_idn_upper_ulabel_pointsto_cname
-    description: 'CNAME: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'CNAME: U-label pointsTo with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -10950,7 +10947,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
 
   - id: d05_idn_invalid_ulabel_pointsto_literal_cname
-    description: 'CNAME: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate'
+    description: 'CNAME: invalid U-label (U+2603) in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -10967,7 +10964,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_pointsto_variable_cname
-    description: 'CNAME: invalid U-label from a variable in pointsTo -> InvalidData'
+    description: 'CNAME: invalid U-label from a variable in pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -10984,7 +10981,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_pointsto_literal_cname
-    description: 'CNAME: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate'
+    description: 'CNAME: invalid A-label xn--zz in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11001,7 +10998,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_pointsto_literal_cname
-    description: 'CNAME: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate'
+    description: 'CNAME: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11018,7 +11015,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_pointsto_literal_cname
-    description: 'CNAME: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate'
+    description: 'CNAME: U-label of 64 octets in A-label form in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11035,7 +11032,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_name_too_long_pointsto_literal_cname
-    description: 'CNAME: pointsTo of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'CNAME: pointsTo of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -11092,7 +11089,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
 
   - id: d05_idn_single_label_pointsto_cname
-    description: 'CNAME: single-label U-label pointsTo stays accepted (no whole-name rule, Q1 a)'
+    description: 'CNAME: single-label U-label pointsTo stays accepted (no whole-name rule)'
     kind: both
     input:
       domain: example.com
@@ -11112,7 +11109,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.}
 
   - id: d05_idn_underscore_inside_label_pointsto_cname
-    description: 'CNAME: underscore inside a label in pointsTo stays accepted (Q11 d)'
+    description: 'CNAME: underscore inside a label in pointsTo stays accepted'
     kind: both
     input:
       domain: example.com
@@ -11132,7 +11129,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: dkim1_key.bücher.example.}
 
   - id: d05_idn_upper_ulabel_pointsto_mx
-    description: 'MX: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'MX: U-label pointsTo with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -11152,7 +11149,7 @@ tests:
       - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
 
   - id: d05_idn_invalid_ulabel_pointsto_literal_mx
-    description: 'MX: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate'
+    description: 'MX: invalid U-label (U+2603) in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11169,7 +11166,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_pointsto_variable_mx
-    description: 'MX: invalid U-label from a variable in pointsTo -> InvalidData'
+    description: 'MX: invalid U-label from a variable in pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11186,7 +11183,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_pointsto_literal_mx
-    description: 'MX: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate'
+    description: 'MX: invalid A-label xn--zz in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11203,7 +11200,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_pointsto_literal_mx
-    description: 'MX: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate'
+    description: 'MX: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11220,7 +11217,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_pointsto_literal_mx
-    description: 'MX: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate'
+    description: 'MX: U-label of 64 octets in A-label form in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11237,7 +11234,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_name_too_long_pointsto_literal_mx
-    description: 'MX: pointsTo of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'MX: pointsTo of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -11294,7 +11291,7 @@ tests:
       - {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
 
   - id: d05_idn_single_label_pointsto_mx
-    description: 'MX: single-label U-label pointsTo stays accepted (no whole-name rule, Q1 a)'
+    description: 'MX: single-label U-label pointsTo stays accepted (no whole-name rule)'
     kind: both
     input:
       domain: example.com
@@ -11314,7 +11311,7 @@ tests:
       - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.}
 
   - id: d05_idn_underscore_inside_label_pointsto_mx
-    description: 'MX: underscore inside a label in pointsTo stays accepted (Q11 d)'
+    description: 'MX: underscore inside a label in pointsTo stays accepted'
     kind: both
     input:
       domain: example.com
@@ -11334,7 +11331,7 @@ tests:
       - {name: www.example.com., type: MX, ttl: 300, rdata: 10 dkim1_key.bücher.example.}
 
   - id: d05_idn_upper_ulabel_pointsto_ns
-    description: 'NS: U-label pointsTo with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'NS: U-label pointsTo with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -11354,7 +11351,7 @@ tests:
       - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
 
   - id: d05_idn_invalid_ulabel_pointsto_literal_ns
-    description: 'NS: invalid U-label (U+2603) in a literal pointsTo -> InvalidTemplate'
+    description: 'NS: invalid U-label (U+2603) in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11371,7 +11368,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_pointsto_variable_ns
-    description: 'NS: invalid U-label from a variable in pointsTo -> InvalidData'
+    description: 'NS: invalid U-label from a variable in pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11388,7 +11385,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_pointsto_literal_ns
-    description: 'NS: invalid A-label xn--zz in a literal pointsTo -> InvalidTemplate'
+    description: 'NS: invalid A-label xn--zz in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11405,7 +11402,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_pointsto_literal_ns
-    description: 'NS: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> InvalidTemplate'
+    description: 'NS: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11422,7 +11419,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_pointsto_literal_ns
-    description: 'NS: U-label of 64 octets in A-label form in a literal pointsTo -> InvalidTemplate'
+    description: 'NS: U-label of 64 octets in A-label form in a literal pointsTo -> error'
     kind: both
     input:
       domain: example.com
@@ -11439,7 +11436,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_name_too_long_pointsto_literal_ns
-    description: 'NS: pointsTo of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'NS: pointsTo of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -11496,7 +11493,7 @@ tests:
       - {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
 
   - id: d05_idn_single_label_pointsto_ns
-    description: 'NS: single-label U-label pointsTo stays accepted (no whole-name rule, Q1 a)'
+    description: 'NS: single-label U-label pointsTo stays accepted (no whole-name rule)'
     kind: both
     input:
       domain: example.com
@@ -11516,7 +11513,7 @@ tests:
       - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.}
 
   - id: d05_idn_underscore_inside_label_pointsto_ns
-    description: 'NS: underscore inside a label in pointsTo stays accepted (Q11 d)'
+    description: 'NS: underscore inside a label in pointsTo stays accepted'
     kind: both
     input:
       domain: example.com
@@ -11536,7 +11533,7 @@ tests:
       - {name: www.example.com., type: NS, ttl: 300, rdata: dkim1_key.bücher.example.}
 
   - id: d05_idn_upper_ulabel_pointsto_srv
-    description: 'SRV: U-label target with an uppercase letter is lowercased and accepted (Q2)'
+    description: 'SRV: U-label target with an uppercase letter is lowercased and accepted'
     kind: both
     input:
       domain: example.com
@@ -11556,7 +11553,7 @@ tests:
       - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
 
   - id: d05_idn_invalid_ulabel_pointsto_literal_srv
-    description: 'SRV: invalid U-label (U+2603) in a literal target -> InvalidTemplate'
+    description: 'SRV: invalid U-label (U+2603) in a literal target -> error'
     kind: both
     input:
       domain: example.com
@@ -11573,7 +11570,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_ulabel_pointsto_variable_srv
-    description: 'SRV: invalid U-label from a variable in target -> InvalidData'
+    description: 'SRV: invalid U-label from a variable in target -> error'
     kind: both
     input:
       domain: example.com
@@ -11590,7 +11587,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_invalid_alabel_pointsto_literal_srv
-    description: 'SRV: invalid A-label xn--zz in a literal target -> InvalidTemplate'
+    description: 'SRV: invalid A-label xn--zz in a literal target -> error'
     kind: both
     input:
       domain: example.com
@@ -11607,7 +11604,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_reserved_label_pointsto_literal_srv
-    description: 'SRV: label with -- in positions 3-4 (not xn--) in a literal target -> InvalidTemplate'
+    description: 'SRV: label with -- in positions 3-4 (not xn--) in a literal target -> error'
     kind: both
     input:
       domain: example.com
@@ -11624,7 +11621,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_label_too_long_pointsto_literal_srv
-    description: 'SRV: U-label of 64 octets in A-label form in a literal target -> InvalidTemplate'
+    description: 'SRV: U-label of 64 octets in A-label form in a literal target -> error'
     kind: both
     input:
       domain: example.com
@@ -11641,7 +11638,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_name_too_long_pointsto_literal_srv
-    description: 'SRV: target of 255 octets in A-label form (227 characters) -> InvalidTemplate'
+    description: 'SRV: target of 255 octets in A-label form (227 characters) -> error'
     kind: both
     input:
       domain: example.com
@@ -11698,7 +11695,7 @@ tests:
       - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
 
   - id: d05_idn_single_label_pointsto_srv
-    description: 'SRV: single-label U-label target stays accepted (no whole-name rule, Q1 a)'
+    description: 'SRV: single-label U-label target stays accepted (no whole-name rule)'
     kind: both
     input:
       domain: example.com
@@ -11718,7 +11715,7 @@ tests:
       - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.}
 
   - id: d05_idn_underscore_inside_label_pointsto_srv
-    description: 'SRV: underscore inside a label in target stays accepted (Q11 d)'
+    description: 'SRV: underscore inside a label in target stays accepted'
     kind: both
     input:
       domain: example.com
@@ -12248,7 +12245,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
 
   - id: d05_idn_domain_param_empty_rejected
-    description: empty domain -> InvalidData (both modes)
+    description: empty domain -> error (both modes)
     kind: both
     input:
       domain: ''
@@ -12265,7 +12262,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_single_label_rejected
-    description: single-label domain -> InvalidData (both modes)
+    description: single-label domain -> error (both modes)
     kind: both
     input:
       domain: sub
@@ -12282,7 +12279,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_trailing_dot_rejected
-    description: domain with a trailing dot -> InvalidData (both modes)
+    description: domain with a trailing dot -> error (both modes)
     kind: both
     input:
       domain: example.com.
@@ -12299,7 +12296,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_trailing_space_rejected
-    description: domain with a trailing space -> InvalidData (both modes)
+    description: domain with a trailing space -> error (both modes)
     kind: both
     input:
       domain: 'example.com '
@@ -12316,7 +12313,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_trailing_nbsp_rejected
-    description: domain with a trailing no-break space -> InvalidData (both modes)
+    description: domain with a trailing no-break space -> error (both modes)
     kind: both
     input:
       domain: example.com 
@@ -12333,7 +12330,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_numeric_tld_rejected
-    description: domain whose last label is all digits -> InvalidData (both modes)
+    description: domain whose last label is all digits -> error (both modes)
     kind: both
     input:
       domain: 192.0.2.1
@@ -12350,7 +12347,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_underscore_rejected
-    description: domain with an underscore label -> InvalidData (both modes)
+    description: domain with an underscore label -> error (both modes)
     kind: both
     input:
       domain: _x.example.com
@@ -12367,7 +12364,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_invalid_alabel_rejected
-    description: domain with an invalid A-label -> InvalidData (both modes)
+    description: domain with an invalid A-label -> error (both modes)
     kind: both
     input:
       domain: xn--zz.example
@@ -12384,7 +12381,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_invalid_ulabel_rejected
-    description: domain with an invalid U-label -> InvalidData (both modes)
+    description: domain with an invalid U-label -> error (both modes)
     kind: both
     input:
       domain: ☃.example
@@ -12401,7 +12398,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_domain_param_upper_ulabel
-    description: U-label domain with an uppercase letter is lowercased and accepted (Q2)
+    description: U-label domain with an uppercase letter is lowercased and accepted
     kind: both
     input:
       domain: Bücher.example
@@ -12441,7 +12438,7 @@ tests:
       - {name: www.xn--bcher-kva.example., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
 
   - id: d05_idn_host_param_invalid_ulabel_rejected
-    description: host parameter with an invalid U-label -> InvalidData
+    description: host parameter with an invalid U-label -> error
     kind: both
     input:
       domain: example.com
@@ -12458,7 +12455,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_host_param_invalid_alabel_rejected
-    description: host parameter with an invalid A-label -> InvalidData
+    description: host parameter with an invalid A-label -> error
     kind: both
     input:
       domain: example.com
@@ -12475,7 +12472,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_host_param_empty_label_rejected
-    description: host parameter with an empty label -> InvalidData
+    description: host parameter with an empty label -> error
     kind: both
     input:
       domain: example.com
@@ -12492,7 +12489,7 @@ tests:
     expect: {outcome: error}
 
   - id: d05_idn_host_param_upper_ulabel
-    description: U-label host parameter with an uppercase letter is lowercased and accepted (Q2)
+    description: U-label host parameter with an uppercase letter is lowercased and accepted
     kind: both
     input:
       domain: example.com
@@ -12552,15 +12549,15 @@ tests:
       - {name: www.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
   # ---------------------------------------------------------------------------
-  # #77 SPF provenance and non-essential SPF record (SPFM section, D5)
-  # Each instance contributing to the SPF record has its own _dc2 entry with
-  # essential: OnApply and its terms in spfTerms.  Terms not contributed by an
-  # instance (pre-existing or added by hand) are the base, stored in the
-  # preExisting sentinel's spfTerms.  The record is recomputed by folding the
-  # base and the contributions in _dc2 order with the term-level merge.
+  # SPF provenance and non-essential SPF record (SPFM section)
+  # The rules contributed by each instance are tracked separately and are
+  # non-essential.  Terms not contributed by an
+  # instance (pre-existing or added by hand) are the base.
+  # The record is recomputed by folding the
+  # base and the contributions in apply order with the term-level merge.
   # ---------------------------------------------------------------------------
   - id: d05_spfm_dc2_entry_has_spf_terms
-    description: 'SPFM multi-aware: the new SPF record has one entry with spfTerms and essential OnApply'
+    description: 'SPFM, tracking: the new SPF record is owned by the instance as a non-essential record with its terms'
     kind: both
     tags:
     - spfm
@@ -12582,7 +12579,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
 
   - id: d05_spfm_template_essential_always_ignored
-    description: 'SPFM multi-aware: essential Always on the SPFM record is ignored, the entry is OnApply'
+    description: 'SPFM, tracking: essential Always on the SPFM record is ignored, the SPF record is non-essential'
     kind: both
     tags:
     - spfm
@@ -12604,7 +12601,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
 
   - id: d05_spfm_pre_existing_base_in_sentinel
-    description: 'SPFM multi-aware: the terms of an unowned SPF record become the base in the preExisting sentinel'
+    description: 'SPFM, tracking: the terms of an unowned SPF record become the base (kept when contributing instances are removed)'
     kind: both
     tags:
     - spfm
@@ -12627,7 +12624,7 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
 
   # ---------------------------------------------------------------------------
-  # #76 (decisions Q3a, Q4a): several SPFM records at one host in one call give
+  # several SPFM records at one host in one call give
   # ONE SPF record (RFC 7208 §4.5).  Their rules are joined in template order
   # (duplicates once) and merged once with the existing SPF record.  An
   # existing record keeps its TTL; a new one gets the first SPFM's TTL.

@@ -1,11 +1,10 @@
 # Domain Connect compliance suite (validate_template).
 # Implementation-agnostic: see ../README.md for the format, the comparison
-# rules and how to run it.  Extracted from DomainConnectApplyZone
-# test/test_definitions/standard-strict/draft05_validate_template_tests.yaml (issue #121).
+# rules and how to run it.
 
 version: '1.0'
 suite_type: validate_template
-description: draft-ietf-dconn-domainconnect-05 template syntax validation
+description: "Template syntax validation (draft-05)"
 tests:
 
   # ---------------------------------------------------------------------------
@@ -86,7 +85,7 @@ tests:
     expect: {valid: true}
 
   # ---------------------------------------------------------------------------
-  # #80 syncPubKeyDomain / syncRedirectDomain
+  # syncPubKeyDomain / syncRedirectDomain
   # ---------------------------------------------------------------------------
   - id: d05_vt_pubkey_domain_underscore_label
     description: syncPubKeyDomain with a leading underscore label
@@ -133,7 +132,7 @@ tests:
         syncRedirectDomain: bücher.de
     expect: {valid: true}
 
-  # dc-pubkey-domain / dc-host-list in detail (#80, user decisions Q1/Q2):
+  # dc-pubkey-domain / dc-host-list in detail:
   # domain-name is an IDNA2008 name (A-labels, U-labels, NR-LDH labels; no
   # UTS46 mapping), at least two labels, last label not all digits, no trailing
   # dot, labels 1-63 and the name at most 253 octets in A-label form.
@@ -913,7 +912,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #81 MUST-level syntax rules (one negative case per rule)
+  # MUST-level syntax rules (one negative case per rule)
   # ---------------------------------------------------------------------------
   - id: d05_vt_provider_id_too_long
     description: providerId longer than 63 octets -> rejected
@@ -944,10 +943,10 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #63 crit must-understand (D8), with caller-declared understood_extensions
+  # Crit must-understand
   # ---------------------------------------------------------------------------
   - id: d05_vt_crit_template_unknown_present
-    description: Template crit lists a present vendor property that is not understood -> rejected (#63)
+    description: Template crit lists a present vendor property that is not understood -> rejected
     input:
       template:
         providerId: example.org
@@ -963,7 +962,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_template_unknown_unprefixed_present
-    description: Template crit lists a present, unknown unprefixed property -> rejected (#63)
+    description: Template crit lists a present, unknown unprefixed property -> rejected
     input:
       template:
         providerId: example.org
@@ -979,7 +978,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_template_listed_absent
-    description: Template crit lists a property that is not present -> understood, accepted (#63)
+    description: Template crit lists a property that is not present -> understood, accepted
     input:
       template:
         providerId: example.org
@@ -994,7 +993,7 @@ tests:
     expect: {valid: true}
 
   - id: d05_vt_crit_template_caller_handled
-    description: Template crit lists draft-05 properties handled by the caller -> accepted (#63)
+    description: Template crit lists draft-05 properties handled by the caller -> accepted
     input:
       template:
         providerId: example.org
@@ -1012,7 +1011,7 @@ tests:
     expect: {valid: true}
 
   - id: d05_vt_crit_template_not_a_list
-    description: Template crit is not a list -> rejected (#63)
+    description: Template crit is not a list -> rejected
     input:
       template:
         providerId: example.org
@@ -1027,7 +1026,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_a
-    description: 'A: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'A: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1040,7 +1039,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_aaaa
-    description: 'AAAA: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'AAAA: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1053,7 +1052,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_cname
-    description: 'CNAME: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'CNAME: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1066,7 +1065,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_apexcname
-    description: 'APEXCNAME: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'APEXCNAME: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1079,7 +1078,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_txt
-    description: 'TXT: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'TXT: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1092,7 +1091,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_mx
-    description: 'MX: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'MX: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1105,7 +1104,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_ns
-    description: 'NS: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'NS: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1118,7 +1117,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_srv
-    description: 'SRV: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'SRV: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1131,7 +1130,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_unknown_present_caa
-    description: 'CAA: record crit lists a present vendor field that is not understood -> rejected (#63)'
+    description: 'CAA: record crit lists a present vendor field that is not understood -> rejected'
     input:
       template:
         providerId: example.org
@@ -1144,7 +1143,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_defined_field
-    description: Record crit lists a draft-05 field (ttl) -> accepted (#63)
+    description: Record crit lists a draft-05 field (ttl) -> accepted
     input:
       template:
         providerId: example.org
@@ -1157,7 +1156,7 @@ tests:
     expect: {valid: true}
 
   - id: d05_vt_crit_record_listed_absent
-    description: Record crit lists a field that is not present -> accepted (#63)
+    description: Record crit lists a field that is not present -> accepted
     input:
       template:
         providerId: example.org
@@ -1170,7 +1169,7 @@ tests:
     expect: {valid: true}
 
   - id: d05_vt_crit_record_unknown_unprefixed_present
-    description: Record crit lists a present, unknown unprefixed field -> rejected (#63)
+    description: Record crit lists a present, unknown unprefixed field -> rejected
     input:
       template:
         providerId: example.org
@@ -1183,7 +1182,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_grouped
-    description: Record crit failing on a grouped record rejects the template (#63, D8)
+    description: Record crit failing on a grouped record rejects the template
     input:
       template:
         providerId: example.org
@@ -1197,7 +1196,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_crit_record_not_a_list
-    description: Record crit is not a list -> rejected (#63)
+    description: Record crit is not a list -> rejected
     input:
       template:
         providerId: example.org
@@ -1440,7 +1439,7 @@ tests:
         - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix}
     expect: {valid: false}
 
-  # #81 (decision Q4): the prefix is never substituted, so "%x%" is literal
+  # the prefix is never substituted, so "%x%" is literal
   # text; dc-conflict-prefix allows "%" (printable ASCII).
   - id: d05_vt_txt_conflict_prefix_variable
     description: txtConflictMatchingPrefix with %x% (literal text, never substituted) -> accepted
@@ -1570,7 +1569,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #81 template properties (§6.1, §6.1.1)
+  # template properties (§6.1, §6.1.1)
   # ---------------------------------------------------------------------------
   - id: d05_vt_provider_id_missing
     description: providerId missing -> rejected
@@ -2407,7 +2406,7 @@ tests:
     expect: {valid: true}
 
   # ---------------------------------------------------------------------------
-  # #81 record fields, per record type (§6.2, §6.2.1)
+  # record fields, per record type (§6.2, §6.2.1)
   # ---------------------------------------------------------------------------
   - id: d05_vt_rec_valid_a
     description: 'A: a valid record -> accepted'
@@ -4919,7 +4918,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #81 record type (dc-record-type)
+  # record type (dc-record-type)
   # ---------------------------------------------------------------------------
   - id: d05_vt_type_missing
     description: Record without type -> rejected
@@ -5039,7 +5038,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #81 string-typed fields (X5)
+  # string-typed fields
   # ---------------------------------------------------------------------------
   - id: d05_vt_str_a_host_not_string
     description: 'A: host that is not a string -> rejected'
@@ -5250,7 +5249,7 @@ tests:
     expect: {valid: true}
 
   # ---------------------------------------------------------------------------
-  # #81 numeric literals (dc-ttl-tmpl, dc-uint16-tmpl; #72 rules)
+  # numeric literals (dc-ttl-tmpl, dc-uint16-tmpl; numeric-field rules)
   # ---------------------------------------------------------------------------
   - id: d05_vt_num_ttl_negative_a
     description: 'A: ttl -5 -> rejected'
@@ -6176,7 +6175,7 @@ tests:
     expect: {valid: true}
 
   # ---------------------------------------------------------------------------
-  # #81 txtConflictMatchingMode / txtConflictMatchingPrefix
+  # txtConflictMatchingMode / txtConflictMatchingPrefix
   # ---------------------------------------------------------------------------
   - id: d05_vt_txt_mode_none
     description: 'TXT: txtConflictMatchingMode None -> accepted'
@@ -6218,7 +6217,7 @@ tests:
     expect: {valid: false}
 
   - id: d05_vt_txt_prefix_with_space
-    description: 'TXT: prefix with spaces (%x20 allowed, decision Q4) -> accepted'
+    description: 'TXT: prefix with spaces (%x20 allowed) -> accepted'
     input:
       template:
         providerId: example.org
@@ -6322,7 +6321,7 @@ tests:
     expect: {valid: true}
 
   # ---------------------------------------------------------------------------
-  # #81 reserved variable names (§9.1.2)
+  # reserved variable names (§9.1.2)
   # ---------------------------------------------------------------------------
   - id: d05_vt_var_reserved_providerid
     description: Variable named like the reserved parameter providerId -> rejected
@@ -6572,7 +6571,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #81 "@" usage (dc-name-char, §9.1.2)
+  # "@" usage (dc-name-char, §9.1.2)
   # ---------------------------------------------------------------------------
   - id: d05_vt_at_in_host_a
     description: 'A: host "x.@" -> rejected'
@@ -6939,7 +6938,7 @@ tests:
     expect: {valid: true}
 
   # ---------------------------------------------------------------------------
-  # #81 literal names and addresses (#79 rules)
+  # literal names and addresses (per-label name rules)
   # ---------------------------------------------------------------------------
   - id: d05_vt_lit_host_invalid_a
     description: 'A: literal host "-bad" -> rejected'
@@ -7241,7 +7240,7 @@ tests:
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
-  # #81 SRV protocol / service literals (#70 rules, strict form)
+  # SRV protocol / service literals (SRV protocol/service grammar, strict form)
   # ---------------------------------------------------------------------------
   - id: d05_vt_srv_protocol_no_underscore
     description: 'SRV: protocol "tcp" -> rejected'
@@ -7335,7 +7334,7 @@ tests:
     expect: {valid: true}
 
   # ---------------------------------------------------------------------------
-  # #81 literal spfRules (X4, #78 rules)
+  # literal spfRules (spfRules term rules)
   # ---------------------------------------------------------------------------
   - id: d05_vt_spf_rules_all
     description: 'SPFM: spfRules "~all" -> rejected'
@@ -7441,7 +7440,7 @@ tests:
         - {type: SPFM, host: '@', spfRules: '%rules%'}
     expect: {valid: true}
 
-  # #81 (Q14): the prefix is checked only with mode Prefix
+  # the prefix is checked only with mode Prefix
   - id: d05_vt_txt_prefix_empty_mode_all
     description: 'TXT: empty prefix with mode All (prefix ignored) -> accepted'
     input:
@@ -7469,7 +7468,7 @@ tests:
     expect: {valid: true}
 
   # draft-05 §9.1.2: "fqdn" is a built-in but not a dc-predefined-param, so
-  # other spellings are ordinary user variables (user decision on #81)
+  # other spellings are ordinary user variables
   - id: d05_vt_var_fqdn_other_case
     description: Variables FQDN and Fqdn (not reserved) -> accepted
     input:
