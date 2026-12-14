@@ -31,4 +31,4 @@ Pure move: no logic changes, no renames; moved code kept byte-for-byte (blocks c
 - [x] tests: same counts
 - [x] regression check both modes: legacy 2760 OK, strict 2760 OK
 - [x] CLAUDE.md (module structure, helper locations)
-- [ ] PR #125 opened, CI pending
+- [x] PR #125 opened, CI green (3.7-3.12)
