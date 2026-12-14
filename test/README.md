@@ -204,6 +204,76 @@ Template records use `host` (or `name` for SRV) rather than the resolved
 
 ---
 
+## Running the compliance suite in this library (#121)
+
+This library runs `../compliance/` (format: `../compliance/README.md`) through its YAML harnesses
+(`test/test_process_records.py`, `test/test_apply_template.py`,
+`test/test_process_records_sequence.py`, `test/test_validate_template.py`,
+`test/test_verify_signature.py`, `test/test_public_key.py`; shared code in
+`test/compliance_utils.py`). It converts compliance records to its own zone
+model, calls the library, and checks the final zone twice. First it compares
+in its own model, exactly as before (TTL and SPF term order included, so a TTL
+mismatch fails here). Then it compares with the compliance comparison rules (`compare_zones`), where a TTL mismatch is only a warning.
+
+### Augmentation
+
+**Augmentation** (`test/test_definitions/standard-strict/*.augmentation.yaml`)
+holds one entry per compliance case, keyed by the case id (`<id>: {}` if
+there is nothing to add). The file names its compliance file (`compliance:`)
+and the library entry point (`binding: process_records | apply_template`).
+An entry can hold:
+
+| Key | Meaning |
+|---|---|
+| `exception` | exception class of an error outcome |
+| `new_count`, `delete_count` | number of new / deleted records returned |
+| `ownership` | ownership fields (`_dc2`, legacy `_dc`) of final records, matched by `name`, `type` and `rdata`. If the key is there, records are compared with these fields; if not, without |
+| `extra_records` | library-model records in the final zone that are not in the compliance zone (redirect backing A/AAAA records) |
+| `inputs` | library-only inputs: `provider_id`/`service_id` (load the template file under these ids instead of the `template_ref` ids, e.g. other letter case), `unique_id`, `ignore_signature`, `redirect_records`, `mode` (overrides the compliance mode) |
+| `zone_records`, `records` | the library input zone / expected final records, when the plain-DNS form loses detail (e.g. a target written with a trailing dot) |
+| `steps` | per-step augmentation of a sequence (same keys, plus `binding` and `zone_unchanged`: check that a failed step left the zone unchanged; in the compliance format an error always implies an unchanged zone) |
+| `tracking`, `non-tracking` | parts that apply to one run of a `both` case only |
+| `skip_legacy` | the legacy run uses the legacy override of this id |
+
+Cases with `template_ref` are applied with `DomainConnect(providerId,
+serviceId, compliance/templates)`, so the library's file lookup is tested; the
+project-specific tests load the same files from there.
+
+A `tracking` case runs with `multi_aware=True` and a `non-tracking` case with
+`multi_aware=False`. A `both` case runs twice, as `test_<id>__tracking` and
+`test_<id>__non_tracking`.
+
+### Legacy overrides
+
+**Legacy** (`compliance_mode="legacy"`, issue #90): every compliance case also
+runs in the `Legacy*Tests` classes. If its augmentation has
+`skip_legacy: true`, the entry with the same id in
+`test/test_definitions/legacy/*.override.yaml` is applied first. An override
+has a `reason` and changes only the fields that differ: `input`, `expect` and
+`augmentation`. These are merged per key, and `null` removes a key. A
+`tracking` / `non-tracking` section applies to that run only. A sequence
+override replaces `input.steps` / `augmentation.steps` as a whole.
+`validate_template`, `verify_signature` and `public_key` have no legacy run,
+because those library functions have no `compliance_mode`.
+
+Meta tests (`test/test_compliance_meta.py`) check the schema, unique ids, one
+augmentation per compliance case without orphans, that `skip_legacy` is
+set exactly when a legacy override exists, and that every `template_ref` names
+a file in `../compliance/templates/` with the same ids.
+
+### Origin
+
+The compliance suite was extracted once (issue #121, script in git history) from this library's
+`standard-strict` YAML suites, using the DomainConnectProxy `dns_transformer`
+with a local configuration override (see `.plan/issue-121.md`). Cases that depend on a provider policy
+choice (TTL policy, the provider's own understood extensions) stayed
+project-specific in `test/test_definitions/standard-strict/`. So did cases
+whose stored ownership metadata cannot be rebuilt as a sequence of applies.
+Cases with stored ownership that could be rebuilt became `apply_sequence`
+cases under their old id.
+
+---
+
 ## Running the tests
 
 The virtualenv `.venv/` in the repository root has all dependencies installed.
@@ -235,26 +305,7 @@ The virtualenv `.venv/` in the repository root has all dependencies installed.
 
 ## Porting the compliance suite to another language
 
-1. Copy `test_definitions/standard-strict/` and `../compliance/templates/`.
-   Do **not** copy `test_definitions/legacy/`: it describes this library's
-   pre-draft-05 behaviour.
-2. Parse the YAML in your test framework of choice.
-3. Scan for `*.yaml` files; check the top-level `suite_type` field to
-   determine which harness should handle each file.  Skip suite types your
-   implementation does not offer.
-4. For each test case:
-   - If `suite_type` is `process_records`: call your record-processor with
-     the `input` fields; check `expect.new_count`, `expect.delete_count`, and
-     sorted `expect.records` (or catch `expect.exception`).
-   - If `suite_type` is `apply_template`: load the template identified by
-     `provider_id` / `service_id` from `templates/` (or use the inline
-     `template`), apply it, and assert the same outputs.  Inject backing
-     redirect records `[{A: 127.0.0.1, ttl: 600}, {AAAA: ::1, ttl: 600}]` on
-     your instance.  Answer DNS TXT lookups from the case's `dns` map.
-   - For the other suite types, follow the header of their YAML file.
-5. For `multi_aware: true` cases without a `unique_id`, replace every random
-   `_dc2[].id` value with `"<test only: random>"` before comparing.
-6. Map the exception names in `expect.exception` to your language's equivalent
-   error types.
-
-The full field reference is in the header comment block of each YAML file.
+Use `../compliance/` (see `../compliance/README.md`); it is written for other
+implementations. Do **not** copy `test_definitions/standard-strict/` (the
+augmentations and project-specific cases of this library) or
+`test_definitions/legacy/` (this library's pre-draft-05 behaviour).

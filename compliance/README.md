@@ -3,13 +3,13 @@
 An implementation-agnostic test suite for the template-apply side of
 [Domain Connect](https://www.domainconnect.org/)
 ([draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/draft-ietf-dconn-domainconnect/)).
-A DNS provider can run it against its own implementation without knowing the
-API or data model of this library.
+A DNS provider can run it against its own implementation.
 
-The cases are YAML. Each case gives an inline Domain Connect template, the
-apply parameters and a zone made of plain DNS records. It expects either
-**success**, with the zone after the apply, or **error**. Exception names,
-messages, record counts and ownership metadata are not part of the suite.
+The cases are YAML. A case gives a Domain Connect template, the apply
+parameters and a zone of plain DNS records. It expects either **success**,
+with the zone after the apply, or **error**. The suite does not prescribe
+error names or messages, how many records an implementation adds or deletes
+internally, or how it stores which template wrote which record.
 
 ## Layout
 
@@ -23,10 +23,9 @@ messages, record counts and ownership metadata are not part of the suite.
 | `templates/` | | Template files referenced by cases (`template_ref`), named `<providerId>.<serviceId>.json` |
 | `schema/compliance-suite.schema.json` | | JSON schema of all suite files |
 
-The file names show where the cases came from in this library
-(`process_records_tests.yaml`, `draft05_*`, ...). Every suite file has the
-top-level keys `version` (`"1.0"`), `suite_type`, `description` and `tests`.
-Case ids are unique across the whole suite.
+Every suite file has the top-level keys `version` (`"1.0"`), `suite_type`,
+`description` and `tests`, a list of cases. Each case has an `id` that is
+unique across the whole suite, and may have a `description`.
 
 ## Records
 
@@ -43,15 +42,15 @@ A record is `{name, type, ttl, rdata}`:
 
 Pseudo-types for features that are not plain DNS:
 
-- `{type: APEXCNAME, rdata: target.example.net.}`: a CNAME at the apex
-  (flattened by the provider). Cases with it carry the tag `apexcname`.
-- `{type: REDIR301 | REDIR302, rdata: http://...}`: an HTTP redirect, no TTL.
-  Cases with it carry the tag `redirect`. The A/AAAA records a provider adds
-  to serve the redirect are provider policy, so they are not in the expected
-  zone.
+- `{type: APEXCNAME, rdata: target.example.net.}`: a CNAME at the apex,
+  flattened by the provider. Cases with it carry the tag `apexcname`.
+- `{type: REDIR301 | REDIR302, rdata: http://...}`: an HTTP redirect, with no
+  TTL. Cases with it carry the tag `redirect`. A provider may add A/AAAA records
+  to serve a redirect. Those records are provider policy and are not part of
+  the expected zone, so remove them before comparing.
 
-A runner that does not support a pseudo-type can skip cases by tag, or map
-the pseudo-record to its own representation.
+A runner that does not support a pseudo-type can skip cases by tag, or map the
+pseudo-record to its own representation.
 
 ## `apply` cases
 
@@ -63,7 +62,7 @@ the pseudo-record to its own representation.
   input:
     domain: foo.com
     host: bar                   # optional; absent or "" = apex
-    params: {IP: 192.0.2.1}     # optional
+    params: {IP: 192.0.2.1}     # optional variable values
     group_ids: [g1]             # optional groupId parameter
     mode: sync                  # optional: sync (default) or async
     qs: "..."                   # optional: signed query string
@@ -71,34 +70,33 @@ the pseudo-record to its own representation.
     key: _dck1                  # optional: key (host prefix of the public key)
     dns:                        # optional: TXT answers for the public key lookup
       _dck1.example.net: [["p=1,a=RS256,d=MIIB..."]]
-    template:                   # inline Domain Connect template, or template_ref (below)
+    template:                   # the template, inline ...
       providerId: provider.example
       providerName: Provider Example
       serviceId: test
       serviceName: Test
       records:
         - {type: CNAME, host: '@', pointsTo: abc, ttl: 600}
+    # ... or instead: template_ref: {providerId: exampleservice.domainconnect.org, serviceId: template1}
     zone:                       # the zone before the apply
       - {name: bar.foo.com., type: A, ttl: 400, rdata: 192.0.2.9}
   expect:
-    outcome: success            # success | error
-    zone:                       # success only: the whole zone after the apply
+    outcome: success
+    zone:
       - {name: bar.foo.com., type: CNAME, ttl: 600, rdata: abc.}
 ```
 
-- `outcome: error` means the apply must be rejected and the zone must not
-  change. Which error it is does not matter.
-- Template `pointsTo`/`target` values in the cases are taken as written. A
-  value without a trailing dot is an absolute name.
-- **Template:** a case gives exactly one of `template` and `template_ref`:
-  - `template`: the template inline (JSON as YAML).
-  - `template_ref: {providerId: ..., serviceId: ...}`: the template is the file
-    `templates/<providerId>.<serviceId>.json` of this suite. The ids are written
-    exactly as in the file. Load it from there (or install it in your template
-    store under these ids).
-- Templates of cases that test record processing only use the placeholders
+- **Template.** A case gives exactly one of `template` and `template_ref`:
+  - `template`: the template inline (template JSON written as YAML).
+  - `template_ref: {providerId, serviceId}`: the template is the file
+    `templates/<providerId>.<serviceId>.json` of this suite. The ids are
+    written exactly as in the file. Install the file in your template store,
+    or load it from there.
+- Templates of cases that only test record processing use the placeholders
   `providerId: provider.example`, `providerName: Provider Example`,
   `serviceId: test` and `serviceName: Test`. They are not real templates.
+- Template `pointsTo`/`target` values are taken as written. A value without a
+  trailing dot is an absolute name.
 - `dns` lists TXT records as lists of character-strings. Names that are not
   listed do not exist (NXDOMAIN).
 
@@ -112,46 +110,52 @@ the pseudo-record to its own representation.
     zone: []                    # the zone before the first step
     steps:
       - template: {...}         # or template_ref
-        host: ''                # same fields as an apply case input
+        host: ''
         params: {}
-        group_ids: []
-        expect:                 # optional
+      - template: {...}
+        expect:
           outcome: success
-          zone: [...]           # the whole zone after the step, or
-          contains: [...]       # records that must be in the zone, and/or
-          spf_terms:            # owner name -> terms of the one SPF record there
-            example.com.: ['include:b.example', '~all']    # null = no SPF record
+          spf_terms:
+            example.com.: ['include:b.example', '~all']
 ```
 
-The steps run one after the other on the same zone. A step that ends in an
-error leaves the zone as it was. A step without `expect` must succeed.
-Re-applying a template that is not `multiInstance` replaces the earlier
-instance. A `multiInstance` template adds another instance.
+The steps are applied one after the other to the same zone. A step has the
+same input fields as an `apply` case (`host`, `params`, `group_ids`, `mode`,
+`qs`, `sig`, `key`, `dns`, `template` or `template_ref`), except `domain` and
+`zone`, which are given once for the whole sequence. Re-applying a template
+that is not `multiInstance` on the same host replaces the earlier instance. A
+`multiInstance` template adds another instance.
 
-## Kinds
+## Expectations of `apply` and `apply_sequence`
 
-- `tracking`: written for a provider that keeps track of which template
-  instance wrote which record (ownership), as draft-05 §10 describes.
-- `non-tracking`: written for a provider that keeps no such state.
-- `both`: both kinds of provider must give the same outcome and final zone.
+`expect` describes the result of one apply: the apply of an `apply` case, or
+one step of an `apply_sequence` case. The keys mean the same in both:
 
-Run the cases whose kind matches your provider, plus all `both` cases.
+| Key | Meaning |
+|---|---|
+| `outcome` | `success`: the apply must be accepted. `error`: the apply must be rejected. Required. |
+| `zone` | The **whole** zone after the apply, compared by the comparison rules below. |
+| `contains` | Records that must be in the zone after the apply. Other records may be there too. |
+| `spf_terms` | Owner name → the terms after `v=spf1` of the **single** SPF record at that name, compared as a set. `null` means there must be no SPF record at that name. Two or more SPF records at the name fail the check. |
 
-## Other suite types
+**Error.** With `outcome: error` the apply must be rejected as a whole, and the
+zone must stay exactly as it was. In a sequence, the next step starts from the
+zone before the failed step. The suite does not check which error is raised.
+`zone`, `contains` and `spf_terms` are not allowed with `error`.
 
-- `validate_template`: `input.template` is a template. `expect.valid: true` means it
-  must be accepted, `false` that it must be rejected.
-- `verify_signature`: `input.sync_pub_key_domain`, `input.dns` (as above),
-  `input.qs`, `input.sig` and `input.key`. The public key is published at
-  `{key}.{sync_pub_key_domain}`. `expect.valid` says whether the signature
-  must verify.
-- `public_key`: `input.txt_records` are the TXT records at the key name, each a
-  list of character-strings. `expect.key` is the assembled key material
-  (base64 without PEM armour), or `null` when the records give no usable key.
+**Where a single apply and a sequence step differ.** The keys mean the same in
+both, but what is allowed differs:
+
+| | `apply` case | `apply_sequence` step |
+|---|---|---|
+| `expect` | required | optional. A step without `expect` must succeed, and nothing else is checked. |
+| `outcome: success` | needs `zone` | `zone`, `contains` and `spf_terms` are all optional and can be combined |
+| `contains`, `spf_terms` | not allowed | allowed |
 
 ## Comparison rules
 
-The expected zone and the actual zone are compared as unordered sets:
+The records of the actual zone and the expected records are matched as an
+unordered set:
 
 - Owner names, and domain names inside RDATA (CNAME, NS, MX, SRV and APEXCNAME
   targets), are compared case-insensitively in IDNA A-label form, with a
@@ -162,81 +166,57 @@ The expected zone and the actual zone are compared as unordered sets:
   compared as `v=spf1` plus the **set** of its terms. Term order is ignored.
 - A and AAAA addresses are compared in canonical form. MX and SRV numbers are
   compared as integers. Other RDATA is compared after collapsing white space.
-- A TTL mismatch is a **warning**, not a failure.
+- **TTL:** if a record matches but its TTL differs, report a **warning**, not
+  a failure. An expected record without `ttl` gets no TTL check.
 
-## Running the suite against another implementation
+`zone` passes when every expected record matches exactly one actual record and
+no actual record is left over. Provider-added redirect records are removed
+first. `contains` passes when every listed record matches an actual record.
 
-1. Load every `*.yaml` under this folder and dispatch on `suite_type`.
-   Validate the files with `schema/compliance-suite.schema.json` if you like.
-2. For `apply`: build your zone from `input.zone`, apply `input.template` with
-   the inputs, and compare the outcome and the final zone by the rules above.
-3. For `apply_sequence`: do the same step by step on one zone.
-4. Skip cases by `kind` and by `tags` (`apexcname`, `redirect`, `spfm`,
-   `signature`, `multi-instance`) as your provider requires.
+## Expectations of the other suite types
 
-The reference harness of this library is described below. It is a working
-example of a runner.
+- `validate_template`: `input.template` is a template. `expect.valid: true`
+  means the template must be accepted. `false` means it must be rejected.
+- `verify_signature`: the inputs are `sync_pub_key_domain`, `dns` (as above),
+  `qs`, `sig` and `key`. The public key is published at
+  `{key}.{sync_pub_key_domain}`. `expect.valid: true` means the signature over
+  `qs` must verify. `false` means verification must fail.
+- `public_key`: `input.txt_records` are the TXT records at the key name, each a
+  list of character-strings. `expect.key` is the assembled key material
+  (base64 without PEM armour), or `null` when the records give no usable key.
 
-## This library's harness
+## Kinds
 
-DomainConnectApplyZone runs this suite through its YAML harnesses
-(`test/test_process_records.py`, `test/test_apply_template.py`,
-`test/test_process_records_sequence.py`, `test/test_validate_template.py`,
-`test/test_verify_signature.py`, `test/test_public_key.py`; shared code in
-`test/compliance_utils.py`). It converts compliance records to its own zone
-model, calls the library, and checks the final zone twice. First it compares
-in its own model, exactly as before (TTL and SPF term order included, so a TTL
-mismatch fails here). Then it compares with the compliance rules above.
+- `tracking`: written for a provider that records which template instance
+  wrote which record and uses that on later applies (draft-05 §10).
+- `non-tracking`: written for a provider that keeps no such state.
+- `both`: both kinds of provider must give the same outcome and final zone.
 
-**Augmentation** (`test/test_definitions/standard-strict/*.augmentation.yaml`)
-holds one entry per compliance case, keyed by the case id (`<id>: {}` if
-there is nothing to add). The file names its compliance file (`compliance:`)
-and the library entry point (`binding: process_records | apply_template`).
-An entry can hold:
+Run all `both` cases, plus the cases whose kind matches your provider.
+`validate_template`, `verify_signature` and `public_key` cases have no kind.
 
-| Key | Meaning |
+## Tags
+
+| Tag | The case uses |
 |---|---|
-| `exception` | exception class of an error outcome |
-| `new_count`, `delete_count` | number of new / deleted records returned |
-| `ownership` | ownership fields (`_dc2`, legacy `_dc`) of final records, matched by `name`, `type` and `rdata`. If the key is there, records are compared with these fields; if not, without |
-| `extra_records` | library-model records in the final zone that are not in the compliance zone (redirect backing A/AAAA records) |
-| `inputs` | library-only inputs: `provider_id`/`service_id` (load the template file under these ids instead of the `template_ref` ids, e.g. other letter case), `unique_id`, `ignore_signature`, `redirect_records`, `mode` (overrides the compliance mode) |
-| `zone_records`, `records` | the library input zone / expected final records, when the plain-DNS form loses detail (e.g. a target written with a trailing dot) |
-| `steps` | per-step augmentation of a sequence (same keys, plus `binding` and `zone_unchanged`) |
-| `tracking`, `non-tracking` | parts that apply to one run of a `both` case only |
-| `skip_legacy` | the legacy run uses the legacy override of this id |
+| `apexcname` | the APEXCNAME pseudo-type |
+| `redirect` | REDIR301/REDIR302 pseudo-types |
+| `spfm` | SPFM template records (SPF merge) |
+| `signature` | signature inputs (`qs`, `sig`, `key`, `dns`) or a template with `syncPubKeyDomain` |
+| `multi-instance` | a `multiInstance` template |
 
-Cases with `template_ref` are applied with `DomainConnect(providerId,
-serviceId, compliance/templates)`, so the library's file lookup is tested; the
-project-specific tests load the same files from there.
+Skip the tags your provider does not support.
 
-A `tracking` case runs with `multi_aware=True` and a `non-tracking` case with
-`multi_aware=False`. A `both` case runs twice, as `test_<id>__tracking` and
-`test_<id>__non_tracking`.
+## Running the suite
 
-**Legacy** (`compliance_mode="legacy"`, issue #90): every compliance case also
-runs in the `Legacy*Tests` classes. If its augmentation has
-`skip_legacy: true`, the entry with the same id in
-`test/test_definitions/legacy/*.override.yaml` is applied first. An override
-has a `reason` and changes only the fields that differ: `input`, `expect` and
-`augmentation`. These are merged per key, and `null` removes a key. A
-`tracking` / `non-tracking` section applies to that run only. A sequence
-override replaces `input.steps` / `augmentation.steps` as a whole.
-`validate_template`, `verify_signature` and `public_key` have no legacy run,
-because those library functions have no `compliance_mode`.
-
-Meta tests (`test/test_compliance_meta.py`) check the schema, unique ids, one
-augmentation per compliance case without orphans, that `skip_legacy` is
-set exactly when a legacy override exists, and that every `template_ref` names
-a file in `templates/` with the same ids.
-
-## Origin
-
-The suite was extracted once (issue #121) from this library's
-`standard-strict` YAML suites, using the DomainConnectProxy `dns_transformer`
-with a local configuration override. Cases that depend on a provider policy
-choice (TTL policy, the provider's own understood extensions) stayed
-project-specific in `test/test_definitions/standard-strict/`. So did cases
-whose stored ownership metadata cannot be rebuilt as a sequence of applies.
-Cases with stored ownership that could be rebuilt became `apply_sequence`
-cases under their old id.
+1. Load every `*.yaml` file in the suite folders and dispatch on
+   `suite_type`. You can validate the files with
+   `schema/compliance-suite.schema.json`.
+2. Skip cases by `kind` and `tags` as your provider requires.
+3. `apply`: build your zone from `input.zone`, apply the template with the
+   inputs, then check `expect` by the rules above.
+4. `apply_sequence`: start from `input.zone`, apply the steps in order on the
+   same zone, and check each step's `expect`.
+5. `validate_template`, `verify_signature`, `public_key`: call your
+   implementation, answering TXT lookups from `dns` / `txt_records`, and check
+   `expect.valid` / `expect.key`.

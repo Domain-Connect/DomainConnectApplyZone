@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Domain-Connect/DomainConnectApplyZone/compliance/schema/compliance-suite.schema.json",
   "title": "Domain Connect compliance suite file",
   "description": "One YAML file of the implementation-agnostic Domain Connect compliance suite. See compliance/README.md.",
   "type": "object",
