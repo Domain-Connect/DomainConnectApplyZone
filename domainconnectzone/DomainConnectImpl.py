@@ -2794,7 +2794,7 @@ def process_records(template_records, zone_records, domain, host, params,
             spf_name = domain_name_key(template_record['host'])
             seen = spfm_seen.get(spf_name)
             if seen is None:
-                seen = spfm_seen[spf_name] = {
+                spfm_seen[spf_name] = {
                     'template': template_record,
                     'rules': template_record['spfRules'],
                     'record': None}

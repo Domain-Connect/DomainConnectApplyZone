@@ -1,6 +1,6 @@
 import json
 import unittest
-from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidGroupId, InvalidTemplate
+from domainconnectzone import DomainConnectTemplates, InvalidGroupId, InvalidTemplate
 
 try:
     from .harness_utils import LEGACY, STRICT
