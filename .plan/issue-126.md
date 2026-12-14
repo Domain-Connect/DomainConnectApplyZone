@@ -27,6 +27,6 @@ Pure move: no logic changes, no renames; blocks cut by script, moved text byte-f
 - [x] worktree, cache copied; baseline 58ce4b0: pytest 5327 + 271 subtests, unittest 5327 OK,
       tool tests 38; regression baseline = #124 head (same code): 2760/2760 both modes
 - [x] split, imports, callers; tests same counts
-- [ ] regression check both modes
+- [x] regression check both modes: legacy 2760 OK, strict 2760 OK
 - [x] CLAUDE.md
 - [ ] PR, CI green
