@@ -1,0 +1,286 @@
+# Issue #121: implementation-agnostic compliance suite
+
+Branch `feat/issue-121-compliance-suite`, worktree `/home/vscode/wt-121`,
+based on `spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial` @ 2e6a60c.
+PR target: the same integration branch.
+
+## Status
+
+- [x] Setup, study of harnesses, YAML suites and DomainConnectProxy dns_transformer
+- [x] Baseline: `pytest test/` 2203 passed; `unittest discover ./test` Ran 2203, OK.
+      `KNOWN_FAILURES` is empty. Test ids saved for the parity check.
+- [ ] **Checkpoint 1: format proposal (below), WAITING for user approval**
+- [ ] Extraction script (one-off), generate `compliance/`, augmentations, legacy overrides
+- [ ] Harness rewrite + meta tests
+- [ ] Parity check (before/after numbers)
+- [ ] Approval lists: skip_legacy list, non-exportable list, lossy conversions
+- [ ] README in `compliance/`, CLAUDE.md, test/README.md
+- [ ] Delete extraction script, full test run, PR, merge
+
+## User decisions recorded
+
+- Issue body (2026-12) is the spec.
+- **Apply `mode` (sync/async) cases and `syncBlock` cases stay in the compliance set**
+  (relayed by the orchestrator; issue body updated accordingly).
+
+## Inventory (standard-strict, case counts)
+
+| file | suite_type | cases | notes |
+|---|---|---|---|
+| process_records_tests.yaml | process_records | 291 | 5 with `_dc2` input, 1 with `_dc` input, 2 `TypeError` |
+| process_records_apexcname_tests.yaml | process_records | 8 | APEXCNAME |
+| process_records_redir_tests.yaml | process_records | 10 | 9 use `redirect_records` |
+| draft05_process_records_tests.yaml | process_records | 759 | 42 `ttl_policy`, 2 `understood_extensions`, 52 `_dc2` input, 3 `_dc` input, 3 counts-only (`records: null` / absent) |
+| apply_template_tests.yaml | apply_template | 12 | all load template files; 2 `ignore_signature`; 2 `_dc2` input |
+| draft05_apply_template_tests.yaml | apply_template | 40 | 39 inline template; 2 `ttl_policy`; 2 `understood_extensions`; 1 `ignore_signature`; 1 random id |
+| draft05_process_records_sequence_tests.yaml | process_records_sequence | 13 | step expectations: `records` 6, `contains` 4, `spf_terms` 13 |
+| draft05_validate_template_tests.yaml | validate_template | 571 | 11 with `understood_extensions` |
+| draft05_verify_signature_tests.yaml | verify_signature | 24 | already implementation-agnostic |
+| draft05_public_key_tests.yaml | public_key | 18 | already implementation-agnostic |
+| draft05_template_variables_tests.yaml | template_variables | 20 | not exported (issue) |
+| draft05_query_string_tests.yaml | query_string | 22 | not exported (issue) |
+
+Legacy set: 99 cases (75 process_records, 4 apply_template, 1+1 process_records, 4 sequence, 14 template_variables).
+
+## DomainConnectProxy dns_transformer: gaps (beyond pawel-kow/DomainConnectProxy#127)
+
+Needs `pydantic` and `jsonschema`; will run in a scratch venv with `python -I`, not the repo venv.
+
+New gap found, to be worked around in the local config override (not reported upstream):
+
+- **Target names are treated as relative.** `to_fqdn` appends the origin to any
+  value without a trailing dot. In this library's zone model, CNAME/MX/SRV/NS data
+  are absolute names *without* a trailing dot (`bar.foo.com`, `abc`), so `to_fqdn`
+  gives `bar.foo.com.foo.com.`. The override uses `add_trailing_dot` for targets
+  (and `to_fqdn` only for owner names, where `@`/relative names are correct).
+- Consequence for round-trips: a library zone record whose data already has a
+  trailing dot (e.g. `data: "bar.com."`, process_records_tests.yaml) maps to the
+  same compliance rdata as `bar.com`. Converting back gives `bar.com`. Such cases
+  are lossy; the extraction will detect and list them (see Q9).
+
+## Format proposal (checkpoint 1)
+
+### Layout
+
+```
+compliance/
+  README.md
+  schema/compliance-suite.schema.json     # one JSON schema, oneOf per suite_type
+  apply/                                  # single applies
+    process_records_tests.yaml
+    process_records_apexcname_tests.yaml
+    process_records_redir_tests.yaml
+    draft05_process_records_tests.yaml
+    apply_template_tests.yaml
+    draft05_apply_template_tests.yaml
+  apply_sequence/draft05_process_records_sequence_tests.yaml
+  validate_template/draft05_validate_template_tests.yaml
+  verify_signature/draft05_verify_signature_tests.yaml
+  public_key/draft05_public_key_tests.yaml
+test/test_definitions/
+  standard-strict/<same file name>.yaml   # suite_type: augmentation  (+ remaining project-specific cases in today's format)
+  legacy/<same file name>.yaml            # suite_type: legacy_override (+ remaining legacy twins of project-specific cases, today's format)
+```
+
+File names are kept so ids stay grouped as today.
+
+### Compliance case, suite_type `apply` (from process_records and apply_template)
+
+```yaml
+version: "1.0"
+suite_type: apply
+description: ...
+tests:
+  - id: cname_delete                  # unchanged id
+    description: ...
+    kind: both                        # tracking | non-tracking | both
+    tags: [apexcname]                 # feature tags, see below; may be absent
+    input:
+      domain: example.com
+      host: ""                        # absent / "" = apex
+      params: {IP: 192.0.2.1}
+      group_ids: [g1]                 # optional
+      mode: sync                      # optional: sync | async
+      qs: "..."; sig: "..."; key: _dck1   # optional, signature flow
+      dns: {"_dck1.example.net": [["p=1,a=RS256,d=..."]]}  # optional TXT answers
+      template:                       # inline Domain Connect template JSON
+        providerId: provider.example  # synthesised when the source case had none (Q4)
+        serviceId: test
+        multiInstance: true           # from multi_instance
+        records: [ ...template records, unchanged... ]
+      zone:                           # zone before the apply
+        - {name: www.example.com., type: CNAME, ttl: 600, rdata: target.example.net.}
+    expect:
+      outcome: success                # success | error
+      zone: [ ...final zone, unordered set... ]   # success only
+```
+
+Records are `{name, type, ttl, rdata}`:
+- `name`: FQDN with trailing dot.
+- `rdata`: presentation format. TXT as quoted character-strings, split at 255.
+  MX `10 mx.example.net.`, SRV `prio weight port target.`, owner `_sip._tcp.host.example.com.`.
+- Pseudo-types: `{type: APEXCNAME, rdata: target.}` tag `apexcname`;
+  `{type: REDIR301|REDIR302, rdata: http://...}` (no ttl) tag `redirect`.
+- `ttl` optional (absent for REDIR, as in today's data).
+
+Tags (proposal): `apexcname`, `redirect`, `spfm`, `signature` (needs sig/dns), `multi-instance`.
+Kind: set by running each case with multi_aware false and true in this library.
+
+### apply_sequence
+
+```yaml
+  - id: ...
+    kind: tracking
+    input:
+      domain: example.com
+      zone: [...]
+      steps:
+        - template: {...}
+          host: ""; params: {}; group_ids: []
+          expect: {outcome: success, zone: [...]}      # or outcome: error (zone unchanged implied)
+```
+
+### validate_template, verify_signature, public_key
+
+Unchanged content (already implementation-agnostic), only moved, with `tags` where useful.
+`validate_template` keeps `expect.valid`; `verify_signature` `expect.valid`; `public_key` `expect.key`.
+
+### Comparison rules (README)
+
+- Owner names and domain names inside RDATA: case-insensitive, IDNA A-label form, trailing dot.
+- TXT: concatenation of the character-strings (split points don't matter).
+- A/AAAA: canonical address form. MX/SRV: numbers as integers. Custom types: whitespace-normalised exact.
+- SPF (TXT `v=spf1 ...`): see Q6.
+- TTL mismatch: warning for third-party runners.
+
+### Strict augmentation (`test/test_definitions/standard-strict/<file>.yaml`)
+
+```yaml
+version: "1.0"
+suite_type: augmentation
+compliance: apply/process_records_tests.yaml   # relative to compliance/
+binding: process_records                       # or apply_template (library entry point)
+tests:
+  cname_delete: {}
+  exception_x: {exception: InvalidData}
+  multi_x:
+    inputs: {unique_id: id1, provider_id: ..., service_id: ..., ignore_signature: true, redirect_records: [...]}
+    new_count: 1
+    delete_count: 0
+    ownership:                    # library-model fields of final records, matched by (name, type, rdata)
+      - {name: example.com., type: TXT, rdata: '"foo"', _dc2: [...]}
+    extra_records: [...]          # library-only final records, e.g. redirect backing A/AAAA (Q5)
+    tracking: {new_count: .., ownership: [...]}      # per-mode parts for `both` cases
+    non-tracking: {new_count: ..}
+    skip_legacy: true
+    steps: [{...}, {...}]         # per-step augmentation for sequences
+```
+
+The harness converts the compliance zone to the library model (own converter in
+`harness_utils.py`, not the proxy), merges the augmentation, runs the binding, and
+compares the converted final zone with `expect.zone`, plus counts/ownership.
+
+### Legacy override (`test/test_definitions/legacy/<file>.yaml`)
+
+```yaml
+suite_type: legacy_override
+compliance: apply/process_records_tests.yaml
+tests:
+  srv_xyz:
+    # Legacy behaviour. Under draft-05 (#NN) instead: <reason>
+    expect: {zone: [...]}            # only the fields that differ (compliance part)
+    augmentation: {new_count: 2, ownership: [... _dc ...]}   # only the fields that differ
+```
+
+Merge is a shallow per-key override of `expect` and of the augmentation (per step for sequences).
+
+### Meta tests
+
+- every compliance id has exactly one augmentation entry, no orphan augmentation entries;
+- `skip_legacy: true` ⇔ a legacy_override entry exists;
+- all compliance files validate against the JSON schema;
+- every case has `kind` (apply/apply_sequence) and allowed tags.
+
+## Open questions (WAITING)
+
+Q1. **Suite types for single applies.** Options: (a) one type `apply` for both
+process_records and apply_template origins, library entry point named in the
+augmentation file (`binding`); (b) keep `process_records` / `apply_template` as
+compliance suite types. Recommendation: (a), a third-party runner has one entry
+point "apply a template to a zone"; the library still calls the same function as today.
+
+Q2. **`both` cases in this library's harness.** Run once (in the mode the case was
+written for, keeping today's id) or twice (second run under a new id, e.g.
+`test_<id>__tracking`)? Recommendation: twice; today's ids keep today's mode, so
+the parity check compares those, and the extra ids are listed separately.
+
+Q3. **Stored ownership input (`_dc2`/`_dc` in input zones; ~63 strict cases).** Options:
+(a) automatically reconstruct prior apply steps from the `_dc2` entries (one step
+per instance, template records rebuilt from the owned records, `preExisting`
+sentinel → plain pre-existing record, `spfTerms` → SPFM step), turn the case into
+an `apply_sequence` case under the same id, and accept it only if this library
+reproduces the stored input zone (incl. `_dc2`) from the steps; the rest stay
+project-specific; (b) keep all of them project-specific.
+Recommendation: (a). The reconstructed list (and the rejected ones) comes to you
+for approval with the other lists.
+
+Q4. **Synthetic providerId/serviceId.** process_records cases often have none, but an
+inline template needs them. Proposal: `providerId: provider.example`,
+`serviceId: test`; the library harness passes `provider_id`/`service_id` only from
+the augmentation (i.e. as today) in the case's own mode. OK?
+
+Q5. **Redirect backing records.** REDIR301/302 make this library add the provider's
+backing A/AAAA records (`redirect_records`, fixed 127.0.0.1 / ::1 in
+apply_template). They are provider policy. Options: (a) compliance zone has only
+the REDIR pseudo-record; the backing records go to augmentation `extra_records`
+(+ `inputs.redirect_records`); (b) keep them in the compliance zone (tag
+`redirect` lets runners skip). Recommendation: (a).
+
+Q6. **SPF records and partial expectations.** Today process_records compares SPF
+TXT exactly (library order: new terms prepended); the sequence suite compares
+term sets (`spf_terms`) and uses `contains` (subset).
+(a) Compliance compares a `v=spf1` TXT record as `v=spf1` + term set; the library
+harness keeps exact comparison (stricter, as today). For sequence steps with only
+`spf_terms`/`contains`, fill `expect.zone` with today's full result (new
+assertions, listed for approval).
+(b) Same comparison, but keep `contains` and `spf_terms` as compliance expectation keys.
+Recommendation: (a) for comparison; (b) for the sequence steps, since filling a
+full zone adds assertions the authors did not write.
+
+Q7. **TTL in this library's harness.** Third-party runners: TTL mismatch = warning.
+This library's harness: keep TTL an error as today (keeps meaning; parity)?
+Recommendation: yes, error in the library harness.
+
+Q8. **`ignore_signature` cases** (template_apply_ignore_sig,
+template_apply_case_insensitive, d05_at_pubkey_domain_invalid_ignore_signature).
+In compliance alone they would be wrong (sync apply of a template with
+`syncPubKeyDomain` and no signature must fail). Options: (a) project-specific;
+(b) compliance with `mode: async`, augmentation keeps `ignore_signature: true` in
+sync mode for the library (changes the compliance meaning slightly);
+(c) compliance with a test-hook field `ignore_signature` + tag `ignore-signature`.
+Recommendation: (a) for d05_at_pubkey_domain_invalid_ignore_signature (it is about
+the library flag), (b) for the two others.
+
+Q9. **Lossy conversions.** (i) library data with a trailing dot (`bar.com.`) vs without
+(see gaps); (ii) counts-only cases without a final zone
+(d05_multi_group_empty_id_applies_all_types, d05_dc2_conflict_removes_only_that_instance_legacy_dc,
+d05_spfm_uppercase_version_recognised). Proposal: (i) keep the trailing-dot cases
+project-specific if the round-trip changes the library input; (ii) fill
+`expect.zone` from today's result (list for approval) — or keep them project-specific.
+Recommendation: (i) project-specific, (ii) fill from today's result.
+
+Q10. **Preliminary project-specific list** (final list with reasons after extraction):
+- `ttl_policy` cases (44, provider policy);
+- `understood_extensions` cases (process_records 2, apply_template 2, validate_template 11; provider's own extensions);
+- d05_at_mode_unknown (`ValueError` for an unknown mode string: API argument check);
+- d05_at_dc2_random_id (random instance id normalisation, library model);
+- stored-ownership cases not reconstructable (Q3), incl. `_dc` → `_dc2` migration;
+- template_variables, query_string (not exported per issue).
+`TypeError` cases (invalid record type string) are exported as `outcome: error`,
+augmentation `exception: TypeError`. OK?
+
+Q11. **apply_template cases that load a template file** (apply_template_tests.yaml, 12 + 1).
+Compliance inlines the file content (`input.template`). Should this library's
+harness still load the file (augmentation `inputs: {provider_id, service_id}`,
+binding `apply_template` from `TEMPLATE_DIR`), so file lookup incl.
+case-insensitive ids stays tested? Recommendation: yes.
