@@ -9,23 +9,37 @@ keep exporting them.
 # These are the exceptions raised by various calls to this library
 
 class InvalidTemplate(Exception):
-    pass
+    """
+    The template is invalid or must not be applied (e.g. unsupported
+    templateSpecVersion, "crit", syncBlock in the synchronous flow, invalid
+    syncPubKeyDomain, a literal name that is not valid, a syntax error).
+    """
 
 
 class HostRequired(Exception):
-    pass
+    """
+    The template has hostRequired set and no host was given.
+    """
 
 
 class InvalidSignature(Exception):
-    pass
+    """
+    The signature is missing or does not verify, or the key is invalid.
+    """
 
 
 class MissingParameter(Exception):
-    pass
+    """
+    A variable used by the template has no value in params.
+    """
 
 
 class InvalidData(Exception):
-    pass
+    """
+    The input data is invalid: the domain or host, a value after variable
+    substitution, the records of the template conflict with each other, or an
+    existing record that cannot be processed.
+    """
 
 
 class InvalidGroupId(InvalidData):
@@ -34,4 +48,3 @@ class InvalidGroupId(InvalidData):
     parameter was supplied but no template record carries a groupId that
     matches any of the given identifiers.  A subclass of InvalidData.
     """
-    pass

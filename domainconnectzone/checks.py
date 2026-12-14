@@ -16,14 +16,19 @@ from domainconnectzone.validate import is_valid_pubkey_domain, \
 #   "legacy":          keeps this library's pre-draft-05 behaviour wherever a
 #                      draft-05 fix would change an existing outcome.
 # The default is "legacy" until the next major release, then "standard-strict".
+#: compliance_mode value: draft-05 behaviour.
 COMPLIANCE_STANDARD_STRICT = 'standard-strict'
+#: compliance_mode value: pre-draft-05 behaviour where draft-05 changes an outcome.
 COMPLIANCE_LEGACY = 'legacy'
+#: All valid compliance_mode values.
 COMPLIANCE_MODES = (COMPLIANCE_STANDARD_STRICT, COMPLIANCE_LEGACY)
+#: The default compliance_mode ("legacy" until the next major release).
 DEFAULT_COMPLIANCE_MODE = COMPLIANCE_LEGACY
 
 
 # Template specification versions (draft-05 §6.1 "templateSpecVersion") this
 # library implements.  An absent templateSpecVersion means version 1 (§6.1.1).
+#: Supported templateSpecVersion values (JSON integers).
 SUPPORTED_TEMPLATE_SPEC_VERSIONS = (1,)
 
 
@@ -33,8 +38,11 @@ SUPPORTED_TEMPLATE_SPEC_VERSIONS = (1,)
 #            refused; a template with syncPubKeyDomain requires a valid signature.
 #   "async": asynchronous (or another) flow.  syncBlock is ignored; a signature
 #            is not required, but is verified if sig or key is passed.
+#: apply_template mode: synchronous flow (default).
 APPLY_MODE_SYNC = 'sync'
+#: apply_template mode: asynchronous (or another) flow.
 APPLY_MODE_ASYNC = 'async'
+#: All valid apply_template mode values.
 APPLY_MODES = (APPLY_MODE_SYNC, APPLY_MODE_ASYNC)
 
 

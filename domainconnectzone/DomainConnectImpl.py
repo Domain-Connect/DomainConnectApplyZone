@@ -1041,8 +1041,9 @@ def check_group_ids_match(template_records, group_ids):
     draft-05 §10.3: if *group_ids* is non-empty, at least one template record
     must carry a groupId that is one of *group_ids*.  Unknown extra ids are
     ignored when another id matches.  Empty-string ids count as not supplied
-    (an empty groupId query parameter), so [''] passes.  Only the check
-    ignores them; is_active_record filtering is unchanged.
+    (an empty groupId query parameter), so [''] passes.  Called under
+    standard-strict only, where is_active_record filtering ignores them too
+    (#67); legacy filtering treats '' as an id.
 
     :raises: InvalidGroupId if group_ids has a non-empty id and none of them
         matches a record's groupId (the active set would be ungrouped records
@@ -1112,9 +1113,9 @@ def process_records(template_records, zone_records, domain, host, params,
     :type service_id: str | int | None
 
     :param unique_id: The unique ID of the template instance (for multi-aware application).
-        standard-strict group re-apply (#67, Q4): if exactly one previous
-        instance of the template exists on the host, its id is kept and
-        unique_id is ignored.
+        No id is generated if it is None.  Group re-apply (#67, both
+        compliance modes): if exactly one previous instance of the template
+        exists on the host, its id is kept and unique_id is ignored.
     :type unique_id: str | int | None
 
     :param redirect_records: A list of redirection records related to the template records.
@@ -1890,7 +1891,8 @@ class DomainConnect(object):
         :param redir_template_records: Redirect template records
         :type redir_template_records: list
 
-        :param apply_redir: Apply redirect flag
+        :param apply_redir: Apply redirect flag.  Stored as self._apply_redir;
+            currently not used.
         :type apply_redir: bool
 
         :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
@@ -2067,9 +2069,10 @@ class DomainConnect(object):
         :type multi_aware: bool
 
         :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
-            standard-strict group re-apply (#67, Q4): if exactly one previous
-            instance of the template exists on the host, its id is kept and
-            unique_id (or the generated uuid) is not used.
+            If None, a uuid is generated.  Group re-apply (#67, both compliance
+            modes): if exactly one previous instance of the template exists on
+            the host, its id is kept and unique_id (or the generated uuid) is
+            not used.
         :type unique_id: str
 
         :param mode: The Domain Connect flow of this apply (optional): "sync" (default) or

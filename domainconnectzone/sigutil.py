@@ -48,12 +48,21 @@ def _normalize_sig(signature):
 
 
 def verify_sig(public_key, signature, data):
-    """ Verifies a signature.
+    """ Verifies an RSA PKCS#1 v1.5 / SHA-256 signature.
 
-    signature is the base64 sig value, given raw (percent-encoded),
-    percent-decoded or form-decoded; see _normalize_sig. It must be standard
-    base64 once decoded; any other character fails verification. Returns
-    False on any failure, including a malformed sig. """
+    :param public_key: The public key in PEM format (e.g. from get_publickey).
+    :type public_key: str
+    :param signature: The base64 sig value, given raw (percent-encoded),
+        percent-decoded or form-decoded ('+' turned into a space). It must be
+        standard base64 once decoded; any other character fails verification.
+    :type signature: str or bytes
+    :param data: The signed data: the query string exactly as received,
+        without sig and key (see qsutil.qsfilter).
+    :type data: str
+    :return: True if the signature is valid, False on any failure, including
+        a malformed sig or public key.
+    :rtype: bool
+    """
     try:
         pk = serialization.load_pem_public_key(
             public_key.encode(),
@@ -87,7 +96,22 @@ def generate_sig(private_key, data):
 
 
 def get_publickey(domain):
-        """ Gets a publickey from a zone """
+        """ Gets a public key from DNS (draft-05 §6.4).
+
+        Reads the TXT records of *domain* (``<key>.<syncPubKeyDomain>``). The
+        character-strings of each record are concatenated; each record is a
+        comma-separated list of ``p=<index>``, ``d=<data>`` and optional
+        ``a=RS256`` / ``t=x509``. The ``d`` values are joined in ascending
+        order of ``p``, with only surrounding whitespace stripped. Records
+        without ``p`` and ``d`` and unknown keys are ignored.
+
+        :param domain: The name to query.
+        :type domain: str
+        :return: The public key in PEM format, or None if the lookup fails, a
+            ``p`` is not plain digits or appears twice, a record is not valid
+            UTF-8, or ``a``/``t`` has another value.
+        :rtype: str or None
+        """
         segments = {}
 
         pembits = ''

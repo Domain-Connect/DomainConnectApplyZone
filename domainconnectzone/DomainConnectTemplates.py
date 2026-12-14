@@ -282,6 +282,7 @@ class DomainConnectTemplates(object):
     :type understood_extensions: iterable of str or None
 
     :raises: ValueError: If understood_extensions is invalid.
+    :raises: InvalidTemplate: If the template directory does not exist or is not readable.
     """
     def __init__(self, template_path=None, understood_extensions=None):
         self.understood_extensions = check_understood_extensions(understood_extensions)
