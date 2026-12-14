@@ -12,7 +12,7 @@ PR target: the same integration branch.
 - [x] Checkpoint 1: format proposal approved with the answers below
 - [x] Extraction script `tools/extract_compliance_121.py` (one-off), generated `compliance/`, augmentations, legacy overrides
 - [x] Harness rewrite (`test/compliance_utils.py`, all YAML harnesses) + meta tests (`test/test_compliance_meta.py`)
-- [x] Parity check: before 2203 tests, all pass; after 5320 tests, all pass (pytest and unittest discover).
+- [x] Parity check (superseded by the final numbers below): before 2203 tests, all pass; after 5320 tests, all pass (pytest and unittest discover).
       Every old id is still there (1114 unchanged ids) or mapped (1089: 1036 suffix
       `__tracking`/`__non_tracking` of the mode the case was written for, 53 moved to
       `ProcessRecordsSequenceTests`/`LegacyProcessRecordsSequenceTests` as rebuilt sequences);
@@ -23,9 +23,17 @@ PR target: the same integration branch.
 - [x] Q12: placeholders `providerName: Provider Example`, `serviceName: Test` added to every
       synthesised template (process_records-derived apply cases, original sequence steps and rebuilt
       steps); extraction re-run, same numbers, 5320 tests pass
-- [ ] **Q13 vendored templates: WAITING for Q14/Q15 below** (shared template files, reference format)
-- [ ] Delete extraction script, full test run (pytest + unittest discover), update lists/numbers
-- [ ] Open PR (do NOT merge; user reviews PR and format details first)
+- [x] Q13/Q14/Q15: all five template files `git mv`ed to `compliance/templates/` (one copy);
+      `test_DomainConnect.py` and `TEMPLATE_DIR` point there; `test/test_definitions/templates/` keeps
+      only `template.schema`. Cases that loaded a file use `input.template_ref: {providerId, serviceId}`
+      (ids as in the file); the mixed-case ids of `template_apply_case_insensitive` stay in the
+      augmentation (`inputs.provider_id/service_id`). Schema: exactly one of `template`/`template_ref`.
+      New meta test `test_template_refs`. README, CLAUDE.md, test/README.md updated.
+- [x] Extraction script deleted (last version in commit before the removal commit).
+- [x] Full run: `pytest test/` 5321 passed; `unittest discover ./test` Ran 5321, OK.
+      Parity: before 2203 (all pass), after 5321 (all pass); 1114 same id, 1089 mapped
+      (1036 suffix, 53 moved to sequence classes), 0 missing, 3118 extra.
+- [ ] PR opened, NOT merged: waiting for user review (PR and format details)
 
 ## User decisions recorded
 
@@ -434,3 +442,12 @@ and this library's harness loads the file from `compliance/templates/` via
 `DomainConnect(provider_id, service_id, <compliance/templates>)`.
 Recommendation: (c) — `template_ref` names the template the way Domain Connect does
 (providerId + serviceId) without making the suite rule on case-insensitive lookup.
+
+## Q14/Q15 answers (user, relayed)
+
+- Q14: (a), move all five template files to `compliance/templates/`, point `test_DomainConnect.py`
+  and `TEMPLATE_DIR` there; `test/test_definitions/templates/` keeps only `template.schema`.
+- Q15: (c), `input.template_ref: {providerId, serviceId}` with ids exactly as in the file; the
+  mixed-case ids of `template_apply_case_insensitive` stay in the augmentation. Schema: exactly one
+  of `template` / `template_ref`.
+- Then: delete the extraction script, full tests, update lists/numbers, open PR, do NOT merge.

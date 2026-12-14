@@ -1515,5 +1515,5 @@ Legacy twins turned into overrides (same expectation as before, only the differi
 | test/test_process_records_sequence.py::ProcessRecordsSequenceTests::test_d05_seq_spfm_second_template_keeps_first | test/test_process_records_sequence.py::ProcessRecordsSequenceTests::test_d05_seq_spfm_second_template_keeps_first__tracking |
 | test/test_process_records_sequence.py::ProcessRecordsSequenceTests::test_d05_seq_unowned_record_survives | test/test_process_records_sequence.py::ProcessRecordsSequenceTests::test_d05_seq_unowned_record_survives__tracking |
 
-Extra ids (new runs: the other mode of `both` cases, legacy runs of compliance cases): 3117
+Extra ids (other mode of `both` cases, legacy runs of compliance cases, new meta tests): 3118
 

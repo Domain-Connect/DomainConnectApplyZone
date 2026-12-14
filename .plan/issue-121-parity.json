@@ -4492,6 +4492,7 @@
 "test/test_compliance_meta.py::ComplianceMetaTests::test_schema",
 "test/test_compliance_meta.py::ComplianceMetaTests::test_skip_legacy_iff_legacy_entry",
 "test/test_compliance_meta.py::ComplianceMetaTests::test_suite_type_matches_folder",
+"test/test_compliance_meta.py::ComplianceMetaTests::test_template_refs",
 "test/test_process_records.py::LegacyProcessRecordsTests::test_NS_conflict_itself_a__non_tracking",
 "test/test_process_records.py::LegacyProcessRecordsTests::test_NS_conflict_itself_a__tracking",
 "test/test_process_records.py::LegacyProcessRecordsTests::test_NS_conflict_itself_a_before_ns__non_tracking",
