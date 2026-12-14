@@ -1,0 +1,251 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Applying a template: REDIR301/REDIR302"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # REDIR
+  # ---------------------------------------------------------------------------
+  - id: redir301_basic
+    description: REDIR301 replaces A/AAAA/CNAME at host and adds redirect record
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: bar
+      params: {target: example.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: 'http://%target%'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: REDIR301, rdata: 'http://example.com'}
+
+  - id: redir301_double
+    description: Two REDIR301 records at different hosts both get redirect records
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {target: example.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: www, target: 'http://%target%'}
+        - {type: REDIR301, host: '@', target: 'http://www.%fqdn%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: REDIR301, rdata: 'http://www.foo.com'}
+      - {name: www.foo.com., type: REDIR301, rdata: 'http://example.com'}
+
+  # draft-05: a groupId parameter matching no record is an error (draft-05 §10.3).
+  - id: redir301_with_groupid_filtered_out
+    description: group_ids matches no record (REDIR301 in another group) -> error
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - a
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: 'http://example.com', groupId: b}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect: {outcome: error}
+
+  - id: redir302_basic
+    description: REDIR302 replaces A/AAAA/CNAME at host and adds redirect record
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: 'http://example.com'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: REDIR302, rdata: 'http://example.com'}
+
+  - id: exception_redir301_empty_target
+    description: REDIR301 with empty target is rejected
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: '', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_redir302_invalid_target
+    description: REDIR302 with an invalid URL target is rejected
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: 'http://ijfjiör@@@a:43244434::', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_redir301_missing_redirect_records
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: '', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # RRset TTL: a REDIR301/REDIR302 record has no TTL and forms no
+  # RRset; the records a provider adds to serve a redirect are grouped by their own
+  # type and name like any other record.
+  # ---------------------------------------------------------------------------
+  - id: d05_rrset_ttl_redir_rendered_joins_existing
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: 'http://example.net'}
+      zone:
+      - {name: example.com., type: A, ttl: 3600, rdata: 127.0.0.1}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 3600, rdata: 127.0.0.1}
+      - {name: example.com., type: A, ttl: 3600, rdata: 127.0.0.2}
+      - {name: example.com., type: REDIR301, rdata: 'http://example.net'}
+
+  - id: d05_rrset_ttl_redir_rendered_with_template_a
+    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: 'http://example.net'}
+        - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+      - {name: example.com., type: REDIR302, rdata: 'http://example.net'}
+
+  - id: d05_rrset_ttl_redir_two_records_not_reconciled
+    description: 'REDIR301: REDIR records have no TTL; expanded records at different names keep their own TTLs'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: www, target: 'http://example.net'}
+        - {type: REDIR301, host: '@', target: 'http://example.org'}
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+      - {name: www.example.com., type: REDIR301, rdata: 'http://example.net'}
+      - {name: example.com., type: REDIR301, rdata: 'http://example.org'}

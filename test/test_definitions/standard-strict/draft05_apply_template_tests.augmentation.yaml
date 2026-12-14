@@ -1,0 +1,110 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/draft05_apply_template_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/draft05_apply_template_tests.yaml
+binding: apply_template
+tests:
+  d05_at_crit_template_unknown_present:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_crit_template_unknown_unprefixed_present:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_crit_template_listed_absent:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_crit_template_caller_handled:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_crit_record_unknown_present:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_crit_record_inactive:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_template_spec_version_2:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_template_spec_version_1:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_template_spec_version_absent:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_syncblock_mode_default:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_syncblock_mode_sync:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_syncblock_mode_async:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_syncblock_false_mode_sync:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_syncblock_false_mode_async:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_no_syncblock_mode_async:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_sig_mode_sync_missing:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_sig_mode_sync_valid:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_sig_default_mode_valid:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_sig_mode_async_missing:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_sig_mode_async_valid:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_sig_mode_async_invalid:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_sig_mode_async_only_sig:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_sig_mode_async_only_key:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_pubkey_domain_underscore_valid:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_pubkey_domain_invalid_sync:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_trailing_dot_sync:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_sync_no_sig:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_default_mode:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_async_with_sig:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_async_no_sig:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  d05_at_pubkey_domain_invalid_host_required_first:
+    non-tracking: {exception: HostRequired}
+    tracking: {exception: HostRequired}
+  d05_at_group_no_match_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidGroupId}
+    skip_legacy: true
+  d05_at_ttl_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}

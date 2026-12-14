@@ -1,0 +1,957 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/process_records_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/process_records_tests.yaml
+binding: process_records
+tests:
+  cname_delete:
+    non-tracking: {new_count: 1, delete_count: 4, ownership: []}
+    tracking: {}
+  cname_trailing_dot_in_pointsto:
+    non-tracking:
+      new_count: 1
+      delete_count: 0
+      ownership: []
+      records:
+      - {type: CNAME, name: bar, data: bar.com., ttl: 600}
+    tracking:
+      records:
+      - {type: CNAME, name: bar, data: bar.com., ttl: 600}
+  cname_conflict_itself:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  cname_not_conflict_itself_other_host:
+    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_conflict_itself_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_add:
+    non-tracking: {new_count: 3, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_remove_underscore_in_protocol:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_at_name_on_subdomain:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_underscore_service_and_protocol_on_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_protocol_and_service_variables:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_replace:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  spfm_merge_new:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  spfm_merge_existing:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  spfm_rule_already_present:
+    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  spfm_new_uses_template_ttl:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  spfm_new_defaults_ttl_6000:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  spfm_merge_keeps_existing_ttl:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  ns_delete_with_a:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  ns_delete_with_a_through_host:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  ns_not_delete_with_a_below:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ns_deletes_a_below:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  ns_deletes_a:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  ns_deletes_a_through_host:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  ns_cascade_delete_multiple:
+    non-tracking: {new_count: 1, delete_count: 2, ownership: []}
+    tracking: {}
+  NS_no_conflict_itself:
+    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
+    tracking: {}
+  NS_no_conflict_other_above:
+    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
+    tracking: {}
+  NS_conflict_itself_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  NS_conflict_itself_a_below:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  txt_underscore_first:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  txt_underscore_middle:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  txt_underscore_both:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  txt_no_conflict_mode_cname_conflict:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  txt_matching_mode_none:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  txt_matching_mode_all:
+    non-tracking: {new_count: 1, delete_count: 3, ownership: []}
+    tracking: {}
+  txt_matching_mode_prefix:
+    non-tracking: {new_count: 1, delete_count: 2, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  a_deletes_a_aaaa_cname:
+    non-tracking: {new_count: 1, delete_count: 3, ownership: []}
+    tracking: {}
+  mx_conflict_replace:
+    non-tracking: {new_count: 1, delete_count: 2, ownership: []}
+    tracking: {}
+  param_host_set_to_domain_only:
+    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
+    tracking: {}
+  param_long_domain_fully_qualified:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_host_domain_without_dot:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_host_domain_with_dot:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_fqdn_without_dot:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_fqdn_with_dot:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_host_with_host_param:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_pointsto_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_host_without_host_param:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_pointsto_without_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_pointsto_mx_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_pointsto_mx_without_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_pointsto_a_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_a_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_aaaa_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_aaaa_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_ns_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_ns_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_target_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_target_srv_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_target_srv_without_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_data_txt_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_data_txt_without_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_empty_data_txt:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_at_in_data_custom_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_data_custom_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_data_custom:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_fqdn_in_data:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_host_in_data:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_domain_in_data:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_random_variable:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_missing_variable:
+    non-tracking: {exception: MissingParameter}
+    tracking: {exception: MissingParameter}
+  param_percent_in_value:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  group_apply_one:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  group_apply_none_matching:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidGroupId}
+    skip_legacy: true
+  group_apply_two:
+    non-tracking: {new_count: 2, delete_count: 1, ownership: []}
+    tracking: {}
+  exception_cname_at_apex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_empty_pointsto:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_empty_pointsto_from_variable:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_empty_pointsto_missing_parameter:
+    non-tracking: {exception: MissingParameter}
+    tracking: {exception: MissingParameter}
+  exception_cname_pointsto_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_cname_pointsto_label_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_cname_host_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_cname_trailing_dot_in_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_trailing_dot_in_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_host_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_aaaa_trailing_dot_in_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_aaaa_host_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_srv_host_too_long:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_srv_host_trailing_dot:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_at_name_on_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_empty_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_relative_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_absolute_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_absolute_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_absolute_scope_root_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_absolute_fqdn_var_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_absolute_apex_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_absolute_domain_root_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_absolute_other_host_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  exception_srv_name_absolute_outside_domain_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_srv_name_absolute_outside_domain_no_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_srv_name_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_wildcard_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_aaaa_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_txt_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_mx_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_ns_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_caa_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_name_fqdn_without_dot_is_relative:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_name_fqdn_var_without_dot_is_relative:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  exception_a_empty_pointsto:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_incorrect_ip:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_aaaa_ipv4_mismatch:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_ipv6_mismatch:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_invalid_record_type:
+    non-tracking: {exception: TypeError}
+    tracking: {exception: TypeError}
+  exception_variable_not_closed:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  spfm_underscore_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  a_underscore_leading_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  a_underscore_middle_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  aaaa_underscore_leading_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  aaaa_underscore_middle_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  mx_underscore_leading_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  mx_underscore_middle_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_underscore_leading_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_underscore_middle_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ns_underscore_leading_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ns_underscore_middle_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  txt_underscore_middle_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  spfm_underscore_middle_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  srv_underscore_middle_name:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  exception_txt_host_with_space:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_srv_invalid_service_host:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_srv_invalid_target_host:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_srv_empty_label_in_name:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_srv_empty_protocol:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_srv_invalid_protocol:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  custom_caa_add:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  custom_caa_no_conflict_delete:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  custom_caa_variable_substitution:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  custom_caa_data_at_raises_invalid_data:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  custom_type256_rfc3597:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  exception_custom_invalid_type_rejected:
+    non-tracking: {exception: TypeError}
+    tracking: {exception: TypeError}
+  exception_custom_invalid_host:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_custom_empty_data:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_spfm_invalid_host:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  cname_wildcard_bare_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_wildcard_bare_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_wildcard_with_sub_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_wildcard_with_sub_and_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  a_wildcard_bare_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  a_wildcard_bare_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_wildcard_variable_pointsto:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_wildcard_fqdn_equals_domain:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  cname_wildcard_fqdn_subdomain:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  aaaa_wildcard_bare_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  aaaa_wildcard_bare_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  txt_wildcard_bare_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  txt_wildcard_bare_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  mx_wildcard_bare_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  mx_wildcard_bare_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ns_wildcard_bare_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ns_wildcard_bare_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  spfm_wildcard_bare_no_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  spfm_wildcard_bare_with_host:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  exception_wildcard_not_leftmost:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_wildcard_middle_label:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_wildcard_dot_star:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_wildcard_dot_at:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  NS_conflict_itself_a_before_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  ttl_as_string_a:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ttl_as_variable_a:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ttl_as_string_mx:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ttl_as_variable_mx:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  mx_priority_as_string:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  mx_priority_as_variable:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ttl_as_string_srv:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ttl_as_variable_srv:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_priority_as_string:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_priority_as_variable:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_weight_as_string:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_weight_as_variable:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_port_as_string:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  srv_port_as_variable:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  ttl_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  ttl_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  ttl_const_suffix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  mx_priority_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  mx_priority_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  mx_priority_const_suffix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_priority_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_priority_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_weight_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_weight_const_suffix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_port_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_port_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  txt_data_two_adjacent_vars:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_a_empty_resolves_to_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_a_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_a_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_a_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_a_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_a_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_a_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_a_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_aaaa_empty_resolves_to_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_aaaa_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_aaaa_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_aaaa_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_aaaa_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_aaaa_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_aaaa_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_aaaa_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_cname_empty_apex_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_in_host_cname_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_cname_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_cname_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_cname_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_cname_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_cname_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_cname_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_txt_empty_resolves_to_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_txt_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_txt_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_txt_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_txt_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_txt_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_txt_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_txt_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_mx_empty_resolves_to_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_mx_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_mx_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_mx_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_mx_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_mx_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_mx_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_mx_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_ns_empty_resolves_to_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_ns_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_ns_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_ns_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_ns_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_ns_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_ns_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_ns_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_srv_empty_resolves_to_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_srv_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_srv_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_srv_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_srv_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_srv_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_srv_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_srv_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_caa_empty_resolves_to_apex:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_caa_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_caa_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_in_host_caa_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_caa_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_caa_simple:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_caa_dotted:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  param_var_prefix_in_host_caa_underscore:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  duplicate_skip_txt:
+    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  duplicate_skip_txt_case_diff:
+    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  duplicate_skip_txt_at_vs_empty:
+    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  duplicate_dont_skip_txt_case_diff:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  duplicate_skip_a:
+    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  duplicate_skip_aaaa:
+    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  duplicate_skip_cname:
+    zone_records:
+    - {type: CNAME, name: www, data: example.com., ttl: 300}
+    non-tracking:
+      new_count: 0
+      delete_count: 0
+      ownership: []
+      records:
+      - {type: CNAME, name: www, data: example.com., ttl: 300}
+    tracking:
+      records:
+      - {type: CNAME, name: www, data: example.com., ttl: 300}
+    skip_legacy: true
+  duplicate_skip_mx:
+    zone_records:
+    - {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
+    non-tracking:
+      new_count: 0
+      delete_count: 0
+      ownership: []
+      records:
+      - {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
+    tracking:
+      records:
+      - {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
+    skip_legacy: true
+  duplicate_skip_srv:
+    zone_records:
+    - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+    non-tracking:
+      new_count: 0
+      delete_count: 0
+      ownership: []
+      records:
+      - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+    tracking:
+      records:
+      - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+    skip_legacy: true
+  duplicate_skip_srv_case_diff:
+    zone_records:
+    - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+    non-tracking:
+      new_count: 0
+      delete_count: 0
+      ownership: []
+      records:
+      - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+    tracking:
+      records:
+      - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+    skip_legacy: true
+  duplicate_skip_ns:
+    zone_records:
+    - {type: NS, name: sub, data: ns1.example.com., ttl: 300}
+    non-tracking:
+      new_count: 0
+      delete_count: 0
+      ownership: []
+      records:
+      - {type: NS, name: sub, data: ns1.example.com., ttl: 300}
+    tracking:
+      records:
+      - {type: NS, name: sub, data: ns1.example.com., ttl: 300}
+    skip_legacy: true
+  duplicate_skip_caa:
+    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  normalise_zone_type_uppercased:
+    zone_records:
+    - {type: a, name: '@', data: 1.2.3.4, ttl: 300}
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  normalise_zone_name_lowercased:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  normalise_zone_data_lowercased_for_a:
+    zone_records:
+    - {type: CNAME, name: alias, data: Target.Example.Com., ttl: 300}
+    non-tracking:
+      new_count: 1
+      delete_count: 0
+      ownership: []
+      records:
+      - {type: CNAME, name: alias, data: target.example.com., ttl: 300}
+      - {type: TXT, name: sub, data: hello, ttl: 300}
+    tracking:
+      records:
+      - {type: CNAME, name: alias, data: target.example.com., ttl: 300}
+      - {type: TXT, name: sub, data: hello, ttl: 300}
+  normalise_zone_txt_data_preserved:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  normalise_zone_custom_data_preserved:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  normalise_new_record_type_uppercased:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  normalise_new_record_name_lowercased:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  normalise_conflict_detection_uses_normalised_name:
+    zone_records:
+    - {type: A, name: WWW, data: 1.2.3.4, ttl: 300}
+    - {type: CNAME, name: WWW, data: example.com., ttl: 300}
+    non-tracking: {new_count: 1, delete_count: 2, ownership: []}
+    tracking: {}

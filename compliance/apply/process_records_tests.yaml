@@ -1,0 +1,5678 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Applying a template: record types, conflict rules, variables, groups, multiple instances, SPF merge"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # CNAME
+  # ---------------------------------------------------------------------------
+  - id: cname_delete
+    description: CNAME deletes all non-NS records at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: abc, ttl: 600}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc"'}
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 4 abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 600, rdata: abc.}
+
+  - id: cname_trailing_dot_in_pointsto
+    description: CNAME with trailing dot in pointsTo is kept as-is
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: bar.com., ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 600, rdata: bar.com.}
+
+  - id: cname_conflict_itself
+    description: CNAME raises conflict if 2 CNAMEs with same host generated
+    kind: both
+    input:
+      domain: foo.com
+      host: blah
+      params: {sub: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: blah, pointsTo: abc, ttl: 600}
+        - {type: CNAME, host: '%sub%', pointsTo: cde, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: cname_not_conflict_itself_other_host
+    description: CNAME raises conflict if 2 CNAMEs with same host generated
+    kind: both
+    input:
+      domain: foo.com
+      host: blah
+      params: {sub: varsub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: sub, pointsTo: abc, ttl: 600}
+        - {type: CNAME, host: '%sub%', pointsTo: cde, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.blah.foo.com., type: CNAME, ttl: 600, rdata: abc.}
+      - {name: varsub.blah.foo.com., type: CNAME, ttl: 600, rdata: cde.}
+
+  - id: cname_conflict_itself_a
+    description: CNAME raises conflict with A other record on the same host generated
+    kind: both
+    input:
+      domain: foo.com
+      host: blah
+      params: {sub: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: blah, pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub%', pointsTo: 192.168.1.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # SRV
+  # ---------------------------------------------------------------------------
+  - id: srv_add
+    description: SRV records are added; protocol prefix underscore stripped
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _sctp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+      - {name: _foo._tcp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+      - {name: _foo._sctp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  - id: srv_remove_underscore_in_protocol
+    description: SRV protocol leading underscore is stripped
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _UDP, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  - id: srv_at_name_on_subdomain
+    description: SRV with @ name resolves to host subdomain
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  - id: srv_underscore_service_and_protocol_on_apex
+    description: 'SRV at apex with underscore-prefixed service and protocol labels (_sip._tls) is added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _sctp, target: sip.example.net, priority: 10, weight: 20, port: 443, ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._sctp.example.com., type: SRV, ttl: 3600, rdata: 10 20 443 sip.example.net.}
+
+  - id: srv_protocol_and_service_variables
+    description: 'SRV protocol and service support %variable% substitution'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {srvservice: sip, srvproto: _sctp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _%srvservice%, protocol: '%srvproto%', target: srv.example.com, priority: 0, weight: 20, port: 443, ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._sctp.example.com., type: SRV, ttl: 3600, rdata: 0 20 443 srv.example.com.}
+
+  - id: srv_replace
+    description: SRV record replaces existing SRV at same host/protocol/service
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: _bar, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone:
+      - {name: _bar._UDP._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.2.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _bar._udp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  # ---------------------------------------------------------------------------
+  # SPFM
+  # ---------------------------------------------------------------------------
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_merge_new
+    description: SPFM creates a new SPF TXT record when none exists
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+      - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_merge_existing
+    description: SPFM merges rules into an existing SPF TXT record
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:bar.example -all"'}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example include:bar.example -all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_rule_already_present
+    description: SPFM does nothing when the rule is already present
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example -all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_new_uses_template_ttl
+    description: SPFM uses the template ttl when creating a new SPF record
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_new_defaults_ttl_6000
+    description: SPFM falls back to ttl 6000 when template has no ttl and no existing record
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_merge_keeps_existing_ttl
+    description: SPFM merge keeps the ttl from the existing SPF record, ignoring any template ttl
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example', ttl: 300}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:bar.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:foo.example include:bar.example -all"'}
+
+  # ---------------------------------------------------------------------------
+  # NS
+  # ---------------------------------------------------------------------------
+  - id: ns_delete_with_a
+    description: A record deletes an NS at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo, pointsTo: 127.0.0.1, ttl: 300}
+      zone:
+      - {name: foo.foo.com., type: NS, ttl: 500, rdata: abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  - id: ns_delete_with_a_through_host
+    description: A record deletes NS at host resolved through the host parameter
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo, pointsTo: 127.0.0.0, ttl: 300}
+      zone:
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+
+  - id: ns_not_delete_with_a_below
+    description: A record does not delete NS at host below A
+    kind: both
+    input:
+      domain: foo.com
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo, pointsTo: 127.0.0.0, ttl: 300}
+      zone:
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+
+  - id: ns_deletes_a_below
+    description: NS record does delete A at host below NS
+    kind: both
+    input:
+      domain: foo.com
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: bar, pointsTo: abc, ttl: 500}
+      zone:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+
+  - id: ns_deletes_a
+    description: NS record deletes an A record at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: foo, pointsTo: def, ttl: 300}
+      zone:
+      - {name: foo.foo.com., type: A, ttl: 500, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.foo.com., type: NS, ttl: 300, rdata: def.}
+
+  - id: ns_deletes_a_through_host
+    description: NS record (applied via host) cascades to delete child A records
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: def, ttl: 300}
+      zone:
+      - {name: www.foo.bar.foo.com., type: A, ttl: 500, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: NS, ttl: 300, rdata: def.}
+
+  - id: ns_cascade_delete_multiple
+    description: NS record cascades to delete all A records under host, but not sibling hosts
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: def, ttl: 300}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 500, rdata: abc}
+      - {name: www.bar.foo.com., type: A, ttl: 500, rdata: abc}
+      - {name: xbar.foo.com., type: A, ttl: 500, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: NS, ttl: 300, rdata: def.}
+      - {name: xbar.foo.com., type: A, ttl: 500, rdata: abc}
+
+  - id: NS_no_conflict_itself
+    description: NS raises no conflict if 2 NSs with same host generated
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub1%', pointsTo: abc, ttl: 600}
+        - {type: NS, host: '%sub2%', pointsTo: cde, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: blah.foo.com., type: NS, ttl: 600, rdata: abc.}
+      - {name: blah.foo.com., type: NS, ttl: 600, rdata: cde.}
+
+  - id: NS_no_conflict_other_above
+    description: NS raises no conflict if other record generated above
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: delegated.blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub1%', pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub2%', pointsTo: 1.1.1.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: delegated.blah.foo.com., type: NS, ttl: 600, rdata: abc.}
+      - {name: blah.foo.com., type: A, ttl: 600, rdata: 1.1.1.1}
+
+  - id: NS_conflict_itself_a
+    description: NS raises conflict with A other record on the same host generated
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub2%', pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub1%', pointsTo: 192.168.1.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: NS_conflict_itself_a_below
+    description: NS raises conflict with A other record below the same host generated
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub2%', pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub1%.%sub2%', pointsTo: 192.168.1.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # TXT
+  # ---------------------------------------------------------------------------
+  - id: txt_underscore_first
+    description: TXT record with leading underscore in host is added
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: _bar.sub, data: abcnew, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _bar.sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  - id: txt_underscore_middle
+    description: TXT record with underscore in middle of host is added
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: bar._sub, data: abcnew, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  - id: txt_underscore_both
+    description: TXT record with underscore in both parts of host is added
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: _bar._sub, data: abcnew, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  - id: txt_no_conflict_mode_cname_conflict
+    description: TXT (default/no conflict mode) only deletes conflicting CNAME, not other TXTs
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: foo, data: abcnew, ttl: 600}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: CNAME, ttl: 500, rdata: foo.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  - id: txt_matching_mode_none
+    description: TXT with txtConflictMatchingMode=None adds without deleting existing TXTs
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abcnew, ttl: 600, txtConflictMatchingMode: None}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+
+  - id: txt_matching_mode_all
+    description: TXT with txtConflictMatchingMode=All deletes all TXTs at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: foo, data: abcnew, ttl: 600, txtConflictMatchingMode: All}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"xyz456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"xyz456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  - id: txt_matching_mode_prefix
+    description: TXT with txtConflictMatchingMode=Prefix deletes TXTs starting with specified prefix
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: foo, data: abcnew, ttl: 600, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: abc}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+
+  # ---------------------------------------------------------------------------
+  # A
+  # ---------------------------------------------------------------------------
+  - id: a_deletes_a_aaaa_cname
+    description: A record deletes conflicting A, AAAA, and CNAME at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+
+  # ---------------------------------------------------------------------------
+  # MX
+  # ---------------------------------------------------------------------------
+  - id: mx_conflict_replace
+    description: MX record replaces existing MX records at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: newmx, ttl: 400, priority: 5}
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 4 mx1.}
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mx2.}
+      - {name: foo.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 5 newmx.}
+      - {name: foo.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: foo.com., type: A, ttl: 400, rdata: abc}
+
+  # ---------------------------------------------------------------------------
+  # Variable / Parameter resolution
+  # ---------------------------------------------------------------------------
+  - id: param_host_set_to_domain_only
+    description: Host set to domain.  resolves to apex (@)
+    kind: both
+    input:
+      domain: example.com
+      host: foo
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%domain%.', pointsTo: 127.0.0.1, ttl: 600}
+        - {type: CNAME, host: '@', pointsTo: foo.bar.com, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: foo.example.com., type: CNAME, ttl: 600, rdata: foo.bar.com.}
+
+  - id: param_long_domain_fully_qualified
+    description: Fully-qualified long host is trimmed to relative name
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo.bar.x.y.foo.com., pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.bar.x.y.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  - id: param_host_domain_without_dot
+    description: '%host%.%domain% without trailing dot is treated as literal (appended to host)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%host%.%domain%', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  - id: param_host_domain_with_dot
+    description: '%host%.%domain%. with trailing dot resolves to host'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%host%.%domain%.', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  - id: param_fqdn_without_dot
+    description: '%fqdn% without trailing dot is treated as literal'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%fqdn%', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  - id: param_fqdn_with_dot
+    description: '%fqdn%. with trailing dot resolves to host'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%fqdn%.', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  - id: param_at_in_host_with_host_param
+    description: '@ in template host resolves to the host parameter'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+
+  - id: param_at_in_pointsto_with_host
+    description: '@ in template pointsTo resolves to fqdn when host is set'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: bar.foo.com.}
+
+  - id: param_at_in_host_without_host_param
+    description: '@ in template host resolves to apex when no host parameter given'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+
+  - id: param_at_in_pointsto_without_host
+    description: '@ in template pointsTo resolves to domain when no host parameter given'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: bar, pointsTo: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: foo.com.}
+
+  - id: param_at_in_pointsto_mx_with_host
+    description: '@ in MX pointsTo resolves to fqdn when host is set'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: '@', priority: 10, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 10 bar.foo.com.}
+
+  - id: param_at_in_pointsto_mx_without_host
+    description: '@ in MX pointsTo resolves to domain when no host parameter given'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: '@', priority: 10, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 foo.com.}
+
+  - id: param_at_in_pointsto_a_with_host
+    description: '@ in A pointsTo is rejected — fqdn is not a valid IPv4'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_at_in_pointsto_a_without_host
+    description: '@ in A pointsTo is rejected — fqdn is not a valid IPv4'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_at_in_pointsto_aaaa_with_host
+    description: '@ in AAAA pointsTo is rejected — fqdn is not a valid IPv6'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_at_in_pointsto_aaaa_without_host
+    description: '@ in AAAA pointsTo is rejected — fqdn is not a valid IPv6'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_at_in_pointsto_ns_with_host
+    description: '@ in NS pointsTo is rejected — circular delegation'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_at_in_pointsto_ns_without_host
+    description: '@ in NS pointsTo is rejected — circular delegation'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_empty_pointsto_a
+    description: Empty pointsTo in A is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_empty_pointsto_aaaa
+    description: Empty pointsTo in AAAA is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_empty_pointsto_cname
+    description: Empty pointsTo in CNAME is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: sub, pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_empty_pointsto_mx
+    description: Empty pointsTo in MX is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: '', priority: 10, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_empty_pointsto_ns
+    description: Empty pointsTo in NS is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_empty_target_srv
+    description: Empty target in SRV is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: '', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_at_in_target_srv_with_host
+    description: '@ in SRV target resolves to fqdn when host is set'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: '@', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 bar.foo.com.}
+
+  - id: param_at_in_target_srv_without_host
+    description: '@ in SRV name and target with no host resolve to apex / domain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: '@', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._tcp.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 foo.com.}
+
+  - id: param_at_in_data_txt_with_host
+    description: '@ in TXT data is stored as a literal string — TXT content is opaque'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+
+  - id: param_at_in_data_txt_without_host
+    description: '@ in TXT data is stored as a literal string — TXT content is opaque'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+
+  - id: param_empty_data_txt
+    description: Empty data in TXT is stored as an empty string — TXT content is opaque
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '""'}
+
+  - id: param_at_in_data_custom_with_host
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_at_in_data_custom_without_host
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_empty_data_custom
+    description: Empty data in custom record is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_fqdn_in_data
+    description: '%fqdn% in data field is substituted'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%fqdn%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbar.foo.comdef"'}
+
+  - id: param_host_in_data
+    description: '%host% in data field is substituted'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%host%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbardef"'}
+
+  - id: param_domain_in_data
+    description: '%domain% in data field is substituted'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%domain%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcfoo.comdef"'}
+
+  - id: param_random_variable
+    description: Custom variable in template is substituted from params
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.%v1%, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+
+  - id: param_missing_variable
+    description: Missing variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%missing%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_percent_in_value
+    description: Percent signs in parameter values are preserved
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {fff: '%ab%cd%'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%fff%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc%ab%cd%def"'}
+
+  # ---------------------------------------------------------------------------
+  # Group filtering
+  # ---------------------------------------------------------------------------
+  - id: group_apply_one
+    description: Only records in the specified group are applied
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - '1'
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600, groupId: '1'}
+        - {type: TXT, host: '@', data: testdata, ttl: 600, groupId: '2'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  # draft-05: a groupId parameter matching no record is an error (draft-05 §10.3).
+  - id: group_apply_none_matching
+    description: group_ids contains no matching group -> error, no changes
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - '3'
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600, groupId: '1'}
+        - {type: TXT, host: '@', data: testdata, ttl: 600, groupId: '2'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+    expect: {outcome: error}
+
+  - id: group_apply_two
+    description: Records from multiple groups can be applied together
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - '1'
+      - '2'
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600, groupId: '1'}
+        - {type: TXT, host: '@', data: testdata, ttl: 600, groupId: '2'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: TXT, ttl: 600, rdata: '"testdata"'}
+
+  # ---------------------------------------------------------------------------
+  # Exception / validation
+  # ---------------------------------------------------------------------------
+  - id: exception_cname_at_apex
+    description: CNAME at the apex is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: foo.com, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_empty_pointsto
+    description: CNAME with empty pointsTo is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: '', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_empty_pointsto_from_variable
+    description: CNAME with pointsTo resolved to empty string is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: '%var%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_empty_pointsto_missing_parameter
+    description: CNAME with missing variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: '%var%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_pointsto_too_long
+    description: 'CNAME with pointsTo exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_pointsto_label_too_long
+    description: 'CNAME with a single label > 63 chars is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: 0123456789.0123456789012345678901234567890123456789012345678901234567890123456789.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_host_too_long
+    description: 'CNAME with host exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, pointsTo: bar.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_trailing_dot_in_host
+    description: CNAME with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo., pointsTo: bar.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_a_trailing_dot_in_host
+    description: A record with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo., pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_a_host_too_long
+    description: 'A record with host exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_aaaa_trailing_dot_in_host
+    description: AAAA record with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: foo., pointsTo: '::1', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_aaaa_host_too_long
+    description: 'AAAA record with host exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, pointsTo: '::1', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_host_too_long
+    description: SRV record with host exceeding max DNS name length is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: 1223456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_host_trailing_dot
+    description: SRV record with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: foo., target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_at_name_on_apex
+    description: 'SRV with @ name at apex (no host) resolves to apex'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  - id: srv_name_empty_with_host
+    description: SRV with empty name resolves to the root of the applied scope (host.domain.)
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_relative_with_host
+    description: SRV name without trailing dot is relative and prepended to host.domain
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_absolute_no_host
+    description: SRV name with trailing dot is absolute and used as-is (no host)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_absolute_with_host
+    description: SRV name with trailing dot is absolute and used as-is, not qualified with host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.bar.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_absolute_scope_root_with_host
+    description: SRV name equal to absolute host.domain. resolves to the root of the applied scope
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: bar.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_absolute_fqdn_var_with_host
+    description: SRV name '_sip._tcp.%fqdn%.' with trailing dot is absolute and resolves under host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.%fqdn%., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_absolute_apex_with_host
+    description: SRV absolute name at the zone apex is placed relative to apex even when host is set
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_absolute_domain_root_with_host
+    description: SRV absolute name equal to domain. resolves to apex (@) even when host is set
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_absolute_other_host_with_host
+    description: SRV absolute name under another host of the domain is placed there even when host is set
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.baz.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.baz.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: exception_srv_name_absolute_outside_domain_with_host
+    description: SRV absolute name outside the domain is rejected (host set)
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.other.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_name_absolute_outside_domain_no_host
+    description: SRV absolute name outside the domain is rejected (no host)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.other.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_name_absolute_domain_suffix_not_label_boundary
+    description: SRV absolute name ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.notfoo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_a_host_absolute_domain_suffix_not_label_boundary
+    description: A absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: www.notfoo.com., pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_a_wildcard_host_absolute_domain_suffix_not_label_boundary
+    description: A wildcard absolute host ending in the domain string but not on a label boundary (*.www.notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.www.notfoo.com.', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_aaaa_host_absolute_domain_suffix_not_label_boundary
+    description: AAAA absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: www.notfoo.com., pointsTo: '::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_cname_host_absolute_domain_suffix_not_label_boundary
+    description: CNAME absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www.notfoo.com., pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_txt_host_absolute_domain_suffix_not_label_boundary
+    description: TXT absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: www.notfoo.com., data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_mx_host_absolute_domain_suffix_not_label_boundary
+    description: MX absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: www.notfoo.com., pointsTo: mx.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_ns_host_absolute_domain_suffix_not_label_boundary
+    description: NS absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub.notfoo.com., pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_caa_host_absolute_domain_suffix_not_label_boundary
+    description: CAA (custom) absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: www.notfoo.com., data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_name_fqdn_without_dot_is_relative
+    description: SRV name spelling out host.domain without trailing dot is relative and gets host.domain appended
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.bar.foo.com, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_name_fqdn_var_without_dot_is_relative
+    description: SRV name '_sip._tcp.%fqdn%' without trailing dot is relative and gets host.domain appended
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.%fqdn%, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: exception_a_empty_pointsto
+    description: A record with empty pointsTo is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_a_incorrect_ip
+    description: A record with non-IP pointsTo is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {ip: foo.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_aaaa_ipv4_mismatch
+    description: AAAA record with IPv4 address is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_a_ipv6_mismatch
+    description: A record with IPv6 address is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '::1', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_invalid_record_type
+    description: An entirely invalid record type string is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: '!INVALID', host: '@', data: xxx, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_variable_not_closed
+    description: An unclosed %variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%var', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_underscore_host
+    description: SPFM with leading-underscore host is allowed
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: _underscore, spfRules: 'include:foo.example'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _underscore.foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # ---------------------------------------------------------------------------
+  # Underscore in host — all core record types
+  # ---------------------------------------------------------------------------
+  - id: a_underscore_leading_host
+    description: A record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: _verify, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  - id: a_underscore_middle_host
+    description: A record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: tinkermail_verify, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  - id: aaaa_underscore_leading_host
+    description: AAAA record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: _verify, pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: aaaa_underscore_middle_host
+    description: AAAA record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: tinkermail_verify, pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: mx_underscore_leading_host
+    description: MX record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: _mail, pointsTo: mx.example.com, ttl: 300, priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+
+  - id: mx_underscore_middle_host
+    description: MX record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: sub_domain, pointsTo: mx.example.com, ttl: 300, priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub_domain.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+
+  - id: cname_underscore_leading_host
+    description: CNAME record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: _verify, pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: cname_underscore_middle_host
+    description: CNAME record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: tinkermail_verify, pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: ns_underscore_leading_host
+    description: NS record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: _sub, pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sub.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+
+  - id: ns_underscore_middle_host
+    description: NS record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub_zone, pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub_zone.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+
+  - id: txt_underscore_middle_host
+    description: TXT record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: tinkermail_verify, data: somevalue, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: TXT, ttl: 300, rdata: '"somevalue"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).
+  - id: spfm_underscore_middle_host
+    description: SPFM with underscore in the middle of host is allowed
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: mail_sub, spfRules: 'include:foo.example'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: mail_sub.foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  - id: srv_underscore_middle_name
+    description: SRV record with underscore in the middle of name is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip_old, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp._sip_old.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  - id: exception_txt_host_with_space
+    description: 'TXT with a host containing a space is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: with space, data: foo}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_invalid_service_host
+    description: 'SRV with spaces in service host is rejected (literal template value)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: this is invalid host, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_invalid_target_host
+    description: 'SRV with spaces in target is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: this is invalid, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_empty_label_in_name
+    description: 'SRV name with an empty label (bad..name) is rejected (literal name)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: bad..name, service: _sip, protocol: _tcp, target: sip.example.net, priority: 0, weight: 0, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_empty_protocol
+    description: 'SRV protocol resolving to an empty string is rejected'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {srvproto: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: '%srvproto%', target: sip.example.net, priority: 0, weight: 0, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_srv_invalid_protocol
+    description: 'SRV with an unrecognised protocol is rejected (literal template value)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: bla, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Custom record types (CAA, TYPE<N>, etc.)
+  # ---------------------------------------------------------------------------
+  - id: custom_caa_add
+    description: Custom CAA record is added without conflict deletion
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "letsencrypt.org", ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "letsencrypt.org"}
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  - id: custom_caa_no_conflict_delete
+    description: Applying a custom record does NOT delete existing records of the same type/host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "new.com", ttl: 3600}
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+      - {name: other.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "new.com"}
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+      - {name: other.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+
+  - id: custom_caa_variable_substitution
+    description: Custom record type supports %variable% substitution in data
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {issuer: example.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "%issuer%", ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "example.com"}
+
+  - id: custom_caa_data_at_raises_invalid_data
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '@', ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: custom_type256_rfc3597
+    description: TYPE<N> syntax (RFC 3597) is accepted as a custom record type
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TYPE256, host: '@', data: \# 4 c0000201, ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TYPE256, ttl: 3600, rdata: \# 4 c0000201}
+
+  - id: exception_custom_invalid_type_rejected
+    description: A completely invalid record type string is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: '!INVALID', host: '@', data: something, ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_custom_invalid_host
+    description: 'Custom record with an invalid host is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: -invalid-, data: 0 issue "ca.com", ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_custom_empty_data
+    description: Custom record with empty data field is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '', ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_spfm_invalid_host
+    description: 'SPFM with an invalid host (hyphen-leading label) is rejected (literal name)'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: -invalid, spfRules: foo}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Wildcard host support
+  # ---------------------------------------------------------------------------
+  - id: cname_wildcard_bare_no_host
+    description: CNAME with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: cname_wildcard_bare_with_host
+    description: CNAME with bare '*' host applied under a sub-host becomes '*.sub'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: cname_wildcard_with_sub_no_host
+    description: CNAME with '*.sub' host at apex adds '*.sub' record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.sub', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: cname_wildcard_with_sub_and_host
+    description: CNAME with '*.sub' host applied under 'bar' becomes '*.sub.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.sub', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.sub.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: a_wildcard_bare_no_host
+    description: A record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+
+  - id: a_wildcard_bare_with_host
+    description: A record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+
+  - id: cname_wildcard_variable_pointsto
+    description: CNAME wildcard host with variable in pointsTo resolves correctly
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {prefix: myserver}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*', pointsTo: '%prefix%.hav.sh', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: myserver.hav.sh.}
+
+  - id: cname_wildcard_fqdn_equals_domain
+    description: Wildcard FQDN host '*.foo.com.' resolves to '*' at apex (line 212-213)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.foo.com.', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: cname_wildcard_fqdn_subdomain
+    description: Wildcard FQDN host '*.sub.foo.com.' trims domain suffix to '*.sub' (line 214-215)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.sub.foo.com.', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: aaaa_wildcard_bare_no_host
+    description: AAAA record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '*', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: aaaa_wildcard_bare_with_host
+    description: AAAA record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '*', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: txt_wildcard_bare_no_host
+    description: TXT record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '*', data: 'v=spf1 include:example.com ~all', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+
+  - id: txt_wildcard_bare_with_host
+    description: TXT record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '*', data: 'v=spf1 include:example.com ~all', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+
+  - id: mx_wildcard_bare_no_host
+    description: MX record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '*', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: mx_wildcard_bare_with_host
+    description: MX record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '*', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: ns_wildcard_bare_no_host
+    description: NS record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '*', pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+
+  - id: ns_wildcard_bare_with_host
+    description: NS record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '*', pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+
+  - id: spfm_wildcard_bare_no_host
+    description: SPFM record with bare '*' host at apex adds wildcard record
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '*', spfRules: 'include:example.com'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: TXT, ttl: 6000, rdata: '"v=spf1 include:example.com ~all"'}
+
+  - id: spfm_wildcard_bare_with_host
+    description: SPFM record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '*', spfRules: 'include:example.com'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: TXT, ttl: 6000, rdata: '"v=spf1 include:example.com ~all"'}
+
+  - id: exception_wildcard_not_leftmost
+    description: 'Wildcard ''*'' in non-leftmost position is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo.*, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_wildcard_middle_label
+    description: 'Wildcard in a middle label like ''_bar.*.foo'' is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: _bar.*.foo, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_wildcard_dot_star
+    description: 'Host ''*.*'' (two wildcards / wildcard label) is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.*', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: exception_wildcard_dot_at
+    description: 'Host ''*.@'' is syntactically invalid and is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.@', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: NS_conflict_itself_a_before_ns
+    description: NS conflicts with A already added to new records (A first, NS second)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {sub: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%sub%', pointsTo: 192.168.1.1, ttl: 600}
+        - {type: NS, host: '%sub%', pointsTo: ns.example.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # TTL, priority, weight, port as strings and single-variable expressions
+  # ---------------------------------------------------------------------------
+
+  - id: ttl_as_string_a
+    description: A record with ttl supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '300'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  - id: ttl_as_variable_a
+    description: A record with ttl supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {myttl: '600'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '%myttl%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 600, rdata: 1.2.3.4}
+
+  - id: ttl_as_string_mx
+    description: MX record with ttl supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: '400', priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+
+  - id: ttl_as_variable_mx
+    description: MX record with ttl supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {myttl: '400'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: '%myttl%', priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+
+  - id: mx_priority_as_string
+    description: MX record with priority supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '20'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 20 mail.example.com.}
+
+  - id: mx_priority_as_variable
+    description: MX record with priority supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {prio: '30'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '%prio%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 30 mail.example.com.}
+
+  - id: ttl_as_string_srv
+    description: SRV record with ttl supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: '500'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+
+  - id: ttl_as_variable_srv
+    description: SRV record with ttl supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {myttl: '500'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: '%myttl%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_priority_as_string
+    description: SRV record with priority supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '10', weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_priority_as_variable
+    description: SRV record with priority supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {prio: '10'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '%prio%', weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_weight_as_string
+    description: SRV record with weight supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '20', port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_weight_as_variable
+    description: SRV record with weight supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {w: '20'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '%w%', port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_port_as_string
+    description: SRV record with port supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '5060', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  - id: srv_port_as_variable
+    description: SRV record with port supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {port: '5060'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '%port%', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  # ---------------------------------------------------------------------------
+  # Negative: int fields (ttl, priority, weight, port) must be a plain integer
+  # or exactly one %variable% token — no constant parts mixed in, no two vars
+  # ---------------------------------------------------------------------------
+
+  - id: ttl_two_vars_invalid
+    description: ttl with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '30', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '%a%%b%'}
+      zone: []
+    expect: {outcome: error}
+
+  - id: ttl_const_prefix_invalid
+    description: ttl with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '00'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: 1%v%}
+      zone: []
+    expect: {outcome: error}
+
+  - id: ttl_const_suffix_invalid
+    description: ttl with a constant suffix after a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '30'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '%v%0'}
+      zone: []
+    expect: {outcome: error}
+
+  - id: mx_priority_two_vars_invalid
+    description: MX priority with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '1', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '%a%%b%'}
+      zone: []
+    expect: {outcome: error}
+
+  - id: mx_priority_const_prefix_invalid
+    description: MX priority with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: 1%v%}
+      zone: []
+    expect: {outcome: error}
+
+  - id: mx_priority_const_suffix_invalid
+    description: MX priority with a constant suffix after a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '%v%0'}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_priority_two_vars_invalid
+    description: SRV priority with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '1', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '%a%%b%', weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_priority_const_prefix_invalid
+    description: SRV priority with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 1%v%, weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_weight_two_vars_invalid
+    description: SRV weight with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '2', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '%a%%b%', port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_weight_const_suffix_invalid
+    description: SRV weight with a constant suffix after a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '2'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '%v%0', port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_port_two_vars_invalid
+    description: SRV port with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '50', b: '60'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '%a%%b%', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: srv_port_const_prefix_invalid
+    description: SRV port with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 1%v%, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  - id: txt_data_two_adjacent_vars
+    description: TXT data with two adjacent %variables% (%a%%b%) concatenates both values
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: hello, b: world}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%a%%b%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"helloworld"'}
+
+  # ---------------------------------------------------------------------------
+  # Variable in host field — empty / dot / underscore values
+  # Tested for every RR type (A, AAAA, CNAME, TXT, MX, NS, SRV, custom CAA).
+  #
+  # Pattern 1 — host: "%var%"
+  #   var=''          → apex (@)  [CNAME: apex is invalid → error]
+  #   var='sub'       → simple subdomain
+  #   var='child.sub' → multi-label (dot in value)
+  #   var='_dkim'     → underscore label
+  #
+  # Pattern 2 — host: "%var%.subdomain"  (SRV: name: "%var%._tcp")
+  #   var=''          → empty leading label → error
+  #   var='sub'       → sub.subdomain
+  #   var='child.sub' → child.sub.subdomain
+  #   var='_dkim'     → _dkim.subdomain
+  # ---------------------------------------------------------------------------
+
+  # --- A ---
+  - id: param_var_in_host_a_empty_resolves_to_apex
+    description: 'A: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  - id: param_var_in_host_a_simple
+    description: 'A: host ''%var%'' with a simple label produces a subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  - id: param_var_in_host_a_dotted
+    description: 'A: host ''%var%'' with a multi-label value (dot in var) produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  - id: param_var_in_host_a_underscore
+    description: 'A: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dkim}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dkim.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  - id: param_var_prefix_in_host_a_empty_raises
+    description: 'A: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_a_simple
+    description: 'A: host ''%var%.subdomain'' with a simple label produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  - id: param_var_prefix_in_host_a_dotted
+    description: 'A: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  - id: param_var_prefix_in_host_a_underscore
+    description: 'A: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dkim}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dkim.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # --- AAAA ---
+  - id: param_var_in_host_aaaa_empty_resolves_to_apex
+    description: 'AAAA: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: param_var_in_host_aaaa_simple
+    description: 'AAAA: host ''%var%'' with a simple label produces a subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: param_var_in_host_aaaa_dotted
+    description: 'AAAA: host ''%var%'' with a multi-label value produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: param_var_in_host_aaaa_underscore
+    description: 'AAAA: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _v6host}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _v6host.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: param_var_prefix_in_host_aaaa_empty_raises
+    description: 'AAAA: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_aaaa_simple
+    description: 'AAAA: host ''%var%.subdomain'' with a simple label produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: param_var_prefix_in_host_aaaa_dotted
+    description: 'AAAA: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  - id: param_var_prefix_in_host_aaaa_underscore
+    description: 'AAAA: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _v6host}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _v6host.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # --- CNAME ---
+  - id: param_var_in_host_cname_empty_apex_raises
+    description: 'CNAME: host ''%var%'' with var='''' resolves to apex — apex CNAME is an error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_in_host_cname_simple
+    description: 'CNAME: host ''%var%'' with a simple label produces a subdomain CNAME'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: param_var_in_host_cname_dotted
+    description: 'CNAME: host ''%var%'' with a multi-label value produces nested subdomain CNAME'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: param_var_in_host_cname_underscore
+    description: 'CNAME: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _alias}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _alias.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: param_var_prefix_in_host_cname_empty_raises
+    description: 'CNAME: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_cname_simple
+    description: 'CNAME: host ''%var%.subdomain'' with a simple label produces nested subdomain CNAME'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: param_var_prefix_in_host_cname_dotted
+    description: 'CNAME: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  - id: param_var_prefix_in_host_cname_underscore
+    description: 'CNAME: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _alias}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _alias.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # --- TXT ---
+  - id: param_var_in_host_txt_empty_resolves_to_apex
+    description: 'TXT: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  - id: param_var_in_host_txt_simple
+    description: 'TXT: host ''%var%'' with a simple label produces a subdomain TXT'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  - id: param_var_in_host_txt_dotted
+    description: 'TXT: host ''%var%'' with a multi-label value produces nested subdomain TXT'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  - id: param_var_in_host_txt_underscore
+    description: 'TXT: host ''%var%'' with an underscore label is accepted (e.g. _dmarc)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dmarc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=DMARC1; p=none, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dmarc.foo.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none"'}
+
+  - id: param_var_prefix_in_host_txt_empty_raises
+    description: 'TXT: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_txt_simple
+    description: 'TXT: host ''%var%.subdomain'' with a simple label produces nested subdomain TXT'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  - id: param_var_prefix_in_host_txt_dotted
+    description: 'TXT: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  - id: param_var_prefix_in_host_txt_underscore
+    description: 'TXT: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dmarc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dmarc.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  # --- MX ---
+  - id: param_var_in_host_mx_empty_resolves_to_apex
+    description: 'MX: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: param_var_in_host_mx_simple
+    description: 'MX: host ''%var%'' with a simple label produces a subdomain MX'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: param_var_in_host_mx_dotted
+    description: 'MX: host ''%var%'' with a multi-label value produces nested subdomain MX'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: param_var_in_host_mx_underscore
+    description: 'MX: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _mail}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: param_var_prefix_in_host_mx_empty_raises
+    description: 'MX: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_mx_simple
+    description: 'MX: host ''%var%.subdomain'' with a simple label produces nested subdomain MX'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: param_var_prefix_in_host_mx_dotted
+    description: 'MX: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  - id: param_var_prefix_in_host_mx_underscore
+    description: 'MX: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _mail}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _mail.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # --- NS ---
+  - id: param_var_in_host_ns_empty_resolves_to_apex
+    description: 'NS: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  - id: param_var_in_host_ns_simple
+    description: 'NS: host ''%var%'' with a simple label produces a delegation NS'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  - id: param_var_in_host_ns_dotted
+    description: 'NS: host ''%var%'' with a multi-label value produces nested delegation NS'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  - id: param_var_in_host_ns_underscore
+    description: 'NS: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _ns}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _ns.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  - id: param_var_prefix_in_host_ns_empty_raises
+    description: 'NS: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_ns_simple
+    description: 'NS: host ''%var%.subdomain'' with a simple label produces a nested delegation NS'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  - id: param_var_prefix_in_host_ns_dotted
+    description: 'NS: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  - id: param_var_prefix_in_host_ns_underscore
+    description: 'NS: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _ns}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _ns.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # --- SRV (uses 'name' field instead of 'host') ---
+  - id: param_var_in_host_srv_empty_resolves_to_apex
+    description: 'SRV: name ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: param_var_in_host_srv_simple
+    description: 'SRV: name ''%var%'' with a simple label produces a subdomain SRV'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: param_var_in_host_srv_dotted
+    description: 'SRV: name ''%var%'' with a multi-label value produces nested SRV name'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip._tcp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: param_var_in_host_srv_underscore
+    description: 'SRV: name ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _xmpp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._xmpp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: param_var_prefix_in_host_srv_empty_raises
+    description: 'SRV: name ''%var%._tcp'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_srv_simple
+    description: 'SRV: name ''%var%._tcp'' with a simple label produces a nested SRV name'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: param_var_prefix_in_host_srv_dotted
+    description: 'SRV: name ''%var%._tcp'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip.sub._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  - id: param_var_prefix_in_host_srv_underscore
+    description: 'SRV: name ''%var%._tcp'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _xmpp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._xmpp._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # --- Custom type (CAA) ---
+  - id: param_var_in_host_caa_empty_resolves_to_apex
+    description: 'CAA (custom): host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  - id: param_var_in_host_caa_simple
+    description: 'CAA (custom): host ''%var%'' with a simple label produces a subdomain CAA'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  - id: param_var_in_host_caa_dotted
+    description: 'CAA (custom): host ''%var%'' with a multi-label value produces nested subdomain CAA'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  - id: param_var_in_host_caa_underscore
+    description: 'CAA (custom): host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _pki}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _pki.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  - id: param_var_prefix_in_host_caa_empty_raises
+    description: 'CAA (custom): host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  - id: param_var_prefix_in_host_caa_simple
+    description: 'CAA (custom): host ''%var%.subdomain'' with a simple label produces nested subdomain CAA'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  - id: param_var_prefix_in_host_caa_dotted
+    description: 'CAA (custom): host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  - id: param_var_prefix_in_host_caa_underscore
+    description: 'CAA (custom): host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _pki}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _pki.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # ---------------------------------------------------------------------------
+  # Duplicate record skip tests — identical record already in zone
+  # ---------------------------------------------------------------------------
+
+  - id: duplicate_skip_txt
+    description: 'TXT: identical record already in zone is not added again (no conflict rule)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"Hello World"', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+
+  - id: duplicate_skip_txt_case_diff
+    description: 'TXT: identical record already in zone is not added again (no conflict rule, case diff)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: txt, host: '@', data: '"Hello World"', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+
+  - id: duplicate_skip_txt_at_vs_empty
+    description: 'TXT: identical record already in zone is not added again (no conflict rule, host @ vs. empty)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '', data: '"Hello World"', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  - id: duplicate_dont_skip_txt_case_diff
+    description: 'TXT: Record with case difference in content is added.'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"Hello WORLD"', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello WORLD\""'}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  - id: duplicate_skip_a
+    description: 'A: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  - id: duplicate_skip_aaaa
+    description: 'AAAA: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  - id: duplicate_skip_cname
+    description: 'CNAME: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: example.com., ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: example.com.}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  - id: duplicate_skip_mx
+    description: 'MX: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com., ttl: 300, priority: 10}
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # draft-05: a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
+  - id: duplicate_skip_srv
+    description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: _tcp, service: _sip}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # draft-05: a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2).
+  - id: duplicate_skip_srv_case_diff
+    description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added (case difference)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: SIP.EXAMPLE.COM., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: _TCP, service: _SIP}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).
+  - id: duplicate_skip_ns
+    description: 'NS: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.com., ttl: 300}
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  - id: duplicate_skip_caa
+    description: 'CAA (custom): identical record already in zone is not added again'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # ---------------------------------------------------------------------------
+  # Normalisation tests — zone_records and new_record case canonicalisation
+  # ---------------------------------------------------------------------------
+
+  - id: normalise_zone_type_uppercased
+    description: 'Normalisation: zone record ''type'' in lowercase is uppercased; final record carries uppercase type'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  - id: normalise_zone_name_lowercased
+    description: 'Normalisation: zone record ''name'' in mixed case is lowercased; final record carries lowercase name'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: WWW.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  - id: normalise_zone_data_lowercased_for_a
+    description: 'Normalisation: zone record ''data'' for A record is lowercased (no practical effect on IPs, but rule applies)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: alias.example.com., type: CNAME, ttl: 300, rdata: Target.Example.Com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: alias.example.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  - id: normalise_zone_txt_data_preserved
+    description: 'Normalisation: zone record ''data'' for TXT is NOT lowercased (case-sensitive content)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: other, ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+
+  - id: normalise_zone_custom_data_preserved
+    description: 'Normalisation: zone record ''data'' for custom (CAA) type is NOT lowercased'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "LetsEncrypt.Org"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "LetsEncrypt.Org"}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  - id: normalise_new_record_type_uppercased
+    description: 'Normalisation: template ''type'' in lowercase produces a final record with uppercase type'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: txt, host: '@', data: hello, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  - id: normalise_new_record_name_lowercased
+    description: 'Normalisation: resolved ''name'' from mixed-case host is lowercased in the final record'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: WWW, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  - id: normalise_conflict_detection_uses_normalised_name
+    description: 'Normalisation: conflict detection works correctly when zone record name has mixed case'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: www, pointsTo: 5.6.7.8, ttl: 300}
+      zone:
+      - {name: WWW.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: WWW.example.com., type: CNAME, ttl: 300, rdata: example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 5.6.7.8}

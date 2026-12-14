@@ -85,9 +85,14 @@ This is a Python library (`domainconnectzone`) implementing the [Domain Connect 
 
 ### Test layout
 
-Tests live in `test/` and use `unittest`. Test templates are in `test/test_definitions/templates/`. Tests mock DNS lookups (sigutil) with `unittest.mock.patch`. YAML suites are split into two sets:
-- `test/test_definitions/standard-strict/`: draft-05 conformance, reusable by other implementations; run with `compliance_mode="standard-strict"`.
-- `test/test_definitions/legacy/`: only cases whose expectation is this library's pre-draft-05 behaviour; run with `compliance_mode="legacy"` (#90) in `Legacy*Tests` classes.
+Tests live in `test/` and use `unittest`. Test template files are in `compliance/templates/` (vendored in the compliance suite, referenced by `template_ref`; also used by `test_DomainConnect.py` and the project-specific YAML via `TEMPLATE_DIR`); `test/test_definitions/templates/` keeps only `template.schema`. Tests mock DNS lookups (sigutil) with `unittest.mock.patch`. YAML tests come in three parts (#121):
+- `compliance/` (repository root): the **implementation-agnostic compliance suite, the leading test set**. Plain DNS records `{name, type, ttl, rdata}`, inline templates (`template`) or vendored ones (`template_ref: {providerId, serviceId}` -> `compliance/templates/<providerId>.<serviceId>.json`), outcome `success`/`error` with the final zone only, a `kind` (`tracking`/`non-tracking`/`both`) and feature tags. Suite types `apply`, `apply_sequence`, `validate_template`, `verify_signature`, `public_key`. Format, comparison rules and how to run it elsewhere: `compliance/README.md`; schema: `compliance/schema/compliance-suite.schema.json`.
+- `test/test_definitions/standard-strict/`: `*.augmentation.yaml`, one entry per compliance case id with what only this library can check (exception class, counts, `_dc2` ownership, library-only inputs, `binding`); plus the **project-specific** cases in the old format (provider TTL policy, the provider's own `understood_extensions`, stored ownership that can't be rebuilt as an apply sequence, `template_variables`, `query_string`, ...). Run with `compliance_mode="standard-strict"`.
+- `test/test_definitions/legacy/`: `*.override.yaml`, one entry per compliance case whose augmentation has `skip_legacy: true`, overriding only the fields that differ in `compliance_mode="legacy"` (#90), with a `reason`; plus legacy twins / legacy-only cases of project-specific tests in the old format. Every compliance case also runs in legacy (`Legacy*Tests` classes), through its override if it has `skip_legacy`.
+
+A compliance case of kind `both` runs twice in this library, as `test_<id>__tracking` (`multi_aware=True`) and `test_<id>__non_tracking`; `tracking`/`non-tracking` cases run once as `test_<id>`. The harness checks the final zone in the library model (exact, TTL included) and against the compliance expectation (compliance rules; a TTL mismatch there is only a warning).
+
+**Before adding a test, ask whether it adds value to the compliance suite** (protocol behaviour any provider could check with plain DNS records). Only if not, add it to the project-specific suite (`standard-strict/` old format, or a Python test for Python-API specifics). A new compliance case needs an augmentation entry (`<id>: {}` at least); if it differs in legacy, `skip_legacy: true` plus a legacy override entry.
 
 | File | Purpose |
 |------|---------|
@@ -96,32 +101,28 @@ Tests live in `test/` and use `unittest`. Test templates are in `test/test_defin
 | `test_sigutil.py` | Signature utility module |
 | `test_qsutils.py` | Query-string utility module |
 | `test_spf.py` | SPF term parser and term-level merge helpers (#78) |
-| `test_process_records.py` | YAML-driven harness — scans for `suite_type: process_records` files |
-| `test_apply_template.py` | YAML-driven harness — scans for `suite_type: apply_template` files |
-| `test_definitions/standard-strict/process_records_tests.yaml` | 291 language-agnostic process_records compliance tests |
-| `test_definitions/standard-strict/process_records_apexcname_tests.yaml` | 8 process_records tests for APEXCNAME |
-| `test_definitions/standard-strict/process_records_redir_tests.yaml` | 10 process_records tests for REDIR301/REDIR302 |
-| `test_definitions/standard-strict/apply_template_tests.yaml` | 12 language-agnostic apply_template compliance tests |
-| `test_query_string.py` | YAML-driven harness — `suite_type: query_string` (query-string parsing/filtering, `qsutil`) |
-| `test_public_key.py` | YAML-driven harness — `suite_type: public_key` (public key assembly from TXT records, `sigutil.get_publickey`) |
-| `test_verify_signature.py` | YAML-driven harness — `suite_type: verify_signature` (signature verification with DNS answers from YAML) |
-| `test_validate_template.py` | YAML-driven harness — `suite_type: validate_template` (template syntax validation without schema) |
-| `test_template_variables.py` | YAML-driven harness — `suite_type: template_variables` (variables of active records, `get_records_variables`; `expect.variables` or `expect.exception`) |
-| `test_process_records_sequence.py` | YAML-driven harness — `suite_type: process_records_sequence` (several applies in a row on one zone) |
-| `test_definitions/standard-strict/draft05_*_tests.yaml` | draft-05 conformance tests (#85), one file per suite type; each header documents the draft-05 fields (`ttl_policy`, `understood_extensions`, `mode`, inline `template`, `dns`, `crit`, `vnd.*`, `_dc2`) |
-| `test_definitions/legacy/*_tests.yaml` | Legacy set: the original cases whose expectation contradicts draft-05, same ids as their standard-strict counterparts, mirroring the source file names |
-| `harness_utils.py` | Shared helpers for the YAML harnesses: set folders, `compliance_kwargs`, `inject_suite_sets`, DNS mock (not a test module) |
-| `known_failures.py` | `KNOWN_FAILURES`: standard-strict YAML case id → issue number, wrapped in `unittest.expectedFailure` by all YAML harnesses (never applied to the legacy set) |
+| `test_process_records.py` | YAML harness: compliance `apply` cases with `binding: process_records` + project-specific `suite_type: process_records` files |
+| `test_apply_template.py` | YAML harness: compliance `apply` cases with `binding: apply_template` + project-specific `suite_type: apply_template` files |
+| `test_process_records_sequence.py` | YAML harness: compliance `apply_sequence` cases (several applies in a row; also the stored-ownership cases rebuilt as sequences) + `suite_type: process_records_sequence` files |
+| `test_validate_template.py` | YAML harness: compliance `validate_template` + project-specific cases (template syntax validation without schema) |
+| `test_verify_signature.py` | YAML harness: compliance `verify_signature` (signature verification with DNS answers from YAML) |
+| `test_public_key.py` | YAML harness: compliance `public_key` (public key assembly from TXT records, `sigutil.get_publickey`) |
+| `test_template_variables.py` | YAML harness — `suite_type: template_variables` (project-specific; variables of active records, `get_records_variables`) |
+| `test_query_string.py` | YAML harness — `suite_type: query_string` (project-specific; `qsutil`) |
+| `test_compliance_meta.py` | Meta tests: schema, unique ids, augmentation ⇔ compliance id (no orphans), `skip_legacy` ⇔ legacy override; self tests that `contains`/`spf_terms` of an apply case are evaluated (`_check_success` in `compliance_utils.py`) |
+| `compliance_utils.py` | Compliance ⇔ library-model record conversion, comparison rules, loading/merging of augmentations and legacy overrides, runners, `inject_compliance` (not a test module) |
+| `harness_utils.py` | Shared helpers for the YAML harnesses: set folders, `inject_suite_sets`, DNS mock, exception map (not a test module) |
+| `known_failures.py` | `KNOWN_FAILURES`: strict/compliance case id → issue number, wrapped in `unittest.expectedFailure` (never applied to legacy runs) |
 
-The YAML harnesses scan `standard-strict/` and `legacy/` for `*.yaml` files matching their `suite_type` and synthesise one `unittest.TestCase` method per case at import time. Adding a new `*.yaml` file with the right `suite_type` is picked up automatically. The harnesses validate all YAML keys at load time and raise `ValueError` on unknown fields.
+The harnesses synthesise one `unittest.TestCase` method per case (per run) at import time and validate the YAML keys at load time (`ValueError` on unknown fields). Adding a `*.yaml` file with the right `suite_type` (or a compliance file plus its augmentation file) is picked up automatically.
 
 Known draft-05 failures (issue #85, plan #86): YAML cases listed in `test/known_failures.py` and plain unittest tests marked `@unittest.expectedFailure  # draft-05 #NN` are expected to fail until issue #NN is implemented. An expected failure that passes is an *unexpected success* and fails the run, so an implementation PR must remove its own entries/markers. The plan is complete when `KNOWN_FAILURES` is empty and no `draft-05` marker is left.
 
-Cases whose pre-draft-05 expectation contradicts draft-05 live twice under the same id: the draft-05 expectation in `standard-strict/` (annotated `# draft-05 (#NN): <reason>`, usually in `KNOWN_FAILURES`), today's behaviour in `legacy/` (annotated `# Legacy behaviour. Under draft-05 (#NN) instead: <reason>`). The issues that change such outcomes (#66, #70, #74, #75, #78, #82, #87) are blocked by #90 (`compliance_mode`): they implement draft-05 under `standard-strict` only, and the legacy set must keep passing. The harnesses always pass `compliance_mode` (`"standard-strict"` for the strict set, `"legacy"` for the legacy set). A new test goes into `legacy/` only if it pins down pre-draft-05 behaviour that draft-05 changes; everything else goes into `standard-strict/`.
+Behaviour that differs between the modes: the compliance case (and project-specific strict case) holds the draft-05 expectation; the legacy side is a legacy override (compliance cases) or a twin with the same id in `legacy/` (project-specific cases), annotated `Legacy behaviour. Under draft-05 (#NN) instead: <reason>`. The issues that change such outcomes (#66, #70, #74, #75, #78, #82, #87) implement draft-05 under `standard-strict` only, and the legacy runs must keep passing. The harnesses always pass `compliance_mode`.
 
-Prefer YAML for new tests that describe protocol behaviour, so other implementations can reuse them; keep Python tests for Python-API specifics only.
+Prefer YAML for new tests that describe protocol behaviour; keep Python tests for Python-API specifics only.
 
-`harness_utils.py` uses a `try/except ImportError` import idiom so it works both under pytest (package-relative import) and `unittest discover` (top-level import).
+`harness_utils.py` and `compliance_utils.py` use a `try/except ImportError` import idiom so they work both under pytest (package-relative import) and `unittest discover` (top-level import).
 
 ### Conflict resolution rules
 

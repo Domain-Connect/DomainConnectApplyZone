@@ -1,0 +1,117 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/process_records_redir_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/process_records_redir_tests.yaml
+binding: process_records
+tests:
+  redir301_basic:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: AAAA, pointsTo: '::1', ttl: 600}
+    non-tracking:
+      new_count: 3
+      delete_count: 3
+      ownership: []
+      extra_records:
+      - {type: A, name: bar, data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: bar, data: '::1', ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: bar, data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: bar, data: '::1', ttl: 600}
+  redir301_double:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: AAAA, pointsTo: '::1', ttl: 600}
+    non-tracking:
+      new_count: 6
+      delete_count: 0
+      ownership: []
+      extra_records:
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: '@', data: '::1', ttl: 600}
+      - {type: A, name: www, data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: www, data: '::1', ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: '@', data: '::1', ttl: 600}
+      - {type: A, name: www, data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: www, data: '::1', ttl: 600}
+  redir301_with_groupid_filtered_out:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: AAAA, pointsTo: '::1', ttl: 600}
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidGroupId}
+    skip_legacy: true
+  redir302_basic:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: AAAA, pointsTo: '::1', ttl: 600}
+    non-tracking:
+      new_count: 3
+      delete_count: 3
+      ownership: []
+      extra_records:
+      - {type: A, name: bar, data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: bar, data: '::1', ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: bar, data: 127.0.0.1, ttl: 600}
+      - {type: AAAA, name: bar, data: '::1', ttl: 600}
+  exception_redir301_empty_target:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: AAAA, pointsTo: '::1', ttl: 600}
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_redir302_invalid_target:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: AAAA, pointsTo: '::1', ttl: 600}
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_redir301_missing_redirect_records:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_rrset_ttl_redir_rendered_joins_existing:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
+    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  d05_rrset_ttl_redir_rendered_with_template_a:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+    non-tracking: {new_count: 3, delete_count: 0, ownership: []}
+    tracking: {}
+    skip_legacy: true
+  d05_rrset_ttl_redir_two_records_not_reconciled:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+    non-tracking:
+      new_count: 4
+      delete_count: 0
+      ownership: []
+      extra_records:
+      - {type: A, name: www, data: 127.0.0.1, ttl: 600}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 127.0.0.1, ttl: 600}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}

@@ -1,0 +1,61 @@
+# Domain Connect compliance suite (apply_sequence).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply_sequence
+description: "Several applies of template files on one zone: re-apply and multiple instances"
+tests:
+
+  # draft-05: the identical A record is shared, not replaced (§10.4.1.3).
+  - id: template_multi_aware_reapply
+    description: Re-applying a template (as a new instance) replaces the old records
+    kind: tracking
+    input:
+      domain: foo.com
+      zone: []
+      steps:
+      - template:
+          providerId: exampleservice.domainconnect.org
+          providerName: Provider Example
+          serviceId: template1
+          serviceName: Test
+          records:
+          - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 1800, essential: Always}
+          - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
+        host: ''
+      - template_ref: {providerId: exampleservice.domainconnect.org, serviceId: template1}
+        host: ''
+        params: {IP: 127.0.0.1, RANDOMTEXT: bar}
+        expect:
+          outcome: success
+          zone:
+          - {name: foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+          - {name: foo.com., type: TXT, ttl: 1800, rdata: '"bar"'}
+
+  - id: template_multi_instance_add_no_conflict
+    description: Adding a second instance of a multi-instance template does not conflict
+    kind: both
+    tags:
+    - multi-instance
+    input:
+      domain: foo.com
+      zone: []
+      steps:
+      - template:
+          providerId: exampleservice.domainconnect.org
+          providerName: Provider Example
+          serviceId: testmultiinstance
+          serviceName: Test
+          multiInstance: true
+          records:
+          - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
+        host: ''
+      - template_ref: {providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+        host: ''
+        params: {IP: 127.0.0.1, test: bar}
+        expect:
+          outcome: success
+          zone:
+          - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foo"'}
+          - {name: foo.com., type: TXT, ttl: 1800, rdata: '"bar"'}

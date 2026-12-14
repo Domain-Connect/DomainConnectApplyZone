@@ -26,6 +26,11 @@ except ImportError:
         EXCEPTION_MAP, check_keys, inject_suite_sets,
         sorted_records, validate_suites, validate_zone_record)
 
+try:
+    from .compliance_utils import inject_compliance
+except ImportError:
+    from compliance_utils import inject_compliance  # type: ignore[no-redef]
+
 SUITE_TYPE = "process_records_sequence"
 _CASE_KEYS = {"id", "description", "input"}
 _INPUT_KEYS = {"domain", "zone_records", "steps"}
@@ -121,6 +126,9 @@ class LegacyProcessRecordsSequenceTests(unittest.TestCase):
 validate_suites(SUITE_TYPE, _validate)
 inject_suite_sets(ProcessRecordsSequenceTests, LegacyProcessRecordsSequenceTests,
                   SUITE_TYPE, _make_test)
+
+# Compliance suite (compliance/apply_sequence, #121).
+inject_compliance(ProcessRecordsSequenceTests, LegacyProcessRecordsSequenceTests, "apply_sequence")
 
 if __name__ == "__main__":
     unittest.main()

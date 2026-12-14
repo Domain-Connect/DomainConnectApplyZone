@@ -29,6 +29,11 @@ except ImportError:
         inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 
+try:
+    from .compliance_utils import inject_compliance
+except ImportError:
+    from compliance_utils import inject_compliance  # type: ignore[no-redef]
+
 _DIR = os.path.dirname(os.path.realpath(__file__))
 
 # ---------------------------------------------------------------------------
@@ -176,6 +181,9 @@ for _dir in SUITE_DIRS.values():
 
 inject_suite_sets(ProcessRecordsTests, LegacyProcessRecordsTests,
                   "process_records", _make_test)
+
+# Compliance suite (compliance/apply, binding process_records, #121).
+inject_compliance(ProcessRecordsTests, LegacyProcessRecordsTests, "apply", "process_records")
 
 
 if __name__ == "__main__":
