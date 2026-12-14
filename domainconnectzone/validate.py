@@ -467,3 +467,7 @@ def is_reserved_variable_name(name):
     if name in _BUILTIN_VARIABLE_NAMES:
         return False
     return name.lower() in _RESERVED_VARIABLE_NAMES_LOWER
+
+
+def _is_plain_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)

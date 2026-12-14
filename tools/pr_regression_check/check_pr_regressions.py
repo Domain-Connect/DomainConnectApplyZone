@@ -44,10 +44,10 @@ from urllib.parse import unquote
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from domainconnectzone.DomainConnectImpl import (  # noqa: E402
+from domainconnectzone.DomainConnectImpl import DomainConnect  # noqa: E402
+from domainconnectzone.checks import (  # noqa: E402
     COMPLIANCE_LEGACY,
     COMPLIANCE_STANDARD_STRICT,
-    DomainConnect,
 )
 
 REPO = "Domain-Connect/Templates"
