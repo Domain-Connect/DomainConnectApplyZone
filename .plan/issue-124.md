@@ -29,6 +29,6 @@ Pure move: no logic changes, no renames; moved code kept byte-for-byte (blocks c
       regression check legacy 2760 OK / strict 2760 OK
 - [x] split (script), imports, caller updates (test_spf.py, DomainConnectTemplates.py)
 - [x] tests: same counts
-- [ ] regression check both modes
-- [ ] CLAUDE.md
-- [ ] PR, CI green
+- [x] regression check both modes: legacy 2760 OK, strict 2760 OK
+- [x] CLAUDE.md (module structure, helper locations)
+- [ ] PR #125 opened, CI pending
