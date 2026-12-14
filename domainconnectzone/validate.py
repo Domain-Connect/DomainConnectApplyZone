@@ -326,6 +326,18 @@ def domain_name_key(name):
     return '.'.join(out)
 
 
+def _name_key(name):
+    """Comparison key of a zone-relative DNS name: validate.domain_name_key
+    (#79, D6: lowercased, U-labels as A-labels)."""
+    return domain_name_key(str(name))
+
+
+def _same_name(a, b):
+    """True if two owner names are the same name (#79, D6: compared in
+    normalised form, so a U-label equals its A-label)."""
+    return domain_name_key(a) == domain_name_key(b)
+
+
 # ---------------------------------------------------------------------------
 # Template definition syntax (draft-05 §3, §6.1, §6.2, §9.1.2; issue #81).
 # Used by DomainConnectTemplates.validate_template.
