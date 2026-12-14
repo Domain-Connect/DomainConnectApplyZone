@@ -38,6 +38,7 @@ SUITE_DIRS = {STRICT: STRICT_DIR, LEGACY: LEGACY_DIR}
 from domainconnectzone import (
     HostRequired,
     InvalidData,
+    InvalidGroupId,
     InvalidSignature,
     InvalidTemplate,
     MissingParameter,
@@ -49,6 +50,7 @@ from domainconnectzone import (
 EXCEPTION_MAP = {
     "HostRequired":     HostRequired,
     "InvalidData":      InvalidData,
+    "InvalidGroupId":   InvalidGroupId,
     "InvalidSignature": InvalidSignature,
     "InvalidTemplate":  InvalidTemplate,
     "MissingParameter": MissingParameter,
@@ -222,16 +224,20 @@ def load_suites(directory, suite_type):
 def check_known_failures():
     """
     Raise ValueError if KNOWN_FAILURES names a case id that exists in no YAML
-    suite of the standard-strict set, so that stale or misspelt entries cannot
-    pile up.  Known failures apply to the standard-strict set only; every
-    legacy case must pass.
+    suite of the standard-strict set nor of the compliance suite
+    (compliance/, #121), so that stale or misspelt entries cannot pile up.
+    Known failures apply to the standard-strict runs only; every legacy case
+    must pass.
     """
     ids = set()
-    for path in glob.glob(os.path.join(STRICT_DIR, "*.yaml")):
+    paths = glob.glob(os.path.join(STRICT_DIR, "*.yaml")) + \
+        glob.glob(os.path.join(os.path.dirname(DEFINITIONS_DIR), "..", "compliance", "*", "*.yaml"))
+    for path in paths:
         with open(path) as f:
             suite = yaml.safe_load(f)
-        for case in suite.get("tests") or []:
-            ids.add(case.get("id"))
+        tests = suite.get("tests") or []
+        if isinstance(tests, list):
+            ids.update(case.get("id") for case in tests)
     unknown = set(KNOWN_FAILURES) - ids
     if unknown:
         raise ValueError(

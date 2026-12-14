@@ -1,0 +1,69 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply_sequence/process_records_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply_sequence/process_records_tests.yaml
+binding: process_records
+tests:
+  multi_reapply_same_template:
+    tracking:
+      steps:
+      - inputs: {provider_id: e.d.org, service_id: t1, unique_id: abc}
+      - binding: process_records
+        inputs: {provider_id: e.d.org, service_id: t1, unique_id: def}
+        new_count: 1
+        delete_count: 1
+        ownership:
+        - name: foo.com.
+          type: A
+          rdata: 127.0.0.2
+          _dc2:
+          - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+    non-tracking:
+      steps:
+      - inputs: {provider_id: e.d.org, service_id: t1, unique_id: abc}
+      - binding: process_records
+        inputs: {provider_id: e.d.org, service_id: t1, unique_id: def}
+    skip_legacy: true
+  multi_reapply_txt_without_multi_instance:
+    steps:
+    - inputs: {provider_id: e.d.org, service_id: t1, unique_id: abc}
+    - binding: process_records
+      inputs: {provider_id: e.d.org, service_id: t1, unique_id: def}
+      new_count: 1
+      delete_count: 1
+      ownership:
+      - name: foo.com.
+        type: TXT
+        rdata: '"datanew"'
+        _dc2:
+        - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+    skip_legacy: true
+  multi_reapply_txt_with_multi_instance:
+    tracking:
+      steps:
+      - inputs: {provider_id: e.d.org, service_id: t1, unique_id: abc}
+      - binding: process_records
+        inputs: {provider_id: e.d.org, service_id: t1, unique_id: def}
+        new_count: 1
+        delete_count: 0
+        ownership:
+        - name: foo.com.
+          type: TXT
+          rdata: '"newdata"'
+          _dc2:
+          - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+        - name: foo.com.
+          type: TXT
+          rdata: '"olddata"'
+          _dc2:
+          - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+    non-tracking:
+      steps:
+      - inputs: {provider_id: e.d.org, service_id: t1, unique_id: abc}
+      - binding: process_records
+        inputs: {provider_id: e.d.org, service_id: t1, unique_id: def}
+    skip_legacy: true

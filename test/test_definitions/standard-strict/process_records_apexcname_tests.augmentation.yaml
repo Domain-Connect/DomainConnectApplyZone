@@ -1,0 +1,34 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/process_records_apexcname_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/process_records_apexcname_tests.yaml
+binding: process_records
+tests:
+  apexcname_basic:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  apexcname_host_at:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}
+  apexcname_host_non_apex_rejected:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_apexcname_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  apexcname_delete_conflicts:
+    non-tracking: {new_count: 1, delete_count: 5, ownership: []}
+    tracking: {}
+  apexcname_no_delete_other_hosts:
+    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
+    tracking: {}
+  apexcname_conflict_itself:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  apexcname_variable_substitution:
+    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
+    tracking: {}

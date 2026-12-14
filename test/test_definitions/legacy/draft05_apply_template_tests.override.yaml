@@ -1,0 +1,24 @@
+# Legacy overrides (compliance_mode "legacy", issue #121) of
+# ../../../compliance/apply/draft05_apply_template_tests.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: compliance/README.md, section "This library's harness".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/draft05_apply_template_tests.yaml
+tests:
+  d05_at_group_no_match_raises:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      expect:
+        outcome: success
+        zone:
+        - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      augmentation: {exception: null}
+    non-tracking:
+      expect:
+        outcome: success
+        zone:
+        - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      augmentation: {exception: null}

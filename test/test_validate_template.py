@@ -24,6 +24,11 @@ except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
         STRICT_DIR, inject_tests, validate_case, validate_suites)
 
+try:
+    from .compliance_utils import inject_compliance_simple
+except ImportError:
+    from compliance_utils import inject_compliance_simple  # type: ignore[no-redef]
+
 SUITE_TYPE = "validate_template"
 _INPUT_KEYS = {"template", "understood_extensions"}  # D8, #63
 _EXPECT_KEYS = {"valid"}
@@ -69,6 +74,7 @@ class ValidateTemplateTests(unittest.TestCase):
 
 validate_suites(SUITE_TYPE, _validate)
 inject_tests(ValidateTemplateTests, SUITE_TYPE, STRICT_DIR, _make_test)
+inject_compliance_simple(ValidateTemplateTests, SUITE_TYPE, _make_test, _validate)  # compliance/, #121
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,2441 @@
+{
+ "project_specific": [
+  [
+   "draft05_apply_template_tests.yaml",
+   "d05_at_crit_template_declared_extension",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_apply_template_tests.yaml",
+   "d05_at_crit_template_undeclared_extension",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_apply_template_tests.yaml",
+   "d05_at_dc2_random_id",
+   "random instance id normalisation (library ownership model)"
+  ],
+  [
+   "draft05_apply_template_tests.yaml",
+   "d05_at_mode_unknown",
+   "API argument check: unknown mode string raises ValueError"
+  ],
+  [
+   "draft05_apply_template_tests.yaml",
+   "d05_at_pubkey_domain_invalid_ignore_signature",
+   "about the library flag ignore_signature (Q8)"
+  ],
+  [
+   "draft05_apply_template_tests.yaml",
+   "d05_at_ttl_policy_range",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_apply_template_tests.yaml",
+   "d05_at_ttl_policy_raster",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_crit_record_declared_extension",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_crit_record_other_extension_declared",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_dc2_conflict_removes_only_that_instance_legacy_dc",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: legacy _dc input (migration)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_dc2_legacy_dc_output",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: legacy _dc input (migration)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_legacy_dc_shared",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: legacy _dc input (migration)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_spfm_unchanged_shared_multi_aware",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_unowned_sentinel_idless_instance_shared",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: instance without id"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_unowned_sentinel_not_matched_by_idless_instance",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: instance without id"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_rrset_ttl_beats_policy",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_rrset_ttl_existing_not_clamped_by_policy",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_rrset_ttl_new_rrset_lowest_after_policy",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_cascade_last_contribution_deletes_record",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_hand_added_term_absorbed",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_hand_removed_base_term_absorbed",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_hand_removed_contributed_term_restored",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_order_only_difference_kept",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_second_instance_carries_first_no_cascade",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_clamp_then_policy",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_bool",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_empty",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_empty_raster",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_float_value",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_min_gt_max",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_negative",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_not_a_mapping",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_range_and_raster",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_raster_negative",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_raster_not_list",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_raster_string",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_still_rejected",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_string_value",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_invalid_unknown_key",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_max_only",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_min_only",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_min_only_no_upper",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_inside",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_max",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_a",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_aaaa",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_apexcname",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_caa",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_cname",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_mx",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_ns",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_spfm",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_srv",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_range_min_txt",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_raster_above_all",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_raster_exact",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_raster_nearest_higher",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_raster_nearest_lower",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_raster_tie_lower",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_raster_unordered",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_redir_records",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_spfm_default_ttl",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_spfm_merge_keeps_existing_ttl",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_ttl_policy_variable",
+   "provider TTL policy (ttl_policy)"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_a",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_aaaa",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_apexcname",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_caa",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_cname",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_mx",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_ns",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_srv",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_record_declared_extension_txt",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_template_declared_extension",
+   "provider's own understood_extensions"
+  ],
+  [
+   "draft05_validate_template_tests.yaml",
+   "d05_vt_crit_template_undeclared_extension",
+   "provider's own understood_extensions"
+  ],
+  [
+   "process_records_tests.yaml",
+   "duplicate_skip_txt_dc",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: legacy _dc input (migration)"
+  ],
+  [
+   "process_records_tests.yaml",
+   "multi_different_template_cascade_delete",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ],
+  [
+   "process_records_tests.yaml",
+   "multi_essential_blocks_delete",
+   "stored ownership input (_dc/_dc2), not rebuilt as apply sequence: steps do not reproduce the stored zone"
+  ]
+ ],
+ "rebuilt": [
+  [
+   "apply_template_tests.yaml",
+   "template_multi_aware_reapply",
+   1
+  ],
+  [
+   "apply_template_tests.yaml",
+   "template_multi_instance_add_no_conflict",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_keeps_other_groups",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_a",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_aaaa",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_cname",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_apexcname",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_txt",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_mx",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_ns",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_srv",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_caa",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_unmatched_group_entry_removed",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_new_instance_uses_unique_id",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_several_instances",
+   2
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_multi_instance_unchanged",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_conflict_no_cascade_into_instance",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_reapply_conflict_cascades_other_instance",
+   2
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_identical_record_second_group_entry",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_empty_id_is_full_reapply",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_multi_group_empty_id_and_group_is_group_reapply",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_cname_deleted_by_caa_cascades",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_rrset_ttl_multi_instance",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_rrset_ttl_shared_record_counts",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_rrset_ttl_replaced_previous_instance_does_not_count",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_a",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_aaaa",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_cname",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_apexcname",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_txt",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_mx",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_ns",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_srv",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_shared_multi_aware_caa",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_unowned_sentinel_reapply_drops_dc2",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_unowned_sentinel_cascade_drops_dc2",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_identical_unowned_sentinel_record_conflict",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_dc2_conflict_removes_only_that_instance",
+   2
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_dc2_remove_one_owner_keeps_shared_record",
+   2
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_dc2_cascade_only_essential_always",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance",
+   2
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_non_spf_owner_carried_over",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_reapply_replaces_own_terms",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_cascade_base_survives",
+   1
+  ],
+  [
+   "draft05_process_records_tests.yaml",
+   "d05_spfm_qualifier_restored_on_removal",
+   1
+  ],
+  [
+   "process_records_tests.yaml",
+   "multi_reapply_same_template",
+   1
+  ],
+  [
+   "process_records_tests.yaml",
+   "multi_reapply_txt_without_multi_instance",
+   1
+  ],
+  [
+   "process_records_tests.yaml",
+   "multi_reapply_txt_with_multi_instance",
+   1
+  ]
+ ],
+ "not_rebuilt": {
+  "d05_identical_legacy_dc_shared": "legacy _dc input (migration)",
+  "d05_identical_unowned_sentinel_not_matched_by_idless_instance": "instance without id",
+  "d05_identical_unowned_sentinel_idless_instance_shared": "instance without id",
+  "d05_identical_spfm_unchanged_shared_multi_aware": "steps do not reproduce the stored zone",
+  "d05_dc2_conflict_removes_only_that_instance_legacy_dc": "legacy _dc input (migration)",
+  "d05_dc2_legacy_dc_output": "legacy _dc input (migration)",
+  "d05_spfm_second_instance_carries_first_no_cascade": "steps do not reproduce the stored zone",
+  "d05_spfm_cascade_last_contribution_deletes_record": "steps do not reproduce the stored zone",
+  "d05_spfm_hand_added_term_absorbed": "steps do not reproduce the stored zone",
+  "d05_spfm_hand_removed_base_term_absorbed": "steps do not reproduce the stored zone",
+  "d05_spfm_hand_removed_contributed_term_restored": "steps do not reproduce the stored zone",
+  "d05_spfm_order_only_difference_kept": "steps do not reproduce the stored zone",
+  "multi_different_template_cascade_delete": "steps do not reproduce the stored zone",
+  "multi_essential_blocks_delete": "steps do not reproduce the stored zone",
+  "duplicate_skip_txt_dc": "legacy _dc input (migration)"
+ },
+ "filled": [
+  "d05_multi_group_empty_id_applies_all_types",
+  "d05_spfm_uppercase_version_recognised"
+ ],
+ "lossy": [
+  [
+   "cname_trailing_dot_in_pointsto",
+   "expected final zone"
+  ],
+  [
+   "duplicate_skip_cname",
+   "expected final zone"
+  ],
+  [
+   "duplicate_skip_cname",
+   "input zone"
+  ],
+  [
+   "duplicate_skip_mx",
+   "expected final zone"
+  ],
+  [
+   "duplicate_skip_mx",
+   "input zone"
+  ],
+  [
+   "duplicate_skip_ns",
+   "expected final zone"
+  ],
+  [
+   "duplicate_skip_ns",
+   "input zone"
+  ],
+  [
+   "duplicate_skip_srv",
+   "expected final zone"
+  ],
+  [
+   "duplicate_skip_srv",
+   "input zone"
+  ],
+  [
+   "duplicate_skip_srv_case_diff",
+   "expected final zone"
+  ],
+  [
+   "duplicate_skip_srv_case_diff",
+   "input zone"
+  ],
+  [
+   "normalise_conflict_detection_uses_normalised_name",
+   "input zone"
+  ],
+  [
+   "normalise_zone_data_lowercased_for_a",
+   "expected final zone"
+  ],
+  [
+   "normalise_zone_data_lowercased_for_a",
+   "input zone"
+  ],
+  [
+   "normalise_zone_type_uppercased",
+   "input zone"
+  ]
+ ],
+ "kind_not_both": [],
+ "legacy_twins": [
+  "template_multi_simple",
+  "template_multi_simple_no_id",
+  "template_multi_aware_reapply",
+  "template_multi_instance_add_no_conflict",
+  "d05_srv_protocol_without_underscore_rejected",
+  "redir301_with_groupid_filtered_out",
+  "spfm_merge_new",
+  "spfm_merge_existing",
+  "spfm_rule_already_present",
+  "spfm_new_uses_template_ttl",
+  "spfm_new_defaults_ttl_6000",
+  "spfm_merge_keeps_existing_ttl",
+  "txt_matching_mode_none",
+  "txt_matching_mode_prefix",
+  "group_apply_none_matching",
+  "spfm_underscore_host",
+  "spfm_underscore_middle_host",
+  "custom_caa_no_conflict_delete",
+  "duplicate_dont_skip_txt_case_diff",
+  "duplicate_skip_a",
+  "duplicate_skip_aaaa",
+  "duplicate_skip_cname",
+  "duplicate_skip_mx",
+  "duplicate_skip_srv",
+  "duplicate_skip_srv_case_diff",
+  "duplicate_skip_ns",
+  "multi_reapply_same_template",
+  "multi_reapply_txt_without_multi_instance",
+  "multi_reapply_txt_with_multi_instance"
+ ],
+ "legacy_recorded": [
+  [
+   "d05_at_group_no_match_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids matching no record's groupId -> InvalidData"
+  ],
+  [
+   "d05_at_group_no_match_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids matching no record's groupId -> InvalidData"
+  ],
+  [
+   "d05_seq_group_no_match_zone_unchanged",
+   "tracking",
+   false,
+   "sequence",
+   "assert: InvalidData not raised : The failed apply leaves the zone unchanged (step 1)"
+  ],
+  [
+   "d05_seq_group_no_match_zone_unchanged",
+   "non-tracking",
+   false,
+   "sequence",
+   "assert: InvalidData not raised : The failed apply leaves the zone unchanged (step 1)"
+  ],
+  [
+   "d05_seq_spfm_reapply_changed_rules",
+   "",
+   false,
+   "sequence",
+   "assert: Items in the first set but not the second:\n'include:a.example' : Re-apply with changed rules drops the old rule (step 2)"
+  ],
+  [
+   "d05_seq_spfm_replace_drops_only_own_rules",
+   "",
+   false,
+   "sequence",
+   "assert: Items in the first set but not the second:\n'include:a.example' : Replacing one instance drops only its own rules (step 3)"
+  ],
+  [
+   "d05_seq_spfm_remove_drops_only_own_rules",
+   "",
+   false,
+   "sequence",
+   "assert: Items in the first set but not the second:\n'include:a.example' : Removing one instance (its essential A conflicts with a CNAME) drops only its own rules (step 3)"
+  ],
+  [
+   "d05_seq_spfm_pre_existing_rules_kept",
+   "",
+   false,
+   "sequence",
+   "assert: None != {'mx', '-all'} : Rules of a pre-existing SPF record survive removal of the contributing template (step 2)"
+  ],
+  [
+   "d05_seq_shared_record_remove_one_owner",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[58 chars]300}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[117 chars]300}]\n\nFirst differing element 1:\n{'type': 'TXT', 'name': '@', 'data': 'two=1', 'ttl': 300}\n{'type': 'TXT', 'data': 'one=1', 'name': '@', 'ttl"
+  ],
+  [
+   "d05_seq_unowned_record_survives",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'one=new', 'ttl': 300}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'tt[65 chars]300}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'one=new', 'ttl': 300}\n{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 300}\n\nSeco"
+  ],
+  [
+   "d05_seq_group_shared_record_two_groups",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'shared', 'ttl': 300}[56 chars]300}] != [{'type': 'TXT', 'data': 'shared', 'name': '@', 'ttl': 300}]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n{'type': 'TXT', 'name': '@', 'data': 'shared', 'ttl': 300}\n\n- [{'data': 'shared'"
+  ],
+  [
+   "d05_seq_group_spf_terms_per_group",
+   "",
+   false,
+   "sequence",
+   "assert: Items in the first set but not the second:\n'include:a.example' : SPF terms are kept per (instance, groupId): re-applying group a with changed rules keeps the terms of group b (step 3)"
+  ],
+  [
+   "d05_group_no_match_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids matching no record's groupId -> InvalidData, even though ungrouped records exist (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids matching no record's groupId -> InvalidData, even though ungrouped records exist (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_grouped_records_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids given but the template has no grouped records at all -> InvalidData"
+  ],
+  [
+   "d05_group_no_grouped_records_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids given but the template has no grouped records at all -> InvalidData"
+  ],
+  [
+   "d05_group_no_match_raises_a",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped A record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_a",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped A record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_aaaa",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped AAAA record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_aaaa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped AAAA record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_cname",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped CNAME record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_cname",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped CNAME record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_apexcname",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped APEXCNAME record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_apexcname",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped APEXCNAME record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped TXT record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_txt",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped TXT record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_mx",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped MX record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_mx",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped MX record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_ns",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped NS record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_ns",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped NS record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_srv",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped SRV record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_srv",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped SRV record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidGroupId not raised : group_ids [nope, other] match no groupId of a grouped CAA record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_group_no_match_raises_caa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : group_ids [nope, other] match no groupId of a grouped CAA record; an ungrouped A record exists -> InvalidData (\u00a710.3)"
+  ],
+  [
+   "d05_multi_group_entry_has_groupid",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[290 chars]s'}}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[296 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[123 chars]eb'}}\n{'type': 'A', 'data': '192.0.2.1',"
+  ],
+  [
+   "d05_multi_group_empty_id_applies_all_types",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [] != [{'type': 'A', 'data': '192.0.2.1', 'name'[669 chars]300}]\n\nSecond list contains 9 additional elements.\nFirst extra element 0:\n{'type': 'A', 'data': '192.0.2.1', 'name': 'a', 'ttl': 300}\n\nDiff is 796 characters long. Set self.maxDiff to None to see it. : group_ids [\"\"] under stan"
+  ],
+  [
+   "d05_multi_group_empty_id_applies_all_types",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 0 != 9 : group_ids [\"\"] under standard-strict applies the grouped records of every RR type, like no groupId parameter"
+  ],
+  [
+   "d05_existing_cname_under_spfm_multi_aware",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'www', 'data': 'v=spf1 include:spf[132 chars]y'}}] != [{'type': 'TXT', 'data': 'v=spf1 include:spf.example.net ~a[176 chars]]}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'www', 'data': 'v=spf1 include:spf[131 chars]ly'}}\n{'type': 'TXT', 'data': 'v=s"
+  ],
+  [
+   "d05_rrset_ttl_txt_none_mode",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}, {[51 chars]600}] != [{'type': 'TXT', 'data': 'new', 'name': '@', 'ttl': 3600}, [52 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'new', 'name': '@', 'ttl'"
+  ],
+  [
+   "d05_rrset_ttl_txt_none_mode",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}, {[51 chars]600}] != [{'type': 'TXT', 'data': 'new', 'name': '@', 'ttl': 3600}, [52 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'new', 'name': '@', 'ttl'"
+  ],
+  [
+   "d05_rrset_ttl_txt_prefix_mode",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'a=new', 'ttl': 300},[56 chars]600}] != [{'type': 'TXT', 'data': 'a=new', 'name': '@', 'ttl': 3600}[57 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'a=new', 'ttl': 300}\n{'type': 'TXT', 'data': 'a=new', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_txt_prefix_mode",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'a=new', 'ttl': 300},[56 chars]600}] != [{'type': 'TXT', 'data': 'a=new', 'name': '@', 'ttl': 3600}[57 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'a=new', 'ttl': 300}\n{'type': 'TXT', 'data': 'a=new', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_custom",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"new.example[95 chars]600}] != [{'type': 'CAA', 'data': '0 issue \"new.example.net\"', 'name[96 chars]600}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': '@', 'data': '0 issue \"new.example.net\"', 'ttl': 300}\n{'type': 'CAA', 'data': '0 "
+  ],
+  [
+   "d05_rrset_ttl_custom",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"new.example[95 chars]600}] != [{'type': 'CAA', 'data': '0 issue \"new.example.net\"', 'name[96 chars]600}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': '@', 'data': '0 issue \"new.example.net\"', 'ttl': 300}\n{'type': 'CAA', 'data': '0 "
+  ],
+  [
+   "d05_rrset_ttl_existing_differ_lowest",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}, {[105 chars]600}] != [{'type': 'TXT', 'data': 'b', 'name': '@', 'ttl': 1800}, {'[106 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'b', 'name': '@', 'ttl'"
+  ],
+  [
+   "d05_rrset_ttl_existing_differ_lowest",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}, {[105 chars]600}] != [{'type': 'TXT', 'data': 'b', 'name': '@', 'ttl': 1800}, {'[106 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'b', 'name': '@', 'ttl'"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_a",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[60 chars]600}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[60 chars]300}]\n\nFirst differing element 1:\n{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 600}\n{'type': 'A', 'data': '192.0.2.2', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_a",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[60 chars]600}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[60 chars]300}]\n\nFirst differing element 1:\n{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 600}\n{'type': 'A', 'data': '192.0.2.2', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_aaaa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl':[67 chars]600}] != [{'type': 'AAAA', 'data': '2001:db8::1', 'name': '@', 'ttl':[67 chars]300}]\n\nFirst differing element 1:\n{'type': 'AAAA', 'name': '@', 'data': '2001:db8::2', 'ttl': 600}\n{'type': 'AAAA', 'data': '2001:db8::2'"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_aaaa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl':[67 chars]600}] != [{'type': 'AAAA', 'data': '2001:db8::1', 'name': '@', 'ttl':[67 chars]300}]\n\nFirst differing element 1:\n{'type': 'AAAA', 'name': '@', 'data': '2001:db8::2', 'ttl': 600}\n{'type': 'AAAA', 'data': '2001:db8::2'"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'hello', 'ttl': 300},[55 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': '@', 'ttl': 300},[55 chars]300}]\n\nFirst differing element 1:\n{'type': 'TXT', 'name': '@', 'data': 'second', 'ttl': 600}\n{'type': 'TXT', 'data': 'second', 'name': '@',"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_txt",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'hello', 'ttl': 300},[55 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': '@', 'ttl': 300},[55 chars]300}]\n\nFirst differing element 1:\n{'type': 'TXT', 'name': '@', 'data': 'second', 'ttl': 600}\n{'type': 'TXT', 'data': 'second', 'name': '@',"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_mx",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[107 chars] 10}] != [{'type': 'MX', 'priority': 10, 'data': 'mx.example.net', [107 chars]300}]\n\nFirst differing element 1:\n{'type': 'MX', 'name': '@', 'data': 'second.example.net',[23 chars]: 10}\n{'type': 'MX', 'priority': 10, '"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_mx",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[107 chars] 10}] != [{'type': 'MX', 'priority': 10, 'data': 'mx.example.net', [107 chars]300}]\n\nFirst differing element 1:\n{'type': 'MX', 'name': '@', 'data': 'second.example.net',[23 chars]: 10}\n{'type': 'MX', 'priority': 10, '"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_ns",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', [80 chars]600}] != [{'type': 'NS', 'data': 'ns1.example.net', 'name': 'sub', [80 chars]300}]\n\nFirst differing element 1:\n{'type': 'NS', 'name': 'sub', 'data': 'second.example.net', 'ttl': 600}\n{'type': 'NS', 'data': 'second.exam"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_ns",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', [80 chars]600}] != [{'type': 'NS', 'data': 'ns1.example.net', 'name': 'sub', [80 chars]300}]\n\nFirst differing element 1:\n{'type': 'NS', 'name': 'sub', 'data': 'second.example.net', 'ttl': 600}\n{'type': 'NS', 'data': 'second.exam"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_srv",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[241 chars]060}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[241 chars]300}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[86 chars]5060}\n{'type': 'SRV', 'service': '_"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_srv",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[241 chars]060}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[241 chars]300}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[86 chars]5060}\n{'type': 'SRV', 'service': '_"
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"ca.example.[96 chars]600}] != [{'type': 'CAA', 'data': '0 issue \"ca.example.net\"', 'name'[96 chars]300}]\n\nFirst differing element 1:\n{'type': 'CAA', 'name': '@', 'data': '0 issue \"second.example.net\"', 'ttl': 600}\n{'type': 'CAA', 'data': "
+  ],
+  [
+   "d05_rrset_ttl_new_rrset_lowest_caa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"ca.example.[96 chars]600}] != [{'type': 'CAA', 'data': '0 issue \"ca.example.net\"', 'name'[96 chars]300}]\n\nFirst differing element 1:\n{'type': 'CAA', 'name': '@', 'data': '0 issue \"second.example.net\"', 'ttl': 600}\n{'type': 'CAA', 'data': "
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_a",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[60 chars]300}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[62 chars]600}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 300}\n{'type': 'A', 'data': '192.0.2.1', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_a",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : A: an identical record is kept (#75); the new A record joins its RRset and adopts its TTL"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_aaaa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl':[67 chars]300}] != [{'type': 'AAAA', 'data': '2001:db8::1', 'name': '@', 'ttl':[69 chars]600}]\n\nFirst differing element 0:\n{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl': 300}\n{'type': 'AAAA', 'data': '2001:db8::1'"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_aaaa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : AAAA: an identical record is kept (#75); the new AAAA record joins its RRset and adopts its TTL"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_mx",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[107 chars] 20}] != [{'type': 'MX', 'priority': 10, 'data': 'mx.example.net', [109 chars]600}]\n\nFirst differing element 0:\n{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[19 chars]: 10}\n{'type': 'MX', 'priority': 10, '"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_mx",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : MX: an identical record is kept (#75); the new MX record joins its RRset and adopts its TTL"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_ns",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', [77 chars]300}] != [{'type': 'NS', 'data': 'ns1.example.net', 'name': 'sub', [79 chars]600}]\n\nFirst differing element 0:\n{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', 'ttl': 300}\n{'type': 'NS', 'data': 'ns1.example.ne"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_ns",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : NS: an identical record is kept (#75); the new NS record joins its RRset and adopts its TTL"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_srv",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'SRV', 'name': '@', 'data': 'second.example.net',[241 chars]060}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[243 chars]600}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': '@', 'data': 'second.example.net',[89 chars]5060}\n{'type': 'SRV', 'service': '_"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_srv",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : SRV: an identical record is kept (#75); the new SRV record of the same service joins its RRset and adopts its TTL"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'hello', 'ttl': 300},[115 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': '@', 'ttl': 3600}[57 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'hello', 'ttl': 300}\n{'type': 'TXT', 'data': 'hello', 'name': '@', "
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_txt",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'second', 'ttl': 300}[56 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': '@', 'ttl': 3600}[57 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'second', 'ttl': 300}\n{'type': 'TXT', 'data': 'hello', 'name': '@', "
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"ca.example.[175 chars]600}] != [{'type': 'CAA', 'data': '0 issue \"ca.example.net\"', 'name'[98 chars]600}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': '@', 'data': '0 issue \"ca.example.net\"', 'ttl': 300}\n{'type': 'CAA', 'data': '0 "
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_caa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"second.exam[97 chars]600}] != [{'type': 'CAA', 'data': '0 issue \"ca.example.net\"', 'name'[98 chars]600}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': '@', 'data': '0 issue \"second.example.net\"', 'ttl': 300}\n{'type': 'CAA', 'data': "
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_apexcname",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : APEXCNAME: an identical APEXCNAME cannot get a sibling in its RRset -> InvalidData"
+  ],
+  [
+   "d05_rrset_ttl_owner_name_case_insensitive",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'www', 'data': 'new', 'ttl': 300},[55 chars]600}] != [{'type': 'TXT', 'data': 'new', 'name': 'www', 'ttl': 3600}[56 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'www', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'new', 'name': 'www', '"
+  ],
+  [
+   "d05_rrset_ttl_owner_name_case_insensitive",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'www', 'data': 'new', 'ttl': 300},[55 chars]600}] != [{'type': 'TXT', 'data': 'new', 'name': 'www', 'ttl': 3600}[56 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'www', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'new', 'name': 'www', '"
+  ],
+  [
+   "d05_rrset_ttl_existing_without_ttl_ignored",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[55 chars]T', 'name': '@', 'data': 'new', 'ttl': 300}, {[51 chars]600}] != [{'ty[55 chars]T', 'data': 'new', 'name': '@', 'ttl': 3600}, [52 chars]600}]\n\nFirst differing element 1:\n{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'new', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_existing_without_ttl_ignored",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[55 chars]T', 'name': '@', 'data': 'new', 'ttl': 300}, {[51 chars]600}] != [{'ty[55 chars]T', 'data': 'new', 'name': '@', 'ttl': 3600}, [52 chars]600}]\n\nFirst differing element 1:\n{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300}\n{'type': 'TXT', 'data': 'new', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_existing_only_without_ttl",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[55 chars]T', 'name': '@', 'data': 'one', 'ttl': 300}, {[50 chars]600}] != [{'ty[55 chars]T', 'data': 'one', 'name': '@', 'ttl': 300}, {[50 chars]300}]\n\nFirst differing element 2:\n{'type': 'TXT', 'name': '@', 'data': 'two', 'ttl': 600}\n{'type': 'TXT', 'data': 'two', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_existing_only_without_ttl",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[55 chars]T', 'name': '@', 'data': 'one', 'ttl': 300}, {[50 chars]600}] != [{'ty[55 chars]T', 'data': 'one', 'name': '@', 'ttl': 300}, {[50 chars]300}]\n\nFirst differing element 2:\n{'type': 'TXT', 'name': '@', 'data': 'two', 'ttl': 600}\n{'type': 'TXT', 'data': 'two', 'name': '@', '"
+  ],
+  [
+   "d05_rrset_ttl_spf_new_joins_existing_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[17 chars]': 'verify=1', 'name': '@', 'ttl': 3600}, {'ty[80 chars]000}] != [{'ty[17 chars]': 'v=spf1 include:spf.example.net ~all', 'nam[80 chars]600}]\n\nFirst differing element 0:\n{'typ[16 chars]': 'verify=1', 'name': '@', 'ttl': 3600}\n{'typ[16 chars]': 'v=spf1 include:spf.example"
+  ],
+  [
+   "d05_rrset_ttl_spf_new_joins_existing_txt",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[17 chars]': 'verify=1', 'name': '@', 'ttl': 3600}, {'ty[80 chars]000}] != [{'ty[17 chars]': 'v=spf1 include:spf.example.net ~all', 'nam[80 chars]600}]\n\nFirst differing element 0:\n{'typ[16 chars]': 'verify=1', 'name': '@', 'ttl': 3600}\n{'typ[16 chars]': 'v=spf1 include:spf.example"
+  ],
+  [
+   "d05_rrset_ttl_spf_new_only_lowest",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 36[89 chars]000}] != [{'type': 'TXT', 'data': 'v=spf1 include:spf.example.net ~a[89 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 3600}\n{'type': 'TXT', 'data': 'v=spf1 include:spf"
+  ],
+  [
+   "d05_rrset_ttl_spf_new_only_lowest",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 36[89 chars]000}] != [{'type': 'TXT', 'data': 'v=spf1 include:spf.example.net ~a[89 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 3600}\n{'type': 'TXT', 'data': 'v=spf1 include:spf"
+  ],
+  [
+   "d05_rrset_ttl_spf_merged_keeps_ttl",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'other', 'ttl': 300},[160 chars]600}] != [{'type': 'TXT', 'data': 'other', 'name': '@', 'ttl': 1800}[161 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'other', 'ttl': 300}\n{'type': 'TXT', 'data': 'other', 'name': '@',"
+  ],
+  [
+   "d05_rrset_ttl_spf_merged_keeps_ttl",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'other', 'ttl': 300},[160 chars]600}] != [{'type': 'TXT', 'data': 'other', 'name': '@', 'ttl': 1800}[161 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'other', 'ttl': 300}\n{'type': 'TXT', 'data': 'other', 'name': '@',"
+  ],
+  [
+   "d05_rrset_ttl_spf_merged_multi_aware",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 30[290 chars]y'}}] != [{'type': 'TXT', 'data': 'v=spf1 include:a.example mx -all'[383 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 30[99 chars]ys'}}\n{'type': 'TXT', 'data': 'v=sp"
+  ],
+  [
+   "d05_rrset_ttl_spf_merged_multi_aware",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 30[85 chars]800}] != [{'type': 'TXT', 'data': 'v=spf1 include:a.example mx -all'[86 chars]800}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'verify=1', 'ttl': 300}\n{'type': 'TXT', 'data': 'v=spf1 include:a.ex"
+  ],
+  [
+   "d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[17 chars]': 'verify=1', 'name': '@', 'ttl': 3600}, {'ty[177 chars]y'}}] != [{'ty[17 chars]': 'v=spf1 include:a.example ~all', 'name': '@[215 chars]600}]\n\nFirst differing element 0:\n{'typ[16 chars]': 'verify=1', 'name': '@', 'ttl': 3600}\n{'typ[16 chars]': 'v=spf1 include:a.example"
+  ],
+  [
+   "d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[17 chars]': 'verify=1', 'name': '@', 'ttl': 3600}, {'ty[74 chars]000}] != [{'ty[17 chars]': 'v=spf1 include:a.example ~all', 'name': '@[74 chars]600}]\n\nFirst differing element 0:\n{'typ[14 chars]ta': 'verify=1', 'name': '@', 'ttl': 3600}\n{'typ[14 chars]ta': 'v=spf1 include:a.examp"
+  ],
+  [
+   "d05_identical_different_ttl_a",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 300}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3600}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 300}\n{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3600}\n\n- [{'dat"
+  ],
+  [
+   "d05_identical_different_ttl_a",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : A: an identical record with a different TTL is not a conflict; the existing record is kept"
+  ],
+  [
+   "d05_identical_different_ttl_aaaa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl': 300}] != [{'type': 'AAAA', 'data': '2001:db8::1', 'name': '@', 'ttl': 3600}]\n\nFirst differing element 0:\n{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl': 300}\n{'type': 'AAAA', 'data': '2001:db8::1', 'name': '@', 't"
+  ],
+  [
+   "d05_identical_different_ttl_aaaa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : AAAA: an identical record with a different TTL is not a conflict; the existing record is kept"
+  ],
+  [
+   "d05_identical_different_ttl_cname",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CNAME', 'name': 'www', 'data': 'target.example.net', 'ttl': 300}] != [{'type': 'CNAME', 'data': 'target.example.net', 'name': 'www', 'ttl': 3600}]\n\nFirst differing element 0:\n{'type': 'CNAME', 'name': 'www', 'data': 'target.example.net', 'ttl': 300}\n{'type': 'CNAME', 'data':"
+  ],
+  [
+   "d05_identical_different_ttl_cname",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : CNAME: an identical record with a different TTL is not a conflict; the existing record is kept"
+  ],
+  [
+   "d05_identical_different_ttl_apexcname",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[14 chars]E', 'name': '@', 'data': 'target.example.net',[87 chars]600}] != [{'ty[14 chars]E', 'data': 'target.example.net', 'name': '@', 'ttl': 3600}]\n\nFirst differing element 0:\n{'type': 'APEXCNAME', 'name': '@', 'data': 'target.example.net', 'ttl': 300}\n{'type': 'APEXCNAME', 'da"
+  ],
+  [
+   "d05_identical_different_ttl_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'hello', 'ttl': 300},[55 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': '@', 'ttl': 3600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'hello', 'ttl': 300}\n{'type': 'TXT', 'data': 'hello', 'name': '@', 'ttl': 3600}\n\nF"
+  ],
+  [
+   "d05_identical_different_ttl_mx",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[20 chars] 10}] != [{'type': 'MX', 'priority': 10, 'data': 'mx.example.net', [21 chars]600}]\n\nFirst differing element 0:\n{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[19 chars]: 10}\n{'type': 'MX', 'priority': 10, 'da"
+  ],
+  [
+   "d05_identical_different_ttl_mx",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : MX: an identical record with a different TTL is not a conflict; the existing record is kept"
+  ],
+  [
+   "d05_identical_different_ttl_ns",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', 'ttl': 300}] != [{'type': 'NS', 'data': 'ns1.example.net', 'name': 'sub', 'ttl': 3600}]\n\nFirst differing element 0:\n{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', 'ttl': 300}\n{'type': 'NS', 'data': 'ns1.example.net', '"
+  ],
+  [
+   "d05_identical_different_ttl_ns",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : NS: an identical record with a different TTL is not a conflict; the existing record is kept"
+  ],
+  [
+   "d05_identical_different_ttl_srv",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[87 chars]060}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[88 chars]600}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[86 chars]5060}\n{'type': 'SRV', 'service': '_si"
+  ],
+  [
+   "d05_identical_different_ttl_srv",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : SRV: an identical record with a different TTL is not a conflict; the existing record is kept"
+  ],
+  [
+   "d05_identical_different_ttl_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"ca.example.[93 chars]600}] != [{'type': 'CAA', 'data': '0 issue \"ca.example.net\"', 'name'[15 chars]600}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': '@', 'data': '0 issue \"ca.example.net\"', 'ttl': 300}\n{'type': 'CAA', 'data': '0 i"
+  ],
+  [
+   "d05_identical_unowned_sentinel_a",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[103 chars]s'}}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[129 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[102 chars]ys'}}\n{'type': 'A', 'data': '192.0.2.1',"
+  ],
+  [
+   "d05_identical_unowned_sentinel_aaaa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl':[105 chars]s'}}] != [{'type': 'AAAA', 'data': '2001:db8::1', 'name': '@', 'ttl':[131 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'AAAA', 'name': '@', 'data': '2001:db8::1', 'ttl':[104 chars]ys'}}\n{'type': 'AAAA', 'data': "
+  ],
+  [
+   "d05_identical_unowned_sentinel_cname",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CNAME', 'name': 'www', 'data': 'target.example.net[114 chars]s'}}] != [{'type': 'CNAME', 'data': 'target.example.net', 'name': 'www[140 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'CNAME', 'name': 'www', 'data': 'target.example.net[113 chars]ys'}}\n{'type': 'CNAME', 'dat"
+  ],
+  [
+   "d05_identical_unowned_sentinel_apexcname",
+   "tracking",
+   false,
+   "success",
+   "assert: 0 != 1 : APEXCNAME: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first"
+  ],
+  [
+   "d05_identical_unowned_sentinel_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: 0 != 1 : TXT: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first"
+  ],
+  [
+   "d05_identical_unowned_sentinel_mx",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[124 chars]s'}}] != [{'type': 'MX', 'priority': 10, 'data': 'mx.example.net', [150 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'MX', 'name': '@', 'data': 'mx.example.net', 'tt[123 chars]ys'}}\n{'type': 'MX', 'priority': 10, "
+  ],
+  [
+   "d05_identical_unowned_sentinel_ns",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', [111 chars]s'}}] != [{'type': 'NS', 'data': 'ns1.example.net', 'name': 'sub', [137 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'NS', 'name': 'sub', 'data': 'ns1.example.net', [110 chars]ys'}}\n{'type': 'NS', 'data': 'ns1.exa"
+  ],
+  [
+   "d05_identical_unowned_sentinel_srv",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[191 chars]s'}}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[217 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': '@', 'data': 'sip.example.net', 't[190 chars]ys'}}\n{'type': 'SRV', 'service': '"
+  ],
+  [
+   "d05_identical_unowned_sentinel_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: 0 != 1 : CAA: multi-aware, an identical pre-existing record without owner is shared; _dc2 gets the preExisting sentinel first"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_a",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : A: a zone record identical to one template record is kept although another template record would conflict with it"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_aaaa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : AAAA: a zone record identical to one template record is kept although another template record would conflict with it"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_txt",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : TXT: a zone record identical to one template record is kept although another template record would conflict with it"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_mx",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : MX: a zone record identical to one template record is kept although another template record would conflict with it"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_ns",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : NS: a zone record identical to one template record is kept although another template record would conflict with it"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_srv",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 2 != 1 : SRV: a zone record identical to one template record is kept although another template record would conflict with it"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"ca1.example[173 chars]300}] != [{'type': 'CAA', 'data': '0 issue \"ca1.example.net\"', 'name[94 chars]300}]\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n{'type': 'CAA', 'data': '0 issue \"ca2.example.net\"', 'name': '@',"
+  ],
+  [
+   "d05_dc2_output",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[267 chars]y'}}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[273 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[102 chars]ys'}}\n{'type': 'A', 'data': '192.0.2.1',"
+  ],
+  [
+   "d05_spfrules_invalid_1",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'v=spf1 include:a.example.net' contains the version -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_1",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'v=spf1 include:a.example.net' contains the version -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_2",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'include:a.example.net -all' contains an all term -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_2",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'include:a.example.net -all' contains an all term -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_3",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'all' is an all term -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_3",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'all' is an all term -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_4",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'garbage!!' is not an RFC 7208 term -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_4",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'garbage!!' is not an RFC 7208 term -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_5",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'include:' has an empty domain-spec -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_5",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'include:' has an empty domain-spec -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_6",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'exists:%%{x}.example.net' has an invalid macro letter -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_6",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules 'exists:%%{x}.example.net' has an invalid macro letter -> InvalidData"
+  ],
+  [
+   "d05_spfm_existing_redirect_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : An existing SPF record with redirect= cannot be merged -> InvalidData, nothing is dropped silently"
+  ],
+  [
+   "d05_spfm_existing_redirect_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : An existing SPF record with redirect= cannot be merged -> InvalidData, nothing is dropped silently"
+  ],
+  [
+   "d05_spfm_existing_invalid_term_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : An existing SPF record with an invalid term cannot be merged -> InvalidData"
+  ],
+  [
+   "d05_spfm_existing_invalid_term_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : An existing SPF record with an invalid term cannot be merged -> InvalidData"
+  ],
+  [
+   "d05_spfm_multiple_spf_records_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : More than one SPF record at the host cannot be merged -> InvalidData"
+  ],
+  [
+   "d05_spfm_multiple_spf_records_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : More than one SPF record at the host cannot be merged -> InvalidData"
+  ],
+  [
+   "d05_spfm_existing_two_exp_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : An existing SPF record with two exp= modifiers cannot be merged -> InvalidData"
+  ],
+  [
+   "d05_spfm_existing_two_exp_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : An existing SPF record with two exp= modifiers cannot be merged -> InvalidData"
+  ],
+  [
+   "d05_spfrules_redirect_rejected",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules containing a redirect= modifier -> InvalidData"
+  ],
+  [
+   "d05_spfrules_redirect_rejected",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules containing a redirect= modifier -> InvalidData"
+  ],
+  [
+   "d05_spfrules_version_modifier_rejected",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules containing a v= term (in any case) -> InvalidData"
+  ],
+  [
+   "d05_spfrules_version_modifier_rejected",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules containing a v= term (in any case) -> InvalidData"
+  ],
+  [
+   "d05_spfm_exp_different_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : Merging a different exp= would give two exp= modifiers -> InvalidData"
+  ],
+  [
+   "d05_spfm_exp_different_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : Merging a different exp= would give two exp= modifiers -> InvalidData"
+  ],
+  [
+   "d05_spfrules_empty_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : Empty spfRules -> InvalidData (an SPFM record must contribute at least one term)"
+  ],
+  [
+   "d05_spfrules_empty_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : Empty spfRules -> InvalidData (an SPFM record must contribute at least one term)"
+  ],
+  [
+   "d05_spfrules_whitespace_only_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules with only whitespace -> InvalidData, also when an SPF record exists"
+  ],
+  [
+   "d05_spfrules_whitespace_only_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules with only whitespace -> InvalidData, also when an SPF record exists"
+  ],
+  [
+   "d05_spfrules_empty_after_substitution_raises",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules that is empty after variable substitution -> InvalidData"
+  ],
+  [
+   "d05_spfrules_empty_after_substitution_raises",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : spfRules that is empty after variable substitution -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_after_substitution",
+   "tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : A variable expanding to an invalid term -> InvalidData"
+  ],
+  [
+   "d05_spfrules_invalid_after_substitution",
+   "non-tracking",
+   false,
+   "success",
+   "assert: InvalidData not raised : A variable expanding to an invalid term -> InvalidData"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'b\u00fccher', 'data': 'hello', 'ttl': [71 chars]300}] != [{'type': 'TXT', 'data': 'hello', 'name': 'xn--bcher-kva', 'ttl': 300}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'b\u00fccher', 'data': 'hello', 'ttl': 300}\n{'type': 'TXT', 'data': 'hello', 'name': 'xn-"
+  ],
+  [
+   "d05_idn_rrset_ttl_ulabel_vs_alabel",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'b\u00fccher', 'data': 'hello', 'ttl': [72 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': 'b\u00fccher', 'ttl': [73 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'b\u00fccher', 'data': 'hello', 'ttl': 300}\n{'type': 'TXT', 'data': 'hello', 'name': '"
+  ],
+  [
+   "d05_idn_rrset_ttl_ulabel_vs_alabel",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'b\u00fccher', 'data': 'hello', 'ttl': [72 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': 'b\u00fccher', 'ttl': [73 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'b\u00fccher', 'data': 'hello', 'ttl': 300}\n{'type': 'TXT', 'data': 'hello', 'name': '"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_a",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': 'b\u00fccher', 'data': '192.0.2.1', 'ttl': 300}] != [{'type': 'A', 'data': '192.0.2.1', 'name': 'xn--bcher-kva', 'ttl': 300}]\n\nFirst differing element 0:\n{'type': 'A', 'name': 'b\u00fccher', 'data': '192.0.2.1', 'ttl': 300}\n{'type': 'A', 'data': '192.0.2.1', 'name': 'xn--b"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_a",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : A: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_aaaa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'AAAA', 'name': 'b\u00fccher', 'data': '2001:db8::1', 'ttl': 300}] != [{'type': 'AAAA', 'data': '2001:db8::1', 'name': 'xn--bcher-kva', 'ttl': 300}]\n\nFirst differing element 0:\n{'type': 'AAAA', 'name': 'b\u00fccher', 'data': '2001:db8::1', 'ttl': 300}\n{'type': 'AAAA', 'data': '2001:db8"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_aaaa",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : AAAA: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_cname",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CNAME', 'name': 'b\u00fccher', 'data': 'target.example.[13 chars]300}] != [{'type': 'CNAME', 'data': 'target.example.net', 'name': 'xn-[20 chars]300}]\n\nFirst differing element 0:\n{'type': 'CNAME', 'name': 'b\u00fccher', 'data': 'target.example.net', 'ttl': 300}\n{'type': 'CNAME', 'data"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_cname",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : CNAME: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_mx",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'MX', 'name': 'b\u00fccher', 'data': 'target.example.[29 chars] 10}] != [{'type': 'MX', 'priority': 10, 'data': 'target.example.ne[36 chars]300}]\n\nFirst differing element 0:\n{'type': 'MX', 'name': 'b\u00fccher', 'data': 'target.example.[28 chars]: 10}\n{'type': 'MX', 'priority': 10, 'da"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_mx",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : MX: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_ns",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'b\u00fccher', 'data': 'target.example.[13 chars]300}] != [{'type': 'NS', 'data': 'target.example.net', 'name': 'xn-[20 chars]300}]\n\nFirst differing element 0:\n{'type': 'NS', 'name': 'b\u00fccher', 'data': 'target.example.net', 'ttl': 300}\n{'type': 'NS', 'data': 'target.e"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_ns",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : NS: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_srv",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'SRV', 'name': 'b\u00fccher', 'data': 'target.example.[95 chars]060}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[102 chars]300}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': 'b\u00fccher', 'data': 'target.example.[94 chars]5060}\n{'type': 'SRV', 'service': '_s"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_srv",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : SRV: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': 'b\u00fccher', 'data': '0 issue \"ca.exa[109 chars]300}] != [{'type': 'CAA', 'data': '0 issue \"ca.example.net\"', 'name'[26 chars]300}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': 'b\u00fccher', 'data': '0 issue \"ca.exa[18 chars] 300}\n{'type': 'CAA', 'data': '0 iss"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_cname",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CNAME', 'name': 'www', 'data': 'b\u00fccher.example', 'ttl': 300}] != [{'type': 'CNAME', 'data': 'xn--bcher-kva.example', 'name': 'www', 'ttl': 300}]\n\nFirst differing element 0:\n{'type': 'CNAME', 'name': 'www', 'data': 'b\u00fccher.example', 'ttl': 300}\n{'type': 'CNAME', 'data': 'xn--"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_cname",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : CNAME: U-label pointsTo is identical to the same record whose data is the A-label (kept)"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_apexcname",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'ty[14 chars]E', 'name': '@', 'data': 'b\u00fccher.example', 'tt[85 chars]300}] != [{'ty[14 chars]E', 'data': 'xn--bcher-kva.example', 'name': '@', 'ttl': 300}]\n\nFirst differing element 0:\n{'type': 'APEXCNAME', 'name': '@', 'data': 'b\u00fccher.example', 'ttl': 300}\n{'type': 'APEXCNAME', 'data"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_mx",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'MX', 'name': 'www', 'data': 'b\u00fccher.example', '[22 chars] 10}] != [{'type': 'MX', 'priority': 10, 'data': 'xn--bcher-kva.exa[29 chars]300}]\n\nFirst differing element 0:\n{'type': 'MX', 'name': 'www', 'data': 'b\u00fccher.example', '[21 chars]: 10}\n{'type': 'MX', 'priority': 10, 'da"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_mx",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : MX: U-label pointsTo is identical to the same record whose data is the A-label (kept)"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_ns",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'www', 'data': 'b\u00fccher.example', 'ttl': 300}] != [{'type': 'NS', 'data': 'xn--bcher-kva.example', 'name': 'www', 'ttl': 300}]\n\nFirst differing element 0:\n{'type': 'NS', 'name': 'www', 'data': 'b\u00fccher.example', 'ttl': 300}\n{'type': 'NS', 'data': 'xn--bcher-kva.ex"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_ns",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : NS: U-label pointsTo is identical to the same record whose data is the A-label (kept)"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_srv",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'SRV', 'name': 'www', 'data': 'b\u00fccher.example', '[88 chars]060}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[95 chars]300}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': 'www', 'data': 'b\u00fccher.example', '[87 chars]5060}\n{'type': 'SRV', 'service': '_si"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_srv",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : SRV: U-label target is identical to the same record whose data is the A-label (kept)"
+  ],
+  [
+   "d05_idn_alabel_data_identical_to_ulabel_cname",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CNAME', 'name': 'www', 'data': 'xn--bcher-kva.example', 'ttl': 300}] != [{'type': 'CNAME', 'data': 'b\u00fccher.example', 'name': 'www', 'ttl': 300}]\n\nFirst differing element 0:\n{'type': 'CNAME', 'name': 'www', 'data': 'xn--bcher-kva.example', 'ttl': 300}\n{'type': 'CNAME', 'data'"
+  ],
+  [
+   "d05_idn_alabel_data_identical_to_ulabel_cname",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 1 != 0 : CNAME: A-label pointsTo is identical to the same record whose data is the U-label (kept)"
+  ],
+  [
+   "d05_spfm_dc2_entry_has_spf_terms",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:a.exa[123 chars]y'}}] != [{'type': 'TXT', 'data': 'v=spf1 include:a.example ~all', '[161 chars]]}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:a.exa[122 chars]ly'}}\n{'type': 'TXT', 'data': 'v=s"
+  ],
+  [
+   "d05_spfm_template_essential_always_ignored",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:a.exa[123 chars]y'}}] != [{'type': 'TXT', 'data': 'v=spf1 include:a.example ~all', '[161 chars]]}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:a.exa[122 chars]ly'}}\n{'type': 'TXT', 'data': 'v=s"
+  ],
+  [
+   "d05_spfm_pre_existing_base_in_sentinel",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:a.exa[125 chars]y'}}] != [{'type': 'TXT', 'data': 'v=spf1 include:a.example mx -all'[214 chars]]}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:a.exa[124 chars]ly'}}\n{'type': 'TXT', 'data': 'v=s"
+  ],
+  [
+   "d05_multi_group_reapply_keeps_other_groups",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[484 chars]y'}}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[493 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[123 chars]eb'}}\n{'type': 'A', 'data': '192.0.2.1',"
+  ],
+  [
+   "d05_multi_group_reapply_a",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': 'g', 'data': '192.0.2.3', 'ttl': 3[479 chars]s'}}] != [{'type': 'A', 'data': '192.0.2.3', 'name': 'g', 'ttl': 3[488 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': 'g', 'data': '192.0.2.3', 'ttl': 3[121 chars]'g'}}\n{'type': 'A', 'data': '192.0.2.3',"
+  ],
+  [
+   "d05_multi_group_reapply_aaaa",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'AAAA', 'name': 'g', 'data': '2001:db8::3', 'ttl':[486 chars]s'}}] != [{'type': 'AAAA', 'data': '2001:db8::3', 'name': 'g', 'ttl':[495 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'AAAA', 'name': 'g', 'data': '2001:db8::3', 'ttl':[123 chars]'g'}}\n{'type': 'AAAA', 'data': "
+  ],
+  [
+   "d05_multi_group_reapply_cname",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'CNAME', 'name': 'g', 'data': 'new.example.net', 't[496 chars]s'}}] != [{'type': 'CNAME', 'data': 'new.example.net', 'name': 'g', 't[505 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'CNAME', 'name': 'g', 'data': 'new.example.net', 't[127 chars]'g'}}\n{'type': 'CNAME', 'dat"
+  ],
+  [
+   "d05_multi_group_reapply_apexcname",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'ty[14 chars]E', 'name': '@', 'data': 'keep.example.net', '[482 chars]s'}}] != [{'ty[14 chars]E', 'data': 'keep.example.net', 'name': '@', '[491 chars]'}]}]\n\nFirst differing element 0:\n{'typ[13 chars]E', 'name': '@', 'data': 'keep.example.net', '[131 chars]ep'}}\n{'typ[13 chars]E', 'd"
+  ],
+  [
+   "d05_multi_group_reapply_txt",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[470 chars]s'}}] != [{'type': 'TXT', 'data': 'new', 'name': 'g', 'ttl': 300, '_[479 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[115 chars]'g'}}\n{'type': 'TXT', 'data': 'new"
+  ],
+  [
+   "d05_multi_group_reapply_mx",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'MX', 'name': 'g', 'data': 'mx3.example.net', 't[524 chars]s'}}] != [{'type': 'MX', 'priority': 10, 'data': 'mx3.example.net',[533 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'MX', 'name': 'g', 'data': 'mx3.example.net', 't[143 chars]'g'}}\n{'type': 'MX', 'priority': 10, "
+  ],
+  [
+   "d05_multi_group_reapply_ns",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'NS', 'name': 'g', 'data': 'ns3.example.net', 't[492 chars]s'}}] != [{'type': 'NS', 'data': 'ns3.example.net', 'name': 'g', 't[501 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'NS', 'name': 'g', 'data': 'ns3.example.net', 't[127 chars]'g'}}\n{'type': 'NS', 'data': 'ns3.exa"
+  ],
+  [
+   "d05_multi_group_reapply_srv",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'SRV', 'name': 'g', 'data': 'new.example.net', 't[658 chars]s'}}] != [{'type': 'SRV', 'service': '_sip', 'protocol': 'tcp', 'pri[667 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'SRV', 'name': 'g', 'data': 'new.example.net', 't[209 chars]'g'}}\n{'type': 'SRV', 'service': '"
+  ],
+  [
+   "d05_multi_group_reapply_caa",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'CAA', 'name': 'g', 'data': '0 issue \"new.example[514 chars]s'}}] != [{'type': 'CAA', 'data': '0 issue \"new.example.net\"', 'name[523 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': 'g', 'data': '0 issue \"new.example[137 chars]'g'}}\n{'type': 'CAA', 'data': '0 i"
+  ],
+  [
+   "d05_multi_group_reapply_unmatched_group_entry_removed",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[300 chars]p'}}] != [{'type': 'TXT', 'data': 'new', 'name': 'g', 'ttl': 300, '_[306 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[115 chars]'g'}}\n{'type': 'TXT', 'data': 'new"
+  ],
+  [
+   "d05_multi_group_reapply_new_instance_uses_unique_id",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[297 chars]g'}}] != [{'type': 'TXT', 'data': 'new', 'name': 'g', 'ttl': 300, '_[303 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[115 chars]'g'}}\n{'type': 'TXT', 'data': 'new"
+  ],
+  [
+   "d05_multi_group_reapply_several_instances",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[488 chars]p'}}] != [{'type': 'TXT', 'data': 'new', 'name': 'g', 'ttl': 300, '_[497 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[115 chars]'g'}}\n{'type': 'TXT', 'data': 'new"
+  ],
+  [
+   "d05_multi_group_multi_instance_unchanged",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[466 chars]s'}}] != [{'type': 'TXT', 'data': 'new', 'name': 'g', 'ttl': 300, '_[475 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'g', 'data': 'new', 'ttl': 300, '_[115 chars]'g'}}\n{'type': 'TXT', 'data': 'new"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_no_cascade_into_instance",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 3[306 chars]p'}}] != [{'type': 'A', 'data': '192.0.2.2', 'name': '@', 'ttl': 3[312 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 3[121 chars]'g'}}\n{'type': 'A', 'data': '192.0.2.2',"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_cascades_other_instance",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 3[306 chars]p'}}] != [{'type': 'A', 'data': '192.0.2.2', 'name': '@', 'ttl': 3[312 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 3[121 chars]'g'}}\n{'type': 'A', 'data': '192.0.2.2',"
+  ],
+  [
+   "d05_multi_group_identical_record_second_group_entry",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 0 != 1 : A record written by group web is identical to the record of group verify: it is shared and gets a second entry of the same instance with groupId verify (Q1 a); its _dc2 changes, so it is deleted and re-added (Q5(2)) (step 2)"
+  ],
+  [
+   "d05_multi_group_empty_id_is_full_reapply",
+   "",
+   false,
+   "sequence",
+   "assert: 0 != 2 : group_ids [\"\"] under standard-strict is \"not supplied\": all records are applied and the re-apply replaces the whole instance (step 2)"
+  ],
+  [
+   "d05_multi_group_empty_id_and_group_is_group_reapply",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': 'g', 'data': 'g=new', 'ttl': 300, [306 chars]p'}}] != [{'type': 'TXT', 'data': 'g=new', 'name': 'g', 'ttl': 300, [312 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': 'g', 'data': 'g=new', 'ttl': 300, [117 chars]'g'}}\n{'type': 'TXT', 'data': 'g=n"
+  ],
+  [
+   "d05_cname_deleted_by_caa_cascades",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'CAA', 'name': 'www', 'data': '0 issue \"ca.exampl[120 chars]s'}}] != [{'type': 'CAA', 'data': '0 issue \"ca.example.net\"', 'name'[123 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'CAA', 'name': 'www', 'data': '0 issue \"ca.exampl[119 chars]ys'}}\n{'type': 'CAA', 'data': '0 i"
+  ],
+  [
+   "d05_rrset_ttl_multi_instance",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'token=2', 'ttl': 300[271 chars]s'}}] != [{'type': 'TXT', 'data': 'token=1', 'name': '@', 'ttl': 360[278 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'token=2', 'ttl': 300[102 chars]ys'}}\n{'type': 'TXT', 'data': 'tok"
+  ],
+  [
+   "d05_rrset_ttl_multi_instance",
+   "non-tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'token=2', 'ttl': 300[59 chars]600}] != [{'type': 'TXT', 'data': 'token=1', 'name': '@', 'ttl': 360[60 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'token=2', 'ttl': 300}\n{'type': 'TXT', 'data': 'token=1', 'name': '@"
+  ],
+  [
+   "d05_rrset_ttl_shared_record_counts",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 0 != 1 : Multi-aware: a record shared with the new instance (delete + add of _dc2 only) keeps its TTL; a sibling adopts it (step 2)"
+  ],
+  [
+   "d05_rrset_ttl_shared_record_counts",
+   "non-tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'second', 'ttl': 300}[56 chars]600}] != [{'type': 'TXT', 'data': 'hello', 'name': '@', 'ttl': 3600}[57 chars]600}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'second', 'ttl': 300}\n{'type': 'TXT', 'data': 'hello', 'name': '@', "
+  ],
+  [
+   "d05_rrset_ttl_replaced_previous_instance_does_not_count",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300, '_[95 chars]s'}}] != [{'type': 'TXT', 'data': 'new', 'name': '@', 'ttl': 300, '_[98 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'new', 'ttl': 300, '_[94 chars]ys'}}\n{'type': 'TXT', 'data': 'new', "
+  ],
+  [
+   "d05_identical_shared_multi_aware_a",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 2 != 1 : A: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_aaaa",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 2 != 1 : AAAA: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_cname",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 2 != 1 : CNAME: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_apexcname",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 0 != 1 : APEXCNAME: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_txt",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 0 != 1 : TXT: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_mx",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 2 != 1 : MX: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_ns",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 2 != 1 : NS: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_srv",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 2 != 1 : SRV: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_shared_multi_aware_caa",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 0 != 1 : CAA: multi-aware, a byte-identical record owned by another template is shared; that template is not removed (step 2)"
+  ],
+  [
+   "d05_identical_unowned_sentinel_reapply_drops_dc2",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 1 != 2 : Re-apply removes the previous instance from a shared record; only the sentinel is left, so _dc2 is dropped and the record stays unowned (step 2)"
+  ],
+  [
+   "d05_identical_unowned_sentinel_cascade_drops_dc2",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 1 != 2 : Cascade removes the owning instance from a shared record; only the sentinel is left, so _dc2 is dropped and the record stays unowned (step 2)"
+  ],
+  [
+   "d05_identical_unowned_sentinel_record_conflict",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 3[167 chars]300}] != [{'type': 'A', 'data': '192.0.2.2', 'name': '@', 'ttl': 3[170 chars]300}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.2', 'ttl': 3[102 chars]ys'}}\n{'type': 'A', 'data': '192.0.2.2',"
+  ],
+  [
+   "d05_dc2_conflict_removes_only_that_instance",
+   "tracking",
+   false,
+   "sequence",
+   "assert: 2 != 1 : A conflict with one instance of a multiInstance template removes only that instance (step 3)"
+  ],
+  [
+   "d05_dc2_remove_one_owner_keeps_shared_record",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[281 chars]s'}}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[287 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[102 chars]ys'}}\n{'type': 'A', 'data': '192.0.2.1',"
+  ],
+  [
+   "d05_dc2_cascade_only_essential_always",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[281 chars]s'}}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[287 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[102 chars]ys'}}\n{'type': 'A', 'data': '192.0.2.1',"
+  ],
+  [
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[274 chars]s'}}] != [{'type': 'A', 'data': '192.0.2.1', 'name': '@', 'ttl': 3[280 chars]'}]}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 3[102 chars]ys'}}\n{'type': 'A', 'data': '192.0.2.1',"
+  ],
+  [
+   "d05_spfm_non_spf_owner_carried_over",
+   "tracking",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:b.exa[125 chars]y'}}] != [{'type': 'TXT', 'data': 'v=spf1 include:b.example mx -all'[309 chars]]}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:b.exa[124 chars]ly'}}\n{'type': 'TXT', 'data': 'v=s"
+  ],
+  [
+   "d05_spfm_reapply_replaces_own_terms",
+   "",
+   false,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:c.exa[143 chars]y'}}] != [{'type': 'TXT', 'data': 'v=spf1 include:c.example mx -all'[214 chars]]}]}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'v=spf1 include:c.exa[142 chars]ly'}}\n{'type': 'TXT', 'data': 'v=s"
+  ],
+  [
+   "d05_spfm_cascade_base_survives",
+   "",
+   false,
+   "sequence",
+   "assert: 1 != 2 : SPFM multi-aware: removing the only contributing instance keeps the base terms; the record is unowned again (step 2)"
+  ],
+  [
+   "d05_spfm_qualifier_restored_on_removal",
+   "",
+   false,
+   "sequence",
+   "assert: 1 != 2 : SPFM multi-aware: a base qualifier loosened by an instance is restored when the instance is removed (step 2)"
+  ],
+  [
+   "d05_rrset_ttl_redir_rendered_joins_existing",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '127.0.0.1', 'ttl': 6[125 chars]et'}] != [{'type': 'A', 'data': '127.0.0.1', 'name': '@', 'ttl': 3[127 chars]'@'}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '127.0.0.1', 'ttl': 600}\n{'type': 'A', 'data': '127.0.0.1', 'name': '@',"
+  ],
+  [
+   "d05_rrset_ttl_redir_rendered_joins_existing",
+   "non-tracking",
+   false,
+   "success",
+   "assert: 3 != 2 : REDIR301: an expanded A record joins the surviving A RRset (identical record kept, #75) and adopts its TTL"
+  ],
+  [
+   "d05_rrset_ttl_redir_rendered_with_template_a",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 3[125 chars]et'}] != [{'type': 'A', 'data': '127.0.0.1', 'name': '@', 'ttl': 3[125 chars]'@'}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}\n{'type': 'A', 'data': '127.0.0.1', 'name': '@',"
+  ],
+  [
+   "d05_rrset_ttl_redir_rendered_with_template_a",
+   "non-tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 3[125 chars]et'}] != [{'type': 'A', 'data': '127.0.0.1', 'name': '@', 'ttl': 3[125 chars]'@'}]\n\nFirst differing element 0:\n{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}\n{'type': 'A', 'data': '127.0.0.1', 'name': '@',"
+  ],
+  [
+   "duplicate_skip_txt",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': '\"Hello World\"', 'ttl[71 chars]800}] != [{'type': 'TXT', 'data': '\"Hello World\"', 'name': '@', 'ttl': 1800}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': '\"Hello World\"', 'ttl': 600}\n{'type': 'TXT', 'data': '\"Hello World\"', 'nam"
+  ],
+  [
+   "duplicate_skip_txt_case_diff",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': '\"Hello World\"', 'ttl[71 chars]800}] != [{'type': 'TXT', 'data': '\"Hello World\"', 'name': '@', 'ttl': 1800}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': '\"Hello World\"', 'ttl': 600}\n{'type': 'TXT', 'data': '\"Hello World\"', 'nam"
+  ],
+  [
+   "duplicate_skip_txt_at_vs_empty",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': '\"Hello World\"', 'ttl[71 chars]800}] != [{'type': 'TXT', 'data': '\"Hello World\"', 'name': '@', 'ttl': 1800}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': '\"Hello World\"', 'ttl': 600}\n{'type': 'TXT', 'data': '\"Hello World\"', 'nam"
+  ],
+  [
+   "duplicate_skip_caa",
+   "tracking",
+   false,
+   "success",
+   "assert: Lists differ: [{'type': 'CAA', 'name': '@', 'data': '0 issue \"letsencrypt[94 chars]300}] != [{'type': 'CAA', 'data': '0 issue \"letsencrypt.org\"', 'name[15 chars]300}]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n{'type': 'CAA', 'data': '0 issue \"letsencrypt.org\"', 'name': '@', "
+  ],
+  [
+   "multi_reapply_txt_with_multi_instance",
+   "non-tracking",
+   true,
+   "sequence",
+   "assert: Lists differ: [{'type': 'TXT', 'name': '@', 'data': 'olddata', 'ttl': 400[58 chars]500}] != [{'type': 'TXT', 'data': 'newdata', 'name': '@', 'ttl': 400[58 chars]400}]\n\nFirst differing element 0:\n{'type': 'TXT', 'name': '@', 'data': 'olddata', 'ttl': 400}\n{'type': 'TXT', 'data': 'newdata', 'name': '@"
+  ]
+ ],
+ "report": {}
+}

@@ -1,0 +1,1919 @@
+# Legacy overrides (compliance_mode "legacy", issue #121) of
+# ../../../compliance/apply_sequence/draft05_process_records_tests.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: compliance/README.md, section "This library's harness".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply_sequence/draft05_process_records_tests.yaml
+tests:
+  d05_multi_group_reapply_keeps_other_groups:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: web}
+          - {type: TXT, host: '@', data: verify=1, ttl: 300, essential: Always, groupId: verify}
+          - {type: TXT, host: '@', data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - verify
+        - web
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: web}
+          - {type: TXT, host: '@', data: verify=2, ttl: 300, groupId: verify, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: verify=}
+          - {type: TXT, host: '@', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - verify
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"verify=2"'}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups}
+        ownership:
+        - name: example.com.
+          type: TXT
+          rdata: '"verify=2"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}
+        - name: example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: example.com.
+          type: A
+          rdata: 192.0.2.1
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
+  d05_multi_group_reapply_a:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: A, host: k, pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: keep}
+          - {type: A, host: g, pointsTo: 192.0.2.2, ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: A, host: k, pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+          - {type: A, host: g, pointsTo: 192.0.2.3, ttl: 300, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: A, ttl: 300, rdata: 192.0.2.3}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: k.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: A
+          rdata: 192.0.2.3
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: k.example.com.
+          type: A
+          rdata: 192.0.2.1
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_aaaa:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: AAAA, host: k, pointsTo: '2001:db8::1', ttl: 300, essential: Always, groupId: keep}
+          - {type: AAAA, host: g, pointsTo: '2001:db8::2', ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: AAAA, host: k, pointsTo: '2001:db8::1', ttl: 300, groupId: keep}
+          - {type: AAAA, host: g, pointsTo: '2001:db8::3', ttl: 300, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::3'}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: k.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: AAAA
+          rdata: 2001:db8::3
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: k.example.com.
+          type: AAAA
+          rdata: 2001:db8::1
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_cname:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: CNAME, host: k, pointsTo: keep.example.net, ttl: 300, essential: Always, groupId: keep}
+          - {type: CNAME, host: g, pointsTo: old.example.net, ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: CNAME, host: k, pointsTo: keep.example.net, ttl: 300, groupId: keep}
+          - {type: CNAME, host: g, pointsTo: new.example.net, ttl: 300, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: CNAME, ttl: 300, rdata: new.example.net.}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: k.example.com., type: CNAME, ttl: 300, rdata: keep.example.net.}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: CNAME
+          rdata: new.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: k.example.com.
+          type: CNAME
+          rdata: keep.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_apexcname:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, essential: Always, groupId: keep}
+          - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, groupId: keep}
+          - {type: TXT, host: g, data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: example.com., type: APEXCNAME, ttl: 300, rdata: keep.example.net.}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: TXT
+          rdata: '"new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: example.com.
+          type: APEXCNAME
+          rdata: keep.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_txt:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+          - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep, ttl: 300, txtConflictMatchingMode: None, groupId: keep}
+          - {type: TXT, host: g, data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: k.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: TXT
+          rdata: '"new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: k.example.com.
+          type: TXT
+          rdata: '"keep"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_mx:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: MX, host: k, pointsTo: mx1.example.net, priority: 10, ttl: 300, essential: Always, groupId: keep}
+          - {type: MX, host: g, pointsTo: mx2.example.net, priority: 10, ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: MX, host: k, pointsTo: mx1.example.net, priority: 10, ttl: 300, groupId: keep}
+          - {type: MX, host: g, pointsTo: mx3.example.net, priority: 10, ttl: 300, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: MX, ttl: 300, rdata: 10 mx3.example.net.}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: k.example.com., type: MX, ttl: 300, rdata: 10 mx1.example.net.}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: MX
+          rdata: 10 mx3.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: k.example.com.
+          type: MX
+          rdata: 10 mx1.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_ns:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: NS, host: k, pointsTo: ns1.example.net, ttl: 300, essential: Always, groupId: keep}
+          - {type: NS, host: g, pointsTo: ns2.example.net, ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: NS, host: k, pointsTo: ns1.example.net, ttl: 300, groupId: keep}
+          - {type: NS, host: g, pointsTo: ns3.example.net, ttl: 300, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: NS, ttl: 300, rdata: ns3.example.net.}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: k.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: NS
+          rdata: ns3.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: k.example.com.
+          type: NS
+          rdata: ns1.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_srv:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: SRV, name: k, target: keep.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always, groupId: keep}
+          - {type: SRV, name: g, target: old.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: SRV, name: k, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: keep.example.net, ttl: 300, groupId: keep}
+          - {type: SRV, name: g, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: new.example.net, ttl: 300, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: _sip._tcp.g.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 new.example.net.}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: _sip._tcp.k.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 keep.example.net.}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: _sip._tcp.g.example.com.
+          type: SRV
+          rdata: 10 20 5060 new.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: _sip._tcp.k.example.com.
+          type: SRV
+          rdata: 10 20 5060 keep.example.net.
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_caa:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: CAA, host: k, data: 0 issue "keep.example.net", ttl: 300, essential: Always, groupId: keep}
+          - {type: CAA, host: g, data: 0 issue "old.example.net", ttl: 300, essential: Always, groupId: g}
+          - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: CAA, host: k, data: 0 issue "keep.example.net", ttl: 300, groupId: keep}
+          - {type: CAA, host: g, data: 0 issue "new.example.net", ttl: 300, groupId: g}
+          - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: CAA, ttl: 300, rdata: 0 issue "new.example.net"}
+          - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=new"'}
+          - {name: k.example.com., type: CAA, ttl: 300, rdata: 0 issue "keep.example.net"}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 2
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: CAA
+          rdata: 0 issue "new.example.net"
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: u.example.com.
+          type: TXT
+          rdata: '"plain=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        - name: k.example.com.
+          type: CAA
+          rdata: 0 issue "keep.example.net"
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_unmatched_group_entry_removed:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+          - {type: TXT, host: x, data: gone, ttl: 300, essential: OnApply, groupId: gone}
+        host: ''
+        group_ids:
+        - gone
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+          - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        - gone
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+          - {name: k.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 1
+        delete_count: 1
+        ownership:
+        - name: g.example.com.
+          type: TXT
+          rdata: '"new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: k.example.com.
+          type: TXT
+          rdata: '"keep"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_new_instance_uses_unique_id:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: other
+            records:
+            - {type: TXT, host: k, data: other, ttl: 300, essential: Always, groupId: g}
+          host: ''
+          group_ids:
+          - g
+        - template:
+            providerId: example.org
+            serviceId: groups
+            records:
+            - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+          host: ''
+          params: {}
+          group_ids:
+          - g
+          expect:
+            outcome: success
+            zone:
+            - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+            - {name: k.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: other, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+          new_count: 1
+          delete_count: 0
+          ownership:
+          - name: g.example.com.
+            type: TXT
+            rdata: '"new"'
+            _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - name: k.example.com.
+            type: TXT
+            rdata: '"other"'
+            _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}
+  d05_multi_group_reapply_several_instances:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          multiInstance: true
+          records:
+          - {type: TXT, host: k1, data: keep1, ttl: 300, essential: Always, groupId: keep}
+          - {type: TXT, host: g1, data: old1, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          multiInstance: true
+          records:
+          - {type: TXT, host: k2, data: keep2, ttl: 300, essential: Always, groupId: keep}
+          - {type: TXT, host: g2, data: old2, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k1, data: keep1, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+          - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+          - {name: k2.example.com., type: TXT, ttl: 300, rdata: '"keep2"'}
+          - {name: k1.example.com., type: TXT, ttl: 300, rdata: '"keep1"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '2'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 1
+        delete_count: 2
+        ownership:
+        - name: g.example.com.
+          type: TXT
+          rdata: '"new"'
+          _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: k2.example.com.
+          type: TXT
+          rdata: '"keep2"'
+          _dc: {id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+        - name: k1.example.com.
+          type: TXT
+          rdata: '"keep1"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_multi_instance_unchanged:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: groups
+            multiInstance: true
+            records:
+            - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
+            - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+          host: ''
+          group_ids:
+          - g
+        - template:
+            providerId: example.org
+            serviceId: groups
+            multiInstance: true
+            records:
+            - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+          host: ''
+          params: {}
+          group_ids:
+          - g
+          expect:
+            outcome: success
+            zone:
+            - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+            - {name: g.example.com., type: TXT, ttl: 300, rdata: '"old"'}
+            - {name: u.example.com., type: TXT, ttl: 300, rdata: '"plain=old"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+          new_count: 1
+          delete_count: 0
+          ownership:
+          - name: g.example.com.
+            type: TXT
+            rdata: '"new"'
+            _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - name: g.example.com.
+            type: TXT
+            rdata: '"old"'
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - name: u.example.com.
+            type: TXT
+            rdata: '"plain=old"'
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+  d05_multi_group_reapply_conflict_no_cascade_into_instance:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: groups
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: keep}
+            - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+          host: ''
+          group_ids:
+          - keep
+        - template:
+            providerId: example.org
+            serviceId: groups
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+            - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+            - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+          host: ''
+          params: {}
+          group_ids:
+          - g
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+            - {name: k.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+          new_count: 1
+          delete_count: 1
+          ownership:
+          - name: example.com.
+            type: A
+            rdata: 192.0.2.2
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - name: k.example.com.
+            type: TXT
+            rdata: '"keep"'
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_reapply_conflict_cascades_other_instance:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.net
+          serviceId: other
+          records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+          - {type: TXT, host: o, data: other, ttl: 300, essential: Always}
+        host: ''
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+        host: ''
+        group_ids:
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+          - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+          - {name: k.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.net, service_id: other, unique_id: '5'}
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 1
+        delete_count: 2
+        ownership:
+        - name: example.com.
+          type: A
+          rdata: 192.0.2.2
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: k.example.com.
+          type: TXT
+          rdata: '"keep"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_multi_group_identical_record_second_group_entry:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: groups
+            records:
+            - {type: TXT, host: '@', data: shared, ttl: 300, essential: Always, groupId: web}
+          host: ''
+          group_ids:
+          - web
+        - template:
+            providerId: example.org
+            serviceId: groups
+            records:
+            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+          host: ''
+          params: {}
+          group_ids:
+          - verify
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"shared"'}
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"shared"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+          new_count: 1
+          delete_count: 0
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"shared"'
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}
+          - name: example.com.
+            type: TXT
+            rdata: '"shared"'
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
+  d05_multi_group_empty_id_is_full_reapply:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep=old, ttl: 300, essential: Always, groupId: keep}
+          - {type: TXT, host: g, data: g=old, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+          - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - ''
+        expect:
+          outcome: success
+          zone:
+          - {name: k.example.com., type: TXT, ttl: 300, rdata: '"keep=old"'}
+          - {name: g.example.com., type: TXT, ttl: 300, rdata: '"g=old"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 0
+        delete_count: 0
+        ownership:
+        - name: k.example.com.
+          type: TXT
+          rdata: '"keep=old"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+        - name: g.example.com.
+          type: TXT
+          rdata: '"g=old"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+  d05_multi_group_empty_id_and_group_is_group_reapply:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep=old, ttl: 300, essential: Always, groupId: keep}
+          - {type: TXT, host: g, data: g=old, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+      - template:
+          providerId: example.org
+          serviceId: groups
+          records:
+          - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+          - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        group_ids:
+        - ''
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: g.example.com., type: TXT, ttl: 300, rdata: '"g=new"'}
+          - {name: k.example.com., type: TXT, ttl: 300, rdata: '"keep=old"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
+        new_count: 1
+        delete_count: 1
+        ownership:
+        - name: g.example.com.
+          type: TXT
+          rdata: '"g=new"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        - name: k.example.com.
+          type: TXT
+          rdata: '"keep=old"'
+          _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+  d05_cname_deleted_by_caa_cascades:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: other
+          records:
+          - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
+          - {type: TXT, host: other, data: hello, ttl: 300, essential: Always}
+        host: ''
+      - template:
+          providerId: example.org
+          serviceId: svc
+          records:
+          - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: other, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.org, service_id: svc, unique_id: '2'}
+        new_count: 1
+        delete_count: 2
+        ownership:
+        - name: www.example.com.
+          type: CAA
+          rdata: 0 issue "ca.example.net"
+          _dc: {id: '2', providerId: example.org, serviceId: svc, host: '', essential: Always}
+  d05_rrset_ttl_multi_instance:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: multi
+            multiInstance: true
+            records:
+            - {type: TXT, host: '@', data: token=1, ttl: 3600, essential: Always}
+          host: ''
+        - template:
+            providerId: example.org
+            serviceId: multi
+            multiInstance: true
+            records:
+            - {type: TXT, host: '@', data: token=2, ttl: 300, txtConflictMatchingMode: None}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"token=2"'}
+            - {name: example.com., type: TXT, ttl: 3600, rdata: '"token=1"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: multi, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.org, service_id: multi, unique_id: '2'}
+          new_count: 1
+          delete_count: 0
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"token=2"'
+            _dc: {id: '2', providerId: example.org, serviceId: multi, host: '', essential: Always}
+          - name: example.com.
+            type: TXT
+            rdata: '"token=1"'
+            _dc: {id: '1', providerId: example.org, serviceId: multi, host: '', essential: Always}
+    non-tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: multi
+            multiInstance: true
+            records:
+            - {type: TXT, host: '@', data: token=1, ttl: 3600, essential: Always}
+          host: ''
+        - template:
+            providerId: example.org
+            serviceId: multi
+            multiInstance: true
+            records:
+            - {type: TXT, host: '@', data: token=2, ttl: 300, txtConflictMatchingMode: None}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"token=2"'}
+            - {name: example.com., type: TXT, ttl: 3600, rdata: '"token=1"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: multi, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.org, service_id: multi, unique_id: '2'}
+  d05_rrset_ttl_shared_record_counts:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: p1.example
+            serviceId: s1
+            records:
+            - {type: TXT, host: '@', data: hello, ttl: 3600, essential: Always}
+          host: ''
+        - template:
+            providerId: p2.example
+            serviceId: s2
+            records:
+            - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
+            - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"second"'}
+            - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
+          new_count: 2
+          delete_count: 0
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"hello"'
+            _dc: {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: Always}
+          - name: example.com.
+            type: TXT
+            rdata: '"second"'
+            _dc: {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: Always}
+          - name: example.com.
+            type: TXT
+            rdata: '"hello"'
+            _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+    non-tracking:
+      input:
+        steps:
+        - template:
+            providerId: p1.example
+            serviceId: s1
+            records:
+            - {type: TXT, host: '@', data: hello, ttl: 3600, essential: Always}
+          host: ''
+        - template:
+            providerId: p2.example
+            serviceId: s2
+            records:
+            - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
+            - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"second"'}
+            - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
+  d05_rrset_ttl_replaced_previous_instance_does_not_count:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: p1.example
+          serviceId: s1
+          records:
+          - {type: TXT, host: '@', data: old, ttl: 60, essential: Always}
+        host: ''
+      - template:
+          providerId: p1.example
+          serviceId: s1
+          records:
+          - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: p1.example, service_id: s1, unique_id: '2'}
+        new_count: 1
+        delete_count: 1
+        ownership:
+        - name: example.com.
+          type: TXT
+          rdata: '"new"'
+          _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+  d05_identical_shared_multi_aware_a:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 2
+          ownership:
+          - name: example.com.
+            type: A
+            rdata: 192.0.2.1
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_shared_multi_aware_aaaa:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 2
+          ownership:
+          - name: example.com.
+            type: AAAA
+            rdata: 2001:db8::1
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_shared_multi_aware_cname:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 2
+          ownership:
+          - name: www.example.com.
+            type: CNAME
+            rdata: target.example.net.
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_shared_multi_aware_apexcname:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+            - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+            - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 0
+          ownership:
+          - name: example.com.
+            type: APEXCNAME
+            rdata: target.example.net.
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+          - name: example.com.
+            type: APEXCNAME
+            rdata: target.example.net.
+            _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          - name: other.example.com.
+            type: TXT
+            rdata: '"one-token"'
+            _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+  d05_identical_shared_multi_aware_txt:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: TXT, host: '@', data: hello, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: TXT, host: '@', data: hello, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+            - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 0
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"hello"'
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+          - name: example.com.
+            type: TXT
+            rdata: '"hello"'
+            _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          - name: other.example.com.
+            type: TXT
+            rdata: '"one-token"'
+            _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+  d05_identical_shared_multi_aware_mx:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 2
+          ownership:
+          - name: example.com.
+            type: MX
+            rdata: 10 mx.example.net.
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_shared_multi_aware_ns:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 2
+          ownership:
+          - name: sub.example.com.
+            type: NS
+            rdata: ns1.example.net.
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_shared_multi_aware_srv:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: SRV, name: '@', target: sip.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 2
+          ownership:
+          - name: _sip._tcp.example.com.
+            type: SRV
+            rdata: 10 20 5060 sip.example.net.
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_shared_multi_aware_caa:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+            - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+            - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          delete_count: 0
+          ownership:
+          - name: example.com.
+            type: CAA
+            rdata: 0 issue "ca.example.net"
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+          - name: example.com.
+            type: CAA
+            rdata: 0 issue "ca.example.net"
+            _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          - name: other.example.com.
+            type: TXT
+            rdata: '"one-token"'
+            _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+  d05_identical_unowned_sentinel_reapply_drops_dc2:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: TXT, host: '@', data: two=1, ttl: 300}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"two=1"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.net, service_id: two, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          new_count: 1
+          delete_count: 1
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"two=1"'
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_unowned_sentinel_cascade_drops_dc2:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: TXT, host: other, data: two-token, ttl: 300, txtConflictMatchingMode: All}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: other.example.com., type: TXT, ttl: 300, rdata: '"two-token"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+          new_count: 1
+          delete_count: 2
+          ownership:
+          - name: other.example.com.
+            type: TXT
+            rdata: '"two-token"'
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_identical_unowned_sentinel_record_conflict:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: example.org
+          serviceId: one
+          records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+          - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        host: ''
+      - template:
+          providerId: example.net
+          serviceId: two
+          records:
+          - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+          - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"unowned"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        new_count: 1
+        delete_count: 2
+        ownership:
+        - name: example.com.
+          type: A
+          rdata: 192.0.2.2
+          _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_dc2_conflict_removes_only_that_instance:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: x.example
+            serviceId: multi
+            multiInstance: true
+            records:
+            - {type: TXT, host: '@', data: token=1, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: x.example
+            serviceId: multi
+            multiInstance: true
+            records:
+            - {type: TXT, host: '@', data: token=2, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: y.example
+            serviceId: other
+            records:
+            - {type: TXT, host: '@', data: token=1-new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: token=1}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"token=1-new"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: x.example, service_id: multi, unique_id: inst1}
+        - inputs: {provider_id: x.example, service_id: multi, unique_id: inst2}
+        - binding: process_records
+          inputs: {provider_id: y.example, service_id: other, unique_id: inst3}
+          new_count: 1
+          delete_count: 2
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"token=1-new"'
+            _dc: {id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}
+  d05_dc2_remove_one_owner_keeps_shared_record:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+            - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.com.test
+            serviceId: three
+            records:
+            - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
+            - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        - binding: process_records
+          inputs: {provider_id: example.com.test, service_id: three, unique_id: '3'}
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"one-token=new"'
+            _dc: {id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}
+          - name: example.com.
+            type: A
+            rdata: 192.0.2.1
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_dc2_cascade_only_essential_always:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+            - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: OnApply}
+          host: ''
+        - template:
+            providerId: example.com.test
+            serviceId: three
+            records:
+            - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
+            - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: example.com.test, service_id: three, unique_id: '3'}
+          new_count: 1
+          delete_count: 1
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"one-token=new"'
+            _dc: {id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}
+          - name: example.com.
+            type: A
+            rdata: 192.0.2.1
+            _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+  d05_dc2_reapply_keeps_record_shared_with_other_instance:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+            - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.net
+            serviceId: two
+            records:
+            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: example.org
+            serviceId: one
+            records:
+            - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
+            - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      augmentation:
+        steps:
+        - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        - inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        - binding: process_records
+          inputs: {provider_id: example.org, service_id: one, unique_id: '3'}
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"one-token=new"'
+            _dc: {id: '3', providerId: example.org, serviceId: one, host: '', essential: Always}
+          - name: example.com.
+            type: A
+            rdata: 192.0.2.1
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+  d05_spfm_non_spf_owner_carried_over:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    tracking:
+      input:
+        steps:
+        - template:
+            providerId: p1.example
+            serviceId: s1
+            records:
+            - {type: TXT, host: '@', data: v=spf1 mx -all, ttl: 300, essential: Always}
+          host: ''
+        - template:
+            providerId: p2.example
+            serviceId: s2
+            records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          host: ''
+          params: {}
+          expect:
+            outcome: success
+            zone:
+            - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example mx -all"'}
+      augmentation:
+        steps:
+        - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+        - binding: process_records
+          inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
+          new_count: 1
+          delete_count: 1
+          ownership:
+          - name: example.com.
+            type: TXT
+            rdata: '"v=spf1 include:b.example mx -all"'
+            _dc: {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply}
+  d05_spfm_reapply_replaces_own_terms:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: p1.example
+          serviceId: s1
+          records:
+          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        host: ''
+      - template:
+          providerId: p1.example
+          serviceId: s1
+          records:
+          - {type: SPFM, host: '@', spfRules: 'include:c.example'}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:c.example include:a.example mx -all"'}
+    augmentation:
+      steps:
+      - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: p1.example, service_id: s1, unique_id: '2'}
+        new_count: 1
+        delete_count: 1
+        ownership:
+        - name: example.com.
+          type: TXT
+          rdata: '"v=spf1 include:c.example include:a.example mx -all"'
+          _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+  d05_spfm_cascade_base_survives:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: p1.example
+          serviceId: s1
+          records:
+          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        host: ''
+      - template:
+          providerId: p3.example
+          serviceId: s3
+          records:
+          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: www.example.com., type: CNAME, ttl: 300, rdata: t.example.net.}
+    augmentation:
+      steps:
+      - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: p3.example, service_id: s3, unique_id: '3'}
+        new_count: 1
+        delete_count: 2
+        ownership:
+        - name: www.example.com.
+          type: CNAME
+          rdata: t.example.net.
+          _dc: {id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}
+  d05_spfm_qualifier_restored_on_removal:
+    reason: 'Recorded at extraction (#121): today''s legacy result differs from the strict expectation.'
+    input:
+      steps:
+      - template:
+          providerId: p1.example
+          serviceId: s1
+          records:
+          - {type: SPFM, host: '@', spfRules: 'include:x.example'}
+          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        host: ''
+      - template:
+          providerId: p3.example
+          serviceId: s3
+          records:
+          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: www.example.com., type: CNAME, ttl: 300, rdata: t.example.net.}
+    augmentation:
+      steps:
+      - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+      - binding: process_records
+        inputs: {provider_id: p3.example, service_id: s3, unique_id: '3'}
+        new_count: 1
+        delete_count: 2
+        ownership:
+        - name: www.example.com.
+          type: CNAME
+          rdata: t.example.net.
+          _dc: {id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}

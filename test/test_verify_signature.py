@@ -22,6 +22,11 @@ except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
         STRICT_DIR, inject_tests, mock_dns, validate_case, validate_suites)
 
+try:
+    from .compliance_utils import inject_compliance_simple
+except ImportError:
+    from compliance_utils import inject_compliance_simple  # type: ignore[no-redef]
+
 SUITE_TYPE = "verify_signature"
 _INPUT_KEYS = {"sync_pub_key_domain", "dns", "qs", "sig", "key"}
 _EXPECT_KEYS = {"valid"}
@@ -57,6 +62,7 @@ class VerifySignatureTests(unittest.TestCase):
 
 validate_suites(SUITE_TYPE, _validate)
 inject_tests(VerifySignatureTests, SUITE_TYPE, STRICT_DIR, _make_test)
+inject_compliance_simple(VerifySignatureTests, SUITE_TYPE, _make_test, _validate)  # compliance/, #121
 
 if __name__ == "__main__":
     unittest.main()

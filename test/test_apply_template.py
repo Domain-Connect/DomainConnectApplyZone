@@ -31,6 +31,11 @@ except ImportError:
         TEMPLATE_DIR, validate_common_case,
     )
 
+try:
+    from .compliance_utils import inject_compliance
+except ImportError:
+    from compliance_utils import inject_compliance  # type: ignore[no-redef]
+
 _DIR = os.path.dirname(os.path.realpath(__file__))
 
 # Redirect records injected for all apply_template tests.
@@ -184,6 +189,9 @@ for _dir in SUITE_DIRS.values():
 
 inject_suite_sets(ApplyTemplateTests, LegacyApplyTemplateTests,
                   "apply_template", _make_test)
+
+# Compliance suite (compliance/apply, binding apply_template, #121).
+inject_compliance(ApplyTemplateTests, LegacyApplyTemplateTests, "apply", "apply_template")
 
 
 if __name__ == "__main__":

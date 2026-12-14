@@ -1,0 +1,83 @@
+# Domain Connect compliance suite (apply_sequence).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.  Extracted from DomainConnectApplyZone
+# test/test_definitions/standard-strict/apply_template_tests.yaml (issue #121).
+
+version: '1.0'
+suite_type: apply_sequence
+description: Domain Connect apply_template compliance tests (stored ownership rebuilt as earlier apply steps)
+tests:
+
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5); the identical A record is shared, not replaced (§10.4.1.3).
+  - id: template_multi_aware_reapply
+    description: Re-applying a multi-aware template with a new unique_id replaces old records
+    kind: tracking
+    tags:
+    - multi-instance
+    input:
+      domain: foo.com
+      zone: []
+      steps:
+      - template:
+          providerId: exampleservice.domainconnect.org
+          serviceId: template1
+          multiInstance: true
+          records:
+          - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 1800, essential: Always}
+          - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
+        host: ''
+      - template:
+          providerId: exampleservice.domainconnect.org
+          providerName: Example Domain Connect Service
+          serviceId: template1
+          serviceName: Stateless Hosting Primary
+          version: 3
+          logoUrl: https://www.domainconnect.org/wp-content/uploads/2018/11/DomainConnectSquareBlack.png
+          description: Example service for stateless hosting
+          syncRedirectDomain: exampleservice.domainconnect.org
+          warnPhishing: true
+          variableDescription: 'IP is the IP address of the service A record. RANDOMTEXT is the value for a TXT record in DNS. Should be prefixed with shm:'
+          records:
+          - {type: A, host: '@', pointsTo: '%IP%', ttl: 1800}
+          - {type: TXT, host: '@', data: '%RANDOMTEXT%', ttl: 1800, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: 'shm:'}
+        host: ''
+        params: {IP: 127.0.0.1, RANDOMTEXT: bar}
+        expect:
+          outcome: success
+          zone:
+          - {name: foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+          - {name: foo.com., type: TXT, ttl: 1800, rdata: '"bar"'}
+
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  - id: template_multi_instance_add_no_conflict
+    description: Adding a second multi-instance record with a different unique_id does not conflict
+    kind: both
+    tags:
+    - multi-instance
+    input:
+      domain: foo.com
+      zone: []
+      steps:
+      - template:
+          providerId: exampleservice.domainconnect.org
+          serviceId: testmultiinstance
+          multiInstance: true
+          records:
+          - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
+        host: ''
+      - template:
+          providerId: exampleservice.domainconnect.org
+          providerName: Example Domain Connect Service
+          serviceId: testmultiinstance
+          serviceName: Test multi instance template
+          multiInstance: true
+          version: 1
+          records:
+          - {type: TXT, host: '@', data: '%test%', ttl: 1800}
+        host: ''
+        params: {IP: 127.0.0.1, test: bar}
+        expect:
+          outcome: success
+          zone:
+          - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foo"'}
+          - {name: foo.com., type: TXT, ttl: 1800, rdata: '"bar"'}
