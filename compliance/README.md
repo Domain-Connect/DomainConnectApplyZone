@@ -20,6 +20,7 @@ messages, record counts and ownership metadata are not part of the suite.
 | `validate_template/` | `validate_template` | Template syntax check: valid or invalid |
 | `verify_signature/` | `verify_signature` | Signature check of the synchronous flow |
 | `public_key/` | `public_key` | Assembling the public key from TXT records |
+| `templates/` | | Template files referenced by cases (`template_ref`), named `<providerId>.<serviceId>.json` |
 | `schema/compliance-suite.schema.json` | | JSON schema of all suite files |
 
 The file names show where the cases came from in this library
@@ -70,9 +71,11 @@ the pseudo-record to its own representation.
     key: _dck1                  # optional: key (host prefix of the public key)
     dns:                        # optional: TXT answers for the public key lookup
       _dck1.example.net: [["p=1,a=RS256,d=MIIB..."]]
-    template:                   # inline Domain Connect template
+    template:                   # inline Domain Connect template, or template_ref (below)
       providerId: provider.example
+      providerName: Provider Example
       serviceId: test
+      serviceName: Test
       records:
         - {type: CNAME, host: '@', pointsTo: abc, ttl: 600}
     zone:                       # the zone before the apply
@@ -87,8 +90,15 @@ the pseudo-record to its own representation.
   change. Which error it is does not matter.
 - Template `pointsTo`/`target` values in the cases are taken as written. A
   value without a trailing dot is an absolute name.
+- **Template:** a case gives exactly one of `template` and `template_ref`:
+  - `template`: the template inline (JSON as YAML).
+  - `template_ref: {providerId: ..., serviceId: ...}`: the template is the file
+    `templates/<providerId>.<serviceId>.json` of this suite. The ids are written
+    exactly as in the file. Load it from there (or install it in your template
+    store under these ids).
 - Templates of cases that test record processing only use the placeholders
-  `providerId: provider.example` and `serviceId: test`.
+  `providerId: provider.example`, `providerName: Provider Example`,
+  `serviceId: test` and `serviceName: Test`. They are not real templates.
 - `dns` lists TXT records as lists of character-strings. Names that are not
   listed do not exist (NXDOMAIN).
 
@@ -101,7 +111,7 @@ the pseudo-record to its own representation.
     domain: example.com
     zone: []                    # the zone before the first step
     steps:
-      - template: {...}
+      - template: {...}         # or template_ref
         host: ''                # same fields as an apply case input
         params: {}
         group_ids: []
@@ -190,11 +200,15 @@ An entry can hold:
 | `new_count`, `delete_count` | number of new / deleted records returned |
 | `ownership` | ownership fields (`_dc2`, legacy `_dc`) of final records, matched by `name`, `type` and `rdata`. If the key is there, records are compared with these fields; if not, without |
 | `extra_records` | library-model records in the final zone that are not in the compliance zone (redirect backing A/AAAA records) |
-| `inputs` | library-only inputs: `provider_id`/`service_id` (load the template file), `unique_id`, `ignore_signature`, `redirect_records`, `mode` (overrides the compliance mode) |
+| `inputs` | library-only inputs: `provider_id`/`service_id` (load the template file under these ids instead of the `template_ref` ids, e.g. other letter case), `unique_id`, `ignore_signature`, `redirect_records`, `mode` (overrides the compliance mode) |
 | `zone_records`, `records` | the library input zone / expected final records, when the plain-DNS form loses detail (e.g. a target written with a trailing dot) |
 | `steps` | per-step augmentation of a sequence (same keys, plus `binding` and `zone_unchanged`) |
 | `tracking`, `non-tracking` | parts that apply to one run of a `both` case only |
 | `skip_legacy` | the legacy run uses the legacy override of this id |
+
+Cases with `template_ref` are applied with `DomainConnect(providerId,
+serviceId, compliance/templates)`, so the library's file lookup is tested; the
+project-specific tests load the same files from there.
 
 A `tracking` case runs with `multi_aware=True` and a `non-tracking` case with
 `multi_aware=False`. A `both` case runs twice, as `test_<id>__tracking` and
@@ -212,8 +226,9 @@ override replaces `input.steps` / `augmentation.steps` as a whole.
 because those library functions have no `compliance_mode`.
 
 Meta tests (`test/test_compliance_meta.py`) check the schema, unique ids, one
-augmentation per compliance case without orphans, and that `skip_legacy` is
-set exactly when a legacy override exists.
+augmentation per compliance case without orphans, that `skip_legacy` is
+set exactly when a legacy override exists, and that every `template_ref` names
+a file in `templates/` with the same ids.
 
 ## Origin
 

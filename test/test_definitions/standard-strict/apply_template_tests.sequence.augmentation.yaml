@@ -12,7 +12,7 @@ tests:
     steps:
     - inputs: {provider_id: exampleservice.domainconnect.org, service_id: template1, unique_id: id1}
     - binding: apply_template
-      inputs: {provider_id: exampleservice.domainconnect.org, service_id: template1, unique_id: id2}
+      inputs: {unique_id: id2}
       ownership:
       - name: foo.com.
         type: A
@@ -30,7 +30,7 @@ tests:
       steps:
       - inputs: {provider_id: exampleservice.domainconnect.org, service_id: testmultiinstance, unique_id: id1}
       - binding: apply_template
-        inputs: {provider_id: exampleservice.domainconnect.org, service_id: testmultiinstance, unique_id: id2}
+        inputs: {unique_id: id2}
         new_count: 1
         delete_count: 0
         ownership:
@@ -48,5 +48,5 @@ tests:
       steps:
       - inputs: {provider_id: exampleservice.domainconnect.org, service_id: testmultiinstance, unique_id: id1}
       - binding: apply_template
-        inputs: {provider_id: exampleservice.domainconnect.org, service_id: testmultiinstance, unique_id: id2}
+        inputs: {unique_id: id2}
     skip_legacy: true

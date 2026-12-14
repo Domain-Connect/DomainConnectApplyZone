@@ -9,11 +9,10 @@ compliance: apply/apply_template_tests.yaml
 binding: apply_template
 tests:
   template_apply_basic:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: template1}
     non-tracking: {new_count: 2, delete_count: 0, ownership: []}
     tracking: {}
   template_apply_ignore_sig:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: template2, ignore_signature: true, mode: sync}
+    inputs: {ignore_signature: true, mode: sync}
     non-tracking: {new_count: 3, delete_count: 0, ownership: []}
     tracking: {}
   template_apply_case_insensitive:
@@ -21,7 +20,6 @@ tests:
     non-tracking: {new_count: 3, delete_count: 0, ownership: []}
     tracking: {}
   template_apply_redirect:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: templateredir}
     non-tracking:
       new_count: 5
       delete_count: 0
@@ -34,7 +32,6 @@ tests:
       - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
       - {type: AAAA, name: '@', data: '::1', ttl: 600}
   template_apply_redirect_subdomain_conflict:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: templateredir}
     non-tracking:
       new_count: 5
       delete_count: 3
@@ -47,19 +44,16 @@ tests:
       - {type: A, name: bar, data: 127.0.0.1, ttl: 600}
       - {type: AAAA, name: bar, data: '::1', ttl: 600}
   template_apply_sig_verified:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: template2}
     non-tracking: {new_count: 3, delete_count: 0, ownership: []}
     tracking: {}
   template_apply_host_required_ok:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: templatehostrequired}
     non-tracking: {new_count: 1, delete_count: 0, ownership: []}
     tracking: {}
   exception_template_host_required_missing:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: templatehostrequired}
     non-tracking: {exception: HostRequired}
     tracking: {exception: HostRequired}
   template_multi_simple:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: testmultiinstance, unique_id: id1}
+    inputs: {unique_id: id1}
     tracking:
       new_count: 1
       delete_count: 0
@@ -72,7 +66,6 @@ tests:
     non-tracking: {}
     skip_legacy: true
   template_multi_simple_no_id:
-    inputs: {provider_id: exampleservice.domainconnect.org, service_id: testmultiinstance}
     tracking:
       new_count: 1
       delete_count: 0

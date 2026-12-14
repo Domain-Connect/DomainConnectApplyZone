@@ -193,6 +193,19 @@ def to_library(rr, domain):
     return out
 
 
+def template_file(ref):
+    """Path of the vendored template file named by a ``template_ref``."""
+    return os.path.join(TEMPLATE_DIR, "{}.{}.json".format(ref["providerId"], ref["serviceId"]))
+
+
+def case_template(inp):
+    """The template of an apply case / sequence step: inline or vendored (template_ref)."""
+    if "template_ref" in inp:
+        with open(template_file(inp["template_ref"])) as f:
+            return json.load(f)
+    return inp["template"]
+
+
 def zone_to_compliance(records, domain):
     return [to_compliance(r, domain) for r in records or []]
 
@@ -514,6 +527,9 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
         ctor = {"redir_template_records": REDIR_TEMPLATE_RECORDS, "compliance_mode": mode}
         if "provider_id" in inputs:
             dc = DomainConnect(inputs["provider_id"], inputs["service_id"], TEMPLATE_DIR, **ctor)
+        elif "template_ref" in plain:
+            ref = plain["template_ref"]
+            dc = DomainConnect(ref["providerId"], ref["serviceId"], TEMPLATE_DIR, **ctor)
         else:
             dc = DomainConnect(template=copy.deepcopy(template), **ctor)
         kwargs = {
@@ -583,7 +599,7 @@ def run_apply(testcase, case, aug, binding, mode, track):
     a = effective_aug(aug, track)
     zone = copy.deepcopy(a["zone_records"]) if "zone_records" in a \
         else zone_to_library(inp.get("zone"), domain)
-    args = (binding, inp["template"], zone, domain, inp.get("host"), inp.get("params"),
+    args = (binding, case_template(inp), zone, domain, inp.get("host"), inp.get("params"),
             inp.get("group_ids"), track, mode, a.get("inputs"), inp)
     if expect["outcome"] == "error":
         exc = EXCEPTION_MAP[a["exception"]] if "exception" in a else Exception
@@ -611,7 +627,7 @@ def run_sequence(testcase, case, aug, binding, mode, track):
         sa = sa or {}
         check_keys(sa, AUG_STEP_KEYS, "augmentation step {} of {!r}".format(n + 1, case["id"]))
         expect = step.get("expect") or {"outcome": "success"}
-        args = (sa.get("binding", binding), step["template"], zone, domain, step.get("host"),
+        args = (sa.get("binding", binding), case_template(step), zone, domain, step.get("host"),
                 step.get("params"), step.get("group_ids"), track, mode, sa.get("inputs"), step)
         if expect["outcome"] == "error":
             before = copy.deepcopy(zone)

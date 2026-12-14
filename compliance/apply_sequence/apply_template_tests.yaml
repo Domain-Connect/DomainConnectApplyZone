@@ -25,20 +25,7 @@ tests:
           - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 1800, essential: Always}
           - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
         host: ''
-      - template:
-          providerId: exampleservice.domainconnect.org
-          providerName: Example Domain Connect Service
-          serviceId: template1
-          serviceName: Stateless Hosting Primary
-          version: 3
-          logoUrl: https://www.domainconnect.org/wp-content/uploads/2018/11/DomainConnectSquareBlack.png
-          description: Example service for stateless hosting
-          syncRedirectDomain: exampleservice.domainconnect.org
-          warnPhishing: true
-          variableDescription: 'IP is the IP address of the service A record. RANDOMTEXT is the value for a TXT record in DNS. Should be prefixed with shm:'
-          records:
-          - {type: A, host: '@', pointsTo: '%IP%', ttl: 1800}
-          - {type: TXT, host: '@', data: '%RANDOMTEXT%', ttl: 1800, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: 'shm:'}
+      - template_ref: {providerId: exampleservice.domainconnect.org, serviceId: template1}
         host: ''
         params: {IP: 127.0.0.1, RANDOMTEXT: bar}
         expect:
@@ -66,15 +53,7 @@ tests:
           records:
           - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
         host: ''
-      - template:
-          providerId: exampleservice.domainconnect.org
-          providerName: Example Domain Connect Service
-          serviceId: testmultiinstance
-          serviceName: Test multi instance template
-          multiInstance: true
-          version: 1
-          records:
-          - {type: TXT, host: '@', data: '%test%', ttl: 1800}
+      - template_ref: {providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
         host: ''
         params: {IP: 127.0.0.1, test: bar}
         expect:

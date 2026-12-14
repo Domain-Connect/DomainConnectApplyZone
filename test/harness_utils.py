@@ -28,7 +28,9 @@ except ImportError:
 DEFINITIONS_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "test_definitions")
 STRICT_DIR      = os.path.join(DEFINITIONS_DIR, "standard-strict")
 LEGACY_DIR      = os.path.join(DEFINITIONS_DIR, "legacy")
-TEMPLATE_DIR    = os.path.join(DEFINITIONS_DIR, "templates")
+# Template files loaded by provider_id/service_id: vendored in the compliance
+# suite (compliance/templates/, #121) and shared with the project-specific tests.
+TEMPLATE_DIR    = os.path.join(os.path.dirname(os.path.dirname(DEFINITIONS_DIR)), "compliance", "templates")
 
 # compliance_mode values (issue #90) and the suite set run with each.
 STRICT = "standard-strict"

@@ -302,7 +302,8 @@ def template_for(st, inp):
         for k in ("unique_id", "redirect_records"):
             if inp.get(k) is not None:
                 inputs[k] = copy.deepcopy(inp[k])
-        return dict(t), inputs
+        return dict(t), inputs, None
+    ref = None
     if "template" in inp:
         t = copy.deepcopy(inp["template"])
     else:
@@ -310,14 +311,19 @@ def template_for(st, inp):
                                                            inp["service_id"].lower()))
         with open(fn) as f:
             t = json.load(f)
-        inputs["provider_id"] = inp["provider_id"]
-        inputs["service_id"] = inp["service_id"]
+        # Q15 (c): the case references the vendored file with the ids as in the
+        # file; other spellings (case-insensitive lookup) stay library-only.
+        ref = collections.OrderedDict(providerId=t["providerId"], serviceId=t["serviceId"])
+        assert os.path.exists(cu.template_file(ref)), ref
+        if (inp["provider_id"], inp["service_id"]) != (t["providerId"], t["serviceId"]):
+            inputs["provider_id"] = inp["provider_id"]
+            inputs["service_id"] = inp["service_id"]
     for k in ("unique_id",):
         if inp.get(k) is not None:
             inputs[k] = inp[k]
     if inp.get("ignore_signature"):
         inputs["ignore_signature"] = True
-    return t, inputs
+    return t, inputs, ref
 
 
 def backing_records(st, inp, template, final, domain):
@@ -344,7 +350,7 @@ def build_apply(st, case, fname, mode=STRICT, force_kind=None):
     inp, exp = case["input"], case.get("expect") or {}
     cid = case["id"]
     domain = inp["domain"]
-    template, inputs = template_for(st, inp)
+    template, inputs, ref = template_for(st, inp)
     binding = st
     plain = {}
     ci = collections.OrderedDict()
@@ -360,7 +366,11 @@ def build_apply(st, case, fname, mode=STRICT, force_kind=None):
     if cid in ("template_apply_ignore_sig", "template_apply_case_insensitive"):
         ci["mode"] = "async"          # Q8
         inputs["mode"] = "sync"
-    ci["template"] = template
+    if ref:
+        ci["template_ref"] = ref
+        plain["template_ref"] = ref
+    else:
+        ci["template"] = template
     zone_src = inp.get("zone_records") or []
     ci["zone"] = convert(zone_src, domain)
 
@@ -464,7 +474,7 @@ def build_sequence(case):
     written_track = tracks.pop()
     steps, step_augs, tags = [], [], set()
     for step in inp["steps"]:
-        t, inputs = template_for("process_records", step)
+        t, inputs, _ = template_for("process_records", step)
         cs = collections.OrderedDict()
         cs["template"] = t
         for k in ("host", "params", "group_ids"):
@@ -521,7 +531,7 @@ def sequence_kind(cc, aug):
             cu.zone_to_library(cc["input"]["zone"], cc["input"]["domain"])
         out = []
         for step, sa in zip(cc["input"]["steps"], aug.get("steps") or [{}] * len(cc["input"]["steps"])):
-            r = raw_result("process_records", step["template"], zone, cc["input"]["domain"],
+            r = raw_result("process_records", cu.case_template(step), zone, cc["input"]["domain"],
                            step.get("host"), step.get("params"), step.get("group_ids"), track,
                            STRICT, sa.get("inputs"), step)
             if r["ok"]:
@@ -695,8 +705,8 @@ def record_legacy_apply(st, cc, aug, binding, track):
     a = cu.effective_aug(aug, track)
     zone = copy.deepcopy(a["zone_records"]) if "zone_records" in a else \
         cu.zone_to_library(inp.get("zone"), domain)
-    plain = {k: inp[k] for k in ("mode", "qs", "sig", "key", "dns") if k in inp}
-    r = raw_result(binding, inp["template"], zone, domain, inp.get("host"), inp.get("params"),
+    plain = {k: inp[k] for k in ("mode", "qs", "sig", "key", "dns", "template_ref") if k in inp}
+    r = raw_result(binding, cu.case_template(inp), zone, domain, inp.get("host"), inp.get("params"),
                    inp.get("group_ids"), track, LEGACY, a.get("inputs"), plain)
     exp, ag = collections.OrderedDict(), collections.OrderedDict()
     if not r["ok"]:
@@ -709,7 +719,7 @@ def record_legacy_apply(st, cc, aug, binding, track):
         return exp, ag, "error {}".format(r["exc"])
     final = r["final"]
     srcinp = {"redirect_records": (a.get("inputs") or {}).get("redirect_records")}
-    extra = backing_records(binding, srcinp, inp["template"], final, domain)
+    extra = backing_records(binding, srcinp, cu.case_template(inp), final, domain)
     exp["outcome"] = "success"
     exp["zone"] = cu.zone_to_compliance(remove_records(final, extra), domain)
     if "exception" in a:
@@ -748,7 +758,7 @@ def record_legacy_sequence(cc, aug, track):
     steps = copy.deepcopy(inp["steps"])
     saugs = copy.deepcopy(a.get("steps") or [{} for _ in steps])
     for step, sa in zip(steps, saugs):
-        r = raw_result(sa.get("binding", "process_records"), step["template"], zone, domain,
+        r = raw_result(sa.get("binding", "process_records"), cu.case_template(step), zone, domain,
                        step.get("host"), step.get("params"), step.get("group_ids"), track,
                        LEGACY, sa.get("inputs"), step)
         e = step.get("expect")
@@ -771,7 +781,7 @@ def record_legacy_sequence(cc, aug, track):
         if "extra_records" in sa:
             extra = backing_records(sa.get("binding", "process_records"),
                                     {"redirect_records": (sa.get("inputs") or {}).get("redirect_records")},
-                                    step["template"], zone, domain)
+                                    cu.case_template(step), zone, domain)
             sa["extra_records"] = extra
             comp = cu.zone_to_compliance(remove_records(zone, extra), domain)
         if "zone" in e:
@@ -956,13 +966,15 @@ def order_index(perm, k):
 def build_rebuilt(st, case, fname):
     inp = case["input"]
     domain = inp["domain"]
-    final_template, _ = template_for(st, inp)
+    final_template, _, _ = template_for(st, inp)
     pid_sid = (final_template["providerId"], final_template["serviceId"])
     initial, steps = rebuild_steps(inp.get("zone_records") or [], domain,
                                    bool(final_template.get("multiInstance")), pid_sid)
     cc1, aug1, _ = build_apply(st, case, fname, force_kind=cu.TRACKING)
     final = collections.OrderedDict()
-    final["template"] = cc1["input"]["template"]
+    for k in ("template", "template_ref"):
+        if k in cc1["input"]:
+            final[k] = cc1["input"][k]
     for k in ("host", "params", "group_ids", "mode", "qs", "sig", "key", "dns"):
         if k in cc1["input"]:
             final[k] = cc1["input"][k]
@@ -1000,7 +1012,7 @@ def rebuilt_twin_override(st, cc, aug, twin_case, fname, reason):
     steps = copy.deepcopy(cc["input"]["steps"])
     eff = cu.effective_aug(aug, True)
     saugs = copy.deepcopy(eff["steps"])
-    for k in ("template", "host", "params", "group_ids"):
+    for k in ("template", "template_ref", "host", "params", "group_ids"):
         if k in tcc["input"]:
             steps[-1][k] = tcc["input"][k]
     steps[-1]["expect"] = tcc["expect"]

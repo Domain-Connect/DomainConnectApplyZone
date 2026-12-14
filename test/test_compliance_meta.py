@@ -8,6 +8,7 @@ augmentation and legacy override files.
 - Every compliance case has exactly one augmentation entry, and every
   augmentation entry belongs to a compliance case (no orphans).
 - skip_legacy: true <=> a legacy override entry exists.
+- Every template_ref names a vendored file in compliance/templates/.
 """
 import collections
 import os
@@ -18,12 +19,12 @@ import jsonschema
 try:
     from .compliance_utils import (
         AUG_INPUT_KEYS, AUG_KEYS, COMPLIANCE_DIR, OVR_KEYS, augmentation_files,
-        compliance_files, override_files, schema)
+        compliance_files, override_files, schema, template_file)
     from .harness_utils import check_keys
 except ImportError:
     from compliance_utils import (  # type: ignore[no-redef]
         AUG_INPUT_KEYS, AUG_KEYS, COMPLIANCE_DIR, OVR_KEYS, augmentation_files,
-        compliance_files, override_files, schema)
+        compliance_files, override_files, schema, template_file)
     from harness_utils import check_keys  # type: ignore[no-redef]
 
 
@@ -50,6 +51,25 @@ class ComplianceMetaTests(unittest.TestCase):
     def test_suite_type_matches_folder(self):
         for rel, suite in compliance_files():
             self.assertEqual(rel.split(os.sep)[0], suite["suite_type"], rel)
+
+    def test_template_refs(self):
+        """A template_ref names a vendored file whose ids are exactly those of the ref."""
+        import json
+        refs = []
+        for rel, suite in compliance_files():
+            for case in suite.get("tests") or []:
+                inp = case.get("input") or {}
+                for part in [inp] + list(inp.get("steps") or []):
+                    if "template_ref" in part:
+                        refs.append((case["id"], part["template_ref"]))
+        self.assertTrue(refs)
+        for cid, ref in refs:
+            path = template_file(ref)
+            self.assertTrue(os.path.exists(path), "{}: no file {}".format(cid, path))
+            with open(path) as f:
+                t = json.load(f)
+            self.assertEqual((t["providerId"], t["serviceId"]),
+                             (ref["providerId"], ref["serviceId"]), cid)
 
     def test_ids_unique(self):
         count = collections.Counter(cid for (_, cid) in _compliance_ids())

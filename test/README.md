@@ -11,7 +11,7 @@ This directory contains the test suite for the `domainconnectzone` library.
 | `test_definitions/legacy/` | `*.override.yaml`: legacy overrides of compliance cases; plus legacy twins / legacy-only cases of project-specific tests. Not for other implementations. |
 | `compliance_utils.py` | Conversion, comparison rules, augmentation/override merging and runners for the compliance suite |
 | `test_compliance_meta.py` | Meta tests of the compliance suite, augmentations and legacy overrides |
-| `test_definitions/templates/` | Template JSON files used by `apply_template` test cases (shared by both sets) |
+| `test_definitions/templates/` | Only `template.schema`; the template JSON files moved to `../compliance/templates/` (#121) |
 | `test_process_records.py` | Harness for `suite_type: process_records` |
 | `test_apply_template.py` | Harness for `suite_type: apply_template` |
 | `test_process_records_sequence.py` | Harness for `suite_type: process_records_sequence` (several applies in a row on one zone) |
@@ -92,7 +92,7 @@ reject unknown keys, so a misspelt field fails at load time.
 | Suite type | Description |
 |------------|-------------|
 | `process_records` | Calls the low-level record processor with inline `template_records`. No template file required. |
-| `apply_template` | Loads a template file by `provider_id` / `service_id` from `test_definitions/templates/` (or takes an inline `template`) and applies it via the high-level API. |
+| `apply_template` | Loads a template file by `provider_id` / `service_id` from `../compliance/templates/` (or takes an inline `template`) and applies it via the high-level API. |
 | `process_records_sequence` | Several `process_records` calls in a row on one zone (re-apply, removal of one owner, SPF merging). |
 | `template_variables` | The variables a caller must supply for the active records of a template. |
 | `validate_template` | Whether a template is syntactically valid (no JSON schema involved). |
@@ -235,7 +235,7 @@ The virtualenv `.venv/` in the repository root has all dependencies installed.
 
 ## Porting the compliance suite to another language
 
-1. Copy `test_definitions/standard-strict/` and `test_definitions/templates/`.
+1. Copy `test_definitions/standard-strict/` and `../compliance/templates/`.
    Do **not** copy `test_definitions/legacy/`: it describes this library's
    pre-draft-05 behaviour.
 2. Parse the YAML in your test framework of choice.
