@@ -9,7 +9,7 @@ PR target: the same integration branch.
 - [x] Setup, study of harnesses, YAML suites and DomainConnectProxy dns_transformer
 - [x] Baseline: `pytest test/` 2203 passed; `unittest discover ./test` Ran 2203, OK.
       `KNOWN_FAILURES` is empty. Test ids saved for the parity check.
-- [ ] **Checkpoint 1: format proposal (below), WAITING for user approval**
+- [x] Checkpoint 1: format proposal approved with the answers below
 - [ ] Extraction script (one-off), generate `compliance/`, augmentations, legacy overrides
 - [ ] Harness rewrite + meta tests
 - [ ] Parity check (before/after numbers)
@@ -22,6 +22,33 @@ PR target: the same integration branch.
 - Issue body (2026-12) is the spec.
 - **Apply `mode` (sync/async) cases and `syncBlock` cases stay in the compliance set**
   (relayed by the orchestrator; issue body updated accordingly).
+
+## Checkpoint 1 answers (user, relayed)
+
+- Q1: one compliance `apply` suite type; the augmentation names the library entry point (`binding`).
+- Q2 (changed): a `both` case runs twice in this library; BOTH runs get suffixed ids
+  (`__tracking`, `__non_tracking`), no bare old id. The parity check maps each old id
+  to the suffixed id of the mode the case was written for; list mapping + extra ids.
+- Q3: rebuild stored-ownership cases as `apply_sequence` under the same id where the
+  library exactly reproduces the stored input zone incl. `_dc2`; the rest stay
+  project-specific. List for approval.
+- Q4: placeholders `providerId: provider.example`, `serviceId: test` OK.
+- Q5: compliance zone holds only the REDIR pseudo-record; backing A/AAAA in the augmentation.
+- Q6: compliance compares SPF as `v=spf1` + term set; library harness exact;
+  `contains` and `spf_terms` stay compliance expectation keys.
+- Q7: TTL mismatch is a warning in compliance; this library's harness fails on it.
+- Q8: d05_at_pubkey_domain_invalid_ignore_signature project-specific;
+  template_apply_ignore_sig, template_apply_case_insensitive in compliance with
+  `mode: async`, augmentation keeps `ignore_signature` in sync mode.
+- Q9 (changed): (i) export the trailing-dot cases; the augmentation overrides the
+  library input value (original data with the dot). (ii) fill the final zone from
+  today's result for the three count-only cases; no approval stop, list them here.
+- Q10: first project-specific list OK; the two TypeError cases exported as
+  `outcome: error`, `TypeError` in the augmentation.
+- Q11: keep file loading via augmentation provider_id/service_id. A meta check
+  "inline template == file content" may be proposed at the next checkpoint.
+- Next stops before merge: project-specific list with reasons, rebuilt-sequence list
+  (Q3), skip_legacy/legacy-entry list.
 
 ## Inventory (standard-strict, case counts)
 
