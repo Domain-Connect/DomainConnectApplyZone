@@ -287,6 +287,7 @@ def _norm_rdata(t, rdata):
                 return ("spf", terms[0].lower(), tuple(sorted(terms[1:])))
             return text
     except (ValueError, IndexError):
+        # RDATA that does not parse for its type is compared as text below.
         pass
     return " ".join(rdata.split())
 

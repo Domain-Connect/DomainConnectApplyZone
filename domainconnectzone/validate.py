@@ -320,6 +320,7 @@ def domain_name_key(name):
             try:
                 label = idna.alabel(label).decode('ascii')
             except (idna.IDNAError, UnicodeError, ValueError):
+                # Not convertible: compare the lowercased label as is.
                 pass
         out.append(label)
     return '.'.join(out)

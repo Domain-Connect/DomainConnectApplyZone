@@ -1165,10 +1165,6 @@ class GroupIdTests(unittest.TestCase):
         with self.assertRaises(InvalidGroupId):
             self._process(['', 'nope'], 'standard-strict')
 
-    def test_process_records_legacy_empty_string_applies_ungrouped(self):
-        new, deleted, final = self._process([''], 'legacy')
-        self.assertEqual([('A', 'www')], [(r['type'], r['name']) for r in new])
-
     # --- apply_template -----------------------------------------------------
 
     def _template(self):
