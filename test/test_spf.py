@@ -10,7 +10,7 @@ IP addresses, CIDR lengths and domain-end are not checked.
 import unittest
 
 from domainconnectzone import InvalidData
-from domainconnectzone.DomainConnectImpl import (
+from domainconnectzone.spfutil import (
     is_spf_record, parse_spf_term, spf_term_key, parse_spf_rules,
     parse_spf_record, merge_spf_terms, build_spf_record, process_spfm_record)
 

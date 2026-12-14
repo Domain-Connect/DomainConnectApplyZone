@@ -7,8 +7,9 @@ from domainconnectzone import InvalidTemplate, InvalidData
 from domainconnectzone.DomainConnectImpl import get_records_variables, DEFAULT_COMPLIANCE_MODE, \
     check_understood_extensions, check_template_crit, check_sync_pub_key_domain, \
     check_sync_redirect_domain, check_template_spec_version, tokenize_template_string, \
-    TOKEN_LITERAL, TOKEN_VARIABLE, UINT16_MAX, parse_spf_rules, _NUMBER_RE, _is_plain_int, \
+    TOKEN_LITERAL, TOKEN_VARIABLE, UINT16_MAX, _NUMBER_RE, _is_plain_int, \
     _literal_field_text, _LITERAL_HOST_CHECK, _LITERAL_NAME_CHECK, CRIT_KEY
+from domainconnectzone.spfutil import parse_spf_rules
 from domainconnectzone.validate import is_valid_dc_id, is_valid_property_name, \
     is_valid_record_type, is_valid_assignable_text, is_valid_dc_version, is_valid_https_uri, \
     is_valid_conflict_prefix, is_reserved_variable_name, is_valid_srv_protocol, \
