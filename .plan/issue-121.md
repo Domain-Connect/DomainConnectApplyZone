@@ -451,3 +451,18 @@ Recommendation: (c) — `template_ref` names the template the way Domain Connect
   mixed-case ids of `template_apply_case_insensitive` stay in the augmentation. Schema: exactly one
   of `template` / `template_ref`.
 - Then: delete the extraction script, full tests, update lists/numbers, open PR, do NOT merge.
+
+## PR review round 1 (user, relayed)
+
+- compliance/README.md: full `expect` semantics (outcome, zone, contains, spf_terms incl. null,
+  error = zone unchanged, comparison rules, TTL warning) and the other suite types; no references
+  to this project (moved to test/README.md "Running the compliance suite in this library");
+  schema `$id` with the project URL removed. Done in 2f7c59b.
+- Differences single apply vs sequence step (documented in the README, format unchanged):
+  `expect` optional per step (missing = must succeed); a successful apply case requires `zone`, a
+  step does not; `contains`/`spf_terms` only in steps. `zone_unchanged` is augmentation-only (the
+  compliance format always implies an unchanged zone on error).
+- Open (not changed, asked): project references remain inside compliance YAML files: the header
+  comment of each file ("Extracted from DomainConnectApplyZone test/test_definitions/standard-strict/..."),
+  suite `description`s naming `process_records`/`apply_template`, and carried case comments and
+  case descriptions mentioning `_dc2`, `multi-aware`, `unique_id`, legacy.
