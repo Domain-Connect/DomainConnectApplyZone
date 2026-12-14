@@ -6,7 +6,9 @@ Sync with [draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/d
 ("draft-05"). Where draft-05 changes an existing outcome, the old behaviour is kept under
 `compliance_mode="legacy"`, the default. Unless marked "strict", a change applies in both modes.
 
-### Possibly breaking changes
+### Changed
+
+#### Possibly breaking changes
 
 - `compliance_mode` defaults to `"legacy"`. Pass `compliance_mode="standard-strict"` to get
   draft-05 behaviour; the default will change in the next major release.
@@ -46,6 +48,15 @@ Sync with [draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/d
   records without `groupId`, accept a list of groups and no longer print.
 - A multi-aware re-apply with group ids replaces only the records of these groups (and the
   ungrouped ones) and keeps the instance id.
+
+#### Other changes
+
+- Multi-aware ownership metadata (`_dc`, and `_dc2` in strict) carries the `groupId` of the
+  template record, if it has one.
+- Names are compared case-insensitively, and a U-label equals its A-label (`bücher` =
+  `xn--bcher-kva`), in all conflict rules. Output keeps the form given.
+- README.adoc and the Sphinx docs describe the new parameters, the checks before applying,
+  the modules and the compliance suite.
 
 ### Added
 
