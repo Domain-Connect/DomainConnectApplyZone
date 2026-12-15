@@ -238,8 +238,12 @@ tests:
       service_id: t2
       unique_id: def
     expect:
-      new_count: 1
-      delete_count: 2
+      created: []
+      deleted:
+        - {type: CNAME, name: www, data: '@', ttl: 500, _dc2: [{id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}]}
+      changed:
+        - before: {type: A, name: '@', data: 127.0.0.1, ttl: 400, _dc2: [{id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}]}
+          after: {type: A, name: '@', data: 127.0.0.2, ttl: 500, _dc2: [{id: def, providerId: e.d.org, serviceId: t2, host: '', essential: Always}]}
       records:
         - type: A
           name: '@'
@@ -277,8 +281,11 @@ tests:
       service_id: t2
       unique_id: def
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 127.0.0.1, ttl: 400, _dc2: [{id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: OnApply}]}
+          after: {type: A, name: '@', data: 127.0.0.2, ttl: 500, _dc2: [{id: def, providerId: e.d.org, serviceId: t2, host: '', essential: OnApply}]}
       records:
         - type: A
           name: '@'
@@ -306,7 +313,8 @@ tests:
       host: ""
       params: { RANDOMTEXT: 'Hello World'}
     expect:
-      new_count: 0
-      delete_count: 0
+      created: []
+      deleted: []
+      changed: []
       records:
         - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc2: [{record_id: '74688294'}]}

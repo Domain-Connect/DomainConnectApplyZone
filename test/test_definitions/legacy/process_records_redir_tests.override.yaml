@@ -1,8 +1,4 @@
-# Legacy overrides (compliance_mode "legacy", issue #121) of
-# ../../../compliance/apply/process_records_redir_tests.yaml.
-# One entry per compliance case whose augmentation has skip_legacy: true; it
-# overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+
 
 version: '1.0'
 suite_type: legacy_override
@@ -68,3 +64,5 @@ tests:
       augmentation:
         extra_records:
         - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+        new_count: 3
+        delete_count: 0

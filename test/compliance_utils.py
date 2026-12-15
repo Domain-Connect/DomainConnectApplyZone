@@ -372,13 +372,13 @@ _AUG_FILE_KEYS = {"version", "suite_type", "description", "compliance", "binding
 _OVR_FILE_KEYS = {"version", "suite_type", "description", "compliance", "tests"}
 AUG_KEYS = {
     "binding", "exception", "new_count", "delete_count", "ownership",
-    "created", "deleted", "changed",
+    "created", "deleted", "changed", "zone",
     "extra_records", "inputs", "zone_records", "records", "skip_legacy",
     "steps", TRACKING, NON_TRACKING,
 }
 AUG_STEP_KEYS = {
     "binding", "exception", "new_count", "delete_count", "ownership",
-    "created", "deleted", "changed",
+    "created", "deleted", "changed", "zone",
     "extra_records", "inputs", "records", "zone_unchanged",
 }
 AUG_INPUT_KEYS = {
@@ -599,6 +599,11 @@ def expected_record(domain):
 def _check_success(testcase, aug, domain, outcome, expect, msg, mode=STRICT,
                    skip_legacy=False):
     final = final_zone(outcome)
+    if "zone" in aug:
+        # #130: the full expected zone of a case that gives none (compliance format)
+        if "zone" in expect:
+            raise ValueError("{}: augmentation zone, but the case has expect.zone".format(msg))
+        expect = dict(expect, zone=aug["zone"])
     check_changes(testcase, aug, outcome, mode, msg, expected_record(domain),
                   private="ownership" in aug, derive_legacy_counts=not skip_legacy)
     extra = aug.get("extra_records") or []

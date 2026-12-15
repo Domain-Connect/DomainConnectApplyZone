@@ -51,8 +51,10 @@ tests:
       params: {}
       understood_extensions: [vnd.example.foo]
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -80,8 +82,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -96,8 +100,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
 
@@ -112,8 +118,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300}
 
@@ -128,8 +136,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
 
@@ -144,8 +154,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: TXT, name: '@', data: hello, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: TXT, name: '@', data: hello, ttl: 300}
 
@@ -160,8 +172,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
 
@@ -176,8 +190,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
 
@@ -192,8 +208,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
@@ -208,8 +226,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
 
@@ -224,8 +244,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
 
@@ -240,8 +262,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 600}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 600}
 
@@ -256,8 +280,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 3600, 86400]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -272,8 +298,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 3600, 86400]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
 
@@ -288,8 +316,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 900]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -304,8 +334,10 @@ tests:
       params: {t: '60'}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -333,8 +365,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
 
@@ -349,8 +383,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 3600]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 3600}
+      deleted: []
+      changed: []
       records:
         - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 3600}
 
@@ -366,8 +402,11 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: v=spf1 a ~all, ttl: 60}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net a ~all', ttl: 60}
       records:
         - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net a ~all', ttl: 60}
 
@@ -384,8 +423,11 @@ tests:
       redirect_records:
         - {type: A, pointsTo: 127.0.0.1, ttl: 600}
     expect:
-      new_count: 2
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 127.0.0.1, ttl: 300}
+        - {type: REDIR301, name: '@', data: 'http://example.net'}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 127.0.0.1, ttl: 300}
         - {type: REDIR301, name: '@', data: 'http://example.net'}
@@ -401,8 +443,10 @@ tests:
       params: {}
       ttl_policy: {min: 300}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -417,8 +461,10 @@ tests:
       params: {}
       ttl_policy: {min: 300}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 999999}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 999999}
 
@@ -433,8 +479,10 @@ tests:
       params: {}
       ttl_policy: {max: 3600}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
 
@@ -449,8 +497,10 @@ tests:
       params: {}
       ttl_policy: {raster: [86400, 3600, 300]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
 
@@ -465,8 +515,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 3600]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -481,8 +533,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 3600]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
 
@@ -497,8 +551,10 @@ tests:
       params: {}
       ttl_policy: {max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
 
@@ -683,8 +739,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 600]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: TXT, name: '@', data: new, ttl: 3600}
+      deleted: []
+      changed: []
       records:
         - {type: TXT, name: '@', data: old, ttl: 3600}
         - {type: TXT, name: '@', data: new, ttl: 3600}
@@ -702,8 +760,11 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 600, 3600]}
     expect:
-      new_count: 2
-      delete_count: 0
+      created:
+        - {type: TXT, name: '@', data: one, ttl: 600}
+        - {type: TXT, name: '@', data: two, ttl: 600}
+      deleted: []
+      changed: []
       records:
         - {type: TXT, name: '@', data: one, ttl: 600}
         - {type: TXT, name: '@', data: two, ttl: 600}
@@ -720,8 +781,10 @@ tests:
       params: {}
       ttl_policy: {min: 60, max: 3600}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: CAA, name: '@', data: 0 issue "new.example.net", ttl: 86400}
+      deleted: []
+      changed: []
       records:
         - {type: CAA, name: '@', data: 0 issue "old.example.net", ttl: 86400}
         - {type: CAA, name: '@', data: 0 issue "new.example.net", ttl: 86400}
@@ -741,7 +804,11 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+          after: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -761,8 +828,13 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 2
-      delete_count: 2
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: Always}]}
+          after: {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - before: {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{essential: Always}]}
+          after: {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
         - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
@@ -782,8 +854,11 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}]}
+          after: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
 
@@ -802,8 +877,11 @@ tests:
       service_id: two
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
       records:
         - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
 
@@ -842,8 +920,10 @@ tests:
       service_id: other
       unique_id: inst3
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+      deleted: []
+      changed: []
       records:
         - {type: TXT, name: '@', data: token=1, ttl: 300, _dc2: [{id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
@@ -864,8 +944,11 @@ tests:
       service_id: s2
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
       records:
         - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
         - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
@@ -886,8 +969,12 @@ tests:
       service_id: s3
       unique_id: '3'
     expect:
-      new_count: 1
-      delete_count: 2
+      created:
+        - {type: CNAME, name: www, data: t.example.net, ttl: 300, _dc2: [{id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}]}
+      deleted:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      changed: []
       records:
         - {type: CNAME, name: www, data: t.example.net, ttl: 300, _dc2: [{id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}]}
 
@@ -906,8 +993,11 @@ tests:
       service_id: s2
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example ip4:192.0.2.0/24 ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example ip4:192.0.2.0/24 ~all', ttl: 300, _dc2: [{preExisting: true, spfTerms: ['ip4:192.0.2.0/24', ~all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
       records:
         - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ip4:192.0.2.0/24 ~all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [ip4:192.0.2.0/24, ~all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
 
@@ -926,8 +1016,11 @@ tests:
       service_id: s2
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [-all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
       records:
         - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [-all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
 
@@ -946,8 +1039,11 @@ tests:
       service_id: s2
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: v=spf1 ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
       records:
         - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
 
@@ -966,7 +1062,10 @@ tests:
       service_id: s2
       unique_id: '2'
     expect:
-      new_count: 1
-      delete_count: 1
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 mx include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 mx include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
       records:
         - {type: TXT, name: '@', data: v=spf1 mx include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}

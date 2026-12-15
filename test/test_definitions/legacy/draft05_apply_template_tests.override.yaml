@@ -1,8 +1,4 @@
-# Legacy overrides (compliance_mode "legacy", issue #121) of
-# ../../../compliance/apply/draft05_apply_template_tests.yaml.
-# One entry per compliance case whose augmentation has skip_legacy: true; it
-# overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+
 
 version: '1.0'
 suite_type: legacy_override
@@ -39,7 +35,11 @@ tests:
     reason: 'Legacy behaviour (#130, Q2): the deprecated API has no apply mode and no syncBlock check (4.x). mode async is not passed: a template with syncPubKeyDomain requires a signature.'
     expect: {outcome: error, zone: null}
     augmentation: {exception: InvalidSignature}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_at_pubkey_domain_invalid_async_no_sig:
     reason: 'Legacy behaviour (#130, Q2): the deprecated API has no apply mode and no syncBlock check (4.x). mode async is not passed: the signature is verified, so the invalid syncPubKeyDomain is rejected first (#80).'
     expect: {outcome: error, zone: null}
     augmentation: {exception: InvalidTemplate}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
