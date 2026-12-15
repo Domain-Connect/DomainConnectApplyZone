@@ -89,7 +89,8 @@ In both APIs:
 - `get_records_variables` / `get_variable_names` with a group also return the variables of
   records without `groupId`, accept a list of groups and no longer print.
 - A multi-aware re-apply with group ids replaces only the records of these groups (and the
-  ungrouped ones) and keeps the instance id.
+  ungrouped ones) and keeps the instance id. In v2, with several previous instances of the
+  template on the host, the apply is a new instance and all of them are removed entirely.
 
 #### Other changes
 

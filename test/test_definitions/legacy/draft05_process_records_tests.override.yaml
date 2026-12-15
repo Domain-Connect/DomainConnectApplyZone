@@ -1,4 +1,8 @@
-
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
+# ../../../compliance/apply/draft05_process_records_tests.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: compliance/README.md, section "This library's harness".
 
 version: '1.0'
 suite_type: legacy_override
@@ -1006,3 +1010,27 @@ tests:
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
         new_count: 1
         delete_count: 1
+  d05_identical_spfm_unchanged_kept:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfm_exp_same_unchanged:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfm_least_restrictive_existing_kept:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfm_normalised_duplicate_unchanged:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}

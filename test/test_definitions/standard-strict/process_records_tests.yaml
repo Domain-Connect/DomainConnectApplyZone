@@ -318,3 +318,55 @@ tests:
       changed: []
       records:
         - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc2: [{record_id: '74688294'}]}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130): tests
+  # this library's RRset-TTL rule for the provider's redirect records, which the
+  # compliance README excludes.
+  - id: d05_rrset_ttl_redir_rendered_joins_existing__tracking
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
+    input:
+      zone_records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      - {type: A, data: 127.0.0.2, name: '@', ttl: 3600}
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      compare_ownership: false
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130): tests
+  # this library's RRset-TTL rule for the provider's redirect records, which the
+  # compliance README excludes.
+  - id: d05_rrset_ttl_redir_rendered_joins_existing__non_tracking
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
+    input:
+      zone_records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      - {type: A, data: 127.0.0.2, name: '@', ttl: 3600}
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      created:
+      - {type: A, data: 127.0.0.2, name: '@', ttl: 3600}
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      deleted: []
+      changed: []

@@ -596,6 +596,19 @@ def expected_record(domain):
     return convert
 
 
+def compliance_canon(domain):
+    """The compared form of a created/deleted/changed record (#130): DNS
+    fields by the README comparison rules (normalise_rr: names, targets,
+    TXT strings, SPF terms as a set), TTL, and the "_" fields."""
+    def canon(rec):
+        plain = {k: v for k, v in rec.items() if not k.startswith("_")}
+        rr = plain if "rdata" in plain else to_compliance(plain, domain)
+        out = {"rr": json.loads(json.dumps(normalise_rr(rr))), "ttl": rr.get("ttl")}
+        out.update({k: v for k, v in rec.items() if k.startswith("_")})
+        return out
+    return canon
+
+
 def _check_success(testcase, aug, domain, outcome, expect, msg, mode=STRICT,
                    skip_legacy=False):
     final = final_zone(outcome)
@@ -605,7 +618,8 @@ def _check_success(testcase, aug, domain, outcome, expect, msg, mode=STRICT,
             raise ValueError("{}: augmentation zone, but the case has expect.zone".format(msg))
         expect = dict(expect, zone=aug["zone"])
     check_changes(testcase, aug, outcome, mode, msg, expected_record(domain),
-                  private="ownership" in aug, derive_legacy_counts=not skip_legacy)
+                  private="ownership" in aug, derive_legacy_counts=not skip_legacy,
+                  canon=compliance_canon(domain))
     extra = aug.get("extra_records") or []
     # Library check (exact, as before #121): library-model records incl. TTL.
     if "zone" in expect:
@@ -617,7 +631,14 @@ def _check_success(testcase, aug, domain, outcome, expect, msg, mode=STRICT,
         # Ownership fields are compared only when the augmentation gives them.
         if "ownership" not in aug:
             got, want = strip_private(got), strip_private(want)
-        testcase.assertEqual(sorted_records(got), sorted_records(want), msg)
+        if "zone" in aug:
+            # a resolved zone (#130) is compared by the README rules (e.g.
+            # SPF terms as a set), with TTL and ownership
+            canon = compliance_canon(domain)
+            key = lambda r: json.dumps(canon(r), sort_keys=True, default=str)
+            testcase.assertEqual(sorted(map(key, got)), sorted(map(key, want)), msg)
+        else:
+            testcase.assertEqual(sorted_records(got), sorted_records(want), msg)
     # Compliance check: plain DNS records by the README rules.
     actual = zone_to_compliance(final, domain)
     for e in zone_to_compliance(extra, domain):

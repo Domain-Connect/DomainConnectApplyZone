@@ -901,9 +901,14 @@ tests:
       service_id: other
       unique_id: inst3
     expect:
-      new_count: 1
-      delete_count: 1
-      records: null
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: token=1, ttl: 300, _dc2: [{id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+          after: {type: TXT, name: '@', data: token=1-new, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+      records:
+        - {type: TXT, name: '@', data: token=2, ttl: 300, _dc2: [{id: inst2, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: token=1-new, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
 
   - id: d05_dc2_legacy_dc_output
     description: A zone record with legacy _dc that is kept is output with _dc2 (a one-entry list), not _dc

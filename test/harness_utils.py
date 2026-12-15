@@ -129,7 +129,7 @@ EXCEPTION_MAP = {
 _SUITE_KEYS  = {"version", "suite_type", "description", "tests"}
 _CASE_KEYS   = {"id", "description", "input", "expect"}
 _EXPECT_KEYS = {"new_count", "delete_count", "records", "exception",
-                "created", "deleted", "changed"}
+                "created", "deleted", "changed", "compare_ownership"}
 
 _ZONE_RECORD_KEYS = {
     "type", "name", "data", "ttl",
@@ -288,7 +288,7 @@ def _pair_sort_key(pair):
 
 
 def check_changes(testcase, spec, outcome, mode, msg, to_record=None,
-                  private=False, derive_legacy_counts=True):
+                  private=False, derive_legacy_counts=True, canon=None):
     """
     Check the counts / records of an apply against *spec* (a dict that may
     hold new_count, delete_count, created, deleted, changed).
@@ -299,24 +299,33 @@ def check_changes(testcase, spec, outcome, mode, msg, to_record=None,
     converted by *to_record* (expected records only).  In the legacy run
     (deprecated API) they are checked as counts, each change counting as one
     delete plus one create; explicit new_count / delete_count win, and
-    counts are derived only if *derive_legacy_counts*.
+    counts are derived only if *derive_legacy_counts*.  *canon*, if given,
+    maps each (converted) record to the form compared (the compliance
+    harness compares by the README rules, e.g. SPF terms as a set).
     """
     to_record = to_record or (lambda r: r)
+    if canon is not None:
+        conv = to_record
+        to_record = lambda r: canon(conv(r))
     has_changes = any(k in spec for k in CHANGE_KEYS)
     if mode == STRICT:
         new, deleted, _ = result_tuple(outcome)
         if has_changes:
+            got_rec = canon or (lambda r: r)
             for key in ("created", "deleted"):
                 want = [to_record(r) for r in spec.get(key) or []]
-                got = getattr(outcome, key)
-                testcase.assertEqual(
-                    sorted_records(_plain(got, private)),
-                    sorted_records(_plain(want, private)),
-                    "{}: {}".format(msg, key))
+                got = [got_rec(r) for r in getattr(outcome, key)]
+                if canon is None:
+                    got, want = (sorted_records(_plain(got, private)),
+                                 sorted_records(_plain(want, private)))
+                else:
+                    got, want = (sorted(_plain(got, private), key=_pair_sort_key),
+                                 sorted(_plain(want, private), key=_pair_sort_key))
+                testcase.assertEqual(got, want, "{}: {}".format(msg, key))
             want = [[_plain([to_record(c["before"])], private)[0],
                      _plain([to_record(c["after"])], private)[0]]
                     for c in spec.get("changed") or []]
-            got = [[_plain([b], private)[0], _plain([a], private)[0]]
+            got = [[_plain([got_rec(b)], private)[0], _plain([got_rec(a)], private)[0]]
                    for b, a in outcome.changed]
             testcase.assertEqual(sorted(got, key=_pair_sort_key),
                                  sorted(want, key=_pair_sort_key),

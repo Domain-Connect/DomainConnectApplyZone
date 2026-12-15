@@ -1167,10 +1167,15 @@ def _process_records(template_records, zone_records, domain, host, params,
                             entry.get('serviceId') == service_id and
                             'host' in entry and entry['host'] == host):
                         previous.add(_dc2_instance_key(entry))
+        if group_reapply and len(previous) > 1:
+            # #130 (user decision, run 80): with several previous instances
+            # the apply matches none of them; it is a new instance that
+            # conflicts with all of them, so they are removed entirely as on
+            # a re-apply without groupId.
+            group_reapply = False
         if group_reapply:
             # Only the entries of the re-applied groups are removed (Q3 a).
-            # The instance keeps its id (Q4 a); with several previous
-            # instances the caller's unique_id is used (Q4 a, (i)).
+            # The instance keeps its id (Q4 a).
             removed_entry = lambda entry: (
                 _dc2_instance_key(entry) in previous and
                 _in_reapplied_groups(entry))
@@ -1831,7 +1836,9 @@ def process_records_v2(template_records, zone_records, domain, host, params,
     :param group_ids: A list of group IDs to apply.  A multi-aware re-apply (not multiInstance) with
         group ids is additive (draft-05 §10.3.1, #67): only the previous
         instance's records/entries of these groups and those without groupId
-        are replaced; other groups stay.  '' ids count as not supplied.
+        are replaced; other groups stay.  With several previous instances
+        the apply is a new instance and all of them are removed entirely
+        (#130).  '' ids count as not supplied.
     :type group_ids: list
 
     :param multi_aware: Whether to process the template records in a multi-aware manner.
@@ -2347,7 +2354,9 @@ class DomainConnectV2(_DomainConnectBase):
         :param group_ids: Group IDs if applicable (optional).  A multi-aware re-apply (not multiInstance) with
             group ids is additive (draft-05 §10.3.1, #67): only the previous
             instance's records/entries of these groups and those without groupId
-            are replaced; other groups stay.  '' ids count as not supplied.
+            are replaced; other groups stay.  With several previous instances
+            the apply is a new instance and all of them are removed entirely
+            (#130).  '' ids count as not supplied.
         :type group_ids: list
             - elements: str
 

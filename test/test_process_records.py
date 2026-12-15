@@ -107,6 +107,10 @@ def _legacy_process_records(*args, **kwargs):
 # ---------------------------------------------------------------------------
 # Test factory
 # ---------------------------------------------------------------------------
+def _strip_private(records):
+    return [{k: v for k, v in r.items() if not k.startswith("_")} for r in records]
+
+
 def _make_test(case, mode):
     """Return a test method that exercises process_records in compliance *mode*."""
     inp = case["input"]
@@ -155,13 +159,14 @@ def _make_test(case, mode):
             **kwargs,
         )
         final_recs = outcome[2] if mode == LEGACY else outcome.final
-        check_changes(self, exp, outcome, mode, title, private=True)
+        # compare_ownership: false (#130) compares records without "_" fields
+        private = exp.get("compare_ownership", True)
+        check_changes(self, exp, outcome, mode, title, private=private)
         if expected_records is not None:
-            self.assertEqual(
-                sorted_records(final_recs),
-                sorted_records(expected_records),
-                title,
-            )
+            got, want = final_recs, expected_records
+            if not private:
+                got, want = _strip_private(got), _strip_private(want)
+            self.assertEqual(sorted_records(got), sorted_records(want), title)
 
     test_fn.__name__ = "test_" + case["id"]
     test_fn.__doc__ = title

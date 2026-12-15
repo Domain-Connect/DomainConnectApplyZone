@@ -1,4 +1,7 @@
-
+# Strict augmentation (issue #121) of ../../../compliance/apply/process_records_redir_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
 
 version: '1.0'
 suite_type: augmentation
@@ -130,20 +133,6 @@ tests:
   exception_redir301_missing_redirect_records:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
-  d05_rrset_ttl_redir_rendered_joins_existing:
-    inputs:
-      redirect_records:
-      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
-      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
-    non-tracking:
-      ownership: []
-      created:
-      - {name: example.com., type: A, ttl: 3600, rdata: 127.0.0.2}
-      - {name: example.com., type: REDIR301, rdata: 'http://example.net'}
-      deleted: []
-      changed: []
-    tracking: {}
-    skip_legacy: true
   d05_rrset_ttl_redir_rendered_with_template_a:
     inputs:
       redirect_records:

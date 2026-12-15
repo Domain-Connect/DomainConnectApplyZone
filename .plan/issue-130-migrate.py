@@ -395,10 +395,12 @@ def main():
                     touched_ovr.add(p)
             tests[case["id"]] = new
         if args.write:
-            open(path, "w").write(emit(path, doc))
+            _text = emit(path, doc)  # read before truncating
+            open(path, "w").write(_text)
     if args.write:
         for p in touched_ovr:
-            open(p, "w").write(emit(p, ovr_docs[p]))
+            _text = emit(p, ovr_docs[p])  # read before truncating
+            open(p, "w").write(_text)
     print(STATS, "mismatch:", len(REPORT["mismatch"]), "nonderivable:", len(REPORT["nonderivable"]), "pending:", len(REPORT["pending"]),
           "legacy overrides touched:", sorted(os.path.basename(p) for p in touched_ovr))
     for m in REPORT["mismatch"]:

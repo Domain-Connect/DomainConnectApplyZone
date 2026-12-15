@@ -1,4 +1,7 @@
-
+# Strict augmentation (issue #121) of ../../../compliance/apply/draft05_process_records_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
 
 version: '1.0'
 suite_type: augmentation
@@ -2441,7 +2444,13 @@ tests:
       - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.2}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.2}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+        after: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_aaaa:
     non-tracking:
@@ -2450,7 +2459,13 @@ tests:
       - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::2'}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::2'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+        after: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_mx:
     non-tracking:
@@ -2459,7 +2474,13 @@ tests:
       - {name: example.com., type: MX, ttl: 3600, rdata: 20 second.example.net.}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 3600, rdata: 20 second.example.net.}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+        after: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_ns:
     non-tracking:
@@ -2468,7 +2489,13 @@ tests:
       - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns2.example.net.}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns2.example.net.}
+      deleted: []
+      changed:
+      - before: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+        after: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_srv:
     non-tracking:
@@ -2477,7 +2504,13 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 second.example.net.}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 second.example.net.}
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_txt:
     non-tracking:
@@ -2486,7 +2519,13 @@ tests:
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+        after: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_caa:
     non-tracking:
@@ -2495,7 +2534,13 @@ tests:
       - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "second.example.net"}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "second.example.net"}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+        after: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_cname:
     non-tracking: {exception: InvalidData}
@@ -2710,39 +2755,84 @@ tests:
     skip_legacy: true
   d05_identical_different_ttl_a:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+        after: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
     skip_legacy: true
   d05_identical_different_ttl_aaaa:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+        after: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
     skip_legacy: true
   d05_identical_different_ttl_cname:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 3600, rdata: target.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 3600, rdata: target.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_apexcname:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
+        after: {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_txt:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+        after: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
     skip_legacy: true
   d05_identical_different_ttl_mx:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+        after: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_ns:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+        after: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_srv:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_caa:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+        after: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
     skip_legacy: true
   d05_identical_unowned_sentinel_a:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
@@ -2967,7 +3057,13 @@ tests:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+        after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_aaaa:
     non-tracking:
@@ -2976,7 +3072,13 @@ tests:
       - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
+        after: {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_txt:
     non-tracking:
@@ -2985,7 +3087,13 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_mx:
     non-tracking:
@@ -2994,7 +3102,13 @@ tests:
       - {name: example.com., type: MX, ttl: 300, rdata: 10 mx1.example.net.}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx1.example.net.}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: MX, ttl: 300, rdata: 20 mx2.example.net.}
+        after: {name: example.com., type: MX, ttl: 300, rdata: 20 mx2.example.net.}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_ns:
     non-tracking:
@@ -3003,7 +3117,13 @@ tests:
       - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed:
+      - before: {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
+        after: {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_srv:
     non-tracking:
@@ -3012,7 +3132,13 @@ tests:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip1.example.net.}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip1.example.net.}
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 20 20 5060 sip2.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 20 20 5060 sip2.example.net.}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_caa:
     non-tracking:
@@ -3021,7 +3147,13 @@ tests:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca1.example.net"}
       deleted: []
       changed: []
-    tracking: {}
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca1.example.net"}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
+        after: {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_cname:
     non-tracking: {exception: InvalidData}
@@ -3031,7 +3163,13 @@ tests:
     tracking: {exception: InvalidData}
   d05_identical_spfm_unchanged_kept:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+    skip_legacy: true
   d05_dc2_output:
     inputs: {provider_id: x.example, service_id: multi, unique_id: '1'}
     tracking:
@@ -3241,7 +3379,13 @@ tests:
         after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example exp=explain.example mx -all"'}
   d05_spfm_exp_same_unchanged:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
+    skip_legacy: true
   d05_spfm_exp_different_raises:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -3262,7 +3406,13 @@ tests:
         after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
   d05_spfm_normalised_duplicate_unchanged:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 +Include:A.Example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 +Include:A.Example -all"'}
+    skip_legacy: true
   d05_spfm_new_record_terms_deduplicated:
     non-tracking:
       ownership: []
@@ -3303,7 +3453,13 @@ tests:
         after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx -all"'}
   d05_spfm_least_restrictive_existing_kept:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+    skip_legacy: true
   d05_spfm_least_restrictive_pass_wins:
     non-tracking:
       ownership: []
@@ -3571,7 +3727,12 @@ tests:
         after: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
   d05_idn_ulabel_identical_to_alabel:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        after: {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
     skip_legacy: true
   d05_idn_cname_ulabel_owner_vs_alabel:
     non-tracking:
@@ -4643,55 +4804,120 @@ tests:
         after: {name: bücher.example.com., type: TXT, ttl: 600, rdata: '"v=spf1 include:x.example a ~all"'}
   d05_idn_ulabel_identical_to_alabel_a:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        after: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_aaaa:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        after: {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_cname:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+        after: {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_mx:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+        after: {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_ns:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+        after: {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_srv:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+        after: {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_caa:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        after: {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_cname:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_apexcname:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+        after: {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_mx:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
+        after: {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_ns:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
+        after: {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_srv:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
+        after: {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_alabel_data_identical_to_ulabel_cname:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
     skip_legacy: true
   d05_idn_domain_param_empty_rejected:
     non-tracking: {exception: InvalidData}

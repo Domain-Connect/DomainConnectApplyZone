@@ -1,4 +1,7 @@
-
+# Strict augmentation (issue #121) of ../../../compliance/apply/process_records_tests.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: compliance/README.md, section "This library's harness".
 
 version: '1.0'
 suite_type: augmentation
@@ -169,7 +172,12 @@ tests:
     skip_legacy: true
   spfm_rule_already_present:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example -all"'}
+        after: {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example -all"'}
     skip_legacy: true
   spfm_new_uses_template_ttl:
     non-tracking:
@@ -2461,15 +2469,30 @@ tests:
       changed: []
   duplicate_skip_txt:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+        after: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
     skip_legacy: true
   duplicate_skip_txt_case_diff:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+        after: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
     skip_legacy: true
   duplicate_skip_txt_at_vs_empty:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+        after: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
     skip_legacy: true
   duplicate_dont_skip_txt_case_diff:
     non-tracking:
@@ -2486,11 +2509,21 @@ tests:
     skip_legacy: true
   duplicate_skip_a:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+        after: {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
     skip_legacy: true
   duplicate_skip_aaaa:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        after: {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
     skip_legacy: true
   duplicate_skip_cname:
     zone_records:
@@ -2505,6 +2538,11 @@ tests:
     tracking:
       records:
       - {type: CNAME, name: www, data: example.com., ttl: 300}
+      created: []
+      deleted: []
+      changed:
+      - before: {type: CNAME, name: www, data: example.com., ttl: 300}
+        after: {type: CNAME, name: www, data: example.com., ttl: 300}
     skip_legacy: true
   duplicate_skip_mx:
     zone_records:
@@ -2519,6 +2557,11 @@ tests:
     tracking:
       records:
       - {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
+      created: []
+      deleted: []
+      changed:
+      - before: {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
+        after: {type: MX, name: '@', data: mail.example.com., ttl: 300, priority: 10}
     skip_legacy: true
   duplicate_skip_srv:
     zone_records:
@@ -2533,6 +2576,11 @@ tests:
     tracking:
       records:
       - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+      created: []
+      deleted: []
+      changed:
+      - before: {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+        after: {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
     skip_legacy: true
   duplicate_skip_srv_case_diff:
     zone_records:
@@ -2547,6 +2595,11 @@ tests:
     tracking:
       records:
       - {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+      created: []
+      deleted: []
+      changed:
+      - before: {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
+        after: {type: SRV, name: '@', data: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: tcp, service: _sip}
     skip_legacy: true
   duplicate_skip_ns:
     zone_records:
@@ -2561,10 +2614,20 @@ tests:
     tracking:
       records:
       - {type: NS, name: sub, data: ns1.example.com., ttl: 300}
+      created: []
+      deleted: []
+      changed:
+      - before: {type: NS, name: sub, data: ns1.example.com., ttl: 300}
+        after: {type: NS, name: sub, data: ns1.example.com., ttl: 300}
     skip_legacy: true
   duplicate_skip_caa:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
-    tracking: {}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+        after: {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
     skip_legacy: true
   normalise_zone_type_uppercased:
     zone_records:

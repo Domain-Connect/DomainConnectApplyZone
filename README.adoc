@@ -273,7 +273,9 @@ it is largely intended for internal tooling and testing. This defaults to False.
 |(optional, multi-aware only) The id of this template instance, written into the
 ownership metadata of the records. If None, a random UUID is generated. In a
 group re-apply (see Group Ids) the instance keeps the id of the single previous
-instance of the template on the host, and this value is not used.
+instance of the template on the host, and this value is not used. With several
+previous instances (v2) the apply is a new instance with this id, and the
+previous instances are removed entirely.
 
 |*Mode (mode)*
 |string
