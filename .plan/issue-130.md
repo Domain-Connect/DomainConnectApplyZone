@@ -16,7 +16,7 @@ Spec: the issue body. Regression-check cache copied from /workspaces.
 - [x] non-derivable cases list (approval item 2)
 - [x] `tools/pr_regression_check` (legacy -> DomainConnect, strict -> DomainConnectV2), both passes
 - [x] docs: README.adoc, CHANGELOG.md (5.0.0), Sphinx (`-W`, scratch venv), CLAUDE.md, test/README.md
-- [ ] PR against the integration branch, CI green, not merged
+- [x] PR #131 against the integration branch, CI green, not merged
 
 ## Checkpoint 1: API proposal (needs approval)
 
