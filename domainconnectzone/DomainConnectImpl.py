@@ -1868,7 +1868,6 @@ class DomainConnect(object):
                  template_path=None,  # Path to template directory
                  template=None,  # Template data (if not using a file-based template)
                  redir_template_records=None,  # Redirect template records
-                 apply_redir=None,  # Apply redirect flag
                  compliance_mode=DEFAULT_COMPLIANCE_MODE,  # "standard-strict" or "legacy"
                  ttl_policy=None,  # Optional TTL policy (D3, #72)
                  understood_extensions=None):  # extension names understood for "crit"
@@ -1890,10 +1889,6 @@ class DomainConnect(object):
 
         :param redir_template_records: Redirect template records
         :type redir_template_records: list
-
-        :param apply_redir: Apply redirect flag.  Stored as self._apply_redir;
-            currently not used.
-        :type apply_redir: bool
 
         :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
             behaviour where draft-05 changes an existing outcome); used by apply_template.
@@ -1920,7 +1915,6 @@ class DomainConnect(object):
         if (provider_id is None or service_id is None) and template is None:
             raise InvalidTemplate("Provide either providerId and ServiceId or template.")
         self._redir_template_records = redir_template_records
-        self._apply_redir = apply_redir
 
         # Read in the template
         if template is None:

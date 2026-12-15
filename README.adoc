@@ -165,10 +165,6 @@ fields (except `type`, `target`, `data` and `pointsTo`) copied onto them, so the
 get its host.
 Without this parameter, applying a template with a REDIR301/REDIR302 record raises
 `InvalidTemplate`.
-
-|*apply_redir*
-|Boolean
-|(optional) Stored, but currently has no effect.
 |===
 
 ===== crit

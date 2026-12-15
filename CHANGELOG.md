@@ -48,6 +48,8 @@ Sync with [draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/d
   records without `groupId`, accept a list of groups and no longer print.
 - A multi-aware re-apply with group ids replaces only the records of these groups (and the
   ungrouped ones) and keeps the instance id.
+- The unused `apply_redir` argument of `DomainConnect(...)` is removed. Passing it now raises
+  `TypeError`.
 
 #### Other changes
 
