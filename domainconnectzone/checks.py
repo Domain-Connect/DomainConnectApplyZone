@@ -2,28 +2,13 @@
 Template checks and argument checks (split out of DomainConnectImpl.py,
 issue #126): templateSpecVersion, syncBlock, syncPubKeyDomain,
 syncRedirectDomain, "crit", and the checks of apply_template /
-process_records arguments (mode, compliance_mode, ttl_policy,
+process_records arguments (mode, ttl_policy,
 understood_extensions, domain and host).
 """
 from domainconnectzone.exceptions import InvalidTemplate, InvalidData
 from domainconnectzone.validate import is_valid_pubkey_domain, \
     is_valid_host_list, is_valid_domain_name, is_valid_record_name, \
     _is_plain_int
-
-
-# compliance_mode (issue #90): library-wide behaviour switch.
-#   "standard-strict": follows draft-ietf-dconn-domainconnect-05.
-#   "legacy":          keeps this library's pre-draft-05 behaviour wherever a
-#                      draft-05 fix would change an existing outcome.
-# The default is "standard-strict" since 5.0.0; pass "legacy" for the old behaviour.
-#: compliance_mode value: draft-05 behaviour.
-COMPLIANCE_STANDARD_STRICT = 'standard-strict'
-#: compliance_mode value: pre-draft-05 behaviour where draft-05 changes an outcome.
-COMPLIANCE_LEGACY = 'legacy'
-#: All valid compliance_mode values.
-COMPLIANCE_MODES = (COMPLIANCE_STANDARD_STRICT, COMPLIANCE_LEGACY)
-#: The default compliance_mode: "standard-strict" since 5.0.0.
-DEFAULT_COMPLIANCE_MODE = COMPLIANCE_STANDARD_STRICT
 
 
 # Template specification versions (draft-05 §6.1 "templateSpecVersion") this
@@ -221,22 +206,6 @@ def check_template_crit(template, understood_extensions=None):
     records = template.get('records')
     if isinstance(records, list):
         check_record_crit(records, understood_extensions)
-
-
-def check_compliance_mode(compliance_mode):
-    """
-    Validate a compliance_mode value and return it.
-
-    Valid values are "standard-strict" (draft-05, the default
-    DEFAULT_COMPLIANCE_MODE since 5.0.0) and "legacy" (the 4.x behaviour
-    wherever draft-05 changes an existing outcome).
-
-    :raises: ValueError if *compliance_mode* is not one of COMPLIANCE_MODES.
-    """
-    if not isinstance(compliance_mode, str) or compliance_mode not in COMPLIANCE_MODES:
-        raise ValueError('Invalid compliance_mode {!r}; expected one of {}'.format(
-            compliance_mode, ', '.join(repr(m) for m in COMPLIANCE_MODES)))
-    return compliance_mode
 
 
 def check_domain_and_host(domain, host):

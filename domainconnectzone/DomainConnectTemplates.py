@@ -4,11 +4,10 @@ import os
 from jsonschema import validate, ValidationError
 
 from domainconnectzone import InvalidTemplate, InvalidData
-from domainconnectzone.DomainConnectImpl import get_records_variables, \
+from domainconnectzone.DomainConnectImpl import _get_records_variables, _warn_deprecated, \
     tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE, UINT16_MAX, _NUMBER_RE, \
     _literal_field_text, _LITERAL_HOST_CHECK, _LITERAL_NAME_CHECK
-from domainconnectzone.checks import DEFAULT_COMPLIANCE_MODE, \
-    check_understood_extensions, check_template_crit, check_sync_pub_key_domain, \
+from domainconnectzone.checks import check_understood_extensions, check_template_crit, check_sync_pub_key_domain, \
     check_sync_redirect_domain, check_template_spec_version, CRIT_KEY
 from domainconnectzone.validate import _is_plain_int
 from domainconnectzone.spfutil import parse_spf_rules
@@ -21,7 +20,7 @@ from domainconnectzone.validate import is_valid_dc_id, is_valid_property_name, \
 # ---------------------------------------------------------------------------
 # Template syntax checks (draft-05 §3, §6.1, §6.2, §9.1.2; issue #81).
 # All raise InvalidTemplate at the first error (decisions Q10, Q11); no
-# compliance_mode (Q13).  Type-specific fields are checked only on the record
+# mode switch (Q13).  Type-specific fields are checked only on the record
 # types that define them (§6.2.1, Q6); unknown fields are ignored.
 # ---------------------------------------------------------------------------
 
@@ -470,10 +469,22 @@ class DomainConnectTemplates(object):
             json.dump(template, f, indent=2)
 
     @staticmethod
-    def get_variable_names(template, variables=None, group=None,
-                           compliance_mode=DEFAULT_COMPLIANCE_MODE):
+    def get_variable_names(template, variables=None, group=None):
         """
-        Get a dictionary of variable names for a template.
+        Deprecated (#130): the pre-draft-05 (legacy) behaviour of the 4.x
+        releases.  Use get_variable_names_v2 (draft-05).  Emits a
+        DeprecationWarning.
+
+        As get_variable_names_v2, but without the InvalidGroupId check, and an
+        empty-string group id is an id like any other.
+        """
+        _warn_deprecated('get_variable_names', 'get_variable_names_v2')
+        return DomainConnectTemplates._get_variable_names(template, variables, group, False)
+
+    @staticmethod
+    def get_variable_names_v2(template, variables=None, group=None):
+        """
+        Get a dictionary of variable names for a template (draft-05).
 
         :param template: The template to extract variable names from.
         :type template: dict
@@ -483,21 +494,18 @@ class DomainConnectTemplates(object):
         :param group: The groupId parameter: a list of group ids or a single
             group id.  Only variables of active records are returned (records
             without groupId are always active, draft-05 §10.3); see
-            get_records_variables.
+            get_records_variables_v2.
         :type group: list, str or None
             - If not provided, it defaults to None (all records).
-        :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
-            behaviour where draft-05 changes an existing outcome).
-        :type compliance_mode: str
-            - If not provided, it defaults to "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour).
         :return: A dictionary of variable names for the template.
         :rtype: dict
-        :raises: ValueError if compliance_mode is invalid.
-        :raises: InvalidGroupId (standard-strict only) if group matches no
-            record's groupId.
+        :raises: InvalidGroupId if group matches no record's groupId.
         """
-        params = get_records_variables(template['records'], group,
-                                       compliance_mode=compliance_mode)
+        return DomainConnectTemplates._get_variable_names(template, variables, group, True)
+
+    @staticmethod
+    def _get_variable_names(template, variables, group, strict):
+        params = _get_records_variables(template['records'], group, strict)
         if group is None:
             pars = {
                 'domain': '',
