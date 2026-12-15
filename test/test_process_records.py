@@ -15,17 +15,19 @@ Usage
 """
 import os
 import unittest
+import warnings
 
-from domainconnectzone import process_records
+from domainconnectzone import process_records, process_records_v2
+
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, SUITE_DIRS, check_keys,
+        EXCEPTION_MAP, LEGACY, STRICT, SUITE_DIRS, check_changes, check_keys,
         inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, SUITE_DIRS, check_keys,
+        EXCEPTION_MAP, LEGACY, STRICT, SUITE_DIRS, check_changes, check_keys,
         inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 
@@ -96,6 +98,12 @@ def _validate_suite(suite, path):
                        "redirect_records[{}] of {}".format(i, ctx))
 
 
+def _legacy_process_records(*args, **kwargs):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return process_records(*args, **kwargs)
+
+
 # ---------------------------------------------------------------------------
 # Test factory
 # ---------------------------------------------------------------------------
@@ -107,8 +115,8 @@ def _make_test(case, mode):
 
     expected_exception = EXCEPTION_MAP.get(exp.get("exception"))
     expected_records = exp.get("records")
-    new_count = exp.get("new_count")
-    delete_count = exp.get("delete_count")
+
+    call = process_records_v2 if mode == STRICT else _legacy_process_records
 
     def test_fn(self):
         kwargs = {
@@ -123,13 +131,12 @@ def _make_test(case, mode):
         for name in _OPTIONAL_KWARGS:
             if name in inp:
                 kwargs[name] = inp[name]
-        kwargs["compliance_mode"] = mode
 
         zone_records = list(inp.get("zone_records") or [])
 
         if expected_exception is not None:
             with self.assertRaises(expected_exception, msg=title):
-                process_records(
+                call(
                     inp["template_records"],
                     zone_records,
                     inp["domain"],
@@ -139,7 +146,7 @@ def _make_test(case, mode):
                 )
             return
 
-        new_recs, del_recs, final_recs = process_records(
+        outcome = call(
             inp["template_records"],
             zone_records,
             inp["domain"],
@@ -147,11 +154,8 @@ def _make_test(case, mode):
             inp.get("params") or {},
             **kwargs,
         )
-
-        if new_count is not None:
-            self.assertEqual(len(new_recs), new_count, title)
-        if delete_count is not None:
-            self.assertEqual(len(del_recs), delete_count, title)
+        final_recs = outcome[2] if mode == LEGACY else outcome.final
+        check_changes(self, exp, outcome, mode, title, private=True)
         if expected_records is not None:
             self.assertEqual(
                 sorted_records(final_recs),

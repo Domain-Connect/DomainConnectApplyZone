@@ -15,3 +15,31 @@ tests:
       zone:
       - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
     augmentation: {exception: null}
+  d05_at_syncblock_mode_default:
+    reason: 'Legacy behaviour (#130, Q2): the deprecated API has no apply mode and no syncBlock check (4.x). syncBlock true is applied.'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    tracking:
+      augmentation: {exception: null, new_count: 1, delete_count: 0}
+    non-tracking:
+      augmentation: {exception: null, new_count: 1, delete_count: 0}
+  d05_at_syncblock_mode_sync:
+    reason: 'Legacy behaviour (#130, Q2): the deprecated API has no apply mode and no syncBlock check (4.x). syncBlock true is applied; mode is not passed.'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    tracking:
+      augmentation: {exception: null, new_count: 1, delete_count: 0}
+    non-tracking:
+      augmentation: {exception: null, new_count: 1, delete_count: 0}
+  d05_at_sig_mode_async_missing:
+    reason: 'Legacy behaviour (#130, Q2): the deprecated API has no apply mode and no syncBlock check (4.x). mode async is not passed: a template with syncPubKeyDomain requires a signature.'
+    expect: {outcome: error, zone: null}
+    augmentation: {exception: InvalidSignature}
+  d05_at_pubkey_domain_invalid_async_no_sig:
+    reason: 'Legacy behaviour (#130, Q2): the deprecated API has no apply mode and no syncBlock check (4.x). mode async is not passed: the signature is verified, so the invalid syncPubKeyDomain is rejected first (#80).'
+    expect: {outcome: error, zone: null}
+    augmentation: {exception: InvalidTemplate}

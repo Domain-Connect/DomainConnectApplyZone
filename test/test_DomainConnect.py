@@ -20,11 +20,22 @@ import unittest
 
 from domainconnectzone import *
 from domainconnectzone.DomainConnectImpl import get_records_variables, process_records, \
+    process_records_v2, \
     tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE, \
-    is_active_record, get_active_records, check_group_ids_match
+    is_active_record, get_active_records, check_group_ids_match, _is_active_record
+try:
+    from .harness_utils import api_domain_connect, api_get_records_variables, \
+        api_get_variable_names, api_process_records
+except ImportError:
+    from harness_utils import api_domain_connect, api_get_records_variables, \
+        api_get_variable_names, api_process_records  # type: ignore[no-redef]
 from domainconnectzone.validate import is_valid_underscore_label, is_valid_domain_name, \
     is_valid_pubkey_domain, is_valid_host_list, is_valid_srv_protocol, is_valid_srv_service, \
     is_valid_record_name, domain_name_key
+
+# The deprecated legacy API takes no apply mode, TTL policy or understood
+# extensions (#130): tests of those run with the v2 API only.
+V2_ONLY = ('standard-strict',)
 
 if sys.version_info >= (3, 3):
     from unittest.mock import patch
@@ -375,7 +386,7 @@ class GetRecordsVariablesGrammarTests(unittest.TestCase):
                     record = self._record(rr_type, 'x%%y.%a%')
                     if rr_type == 'MX':
                         record['priority'] = 10
-                    params = get_records_variables([record], compliance_mode=mode)
+                    params = api_get_records_variables(mode, [record])
                     self.assertEqual(set(params), {'a'})
 
     def test_invalid_variable_name_rejected(self):
@@ -386,7 +397,7 @@ class GetRecordsVariablesGrammarTests(unittest.TestCase):
                     if rr_type == 'MX':
                         record['priority'] = 10
                     with self.assertRaises(InvalidTemplate):
-                        get_records_variables([record], compliance_mode=mode)
+                        api_get_records_variables(mode, [record])
 
     def test_lone_percent_rejected(self):
         for mode in ('legacy', 'standard-strict'):
@@ -396,7 +407,7 @@ class GetRecordsVariablesGrammarTests(unittest.TestCase):
                     if rr_type == 'MX':
                         record['priority'] = 10
                     with self.assertRaises(InvalidTemplate):
-                        get_records_variables([record], compliance_mode=mode)
+                        api_get_records_variables(mode, [record])
 
 
 class DomainConnectDraft05Tests(unittest.TestCase):
@@ -424,84 +435,6 @@ class DomainConnectDraft05Tests(unittest.TestCase):
         self.assertEqual(out.getvalue(), '')
 
 
-class ComplianceModeTests(unittest.TestCase):
-    """
-    compliance_mode (#90): "standard-strict" follows draft-05, "legacy" keeps
-    the pre-draft-05 behaviour where draft-05 changes an existing outcome.
-    The YAML harnesses run test_definitions/standard-strict/ and
-    test_definitions/legacy/ in these two modes.
-    """
-
-    _TEMPLATE = {'providerId': 'foo.com', 'serviceId': 'bar', 'records': []}
-    _RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '%ip%', 'ttl': 300}]
-    _MODES = ('standard-strict', 'legacy')
-
-    def test_constructor_accepts_modes(self):
-        for mode in self._MODES:
-            DomainConnect(template=self._TEMPLATE, compliance_mode=mode)
-
-    def test_constructor_rejects_unknown_mode(self):
-        with self.assertRaises(ValueError):
-            DomainConnect(template=self._TEMPLATE, compliance_mode='strict')
-
-    def test_process_records_accepts_modes(self):
-        for mode in self._MODES:
-            process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
-                            (), compliance_mode=mode)
-
-    def test_process_records_rejects_unknown_mode(self):
-        with self.assertRaises(ValueError):
-            process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
-                            (), compliance_mode='strict')
-
-    def test_get_records_variables_accepts_modes(self):
-        for mode in self._MODES:
-            self.assertIn('ip', get_records_variables(self._RECORDS, compliance_mode=mode))
-
-    def test_get_records_variables_rejects_unknown_mode(self):
-        with self.assertRaises(ValueError):
-            get_records_variables(self._RECORDS, compliance_mode='strict')
-
-    # --- default (5.0.0): standard-strict -----------------------------------
-
-    _GROUPED = [{'type': 'A', 'host': '@', 'pointsTo': '%ip%', 'ttl': 300,
-                 'groupId': 'g1'}]
-
-    def test_default_constant_is_standard_strict(self):
-        from domainconnectzone.checks import DEFAULT_COMPLIANCE_MODE
-        self.assertEqual('standard-strict', DEFAULT_COMPLIANCE_MODE)
-
-    def test_constructor_default_is_standard_strict(self):
-        self.assertEqual('standard-strict',
-                         DomainConnect(template=self._TEMPLATE).compliance_mode)
-
-    def test_process_records_default_is_standard_strict(self):
-        # strict: a group id matching no record raises InvalidGroupId (#66)
-        with self.assertRaises(InvalidGroupId):
-            process_records(self._GROUPED, [], 'foo.com', '', {'ip': '127.0.0.1'},
-                            ['nope'])
-
-    def test_process_records_default_writes_dc2(self):
-        new, _, _ = process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
-                                    None, multi_aware=True, provider_id='foo.com',
-                                    service_id='bar', unique_id='u1')
-        self.assertIn('_dc2', new[0])
-        self.assertNotIn('_dc', new[0])
-
-    def test_get_records_variables_default_is_standard_strict(self):
-        with self.assertRaises(InvalidGroupId):
-            get_records_variables(self._GROUPED, group=['nope'])
-
-    def test_get_variable_names_default_is_standard_strict(self):
-        template = dict(self._TEMPLATE, records=self._GROUPED)
-        with self.assertRaises(InvalidGroupId):
-            DomainConnectTemplates.get_variable_names(template, group=['nope'])
-
-    def test_is_active_record_default_is_standard_strict(self):
-        # strict: '' counts as "not supplied" (#67)
-        self.assertTrue(is_active_record(self._GROUPED[0], ['']))
-
-
 class TemplateSpecVersionTests(unittest.TestCase):
     """
     templateSpecVersion (#64, draft-05 §6.1.1): an unsupported version is
@@ -520,7 +453,7 @@ class TemplateSpecVersionTests(unittest.TestCase):
         return template
 
     def _apply(self, template, mode):
-        dc = DomainConnect(template=template, compliance_mode=mode)
+        dc = api_domain_connect(mode, template=template)
         return dc.apply_template([], 'example.com', '', {})
 
     def test_version_1_applied(self):
@@ -552,10 +485,11 @@ class ApplyModeTests(unittest.TestCase):
     apply_template mode / syncBlock (#65, decision D1): mode "sync" (default)
     refuses a template with syncBlock true; mode "async" ignores syncBlock.
     Only the JSON boolean true blocks.  An unknown mode raises ValueError.
-    Applies in both compliance modes.
+    v2 API only: the deprecated legacy API has no mode and no syncBlock check
+    (#130, Q2; see test_v2_api.LegacyApiTests).
     """
 
-    _COMPLIANCE_MODES = ('standard-strict', 'legacy')
+    _COMPLIANCE_MODES = V2_ONLY
     _RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}]
 
     def _template(self, **extra):
@@ -565,7 +499,7 @@ class ApplyModeTests(unittest.TestCase):
         return template
 
     def _apply(self, template, compliance_mode, zone=None, host='', **kwargs):
-        dc = DomainConnect(template=template, compliance_mode=compliance_mode)
+        dc = api_domain_connect(compliance_mode, template=template)
         return dc.apply_template(zone if zone is not None else [],
                                  'example.com', host, {}, **kwargs)
 
@@ -596,39 +530,39 @@ class ApplyModeTests(unittest.TestCase):
     def test_syncblock_rejection_does_not_touch_zone(self):
         zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}]
         with self.assertRaises(InvalidTemplate):
-            self._apply(self._template(syncBlock=True), 'legacy', zone=zone)
+            self._apply(self._template(syncBlock=True), 'standard-strict', zone=zone)
         self.assertNotIn('_delete', zone[0])
 
     def test_order_mode_before_template_spec_version(self):
         with self.assertRaises(ValueError):
             self._apply(self._template(templateSpecVersion=2, syncBlock=True),
-                        'legacy', mode='bogus')
+                        'standard-strict', mode='bogus')
 
     def test_order_syncblock_before_host_required(self):
         with self.assertRaises(InvalidTemplate):
-            self._apply(self._template(syncBlock=True, hostRequired=True), 'legacy')
+            self._apply(self._template(syncBlock=True, hostRequired=True), 'standard-strict')
 
     def test_order_syncblock_before_signature(self):
         with self.assertRaises(InvalidTemplate):
             self._apply(self._template(syncBlock=True, syncPubKeyDomain='keys.example.net'),
-                        'legacy')
+                        'standard-strict')
 
     def test_async_ignore_signature_with_sig_and_key(self):
         template = self._template(syncPubKeyDomain='keys.example.net')
-        new, deleted, final = self._apply(template, 'legacy', mode='async',
+        new, deleted, final = self._apply(template, 'standard-strict', mode='async',
                                           qs='a=b', sig='bogus', key='_dck1',
                                           ignore_signature=True)
         self.assertEqual(1, len(new))
 
     def test_async_ignore_signature_with_only_key(self):
         template = self._template(syncPubKeyDomain='keys.example.net')
-        new, deleted, final = self._apply(template, 'legacy', mode='async',
+        new, deleted, final = self._apply(template, 'standard-strict', mode='async',
                                           key='_dck1', ignore_signature=True)
         self.assertEqual(1, len(new))
 
     def test_sync_ignore_signature_without_sig(self):
         template = self._template(syncPubKeyDomain='keys.example.net')
-        new, deleted, final = self._apply(template, 'legacy', mode='sync',
+        new, deleted, final = self._apply(template, 'standard-strict', mode='sync',
                                           ignore_signature=True)
         self.assertEqual(1, len(new))
 
@@ -651,7 +585,7 @@ class SyncPubKeyDomainTests(unittest.TestCase):
         return template
 
     def _apply(self, template, compliance_mode, host='', **kwargs):
-        dc = DomainConnect(template=template, compliance_mode=compliance_mode)
+        dc = api_domain_connect(compliance_mode, template=template)
         return dc.apply_template([], 'example.com', host, {}, **kwargs)
 
     def test_helpers_accept(self):
@@ -682,8 +616,9 @@ class SyncPubKeyDomainTests(unittest.TestCase):
             template = self._template(syncPubKeyDomain='keys..example.net')
             with self.assertRaises(InvalidTemplate, msg=cm):
                 self._apply(template, cm)
+            kwargs = {'mode': 'async'} if cm == 'standard-strict' else {}
             with self.assertRaises(InvalidTemplate, msg=cm):
-                self._apply(template, cm, mode='async', qs='a=b', sig='bogus', key='_dck1')
+                self._apply(template, cm, qs='a=b', sig='bogus', key='_dck1', **kwargs)
 
     def test_non_string_pubkey_domain_rejected(self):
         for value in (5, ['keys.example.net'], True):
@@ -696,8 +631,9 @@ class SyncPubKeyDomainTests(unittest.TestCase):
             template = self._template(syncPubKeyDomain='keys..example.net')
             new, deleted, final = self._apply(template, cm, ignore_signature=True)
             self.assertEqual(1, len(new), cm)
-            new, deleted, final = self._apply(template, cm, mode='async')
-            self.assertEqual(1, len(new), cm)
+            if cm == 'standard-strict':  # no mode in the legacy API (#130)
+                new, deleted, final = self._apply(template, cm, mode='async')
+                self.assertEqual(1, len(new), cm)
 
     def test_invalid_pubkey_domain_no_dns_query(self):
         template = self._template(syncPubKeyDomain='keys.example.net.')
@@ -763,16 +699,15 @@ class CritTests(unittest.TestCase):
 
     def _apply(self, template, mode, zone=None, host='', understood_extensions=None,
                **kwargs):
-        ctor = {'compliance_mode': mode}
+        ctor = {}
         if understood_extensions is not None:
             ctor['understood_extensions'] = understood_extensions
-        dc = DomainConnect(template=template, **ctor)
+        dc = api_domain_connect(mode, template=template, **ctor)
         return dc.apply_template(zone if zone is not None else [],
                                  'example.com', host, {}, **kwargs)
 
     def _process(self, records, mode, group_ids=(), **kwargs):
-        return process_records(records, [], 'example.com', '', {}, group_ids,
-                               compliance_mode=mode, **kwargs)
+        return api_process_records(mode, records, [], 'example.com', '', {}, group_ids, **kwargs)
 
     # --- template level ---------------------------------------------------
 
@@ -795,21 +730,21 @@ class CritTests(unittest.TestCase):
             self.assertEqual(1, len(new), mode)
 
     def test_template_declared_extension_applied(self):
-        for mode in self._MODES:
+        for mode in V2_ONLY:
             template = self._template(crit=['vnd.example.foo'], **{'vnd.example.foo': 1})
             new, deleted, final = self._apply(
                 template, mode, understood_extensions=['vnd.example.foo'])
             self.assertEqual(1, len(new), mode)
 
     def test_template_declared_unprefixed_extension_applied(self):
-        for mode in self._MODES:
+        for mode in V2_ONLY:
             template = self._template(crit=['futureThing'], futureThing=1)
             new, deleted, final = self._apply(
                 template, mode, understood_extensions=('futureThing',))
             self.assertEqual(1, len(new), mode)
 
     def test_template_undeclared_extension_rejected(self):
-        for mode in self._MODES:
+        for mode in V2_ONLY:
             template = self._template(crit=['vnd.example.bar'], **{'vnd.example.bar': 1})
             with self.assertRaises(InvalidTemplate, msg=mode):
                 self._apply(template, mode, understood_extensions={'vnd.example.foo'})
@@ -890,7 +825,7 @@ class CritTests(unittest.TestCase):
                 self.assertEqual(1, len(new), '{} {}'.format(rec['type'], mode))
 
     def test_record_declared_extension_applied_each_type(self):
-        for mode in self._MODES:
+        for mode in V2_ONLY:
             for rec in self._TYPED_RECORDS:
                 rec = dict(rec, crit=['vnd.example.foo'], **{'vnd.example.foo': 'x'})
                 new, deleted, final = self._process(
@@ -900,7 +835,7 @@ class CritTests(unittest.TestCase):
                 self.assertNotIn('crit', new[0])
 
     def test_record_declared_extension_applied_via_apply_template(self):
-        for mode in self._MODES:
+        for mode in V2_ONLY:
             rec = dict(self._RECORDS[0], crit=['vnd.example.foo'], **{'vnd.example.foo': 1})
             new, deleted, final = self._apply(self._template(records=[rec]), mode,
                                               understood_extensions=['vnd.example.foo'])
@@ -995,24 +930,24 @@ class CritTests(unittest.TestCase):
     # --- understood_extensions value ------------------------------------------
 
     def test_understood_extensions_default_none(self):
-        dc = DomainConnect(template=self._template())
+        dc = DomainConnectV2(template=self._template())
         self.assertEqual(frozenset(), dc.understood_extensions)
 
     def test_understood_extensions_iterables_accepted(self):
         template = self._template(crit=['vnd.a'], **{'vnd.a': 1})
         for value in (['vnd.a'], ('vnd.a',), {'vnd.a'}, frozenset(['vnd.a']),
                       (n for n in ['vnd.a'])):
-            dc = DomainConnect(template=template, understood_extensions=value)
+            dc = DomainConnectV2(template=template, understood_extensions=value)
             self.assertEqual(frozenset(['vnd.a']), dc.understood_extensions)
-            new, deleted, final = dc.apply_template([], 'example.com', '', {})
-            self.assertEqual(1, len(new))
+            result = dc.apply_template([], 'example.com', '', {})
+            self.assertEqual(1, len(result.created))
 
     def test_understood_extensions_invalid_rejected(self):
         for value in ('vnd.a', b'vnd.a', 1, [1], ['vnd.a', None], [b'vnd.a']):
             with self.assertRaises(ValueError, msg=repr(value)):
-                DomainConnect(template=self._template(), understood_extensions=value)
+                DomainConnectV2(template=self._template(), understood_extensions=value)
             with self.assertRaises(ValueError, msg=repr(value)):
-                self._process([dict(self._RECORDS[0])], 'legacy',
+                self._process([dict(self._RECORDS[0])], 'standard-strict',
                               understood_extensions=value)
 
 
@@ -1032,8 +967,8 @@ class GroupIdTests(unittest.TestCase):
         return copy.deepcopy([self._GROUPED, self._GROUPED2, self._UNGROUPED])
 
     def _process(self, group_ids, mode, zone_records=None):
-        return process_records(self._records(), zone_records or [], 'example.com', '', {},
-                               group_ids, compliance_mode=mode)
+        return api_process_records(mode, self._records(), zone_records or [], 'example.com', '', {},
+                               group_ids)
 
     # --- exception class --------------------------------------------------
 
@@ -1061,20 +996,18 @@ class GroupIdTests(unittest.TestCase):
         self.assertFalse(is_active_record(self._GROUPED, ['g2']))
 
     def test_is_active_record_empty_id_strict(self):
-        # #67 (option b): under standard-strict '' counts as "not supplied"
-        strict = 'standard-strict'
-        self.assertTrue(is_active_record(self._GROUPED, [''], compliance_mode=strict))
-        self.assertTrue(is_active_record(self._GROUPED2, [''], compliance_mode=strict))
-        self.assertTrue(is_active_record(self._UNGROUPED, [''], compliance_mode=strict))
-        self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], compliance_mode=strict))
-        self.assertFalse(is_active_record(self._GROUPED2, ['', 'g1'], compliance_mode=strict))
+        # #67 (option b): draft-05: '' counts as "not supplied"
+        self.assertTrue(is_active_record(self._GROUPED, ['']))
+        self.assertTrue(is_active_record(self._GROUPED2, ['']))
+        self.assertTrue(is_active_record(self._UNGROUPED, ['']))
+        self.assertTrue(is_active_record(self._GROUPED, ['', 'g1']))
+        self.assertFalse(is_active_record(self._GROUPED2, ['', 'g1']))
 
     def test_is_active_record_empty_id_legacy(self):
-        # legacy: '' is a real id (unchanged)
-        kwargs = {'compliance_mode': 'legacy'}
-        self.assertFalse(is_active_record(self._GROUPED, [''], **kwargs))
-        self.assertTrue(is_active_record(self._UNGROUPED, [''], **kwargs))
-        self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], **kwargs))
+        # legacy engine: '' is a real id (unchanged; private helper, #130)
+        self.assertFalse(_is_active_record(self._GROUPED, [''], False))
+        self.assertTrue(_is_active_record(self._UNGROUPED, [''], False))
+        self.assertTrue(_is_active_record(self._GROUPED, ['', 'g1'], False))
 
     # --- get_active_records -------------------------------------------------
 
@@ -1086,13 +1019,12 @@ class GroupIdTests(unittest.TestCase):
 
     def test_get_active_records_empty_id(self):
         records = self._records()
-        strict = 'standard-strict'
-        self.assertEqual(records, get_active_records(records, [''], compliance_mode=strict))
+        self.assertEqual(records, get_active_records(records, ['']))
         self.assertEqual([records[0], records[2]],
-                         get_active_records(records, ['', 'g1'], compliance_mode=strict))
+                         get_active_records(records, ['', 'g1']))
         self.assertEqual(records, get_active_records(records, ['']))
         self.assertEqual([records[2]],
-                         get_active_records(records, [''], compliance_mode='legacy'))
+                         [r for r in records if _is_active_record(r, [''], False)])
 
     # --- check_group_ids_match ----------------------------------------------
 
@@ -1176,8 +1108,8 @@ class GroupIdTests(unittest.TestCase):
         for mode in ('standard-strict', 'legacy'):
             records = copy.deepcopy([self._UNGROUPED,
                                      {'type': 'TXT', 'host': '@', 'data': 'x', 'ttl': 300}])
-            new, deleted, final = process_records(records, [], 'example.com', '', {},
-                                                  [''], compliance_mode=mode)
+            new, deleted, final = api_process_records(mode, records, [], 'example.com', '', {},
+                                                  [''])
             self.assertEqual(2, len(new), mode)
 
     def test_process_records_empty_string_and_group(self):
@@ -1206,12 +1138,12 @@ class GroupIdTests(unittest.TestCase):
                 'records': self._records()}
 
     def test_apply_template_strict_no_match_raises_invalid_group_id(self):
-        dc = DomainConnect(template=self._template(), compliance_mode='standard-strict')
+        dc = api_domain_connect('standard-strict', template=self._template())
         with self.assertRaises(InvalidGroupId):
             dc.apply_template([], 'example.com', '', {}, group_ids=['nope'])
 
     def test_apply_template_legacy_no_match_applies_ungrouped(self):
-        dc = DomainConnect(template=self._template(), compliance_mode='legacy')
+        dc = api_domain_connect('legacy', template=self._template())
         new, deleted, final = dc.apply_template([], 'example.com', '', {}, group_ids=['nope'])
         self.assertEqual(1, len(new))
 
@@ -1224,7 +1156,7 @@ class GroupIdTests(unittest.TestCase):
                      _dc2=[dict(owner, groupId='g2')]),
                 dict(type='A', name='www', data='192.0.2.2', ttl=300,
                      _dc2=[dict(owner)])]
-        dc = DomainConnect(template=self._template(), compliance_mode='standard-strict')
+        dc = api_domain_connect('standard-strict', template=self._template())
         new, deleted, final = dc.apply_template(zone, 'example.com', '', {},
                                                 group_ids=['g1'], multi_aware=True)
         self.assertEqual({'1'}, {e['id'] for r in final for e in r['_dc2']})
@@ -1239,7 +1171,7 @@ class GroupIdTests(unittest.TestCase):
                      _dc=dict(owner, groupId='g2')),
                 dict(type='A', name='www', data='192.0.2.2', ttl=300,
                      _dc=dict(owner))]
-        dc = DomainConnect(template=self._template(), compliance_mode='legacy')
+        dc = api_domain_connect('legacy', template=self._template())
         new, deleted, final = dc.apply_template(zone, 'example.com', '', {},
                                                 group_ids=['g1'], multi_aware=True)
         self.assertTrue(new)
@@ -1275,8 +1207,8 @@ class NumericFieldTests(unittest.TestCase):
     }
 
     def _process(self, record, mode, params=None, **kwargs):
-        return process_records([dict(record)], [], 'example.com', '', params or {},
-                               [], compliance_mode=mode, **kwargs)
+        return api_process_records(mode, [dict(record)], [], 'example.com', '', params or {},
+                               [], **kwargs)
 
     def test_invalid_ttl_rejected_all_types_both_modes(self):
         for rtype, base in self._RECORDS.items():
@@ -1329,14 +1261,14 @@ class NumericFieldTests(unittest.TestCase):
 
     def test_ttl_policy_process_records_both_modes(self):
         for rtype, base in self._RECORDS.items():
-            for mode in self._MODES:
+            for mode in V2_ONLY:
                 new, _, _ = self._process(dict(base, ttl=60), mode, ttl_policy={'min': 300, 'max': 86400})
                 self.assertEqual(300, new[0]['ttl'], '{} {}'.format(rtype, mode))
                 new, _, _ = self._process(dict(base, ttl=2000), mode, ttl_policy={'raster': [300, 3600]})
                 self.assertEqual(3600, new[0]['ttl'], '{} {}'.format(rtype, mode))
 
     def test_ttl_policy_none_is_no_policy(self):
-        for mode in self._MODES:
+        for mode in V2_ONLY:
             new, _, _ = self._process(dict(self._RECORDS['A'], ttl=1), mode, ttl_policy=None)
             self.assertEqual(1, new[0]['ttl'], mode)
 
@@ -1347,41 +1279,41 @@ class NumericFieldTests(unittest.TestCase):
 
     def test_invalid_ttl_policy_process_records(self):
         for policy in self._BAD_POLICIES:
-            for mode in self._MODES:
+            for mode in V2_ONLY:
                 with self.assertRaises(ValueError, msg='{!r} {}'.format(policy, mode)):
                     self._process(dict(self._RECORDS['A'], ttl=300), mode, ttl_policy=policy)
 
     def test_invalid_ttl_policy_process_records_without_records(self):
         with self.assertRaises(ValueError):
-            process_records([], [], 'example.com', '', {}, [], ttl_policy={'min': -1})
+            process_records_v2([], [], 'example.com', '', {}, [], ttl_policy={'min': -1})
 
     def _template(self, ttl):
         return {'providerId': 'example.org', 'serviceId': 'svc',
                 'records': [dict(self._RECORDS['A'], ttl=ttl)]}
 
     def test_constructor_ttl_policy(self):
-        for mode in self._MODES:
-            dc = DomainConnect(template=self._template(60), compliance_mode=mode,
+        for mode in V2_ONLY:
+            dc = api_domain_connect(mode, template=self._template(60),
                                ttl_policy={'min': 300})
             self.assertEqual({'min': 300}, dc.ttl_policy)
             new, _, _ = dc.apply_template([], 'example.com', '', {})
             self.assertEqual(300, new[0]['ttl'], mode)
 
     def test_constructor_ttl_policy_default_none(self):
-        dc = DomainConnect(template=self._template(60))
+        dc = DomainConnectV2(template=self._template(60))
         self.assertIsNone(dc.ttl_policy)
-        new, _, _ = dc.apply_template([], 'example.com', '', {})
-        self.assertEqual(60, new[0]['ttl'])
+        result = dc.apply_template([], 'example.com', '', {})
+        self.assertEqual(60, result.created[0]['ttl'])
 
     def test_constructor_rejects_invalid_ttl_policy(self):
         for policy in self._BAD_POLICIES:
             with self.assertRaises(ValueError, msg=repr(policy)):
-                DomainConnect(template=self._template(300), ttl_policy=policy)
+                DomainConnectV2(template=self._template(300), ttl_policy=policy)
 
     def test_invalid_ttl_does_not_touch_zone(self):
         zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}]
         for mode in self._MODES:
-            dc = DomainConnect(template=self._template(-5), compliance_mode=mode)
+            dc = api_domain_connect(mode, template=self._template(-5))
             with self.assertRaises(InvalidData):
                 dc.apply_template(zone, 'example.com', '', {})
             self.assertNotIn('_delete', zone[0])
@@ -1403,8 +1335,7 @@ class SrvProtocolServiceTests(unittest.TestCase):
         template_records = [{'type': 'SRV', 'name': '@', 'service': service,
                              'protocol': protocol, 'priority': 10, 'weight': 20,
                              'port': 5060, 'target': 'sip.example.net', 'ttl': 300}]
-        return process_records(template_records, [], 'example.com', '', params or {}, [],
-                               compliance_mode=compliance_mode)
+        return api_process_records(compliance_mode, template_records, [], 'example.com', '', params or {}, [])
 
     def test_protocol_helper(self):
         for value in ('_tcp', '_udp', '_sctp', '_dccp', '_TCP', '_Udp'):
@@ -1480,8 +1411,8 @@ class IdnRecordNameTests(unittest.TestCase):
 
     def _process(self, template_records, zone_records=None, domain='example.com',
                  host='', params=None, compliance_mode='legacy'):
-        return process_records(template_records, zone_records or [], domain, host,
-                               params or {}, [], compliance_mode=compliance_mode)
+        return api_process_records(compliance_mode, template_records, zone_records or [], domain, host,
+                               params or {}, [])
 
     def test_is_valid_record_name(self):
         for value in ('www', 'b\u00fccher', 'B\u00fccher', 'xn--bcher-kva', 'XN--BCHER-KVA',

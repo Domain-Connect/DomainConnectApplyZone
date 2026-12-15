@@ -15,15 +15,14 @@ Python binding: process_records.
 import copy
 import unittest
 
-from domainconnectzone import process_records
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, check_keys, inject_suite_sets,
+        EXCEPTION_MAP, api_process_records, check_keys, inject_suite_sets,
         sorted_records, validate_suites, validate_zone_record)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, check_keys, inject_suite_sets,
+        EXCEPTION_MAP, api_process_records, check_keys, inject_suite_sets,
         sorted_records, validate_suites, validate_zone_record)
 
 try:
@@ -94,16 +93,15 @@ def _make_test(case, mode):
                 "service_id":     step.get("service_id"),
                 "unique_id":      step.get("unique_id"),
             }
-            kwargs["compliance_mode"] = mode
             if "exception" in exp:
                 before = copy.deepcopy(zone)
                 with self.assertRaises(EXCEPTION_MAP[exp["exception"]], msg=msg):
-                    process_records(*args, **kwargs)
+                    api_process_records(mode, *args, **kwargs)
                 if exp.get("zone_unchanged"):
                     self.assertEqual(zone, before, msg)
                 zone = before
                 continue
-            _, _, zone = process_records(*args, **kwargs)
+            _, _, zone = api_process_records(mode, *args, **kwargs)
             if "records" in exp:
                 self.assertEqual(_strip(zone), _strip(exp["records"]), msg)
             for rec in exp.get("contains") or []:

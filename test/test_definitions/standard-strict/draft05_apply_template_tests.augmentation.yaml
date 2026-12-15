@@ -38,9 +38,11 @@ tests:
   d05_at_syncblock_mode_default:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
+    skip_legacy: true
   d05_at_syncblock_mode_sync:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
+    skip_legacy: true
   d05_at_syncblock_mode_async:
     non-tracking: {new_count: 1, delete_count: 0, ownership: []}
     tracking: {}
@@ -65,6 +67,7 @@ tests:
   d05_at_sig_mode_async_missing:
     non-tracking: {new_count: 1, delete_count: 0, ownership: []}
     tracking: {}
+    skip_legacy: true
   d05_at_sig_mode_async_valid:
     non-tracking: {new_count: 1, delete_count: 0, ownership: []}
     tracking: {}
@@ -98,6 +101,7 @@ tests:
   d05_at_pubkey_domain_invalid_async_no_sig:
     non-tracking: {new_count: 1, delete_count: 0, ownership: []}
     tracking: {}
+    skip_legacy: true
   d05_at_pubkey_domain_invalid_host_required_first:
     non-tracking: {exception: HostRequired}
     tracking: {exception: HostRequired}

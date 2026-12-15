@@ -9,18 +9,21 @@ active records.  Built-in variables (domain, host, fqdn, @) are not listed.
 expect.variables is compared as a set.  expect.exception names an exception
 the call must raise instead (see harness_utils.EXCEPTION_MAP).
 
-Python binding: get_records_variables(template_records, group).
+Python binding: get_records_variables_v2(template_records, group) for the
+standard-strict set, the deprecated get_records_variables for the legacy set
+(issue #130).
 """
 import unittest
 
-from domainconnectzone.DomainConnectImpl import get_records_variables
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, inject_suite_sets, validate_case, validate_suites)
+        EXCEPTION_MAP, api_get_records_variables, inject_suite_sets, validate_case,
+        validate_suites)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, inject_suite_sets, validate_case, validate_suites)
+        EXCEPTION_MAP, api_get_records_variables, inject_suite_sets, validate_case,
+        validate_suites)
 
 SUITE_TYPE = "template_variables"
 _INPUT_KEYS = {"template_records", "group_ids"}
@@ -47,12 +50,11 @@ def _make_test(case, mode):
         args = [inp["template_records"]]
         if inp.get("group_ids"):
             args.append(inp["group_ids"])
-        kwargs = {"compliance_mode": mode}
         if "exception" in exp:
             with self.assertRaises(EXCEPTION_MAP[exp["exception"]], msg=title):
-                get_records_variables(*args, **kwargs)
+                api_get_records_variables(mode, *args)
             return
-        result = set(get_records_variables(*args, **kwargs)) - _BUILT_INS
+        result = set(api_get_records_variables(mode, *args)) - _BUILT_INS
         self.assertEqual(result, set(exp["variables"]), title)
 
     test_fn.__doc__ = title

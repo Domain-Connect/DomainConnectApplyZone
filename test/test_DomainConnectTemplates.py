@@ -3,9 +3,9 @@ import unittest
 from domainconnectzone import DomainConnectTemplates, InvalidGroupId, InvalidTemplate
 
 try:
-    from .harness_utils import LEGACY, STRICT
+    from .harness_utils import LEGACY, STRICT, api_get_variable_names
 except ImportError:
-    from harness_utils import LEGACY, STRICT  # type: ignore[no-redef]
+    from harness_utils import LEGACY, STRICT, api_get_variable_names  # type: ignore[no-redef]
 
 import sys
 if sys.version_info >= (3, 3):
@@ -343,9 +343,7 @@ class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
     # TestGetVariableNamesDraft05.
     def test_get_variable_names_with_group(self):
         # Test with group
-        result = DomainConnectTemplates.get_variable_names(
-            self.template, group="a",
-            compliance_mode=LEGACY)
+        result = api_get_variable_names(LEGACY, self.template, group="a")
         self.assertEqual(result, {"d": None, "h": None})
 
     def test_get_variable_names_with_variables(self):
@@ -669,8 +667,7 @@ class TestGetVariableNamesDraft05(unittest.TestCase):
     }
 
     def test_get_variable_names_group_includes_ungrouped(self):
-        result = DomainConnectTemplates.get_variable_names(
-            self._GROUPED, group="a", compliance_mode=STRICT)
+        result = api_get_variable_names(STRICT, self._GROUPED, group="a")
         self.assertIn("h", result)
         self.assertIn("d", result)
         self.assertNotIn("t", result)
@@ -684,31 +681,12 @@ class TestGetVariableNamesDraft05(unittest.TestCase):
 
     def test_get_variable_names_group_no_match_raises_strict(self):
         with self.assertRaises(InvalidGroupId):
-            DomainConnectTemplates.get_variable_names(
-                self._GROUPED, group="nope", compliance_mode=STRICT)
+            api_get_variable_names(STRICT, self._GROUPED, group="nope")
 
     def test_get_variable_names_group_no_match_legacy(self):
-        result = DomainConnectTemplates.get_variable_names(
-            self._GROUPED, group="nope", compliance_mode=LEGACY)
+        result = api_get_variable_names(LEGACY, self._GROUPED, group="nope")
         self.assertEqual(result, {"h": None})
 
 
 if __name__ == '__main__':
     unittest.main()
-
-
-class TestGetVariableNamesComplianceMode(unittest.TestCase):
-    """compliance_mode (#90) for DomainConnectTemplates.get_variable_names."""
-
-    _TEMPLATE = {"records": [{"type": "A", "host": "@", "pointsTo": "%ip%", "ttl": 300}]}
-
-    def test_accepts_modes(self):
-        for mode in (STRICT, LEGACY):
-            result = DomainConnectTemplates.get_variable_names(
-                self._TEMPLATE, compliance_mode=mode)
-            self.assertIn("ip", result)
-
-    def test_rejects_unknown_mode(self):
-        with self.assertRaises(ValueError):
-            DomainConnectTemplates.get_variable_names(
-                self._TEMPLATE, compliance_mode="strict")

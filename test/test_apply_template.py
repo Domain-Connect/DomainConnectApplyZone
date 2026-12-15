@@ -16,25 +16,24 @@ Usage
 import os
 import unittest
 
-from domainconnectzone import DomainConnect
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, SUITE_DIRS, inject_suite_sets,
-        load_suites, mock_dns, normalise_random_ids, sorted_records,
+        EXCEPTION_MAP, LEGACY, SUITE_DIRS, check_changes, inject_suite_sets,
+        load_suites, mock_dns, normalise_result_ids, sorted_records,
         TEMPLATE_DIR, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, SUITE_DIRS, inject_suite_sets,
-        load_suites, mock_dns, normalise_random_ids, sorted_records,
+        EXCEPTION_MAP, LEGACY, SUITE_DIRS, check_changes, inject_suite_sets,
+        load_suites, mock_dns, normalise_result_ids, sorted_records,
         TEMPLATE_DIR, validate_common_case,
     )
 
 try:
-    from .compliance_utils import inject_compliance
+    from .compliance_utils import inject_compliance, make_dc
 except ImportError:
-    from compliance_utils import inject_compliance  # type: ignore[no-redef]
+    from compliance_utils import inject_compliance, make_dc  # type: ignore[no-redef]
 
 _DIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -88,8 +87,6 @@ def _make_test(case, mode):
 
     expected_exception = EXCEPTION_MAP.get(exp.get("exception"))
     expected_records = exp.get("records")
-    new_count = exp.get("new_count")
-    delete_count = exp.get("delete_count")
 
     multi_aware = inp.get("multi_aware", False)
     unique_id   = inp.get("unique_id")
@@ -106,11 +103,11 @@ def _make_test(case, mode):
         for name in _OPTIONAL_CTOR_KWARGS:
             if name in inp:
                 ctor_kwargs[name] = inp[name]
-        ctor_kwargs["compliance_mode"] = mode
         if "template" in inp:
-            dc = DomainConnect(template=inp["template"], **ctor_kwargs)
+            dc = make_dc(mode, template=inp["template"], **ctor_kwargs)
         else:
-            dc = DomainConnect(
+            dc = make_dc(
+                mode,
                 inp["provider_id"],
                 inp["service_id"],
                 TEMPLATE_DIR,
@@ -129,7 +126,8 @@ def _make_test(case, mode):
             "unique_id":        unique_id,
         }
         for name in _OPTIONAL_APPLY_KWARGS:
-            if name in inp:
+            # the deprecated legacy API has no apply mode (#130, Q2)
+            if name in inp and mode != LEGACY:
                 apply_kwargs[name] = inp[name]
 
         if expected_exception is not None:
@@ -143,7 +141,7 @@ def _make_test(case, mode):
                 )
             return
 
-        new_recs, del_recs, final_recs = dc.apply_template(
+        outcome = dc.apply_template(
             zone_records,
             inp["domain"],
             inp.get("host") or "",
@@ -153,13 +151,10 @@ def _make_test(case, mode):
 
         # Normalise random _dc.id / _dc2[].id values when no unique_id was
         # supplied.
-        if multi_aware and unique_id is None and final_recs is not None:
-            normalise_random_ids(final_recs)
-
-        if new_count is not None:
-            self.assertEqual(len(new_recs), new_count, title)
-        if delete_count is not None:
-            self.assertEqual(len(del_recs), delete_count, title)
+        if multi_aware and unique_id is None:
+            normalise_result_ids(outcome)
+        final_recs = outcome[2] if mode == LEGACY else outcome.final
+        check_changes(self, exp, outcome, mode, title, private=True)
         if expected_records is not None:
             self.assertEqual(
                 sorted_records(final_recs),

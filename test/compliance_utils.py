@@ -30,12 +30,14 @@ import yaml
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
-        check_keys, mock_dns, normalise_random_ids, sorted_records)
+        CHANGE_KEYS, EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
+        api_domain_connect, check_changes, check_keys, mock_dns, normalise_result_ids,
+        sorted_records)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
-        check_keys, mock_dns, normalise_random_ids, sorted_records)
+        CHANGE_KEYS, EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
+        api_domain_connect, check_changes, check_keys, mock_dns, normalise_result_ids,
+        sorted_records)
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 COMPLIANCE_DIR = os.path.join(ROOT_DIR, "compliance")
@@ -370,11 +372,13 @@ _AUG_FILE_KEYS = {"version", "suite_type", "description", "compliance", "binding
 _OVR_FILE_KEYS = {"version", "suite_type", "description", "compliance", "tests"}
 AUG_KEYS = {
     "binding", "exception", "new_count", "delete_count", "ownership",
+    "created", "deleted", "changed",
     "extra_records", "inputs", "zone_records", "records", "skip_legacy",
     "steps", TRACKING, NON_TRACKING,
 }
 AUG_STEP_KEYS = {
     "binding", "exception", "new_count", "delete_count", "ownership",
+    "created", "deleted", "changed",
     "extra_records", "inputs", "records", "zone_unchanged",
 }
 AUG_INPUT_KEYS = {
@@ -498,11 +502,14 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
                  track, mode, inputs, plain):
     """
     Apply *template* to the library-model *zone* with the library entry point
-    *binding* ("process_records" or "apply_template").  *plain* holds the
+    *binding* ("process_records" or "apply_template") of the API of *mode*
+    (STRICT: process_records_v2 / DomainConnectV2; LEGACY: the deprecated
+    process_records / DomainConnect, issue #130).  *plain* holds the
     remaining compliance inputs (mode, qs, sig, key, dns).
-    Returns (new, deleted, final) or raises.
+    Returns the ApplyResult (STRICT) or the 3-tuple (LEGACY), or raises.
     """
-    from domainconnectzone import DomainConnect, process_records
+    import warnings
+    from domainconnectzone import process_records, process_records_v2
     # The library may change its arguments in place; every call gets copies.
     template, params, group_ids, plain = copy.deepcopy((template, params, group_ids, plain))
     inputs = copy.deepcopy(inputs or {})
@@ -517,22 +524,25 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
             "unique_id":        inputs.get("unique_id"),
             "redirect_records": inputs.get("redirect_records"),
             "group_ids":        group_ids or (),
-            "compliance_mode":  mode,
         }
-        return process_records(template["records"], zone, domain,
-                               "" if host is None else host, params or {}, **kwargs)
+        args = (template["records"], zone, domain, "" if host is None else host, params or {})
+        if mode == STRICT:
+            return process_records_v2(*args, **kwargs)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            return process_records(*args, **kwargs)
     if binding != "apply_template":
         raise ValueError("unknown binding {!r}".format(binding))
 
     def run():
-        ctor = {"redir_template_records": REDIR_TEMPLATE_RECORDS, "compliance_mode": mode}
+        ctor = {"redir_template_records": REDIR_TEMPLATE_RECORDS}
         if "provider_id" in inputs:
-            dc = DomainConnect(inputs["provider_id"], inputs["service_id"], TEMPLATE_DIR, **ctor)
+            dc = make_dc(mode, inputs["provider_id"], inputs["service_id"], TEMPLATE_DIR, **ctor)
         elif "template_ref" in plain:
             ref = plain["template_ref"]
-            dc = DomainConnect(ref["providerId"], ref["serviceId"], TEMPLATE_DIR, **ctor)
+            dc = make_dc(mode, ref["providerId"], ref["serviceId"], TEMPLATE_DIR, **ctor)
         else:
-            dc = DomainConnect(template=copy.deepcopy(template), **ctor)
+            dc = make_dc(mode, template=copy.deepcopy(template), **ctor)
         kwargs = {
             "group_ids":        group_ids,
             "qs":               plain.get("qs"),
@@ -543,11 +553,12 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
             "unique_id":        inputs.get("unique_id"),
         }
         apply_mode = inputs.get("mode", plain.get("mode"))
-        if apply_mode is not None:
+        if apply_mode is not None and mode == STRICT:
+            # the deprecated legacy API has no apply mode (#130, Q2)
             kwargs["mode"] = apply_mode
         result = dc.apply_template(zone, domain, host or "", params or {}, **kwargs)
-        if track and inputs.get("unique_id") is None and result[2] is not None:
-            normalise_random_ids(result[2])
+        if track and inputs.get("unique_id") is None:
+            normalise_result_ids(result)
         return result
 
     if "dns" in plain:
@@ -556,11 +567,40 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
     return run()
 
 
-def _check_success(testcase, aug, domain, new, deleted, final, expect, msg):
-    if aug.get("new_count") is not None:
-        testcase.assertEqual(len(new), aug["new_count"], msg)
-    if aug.get("delete_count") is not None:
-        testcase.assertEqual(len(deleted), aug["delete_count"], msg)
+def make_dc(mode, *args, **kwargs):
+    """DomainConnectV2 (STRICT) or the deprecated DomainConnect (LEGACY)."""
+    import warnings
+    from domainconnectzone import DomainConnect, DomainConnectV2
+    if mode == STRICT:
+        return DomainConnectV2(*args, **kwargs)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return DomainConnect(*args, **kwargs)
+
+
+def final_zone(outcome):
+    """The final records of an ApplyResult or a 3-tuple."""
+    return outcome[2] if isinstance(outcome, tuple) else outcome.final
+
+
+def expected_record(domain):
+    """Converter of an expected created/deleted/changed record (#130): a
+    compliance record ({name, type, ttl, rdata}, with optional "_" fields) or
+    a library-model record."""
+    def convert(rr):
+        if "rdata" not in rr:
+            return copy.deepcopy(rr)
+        rec = to_library({k: v for k, v in rr.items() if not k.startswith("_")}, domain)
+        rec.update({k: copy.deepcopy(v) for k, v in rr.items() if k.startswith("_")})
+        return rec
+    return convert
+
+
+def _check_success(testcase, aug, domain, outcome, expect, msg, mode=STRICT,
+                   skip_legacy=False):
+    final = final_zone(outcome)
+    check_changes(testcase, aug, outcome, mode, msg, expected_record(domain),
+                  private="ownership" in aug, derive_legacy_counts=not skip_legacy)
     extra = aug.get("extra_records") or []
     # Library check (exact, as before #121): library-model records incl. TTL.
     if "zone" in expect:
@@ -607,8 +647,9 @@ def run_apply(testcase, case, aug, binding, mode, track):
         with testcase.assertRaises(exc, msg=msg):
             call_library(*args)
         return
-    new, deleted, final = call_library(*args)
-    _check_success(testcase, a, domain, new, deleted, final, expect, msg)
+    outcome = call_library(*args)
+    _check_success(testcase, a, domain, outcome, expect, msg, mode,
+                   skip_legacy=bool(a.get("skip_legacy")))
 
 
 def run_sequence(testcase, case, aug, binding, mode, track):
@@ -639,8 +680,10 @@ def run_sequence(testcase, case, aug, binding, mode, track):
                 testcase.assertEqual(zone, before, msg)
             zone = before
             continue
-        new, deleted, zone = call_library(*args)
-        _check_success(testcase, sa, domain, new, deleted, zone, expect, msg)
+        outcome = call_library(*args)
+        zone = final_zone(outcome)
+        _check_success(testcase, sa, domain, outcome, expect, msg, mode,
+                       skip_legacy=bool(a.get("skip_legacy")))
 
 
 # ---------------------------------------------------------------------------
