@@ -7,7 +7,7 @@ Spec: the issue body. Regression-check cache copied from /workspaces.
 ## Steps
 - [x] worktree, issue, CLAUDE.md, test/README.md, harness (`compliance_utils.py`)
 - [x] feasibility of the mechanical derivation (scratch script, read-only, see below)
-- [ ] **checkpoint 1: API proposal below, waiting for approval**
+- [x] checkpoint 1: API proposal below; user answers recorded (section "Checkpoint 1 decisions")
 - [ ] TDD: Python API tests for v2 / deprecation (failing first)
 - [ ] engine: internal mode flag, `id` handling, pairing; v2 wrappers; old API back to 4.x signatures
 - [ ] harness: strict runs -> v2, legacy runs -> old API; new aug keys
@@ -149,3 +149,27 @@ Intended (#75/#77 Q5(2)). Full list after migration.
   issue), never in `created`/`deleted`.
 - Q9 Remove the constants `COMPLIANCE_*`, `DEFAULT_COMPLIANCE_MODE`, `check_compliance_mode`
   from `checks.py` (rec.; nothing public takes a mode any more) or keep them for callers.
+
+## Checkpoint 1 decisions (user, 2026-12-15)
+- Q1: `ApplyResult` in a new module `domainconnectzone/result.py`, exported from the package.
+- Q2: `mode` removed from the old `apply_template` (strict 4.x signature). The old API behaves
+  like 4.x: no syncBlock check at all; signature rule of 4.x (a signature is required when the
+  template has syncPubKeyDomain, unless ignore_signature). v2 keeps `mode` with the #65
+  behaviour. Legacy tests/overrides for syncBlock/mode change: listed below (pre-merge approval).
+  Assumption (to confirm at pre-merge): the other both-mode pre-flight checks stay in the old
+  API (templateSpecVersion #64, crit #63, syncPubKeyDomain format #80 before verification,
+  key-label #83 in verify_sig); only `mode`/syncBlock and the async signature rule go.
+- Q3: `after` always gets the `before` record's `id`.
+- Q4: DeprecationWarning in `DomainConnect.__init__`, `process_records`,
+  `get_records_variables`, `get_variable_names`, with the proposed wording.
+- Q5: `is_active_record` / `get_active_records` draft-05 only, no mode parameter.
+- Q6: invalid `id` (non-str or duplicate) raises `InvalidData` before anything is changed.
+- Q7: no `_delete`/`_replace` flags in v2 output.
+- Q8: ownership-only changes only in `changed`.
+- Q9: `COMPLIANCE_*`, `DEFAULT_COMPLIANCE_MODE`, `check_compliance_mode` removed.
+- Q10: pairing algorithm and augmentation format approved as written.
+- Q11: the 199 non-derivable runs get no created/deleted/changed expectation; they keep checking
+  zone/contains/spf_terms. Listed below.
+
+## Pre-merge approval list
+(filled during the work)
