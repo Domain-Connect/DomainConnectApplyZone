@@ -66,7 +66,7 @@ If present, this contains information about the template instance(s) that set
 the record. This is useful for DNS Providers that want to remember template
 state with records.
 
-compliance_mode "standard-strict" (draft-05, decision D5, issue #87):
+v2 API (draft-05, decision D5, issue #87):
 '_dc2' is a list of ownership entries, one per template instance that owns the
 record. A legacy '_dc' dict is accepted as input and read as a one-entry list;
 output uses '_dc2' only. Each entry contains:
@@ -99,7 +99,7 @@ entry with essential "OnApply" (the SPF record is non-essential) and
 'spfTerms'. The SPF record is recomputed from base and contributions whenever
 an SPFM record is applied at its host or a contributing instance is removed.
 
-compliance_mode "legacy": '_dc' is a single dictionary with the fields above.
+Deprecated legacy API: '_dc' is a single dictionary with the fields above.
 The '_dc' of an SPF record written by SPFM has essential "OnApply" (#77).
 """
 
@@ -1831,7 +1831,7 @@ def process_records_v2(template_records, zone_records, domain, host, params,
     :param group_ids: A list of group IDs to apply.  A multi-aware re-apply (not multiInstance) with
         group ids is additive (draft-05 §10.3.1, #67): only the previous
         instance's records/entries of these groups and those without groupId
-        are replaced; other groups stay.  standard-strict drops '' ids.
+        are replaced; other groups stay.  '' ids count as not supplied.
     :type group_ids: list
 
     :param multi_aware: Whether to process the template records in a multi-aware manner.
@@ -1850,7 +1850,7 @@ def process_records_v2(template_records, zone_records, domain, host, params,
 
     :param unique_id: The unique ID of the template instance (for multi-aware application).
         No id is generated if it is None.  Group re-apply (#67, both
-        compliance modes): if exactly one previous instance of the template
+        APIs): if exactly one previous instance of the template
         exists on the host, its id is kept and unique_id is ignored.
     :type unique_id: str | int | None
 
@@ -1862,7 +1862,7 @@ def process_records_v2(template_records, zone_records, domain, host, params,
     :param ttl_policy: Optional TTL policy (decision D3, #72), see
         check_ttl_policy(): {'min': int, 'max': int} or {'raster': [int, ...]}.
         Valid TTLs of the template records are moved to the nearest allowed
-        value; existing records are not changed.  standard-strict (#74, D4):
+        value; existing records are not changed.  RRset rule (#74, D4):
         a new record joining a surviving RRset adopts its TTL even outside
         the policy.
     :type ttl_policy: dict or None
@@ -1886,14 +1886,14 @@ def process_records_v2(template_records, zone_records, domain, host, params,
     :raises: InvalidData if a zone record has an 'id' that is not a str, or
         two zone records have the same 'id' (#130); nothing is changed
     :raises: InvalidData if a ttl/priority/weight/port value is invalid after
-        substitution (draft-05 §3/§6.2, #72; both compliance modes)
+        substitution (draft-05 §3/§6.2, #72; both APIs)
     :raises: InvalidTemplate if a template record (active or not) lists in "crit" a
         field that is present and not understood, or has a "crit" that is not a list
-        of strings (both compliance modes, #63)
-    :raises: InvalidGroupId (standard-strict) if group_ids is non-empty and
+        of strings (both APIs, #63)
+    :raises: InvalidGroupId if group_ids is non-empty and
         matches no template record's groupId (draft-05 §10.3)
     :raises: InvalidData if domain is not a domain-name or host is not a valid
-        record name (#79, both compliance modes), or a host/name, pointsTo or
+        record name (#79, both APIs), or a host/name, pointsTo or
         target is invalid after substitution
     :raises: InvalidTemplate if a host/name, pointsTo or target written
         literally in the template (no variable) is invalid (#79)
@@ -2232,8 +2232,7 @@ class DomainConnect(_DomainConnectBase):
 
         :return: A tuple containing three values:
             - new_records: The new records to be added to the zone
-            - deleted_records: The records that should be deleted from the zone
-              (with '_delete' or '_replace')
+            - deleted_records: The records that should be deleted from the zone (flagged '_delete' or '_replace')
             - final_records: All records that would be in the zone
         :rtype: tuple
             - elements: list, list, list
@@ -2348,7 +2347,7 @@ class DomainConnectV2(_DomainConnectBase):
         :param group_ids: Group IDs if applicable (optional).  A multi-aware re-apply (not multiInstance) with
             group ids is additive (draft-05 §10.3.1, #67): only the previous
             instance's records/entries of these groups and those without groupId
-            are replaced; other groups stay.  standard-strict drops '' ids.
+            are replaced; other groups stay.  '' ids count as not supplied.
         :type group_ids: list
             - elements: str
 
@@ -2368,8 +2367,8 @@ class DomainConnectV2(_DomainConnectBase):
         :type multi_aware: bool
 
         :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
-            If None, a uuid is generated.  Group re-apply (#67, both compliance
-            modes): if exactly one previous instance of the template exists on
+            If None, a uuid is generated.  Group re-apply (#67, both
+            APIs): if exactly one previous instance of the template exists on
             the host, its id is kept and unique_id (or the generated uuid) is
             not used.
         :type unique_id: str

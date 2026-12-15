@@ -3,19 +3,39 @@
 ## 5.0.0
 
 Sync with [draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/draft-ietf-dconn-domainconnect/)
-("draft-05"). **The default is now draft-05 behaviour (`compliance_mode="standard-strict"`).**
-Where draft-05 changes an existing outcome, the behaviour of 4.x is still available with
-`compliance_mode="legacy"`.
+("draft-05"), with a new API for it. **The draft-05 behaviour is the new v2 API
+(`DomainConnectV2`, `process_records_v2`, ...). The 4.x API (`DomainConnect`, `process_records`,
+...) keeps the behaviour of 4.x and is deprecated.** There is no mode switch: choose the behaviour
+by choosing the API.
 
 ### Changed
 
 #### Breaking changes
 
-- **`compliance_mode` defaults to `"standard-strict"`.** Callers that need the behaviour of 4.x
-  must pass `compliance_mode="legacy"` to `DomainConnect(...)`, `process_records`,
-  `get_records_variables` and `DomainConnectTemplates.get_variable_names`.
+- **New draft-05 API, returning an `ApplyResult`** (#130): `DomainConnectV2(...)` with
+  `apply_template(...)`, `process_records_v2(...)`, `get_records_variables_v2(...)` and
+  `DomainConnectTemplates.get_variable_names_v2(...)`. `apply_template` / `process_records_v2`
+  return the dataclass `ApplyResult` (`domainconnectzone.result`) with `created`, `deleted`,
+  `changed` (a list of `(before, after)` tuples) and `final` instead of the 3-tuple.
+  - A deleted record and an added record are one change when the pairing is unambiguous: same
+    owner name and type, and the same client `id`, or the same content apart from ownership,
+    or the only deleted and the only added record of that name and type. A record whose only
+    change is its ownership (`_dc2`) is a change. `after` gets the `id` of `before`.
+  - Input zone records may carry an optional client `id` (a str, unique in the zone; else
+    `InvalidData`). It is kept on deleted, changed and final records and is not part of the
+    record's content.
+  - Output records carry no `_delete` / `_replace` flags.
+- **The 4.x API is legacy and deprecated**: `DomainConnect(...)`, `DomainConnect.apply_template`,
+  `process_records`, `get_records_variables` and `DomainConnectTemplates.get_variable_names` have
+  their 4.x signatures (plus `template=`) and behaviour and emit a `DeprecationWarning`
+  (`DomainConnect` in its constructor). They take no `compliance_mode`, `ttl_policy`,
+  `understood_extensions` or `mode`; `apply_template` has no `syncBlock` check and requires a
+  valid signature for a template with `syncPubKeyDomain` unless `ignore_signature` is set, as
+  in 4.x.
+- `is_active_record` / `get_active_records` follow draft-05 (an empty-string group id counts as
+  not supplied).
 
-Only in `"standard-strict"` (the new default; `"legacy"` keeps the 4.x behaviour):
+Only in the v2 API (the deprecated API keeps the 4.x behaviour):
 
 - A `group_ids` value that matches no template record's `groupId` raises `InvalidGroupId`
   (legacy applies only the ungrouped records). An empty-string group id counts as not supplied.
@@ -31,7 +51,7 @@ Only in `"standard-strict"` (the new default; `"legacy"` keeps the 4.x behaviour
   template added which SPF rule, so removing or re-applying a template removes its rules.
 - An SRV `protocol` without the leading `_` (`tcp`) is rejected.
 
-In both modes:
+In both APIs:
 
 - `validate_template` (and so `create_template` / `update_template`) is stricter: it checks the
   draft-05 syntax rules in code, also without a `template.schema`. 2 of 3641 template versions
@@ -39,14 +59,14 @@ In both modes:
 - `validate_template` raises `InvalidTemplate` (was `InvalidData`) for an invalid `providerId` /
   `serviceId` and for an invalid `syncPubKeyDomain` / `syncRedirectDomain`.
 - New dependency `idna>=3.0`.
-- Module layout: new modules `checks`, `spfutil`, `ownership` and `exceptions`. Their helpers and
-  constants (e.g. `COMPLIANCE_*`, `APPLY_MODE_*`, the `check_*` functions, the SPF helpers) are
+- Module layout: new modules `checks`, `spfutil`, `ownership`, `exceptions` and `result`. Their
+  helpers and constants (e.g. `APPLY_MODE_*`, the `check_*` functions, the SPF helpers) are
   not re-exported from `DomainConnectImpl`: import them from the new modules. All public names
   of 4.7.2 can still be imported from `DomainConnectImpl` and the package; the private helpers
   `_CORE_TYPES`, `_NORMALISE_CASE_PRESERVE`, `_is_int_field` and `_INT_FIELD_RE` are gone.
 - The unused `apply_redir` argument was removed from `DomainConnect(...)`.
-- `apply_template` has a new `mode` keyword, default `"sync"`: a template with `syncBlock: true`
-  now raises `InvalidTemplate` unless `mode="async"` is passed.
+- `DomainConnectV2.apply_template` has a `mode` keyword, default `"sync"`: a template with
+  `syncBlock: true` raises `InvalidTemplate` unless `mode="async"` is passed (v2 only).
 - `apply_template` raises `InvalidTemplate` for an unsupported `templateSpecVersion` (only `1`
   is supported) and for a `crit` name that is not understood, and checks `syncPubKeyDomain`
   before a signature is verified.
@@ -73,21 +93,21 @@ In both modes:
 
 #### Other changes
 
-- Multi-aware ownership metadata (`_dc`, and `_dc2` in strict) carries the `groupId` of the
+- Multi-aware ownership metadata (`_dc`, and `_dc2` in v2) carries the `groupId` of the
   template record, if it has one.
 - Names are compared case-insensitively, and a U-label equals its A-label (`bücher` =
   `xn--bcher-kva`), in all conflict rules. Output keeps the form given.
-- README.adoc and the Sphinx docs describe the new parameters, the checks before applying,
-  the modules and the compliance suite.
+- README.adoc and the Sphinx docs describe the v2 API, the deprecated legacy API, the checks
+  before applying, the modules and the compliance suite.
 
 ### Added
 
-- `compliance_mode` keyword (`"standard-strict"` / `"legacy"`) on `DomainConnect`,
-  `process_records`, `get_records_variables` and `DomainConnectTemplates.get_variable_names`.
-- `apply_template(mode="sync"|"async")`; in `"async"` a signature is optional but verified if
-  `sig` or `key` is passed.
-- `ttl_policy` (range or raster) on `DomainConnect` and `process_records`.
-- `understood_extensions` for `crit` on `DomainConnect`, `process_records`,
+- `DomainConnectV2`, `process_records_v2`, `get_records_variables_v2`,
+  `DomainConnectTemplates.get_variable_names_v2` and `ApplyResult` (see above).
+- `DomainConnectV2.apply_template(mode="sync"|"async")`; in `"async"` a signature is optional but
+  verified if `sig` or `key` is passed.
+- `ttl_policy` (range or raster) on `DomainConnectV2` and `process_records_v2`.
+- `understood_extensions` for `crit` on `DomainConnectV2`, `process_records_v2`,
   `DomainConnectTemplates` and `validate_template`.
 - `InvalidGroupId` (subclass of `InvalidData`), see above.
 - Internationalized domain names (IDNA2008 U-labels) in host, pointsTo and target.

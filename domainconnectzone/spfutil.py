@@ -361,7 +361,7 @@ def process_spfm_record(template_record, zone_records, strict=False):
         - elements: dict
         - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
 
-    :param strict: True for compliance_mode "standard-strict".  If the rules
+    :param strict: True for the draft-05 (v2) engine.  If the rules
         are already in the existing SPF record, that record's content is
         returned unchanged (instead of None), so process_records keeps it as an
         identical record and, multi-aware, records the new owner on it (#75).
