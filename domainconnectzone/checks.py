@@ -15,15 +15,15 @@ from domainconnectzone.validate import is_valid_pubkey_domain, \
 #   "standard-strict": follows draft-ietf-dconn-domainconnect-05.
 #   "legacy":          keeps this library's pre-draft-05 behaviour wherever a
 #                      draft-05 fix would change an existing outcome.
-# The default is "legacy" until the next major release, then "standard-strict".
+# The default is "standard-strict" since 5.0.0; pass "legacy" for the old behaviour.
 #: compliance_mode value: draft-05 behaviour.
 COMPLIANCE_STANDARD_STRICT = 'standard-strict'
 #: compliance_mode value: pre-draft-05 behaviour where draft-05 changes an outcome.
 COMPLIANCE_LEGACY = 'legacy'
 #: All valid compliance_mode values.
 COMPLIANCE_MODES = (COMPLIANCE_STANDARD_STRICT, COMPLIANCE_LEGACY)
-#: The default compliance_mode ("legacy" until the next major release).
-DEFAULT_COMPLIANCE_MODE = COMPLIANCE_LEGACY
+#: The default compliance_mode: "standard-strict" since 5.0.0.
+DEFAULT_COMPLIANCE_MODE = COMPLIANCE_STANDARD_STRICT
 
 
 # Template specification versions (draft-05 §6.1 "templateSpecVersion") this

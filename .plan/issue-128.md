@@ -32,3 +32,36 @@ Docs, docstrings (text only), `setup.py` version and a new CHANGELOG.md. No beha
 - Public names of 4.7.2 `DomainConnectImpl` are all still importable from it; only private
   names (`_CORE_TYPES`, `_NORMALISE_CASE_PRESERVE`, `_is_int_field`, `_INT_FIELD_RE`) are gone.
   The helpers that live in `checks`/`spfutil`/`ownership` were added during the draft-05 work.
+
+## Round 2 (user decisions, 2026-12-15): 5.0.0, default standard-strict
+Orchestrator commit 32e63a5 (drop `apply_redir`) pulled.
+
+- [x] TDD: 7 new tests in `ComplianceModeTests` (`test_default_constant_is_standard_strict`,
+      `test_constructor_default_is_standard_strict`, `test_process_records_default_*`,
+      `test_get_records_variables_default_is_standard_strict`,
+      `test_get_variable_names_default_is_standard_strict`,
+      `test_is_active_record_default_is_standard_strict`); all 7 failed before the change.
+- [x] `DEFAULT_COMPLIANCE_MODE = COMPLIANCE_STANDARD_STRICT` in `checks.py`. No signature
+      hard-codes "legacy" (all use the constant: `DomainConnect`, `process_records`,
+      `get_records_variables`, `is_active_record`, `get_active_records`,
+      `DomainConnectTemplates.get_variable_names`).
+- Full suite after the switch: 3 failed, 5331 passed. STOPPED, expectations not changed.
+
+### Tests that relied on the old legacy default (user decides)
+All three are in `test/test_DomainConnect.py`, class `GroupIdTests`, and are about the
+`''` group id, which is the one point where `is_active_record`/`get_active_records`
+differ by mode (strict: `''` = not supplied, #67; legacy: `''` is an id).
+
+1. `test_is_active_record_empty_id_legacy` (line ~1073): loops over `({}, {'compliance_mode':
+   'legacy'})` and expects `is_active_record(grouped, [''])` False. The `{}` case asserts
+   "legacy is also the default mode" (comment says so).
+   Recommendation: drop the `{}` case (keep only the explicit legacy run) and fix the
+   comment; the default is pinned by the new `test_is_active_record_default_is_standard_strict`.
+2. `test_get_active_records_empty_id` (line ~1093): `get_active_records(records, [''])`
+   without mode expected `[ungrouped]` (legacy). The next line already tests legacy explicitly.
+   Recommendation: change the expectation of the no-mode line to all records (the strict
+   result, the new default), so the line keeps pinning the default.
+3. `test_is_active_record_empty_string_unchanged` (line ~1174): `is_active_record(grouped, [''])`
+   without mode expected False ("[''] is truthy ... as before"), a pre-#67 legacy test.
+   Recommendation: pass `compliance_mode='legacy'` explicitly (it documents the legacy
+   behaviour; strict is covered by `test_is_active_record_empty_id_strict`).
