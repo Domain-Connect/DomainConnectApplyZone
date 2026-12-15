@@ -15,9 +15,9 @@ done:
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py
 ```
 
-Every link is replayed twice, once per `compliance_mode` (issue #90): a
-`legacy` pass and a `standard-strict` pass (see
-[Compliance modes](#compliance-modes)). The exit code is non-zero if either
+Every link is replayed twice (issue #130): a `legacy` pass with the
+deprecated `DomainConnect` and a `standard-strict` pass with
+`DomainConnectV2` (see [Compliance modes](#compliance-modes)). The exit code is non-zero if either
 pass fails.
 
 A new failure means the change altered externally-observed behavior for a
@@ -75,7 +75,7 @@ a PR fails if any of its links is `mismatch` or `error`.
 
 By default `reports` only includes PRs that mismatched or errored; pass
 `--full-report` to include every checked PR, matches included. Each PR
-report carries its `compliance_mode`. Each result includes the full
+report carries its pass (`compliance_mode`). Each result includes the full
 `apply_template()` inputs (`template`, `zone_records`, `params`,
 `group_ids`, `ignore_signature`, `multi_aware`) so a failure can be
 reproduced directly without going back to the PR body.
@@ -117,9 +117,13 @@ DNS data and which records are new/deleted/final are compared.
 
 ## Compliance modes
 
-`apply_template()` behaves differently under `compliance_mode="legacy"`
-(the library default) and `"standard-strict"` (draft-05). The tool runs a
-pass in each mode, legacy first; `--compliance-mode legacy|standard-strict`
+The pass names are those of the former `compliance_mode` values (#90). Since
+#130 there is no mode switch: the `legacy` pass replays with the deprecated
+`DomainConnect` (pre-draft-05 behaviour, no `mode` argument, no `syncBlock`
+check) and the `standard-strict` pass with `DomainConnectV2` (draft-05; its
+`ApplyResult` is compared as the 3-tuple, each change counting as a delete plus
+a create, with `_delete: 1` on the deleted records). The tool runs both
+passes, legacy first; `--compliance-mode legacy|standard-strict`
 runs only one. The console prints one summary block per mode, and every
 `FAIL` line names its mode, e.g. `FAIL [standard-strict] PR #1842: ...`.
 

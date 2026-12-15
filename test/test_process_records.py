@@ -5,8 +5,8 @@ YAML-driven compliance test harness for process_records tests.
 Scans test_definitions/standard-strict/ and test_definitions/legacy/ for
 *.yaml files whose top-level `suite_type` is "process_records", and synthesises
 one unittest.TestCase method per test case: the standard-strict set into
-ProcessRecordsTests (run with compliance_mode "standard-strict"), the legacy set into
-LegacyProcessRecordsTests (run with compliance_mode "legacy").
+ProcessRecordsTests (run with the v2 API), the legacy set into
+LegacyProcessRecordsTests (run with the deprecated legacy API).
 
 Usage
 -----
@@ -172,11 +172,11 @@ def _make_test(case, mode):
 # Load suites, validate, and inject tests
 # ---------------------------------------------------------------------------
 class ProcessRecordsTests(unittest.TestCase):
-    """process_records, standard-strict set (compliance_mode "standard-strict")."""
+    """process_records, standard-strict set (v2 API)."""
 
 
 class LegacyProcessRecordsTests(unittest.TestCase):
-    """process_records, legacy set (compliance_mode "legacy")."""
+    """process_records, legacy set (deprecated legacy API)."""
 
 
 for _dir in SUITE_DIRS.values():

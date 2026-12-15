@@ -5,8 +5,8 @@ YAML-driven compliance test harness for apply_template tests.
 Scans test_definitions/standard-strict/ and test_definitions/legacy/ for
 *.yaml files whose top-level `suite_type` is "apply_template", and synthesises
 one unittest.TestCase method per test case: the standard-strict set into
-ApplyTemplateTests (run with compliance_mode "standard-strict"), the legacy set into
-LegacyApplyTemplateTests (run with compliance_mode "legacy").
+ApplyTemplateTests (run with the v2 API), the legacy set into
+LegacyApplyTemplateTests (run with the deprecated legacy API).
 
 Usage
 -----
@@ -171,11 +171,11 @@ def _make_test(case, mode):
 # Load suites, validate, and inject tests
 # ---------------------------------------------------------------------------
 class ApplyTemplateTests(unittest.TestCase):
-    """apply_template, standard-strict set (compliance_mode "standard-strict")."""
+    """apply_template, standard-strict set (v2 API)."""
 
 
 class LegacyApplyTemplateTests(unittest.TestCase):
-    """apply_template, legacy set (compliance_mode "legacy")."""
+    """apply_template, legacy set (deprecated legacy API)."""
 
 
 for _dir in SUITE_DIRS.values():

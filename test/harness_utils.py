@@ -424,7 +424,7 @@ def inject_suite_sets(strict_class, legacy_class, suite_type, make_test_fn):
     """
     Inject the standard-strict set into *strict_class* (with KNOWN_FAILURES)
     and the legacy set into *legacy_class* (without).  *make_test_fn(case,
-    mode)* receives the compliance_mode to run the case with.
+    mode)* receives the set (STRICT: v2 API, LEGACY: deprecated API).
     """
     inject_tests(strict_class, suite_type, STRICT_DIR,
                  lambda case: make_test_fn(case, STRICT))

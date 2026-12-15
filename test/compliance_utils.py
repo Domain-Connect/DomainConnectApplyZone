@@ -10,7 +10,7 @@ library can check lives in an *augmentation* entry with the same id
 class, new/delete counts, ownership metadata (``_dc2``), library-only inputs
 and the library entry point (``binding``).  Legacy overrides
 (``test_definitions/legacy/*.override.yaml``) change single fields of a case
-for compliance_mode "legacy".
+for the deprecated legacy API (issue #130).
 
 This module holds:
   * the converter between compliance records and this library's zone model;
@@ -745,7 +745,7 @@ def inject_compliance_simple(test_class, suite_type, make_test_fn, validate_fn=N
     """
     Attach test_<id> = make_test_fn(case) for every compliance case of
     *suite_type* (validate_template, verify_signature, public_key; these
-    library functions have no compliance_mode, so there is no legacy run).
+    library functions have only one behaviour, so there is no legacy run).
     """
     for case, aug, b, ovr in load_cases(suite_type):
         if validate_fn is not None:

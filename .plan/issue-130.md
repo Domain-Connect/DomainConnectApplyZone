@@ -8,14 +8,14 @@ Spec: the issue body. Regression-check cache copied from /workspaces.
 - [x] worktree, issue, CLAUDE.md, test/README.md, harness (`compliance_utils.py`)
 - [x] feasibility of the mechanical derivation (scratch script, read-only, see below)
 - [x] checkpoint 1: API proposal below; user answers recorded (section "Checkpoint 1 decisions")
-- [ ] TDD: Python API tests for v2 / deprecation (failing first)
-- [ ] engine: internal mode flag, `id` handling, pairing; v2 wrappers; old API back to 4.x signatures
-- [ ] harness: strict runs -> v2, legacy runs -> old API; new aug keys
-- [ ] migration of the strict augmentations + project-specific strict cases (generator script)
-- [ ] tracking / non-tracking differences list (approval item 1)
-- [ ] non-derivable cases list (approval item 2)
-- [ ] `tools/pr_regression_check` (legacy -> DomainConnect, strict -> DomainConnectV2), both passes
-- [ ] docs: README.adoc, CHANGELOG.md (5.0.0), Sphinx (`-W`, scratch venv), CLAUDE.md, test/README.md
+- [x] TDD: Python API tests for v2 / deprecation (failing first)
+- [x] engine: internal mode flag, `id` handling, pairing; v2 wrappers; old API back to 4.x signatures
+- [x] harness: strict runs -> v2, legacy runs -> old API; new aug keys
+- [x] migration of the strict augmentations + project-specific strict cases (generator script)
+- [x] tracking / non-tracking differences list (approval item 1)
+- [x] non-derivable cases list (approval item 2)
+- [x] `tools/pr_regression_check` (legacy -> DomainConnect, strict -> DomainConnectV2), both passes
+- [x] docs: README.adoc, CHANGELOG.md (5.0.0), Sphinx (`-W`, scratch venv), CLAUDE.md, test/README.md
 - [ ] PR against the integration branch, CI green, not merged
 
 ## Checkpoint 1: API proposal (needs approval)
@@ -172,4 +172,20 @@ Intended (#75/#77 Q5(2)). Full list after migration.
   zone/contains/spf_terms. Listed below.
 
 ## Pre-merge approval list
-(filled during the work)
+Status: tests 5349 passed; tool tests 38 passed; regression check legacy 2789/2789, standard-strict 2789/2789; Sphinx `-E -W` clean.
+Migration: 534 runs whose existing counts agree with the derived lists, 480 runs without counts that were derived, 0 mismatches, 199 non-derivable, 54 pending.
+
+1. **Tracking / non-tracking differences.** Only the 9 `d05_identical_unowned_sentinel_*` cases differ: tracking 0/0/1 (created/deleted/changed), non-tracking 0/0/0. The tracking run adds the `preExisting` sentinel and the new owner to `_dc2`, which is an ownership change (#75, #77 Q5(2)). Assessment: intended. Recommendation: approve.
+2. **Non-derivable runs.** See `.plan/issue-130-nonderivable.md`.
+   - Part 1: 199 runs with no expected final zone. They have no created/deleted/changed expectation and still check zone/contains/spf_terms.
+   - Part 2: 54 tracking runs (`.plan/issue-130-pending.txt`). Their ownership-only changes cannot be derived, because the aug has no `ownership` data. These runs were selected because the derived expectation failed against v2; they get no expectation.
+   - Part 3: one old-format case, `d05_dc2_conflict_removes_only_that_instance_legacy_dc` (`records: null`). It keeps its counts.
+   - These are waiting for the resolver agent. The format is ready: `created`/`deleted`/`changed` (+ `zone`) in an aug entry, step or run section.
+3. **Q2 legacy changes.** The deprecated API has no `mode` and no syncBlock check.
+   - Legacy overrides (`legacy/draft05_apply_template_tests.override.yaml`): `d05_at_syncblock_mode_default` and `d05_at_syncblock_mode_sync` now succeed; `d05_at_sig_mode_async_missing` raises `InvalidSignature`; `d05_at_pubkey_domain_invalid_async_no_sig` raises `InvalidTemplate`.
+   - Python: `ApplyModeTests` is v2-only, and the legacy async subchecks of `SyncPubKeyDomainTests` were removed.
+4. **Assumption: legacy keeps the newer pre-flight checks.** The deprecated `apply_template` still checks `templateSpecVersion` (#64), `crit` (with no understood extensions) and the `syncPubKeyDomain` format. These checks apply in both modes in 4.x+#90, so this keeps the behaviour. The alternative is a strict 4.x (no checks).
+5. **Generator fix.** The owner key in the derivation now uses IDNA A-labels (#79) and the SRV protocol without `_` (#73), as documented. Before the fix, 22 IDN/SRV runs got wrong expectations. Nothing was changed to fit the implementation.
+6. **Regression tool.** In the strict pass, v2 `deleted` plus each `changed` before are compared as deleted records with `_delete: 1` added, and `created` plus each after as new records. Both passes are green.
+7. **`compliance/README.md`** still describes this library's harness with `compliance_mode`. It was not updated because `compliance/` must stay unchanged. Should it get a follow-up?
+8. **Caller's records.** The strict engine no longer uppercases `type` on the caller's zone records, because it works on a copy (v2 only; legacy unchanged).
