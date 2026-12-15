@@ -201,3 +201,9 @@ Approved: items 1, 3, 4, 5, 6, 8 (numbering of the coordinator: Q1, Q3, Q4, Q5, 
 - [x] **Format reshape.** apply_sequence cases: `input.templates`; steps only `template_ref` (schema forbids `template` in steps). Conversion `.plan/issue-130-case-templates.py` (re-parse check: every step resolves to the same template), legacy override steps too. Meta test `test_case_templates` (unique ids per case, no vendored clash, no `template` in steps / override steps); `test_template_refs` resolves case templates first. Ref matching: ids exactly as written; uniqueness/clash case-insensitive.
 - [x] **Q7.** `compliance/README.md` had no harness section (my item 7 was wrong); what was stale were the pointers in the augmentation/override headers ("section This library's harness"), now `test/README.md`. compliance/README.md documents the new format and the one-definition rule.
 - Fixed on the way: the migration had dropped the comment headers of 19 augmentation/override files (file truncated before read); restored from 5f26bd7.
+
+## Round 2 answers (user, relayed 2026-12-15)
+- Q1 (a): keep the legacy overrides that pin today's legacy result 0/0 for the 4 SPF cases.
+- Q2: the README-rule comparison of created/deleted/changed and augmentation `zone` is approved.
+- Q3 (a): accepted: no legacy run for `d05_seq_group_spf_shared_term_two_groups` (moved, strict only).
+- Merge: by the orchestrator after the user's go; not by this agent.
