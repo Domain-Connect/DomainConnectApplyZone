@@ -1,7 +1,7 @@
 # Strict augmentation (issue #121) of ../../../compliance/apply/apply_template_tests.yaml.
 # One entry per compliance case id; only what the compliance case cannot say
 # (exception class, counts, ownership, library-only inputs, ...).
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: augmentation
@@ -9,71 +9,186 @@ compliance: apply/apply_template_tests.yaml
 binding: apply_template
 tests:
   template_apply_basic:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      deleted: []
+      changed: []
   template_apply_ignore_sig:
     inputs: {ignore_signature: true, mode: sync}
-    non-tracking: {new_count: 3, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
   template_apply_case_insensitive:
     inputs: {provider_id: eXampleservice.domaincOnnect.org, service_id: template2, ignore_signature: true, mode: sync}
-    non-tracking: {new_count: 3, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.fOo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.fOo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.fOo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.fOo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.fOo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.fOo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
   template_apply_redirect:
     non-tracking:
-      new_count: 5
-      delete_count: 0
       ownership: []
       extra_records:
       - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
       - {type: AAAA, name: '@', data: '::1', ttl: 600}
+      created:
+      - {name: www.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: www.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: foo.com., type: REDIR301, rdata: 'http://www.foo.com'}
+      - {name: foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: foo.com., type: AAAA, ttl: 600, rdata: '::1'}
+      deleted: []
+      changed: []
     tracking:
       extra_records:
       - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
       - {type: AAAA, name: '@', data: '::1', ttl: 600}
+      created:
+      - {name: www.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: www.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: foo.com., type: REDIR301, rdata: 'http://www.foo.com'}
+      - {name: foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: foo.com., type: AAAA, ttl: 600, rdata: '::1'}
+      deleted: []
+      changed: []
   template_apply_redirect_subdomain_conflict:
     non-tracking:
-      new_count: 5
-      delete_count: 3
       ownership: []
       extra_records:
       - {type: A, name: bar, data: 127.0.0.1, ttl: 600}
       - {type: AAAA, name: bar, data: '::1', ttl: 600}
+      created:
+      - {name: www.bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: REDIR301, rdata: 'http://www.bar.foo.com'}
+      - {name: bar.foo.com., type: AAAA, ttl: 600, rdata: '::1'}
+      deleted:
+      - {name: bar.foo.com., type: REDIR302, rdata: 'http://other.com'}
+      changed:
+      - before: {name: bar.foo.com., type: A, ttl: 600, rdata: 1.1.1.1}
+        after: {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - before: {name: www.bar.foo.com., type: TXT, ttl: 600, rdata: '"shm:barfoo"'}
+        after: {name: www.bar.foo.com., type: TXT, ttl: 1800, rdata: '"shm:foobar"'}
     tracking:
       extra_records:
       - {type: A, name: bar, data: 127.0.0.1, ttl: 600}
       - {type: AAAA, name: bar, data: '::1', ttl: 600}
+      created:
+      - {name: www.bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: REDIR301, rdata: 'http://www.bar.foo.com'}
+      - {name: bar.foo.com., type: AAAA, ttl: 600, rdata: '::1'}
+      deleted:
+      - {name: bar.foo.com., type: REDIR302, rdata: 'http://other.com'}
+      changed:
+      - before: {name: bar.foo.com., type: A, ttl: 600, rdata: 1.1.1.1}
+        after: {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - before: {name: www.bar.foo.com., type: TXT, ttl: 600, rdata: '"shm:barfoo"'}
+        after: {name: www.bar.foo.com., type: TXT, ttl: 1800, rdata: '"shm:foobar"'}
   template_apply_sig_verified:
-    non-tracking: {new_count: 3, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: A, ttl: 1800, rdata: 132.148.25}
+      - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"shm:1551036164:hello"'}
+      - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: A, ttl: 1800, rdata: 132.148.25}
+      - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"shm:1551036164:hello"'}
+      - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
   template_apply_host_required_ok:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 1800, rdata: foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 1800, rdata: foo.com.}
+      deleted: []
+      changed: []
   exception_template_host_required_missing:
     non-tracking: {exception: HostRequired}
     tracking: {exception: HostRequired}
   template_multi_simple:
     inputs: {unique_id: id1}
     tracking:
-      new_count: 1
-      delete_count: 0
       ownership:
       - name: foo.com.
         type: TXT
         rdata: '"foo"'
         _dc2:
         - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
-    non-tracking: {}
+      created:
+      - name: foo.com.
+        type: TXT
+        ttl: 1800
+        rdata: '"foo"'
+        _dc2:
+        - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+      deleted: []
+      changed: []
+    non-tracking:
+      created:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foo"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   template_multi_simple_no_id:
     tracking:
-      new_count: 1
-      delete_count: 0
       ownership:
       - name: foo.com.
         type: TXT
         rdata: '"foo"'
         _dc2:
         - {essential: Always, host: '', id: '<test only: random>', providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
-    non-tracking: {}
+      created:
+      - name: foo.com.
+        type: TXT
+        ttl: 1800
+        rdata: '"foo"'
+        _dc2:
+        - {essential: Always, host: '', id: '<test only: random>', providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+      deleted: []
+      changed: []
+    non-tracking:
+      created:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foo"'}
+      deleted: []
+      changed: []
     skip_legacy: true

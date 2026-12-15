@@ -10,7 +10,7 @@ library can check lives in an *augmentation* entry with the same id
 class, new/delete counts, ownership metadata (``_dc2``), library-only inputs
 and the library entry point (``binding``).  Legacy overrides
 (``test_definitions/legacy/*.override.yaml``) change single fields of a case
-for compliance_mode "legacy".
+for the deprecated legacy API (issue #130).
 
 This module holds:
   * the converter between compliance records and this library's zone model;
@@ -30,12 +30,14 @@ import yaml
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
-        check_keys, mock_dns, normalise_random_ids, sorted_records)
+        CHANGE_KEYS, EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
+        api_domain_connect, check_changes, check_keys, mock_dns, normalise_result_ids,
+        sorted_records)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
-        check_keys, mock_dns, normalise_random_ids, sorted_records)
+        CHANGE_KEYS, EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
+        api_domain_connect, check_changes, check_keys, mock_dns, normalise_result_ids,
+        sorted_records)
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 COMPLIANCE_DIR = os.path.join(ROOT_DIR, "compliance")
@@ -199,11 +201,31 @@ def template_file(ref):
 
 
 def case_template(inp):
-    """The template of an apply case / sequence step: inline or vendored (template_ref)."""
+    """The template of an apply case: inline or vendored (template_ref)."""
     if "template_ref" in inp:
         with open(template_file(inp["template_ref"])) as f:
             return json.load(f)
     return inp["template"]
+
+
+def case_template_of(templates, ref):
+    """The template of *templates* (a sequence case's input.templates) with
+    the ids of *ref*, or None."""
+    for t in templates or []:
+        if (t.get("providerId"), t.get("serviceId")) == (ref["providerId"], ref["serviceId"]):
+            return t
+    return None
+
+
+def step_template(case_input, step):
+    """
+    (template, vendored) of a sequence step (#130): its template_ref names a
+    template of the case's input.templates, else a vendored file.
+    """
+    t = case_template_of(case_input.get("templates"), step["template_ref"])
+    if t is not None:
+        return t, False
+    return case_template(step), True
 
 
 def zone_to_compliance(records, domain):
@@ -370,11 +392,13 @@ _AUG_FILE_KEYS = {"version", "suite_type", "description", "compliance", "binding
 _OVR_FILE_KEYS = {"version", "suite_type", "description", "compliance", "tests"}
 AUG_KEYS = {
     "binding", "exception", "new_count", "delete_count", "ownership",
+    "created", "deleted", "changed", "zone",
     "extra_records", "inputs", "zone_records", "records", "skip_legacy",
     "steps", TRACKING, NON_TRACKING,
 }
 AUG_STEP_KEYS = {
     "binding", "exception", "new_count", "delete_count", "ownership",
+    "created", "deleted", "changed", "zone",
     "extra_records", "inputs", "records", "zone_unchanged",
 }
 AUG_INPUT_KEYS = {
@@ -498,11 +522,14 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
                  track, mode, inputs, plain):
     """
     Apply *template* to the library-model *zone* with the library entry point
-    *binding* ("process_records" or "apply_template").  *plain* holds the
+    *binding* ("process_records" or "apply_template") of the API of *mode*
+    (STRICT: process_records_v2 / DomainConnectV2; LEGACY: the deprecated
+    process_records / DomainConnect, issue #130).  *plain* holds the
     remaining compliance inputs (mode, qs, sig, key, dns).
-    Returns (new, deleted, final) or raises.
+    Returns the ApplyResult (STRICT) or the 3-tuple (LEGACY), or raises.
     """
-    from domainconnectzone import DomainConnect, process_records
+    import warnings
+    from domainconnectzone import process_records, process_records_v2
     # The library may change its arguments in place; every call gets copies.
     template, params, group_ids, plain = copy.deepcopy((template, params, group_ids, plain))
     inputs = copy.deepcopy(inputs or {})
@@ -517,22 +544,25 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
             "unique_id":        inputs.get("unique_id"),
             "redirect_records": inputs.get("redirect_records"),
             "group_ids":        group_ids or (),
-            "compliance_mode":  mode,
         }
-        return process_records(template["records"], zone, domain,
-                               "" if host is None else host, params or {}, **kwargs)
+        args = (template["records"], zone, domain, "" if host is None else host, params or {})
+        if mode == STRICT:
+            return process_records_v2(*args, **kwargs)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            return process_records(*args, **kwargs)
     if binding != "apply_template":
         raise ValueError("unknown binding {!r}".format(binding))
 
     def run():
-        ctor = {"redir_template_records": REDIR_TEMPLATE_RECORDS, "compliance_mode": mode}
+        ctor = {"redir_template_records": REDIR_TEMPLATE_RECORDS}
         if "provider_id" in inputs:
-            dc = DomainConnect(inputs["provider_id"], inputs["service_id"], TEMPLATE_DIR, **ctor)
+            dc = make_dc(mode, inputs["provider_id"], inputs["service_id"], TEMPLATE_DIR, **ctor)
         elif "template_ref" in plain:
             ref = plain["template_ref"]
-            dc = DomainConnect(ref["providerId"], ref["serviceId"], TEMPLATE_DIR, **ctor)
+            dc = make_dc(mode, ref["providerId"], ref["serviceId"], TEMPLATE_DIR, **ctor)
         else:
-            dc = DomainConnect(template=copy.deepcopy(template), **ctor)
+            dc = make_dc(mode, template=copy.deepcopy(template), **ctor)
         kwargs = {
             "group_ids":        group_ids,
             "qs":               plain.get("qs"),
@@ -543,11 +573,12 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
             "unique_id":        inputs.get("unique_id"),
         }
         apply_mode = inputs.get("mode", plain.get("mode"))
-        if apply_mode is not None:
+        if apply_mode is not None and mode == STRICT:
+            # the deprecated legacy API has no apply mode (#130, Q2)
             kwargs["mode"] = apply_mode
         result = dc.apply_template(zone, domain, host or "", params or {}, **kwargs)
-        if track and inputs.get("unique_id") is None and result[2] is not None:
-            normalise_random_ids(result[2])
+        if track and inputs.get("unique_id") is None:
+            normalise_result_ids(result)
         return result
 
     if "dns" in plain:
@@ -556,11 +587,59 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
     return run()
 
 
-def _check_success(testcase, aug, domain, new, deleted, final, expect, msg):
-    if aug.get("new_count") is not None:
-        testcase.assertEqual(len(new), aug["new_count"], msg)
-    if aug.get("delete_count") is not None:
-        testcase.assertEqual(len(deleted), aug["delete_count"], msg)
+def make_dc(mode, *args, **kwargs):
+    """DomainConnectV2 (STRICT) or the deprecated DomainConnect (LEGACY)."""
+    import warnings
+    from domainconnectzone import DomainConnect, DomainConnectV2
+    if mode == STRICT:
+        return DomainConnectV2(*args, **kwargs)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return DomainConnect(*args, **kwargs)
+
+
+def final_zone(outcome):
+    """The final records of an ApplyResult or a 3-tuple."""
+    return outcome[2] if isinstance(outcome, tuple) else outcome.final
+
+
+def expected_record(domain):
+    """Converter of an expected created/deleted/changed record (#130): a
+    compliance record ({name, type, ttl, rdata}, with optional "_" fields) or
+    a library-model record."""
+    def convert(rr):
+        if "rdata" not in rr:
+            return copy.deepcopy(rr)
+        rec = to_library({k: v for k, v in rr.items() if not k.startswith("_")}, domain)
+        rec.update({k: copy.deepcopy(v) for k, v in rr.items() if k.startswith("_")})
+        return rec
+    return convert
+
+
+def compliance_canon(domain):
+    """The compared form of a created/deleted/changed record (#130): DNS
+    fields by the README comparison rules (normalise_rr: names, targets,
+    TXT strings, SPF terms as a set), TTL, and the "_" fields."""
+    def canon(rec):
+        plain = {k: v for k, v in rec.items() if not k.startswith("_")}
+        rr = plain if "rdata" in plain else to_compliance(plain, domain)
+        out = {"rr": json.loads(json.dumps(normalise_rr(rr))), "ttl": rr.get("ttl")}
+        out.update({k: v for k, v in rec.items() if k.startswith("_")})
+        return out
+    return canon
+
+
+def _check_success(testcase, aug, domain, outcome, expect, msg, mode=STRICT,
+                   skip_legacy=False):
+    final = final_zone(outcome)
+    if "zone" in aug:
+        # #130: the full expected zone of a case that gives none (compliance format)
+        if "zone" in expect:
+            raise ValueError("{}: augmentation zone, but the case has expect.zone".format(msg))
+        expect = dict(expect, zone=aug["zone"])
+    check_changes(testcase, aug, outcome, mode, msg, expected_record(domain),
+                  private="ownership" in aug, derive_legacy_counts=not skip_legacy,
+                  canon=compliance_canon(domain))
     extra = aug.get("extra_records") or []
     # Library check (exact, as before #121): library-model records incl. TTL.
     if "zone" in expect:
@@ -572,7 +651,14 @@ def _check_success(testcase, aug, domain, new, deleted, final, expect, msg):
         # Ownership fields are compared only when the augmentation gives them.
         if "ownership" not in aug:
             got, want = strip_private(got), strip_private(want)
-        testcase.assertEqual(sorted_records(got), sorted_records(want), msg)
+        if "zone" in aug:
+            # a resolved zone (#130) is compared by the README rules (e.g.
+            # SPF terms as a set), with TTL and ownership
+            canon = compliance_canon(domain)
+            key = lambda r: json.dumps(canon(r), sort_keys=True, default=str)
+            testcase.assertEqual(sorted(map(key, got)), sorted(map(key, want)), msg)
+        else:
+            testcase.assertEqual(sorted_records(got), sorted_records(want), msg)
     # Compliance check: plain DNS records by the README rules.
     actual = zone_to_compliance(final, domain)
     for e in zone_to_compliance(extra, domain):
@@ -607,8 +693,9 @@ def run_apply(testcase, case, aug, binding, mode, track):
         with testcase.assertRaises(exc, msg=msg):
             call_library(*args)
         return
-    new, deleted, final = call_library(*args)
-    _check_success(testcase, a, domain, new, deleted, final, expect, msg)
+    outcome = call_library(*args)
+    _check_success(testcase, a, domain, outcome, expect, msg, mode,
+                   skip_legacy=bool(a.get("skip_legacy")))
 
 
 def run_sequence(testcase, case, aug, binding, mode, track):
@@ -628,8 +715,10 @@ def run_sequence(testcase, case, aug, binding, mode, track):
         sa = sa or {}
         check_keys(sa, AUG_STEP_KEYS, "augmentation step {} of {!r}".format(n + 1, case["id"]))
         expect = step.get("expect") or {"outcome": "success"}
-        args = (sa.get("binding", binding), case_template(step), zone, domain, step.get("host"),
-                step.get("params"), step.get("group_ids"), track, mode, sa.get("inputs"), step)
+        template, vendored = step_template(inp, step)
+        plain = step if vendored else {k: v for k, v in step.items() if k != "template_ref"}
+        args = (sa.get("binding", binding), template, zone, domain, step.get("host"),
+                step.get("params"), step.get("group_ids"), track, mode, sa.get("inputs"), plain)
         if expect["outcome"] == "error":
             before = copy.deepcopy(zone)
             exc = EXCEPTION_MAP[sa["exception"]] if "exception" in sa else Exception
@@ -639,8 +728,10 @@ def run_sequence(testcase, case, aug, binding, mode, track):
                 testcase.assertEqual(zone, before, msg)
             zone = before
             continue
-        new, deleted, zone = call_library(*args)
-        _check_success(testcase, sa, domain, new, deleted, zone, expect, msg)
+        outcome = call_library(*args)
+        zone = final_zone(outcome)
+        _check_success(testcase, sa, domain, outcome, expect, msg, mode,
+                       skip_legacy=bool(a.get("skip_legacy")))
 
 
 # ---------------------------------------------------------------------------
@@ -697,7 +788,7 @@ def inject_compliance_simple(test_class, suite_type, make_test_fn, validate_fn=N
     """
     Attach test_<id> = make_test_fn(case) for every compliance case of
     *suite_type* (validate_template, verify_signature, public_key; these
-    library functions have no compliance_mode, so there is no legacy run).
+    library functions have only one behaviour, so there is no legacy run).
     """
     for case, aug, b, ovr in load_cases(suite_type):
         if validate_fn is not None:

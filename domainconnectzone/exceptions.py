@@ -44,7 +44,7 @@ class InvalidData(Exception):
 
 class InvalidGroupId(InvalidData):
     """
-    compliance_mode "standard-strict" (draft-05 §10.3, issue #66): the groupId
+    v2 API (draft-05 §10.3, issue #66): the groupId
     parameter was supplied but no template record carries a groupId that
     matches any of the given identifiers.  A subclass of InvalidData.
     """

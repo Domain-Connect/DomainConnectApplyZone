@@ -1,8 +1,8 @@
-# Legacy overrides (compliance_mode "legacy", issue #121) of
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
 # ../../../compliance/apply/apply_template_tests.yaml.
 # One entry per compliance case whose augmentation has skip_legacy: true; it
 # overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: legacy_override
@@ -17,6 +17,8 @@ tests:
           type: TXT
           rdata: '"foo"'
           _dc: {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+    tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   template_multi_simple_no_id:
     reason: 'Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries the _dc2 ownership list (decision D5).'
     augmentation:
@@ -26,3 +28,5 @@ tests:
           type: TXT
           rdata: '"foo"'
           _dc: {essential: Always, host: '', id: '<test only: random>', providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+    tracking:
+      augmentation: {new_count: 1, delete_count: 0}

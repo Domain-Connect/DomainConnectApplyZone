@@ -44,11 +44,16 @@ from urllib.parse import unquote
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from domainconnectzone.DomainConnectImpl import DomainConnect  # noqa: E402
-from domainconnectzone.checks import (  # noqa: E402
-    COMPLIANCE_LEGACY,
-    COMPLIANCE_STANDARD_STRICT,
-)
+import warnings  # noqa: E402
+
+from domainconnectzone import DomainConnect, DomainConnectV2  # noqa: E402
+
+# The two passes (issue #130): "legacy" replays with the deprecated
+# DomainConnect (pre-draft-05), "standard-strict" with DomainConnectV2
+# (draft-05).  The names stay those of the former compliance_mode values, so
+# the overrides files and --compliance-mode keep working.
+COMPLIANCE_LEGACY = "legacy"
+COMPLIANCE_STANDARD_STRICT = "standard-strict"
 
 REPO = "Domain-Connect/Templates"
 CACHE_DIR = os.path.join(os.path.dirname(__file__), '.cache')
@@ -58,9 +63,9 @@ DEFAULT_LEGACY_OVERRIDES_FILE = os.path.join(os.path.dirname(__file__),
 DEFAULT_STRICT_OVERRIDES_FILE = os.path.join(os.path.dirname(__file__),
                                              'overrides.standard-strict.json')
 
-# Compliance modes replayed, in this order. The recorded results come from the
-# online editor (legacy behaviour); each mode has its own overrides file for
-# intended differences.
+# Passes replayed, in this order. The recorded results come from the online
+# editor (legacy behaviour); each pass has its own overrides file for intended
+# differences.
 COMPLIANCE_MODES = (COMPLIANCE_LEGACY, COMPLIANCE_STANDARD_STRICT)
 
 EDITOR_URL_PATTERN = re.compile(
@@ -431,9 +436,13 @@ def override_params(params):
 
 def replay_payload(payload, compliance_mode=COMPLIANCE_LEGACY):
     """
-    Re-run apply_template using the template/inputs embedded in the payload,
-    with the given compliance_mode.
+    Re-run apply_template using the template/inputs embedded in the payload:
+    "legacy" with the deprecated DomainConnect, "standard-strict" with
+    DomainConnectV2 (issue #130).
     Returns (actual_result_tuple, error) - error is an exception if raised.
+    The v2 result is turned into the recorded 3-tuple form: each change counts
+    as a delete plus a create, and deleted records get '_delete': 1 like the
+    recorded ones.
     """
     template = payload.get("template")
     if not template:
@@ -441,12 +450,23 @@ def replay_payload(payload, compliance_mode=COMPLIANCE_LEGACY):
 
     has_redir = any(r.get("type") in ("REDIR301", "REDIR302")
                      for r in template.get("records", []))
-    dc = DomainConnect(
-        template=template,
-        redir_template_records=DEFAULT_REDIRECT_RECORDS if has_redir else None,
-        compliance_mode=compliance_mode,
-    )
+    redir = DEFAULT_REDIRECT_RECORDS if has_redir else None
+    strict = compliance_mode == COMPLIANCE_STANDARD_STRICT
     try:
+        if strict:
+            dc = DomainConnectV2(template=template, redir_template_records=redir)
+            kwargs = {
+                # The online editor applies templates regardless of flow;
+                # replay syncBlock templates in the async flow so the default
+                # "sync" mode does not refuse them (issue #65).  The legacy
+                # API has no mode and no syncBlock check (#130).
+                "mode": "async" if template.get("syncBlock") is True else "sync",
+            }
+        else:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                dc = DomainConnect(template=template, redir_template_records=redir)
+            kwargs = {}
         actual = dc.apply_template(
             zone_records=json.loads(json.dumps(payload.get("zone_records", []))),
             domain=payload.get("domain", ""),
@@ -455,11 +475,15 @@ def replay_payload(payload, compliance_mode=COMPLIANCE_LEGACY):
             group_ids=payload.get("group_ids") or None,
             ignore_signature=payload.get("ignore_signature", False),
             multi_aware=payload.get("multi_aware", False),
-            # The online editor applies templates regardless of flow; replay
-            # syncBlock templates in the async flow so the default "sync" mode
-            # does not refuse them (issue #65).
-            mode="async" if template.get("syncBlock") is True else "sync",
+            **kwargs
         )
+        if strict:
+            actual = (
+                list(actual.created) + [after for _, after in actual.changed],
+                [dict(r, _delete=1) for r in
+                 list(actual.deleted) + [before for before, _ in actual.changed]],
+                list(actual.final),
+            )
         return actual, None
     except Exception as e:
         return None, e

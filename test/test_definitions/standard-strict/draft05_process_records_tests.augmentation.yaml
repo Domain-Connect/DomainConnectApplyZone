@@ -1,7 +1,7 @@
 # Strict augmentation (issue #121) of ../../../compliance/apply/draft05_process_records_tests.yaml.
 # One entry per compliance case id; only what the compliance case cannot say
 # (exception class, counts, ownership, library-only inputs, ...).
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: augmentation
@@ -36,44 +36,143 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_crit_record_defined_field_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_crit_record_defined_field_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_crit_record_unknown_unprefixed_present:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_crit_record_listed_field_absent:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_crit_record_inactive_rejects_template:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_vnd_field_without_crit_ignored:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_group_no_match_raises:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidGroupId}
@@ -83,8 +182,19 @@ tests:
     tracking: {exception: InvalidGroupId}
     skip_legacy: true
   d05_group_partial_match_applies:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      deleted: []
+      changed: []
   d05_group_no_match_raises_a:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidGroupId}
@@ -124,8 +234,6 @@ tests:
   d05_multi_group_entry_has_groupid:
     inputs: {provider_id: example.org, service_id: groups, unique_id: '7'}
     tracking:
-      new_count: 2
-      delete_count: 0
       ownership:
       - name: example.com.
         type: A
@@ -137,11 +245,55 @@ tests:
         rdata: '"hello"'
         _dc2:
         - {id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    non-tracking: {}
+      created:
+      - name: example.com.
+        type: A
+        ttl: 300
+        rdata: 192.0.2.1
+        _dc2:
+        - {id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
+      - name: example.com.
+        type: TXT
+        ttl: 300
+        rdata: '"hello"'
+        _dc2:
+        - {id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always}
+      deleted: []
+      changed: []
+    non-tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_multi_group_empty_id_applies_all_types:
-    non-tracking: {new_count: 9, delete_count: 0}
-    tracking: {}
+    non-tracking:
+      created:
+      - {name: a.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: a.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      - {name: c.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: apex.example.net.}
+      - {name: t.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: m.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      - {name: n.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      - {name: _sip._tcp.s.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: a.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: a.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: a.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      - {name: c.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: apex.example.net.}
+      - {name: t.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: m.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      - {name: n.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      - {name: _sip._tcp.s.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: a.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_resubst_host_a:
     non-tracking: {exception: InvalidData}
@@ -171,14 +323,41 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_resubst_txt_data:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%b%-x"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%b%-x"'}
+      deleted: []
+      changed: []
   d05_resubst_custom_data:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "%b%-x"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "%b%-x"}
+      deleted: []
+      changed: []
   d05_resubst_builtin_domain:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%domain%.example.com"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%domain%.example.com"'}
+      deleted: []
+      changed: []
   d05_resubst_pointsto_cname:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -195,26 +374,89 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_resubst_spfrules:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%-%-.x.example.net ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%-%-.x.example.net ~all"'}
+      deleted: []
+      changed: []
   d05_pct_escape_txt_spf_macro:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net -all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net -all"'}
+      deleted: []
+      changed: []
   d05_pct_escape_txt_uri:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _dmarc.example.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none; rua=mailto:a%2Bx%40example.net"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _dmarc.example.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none; rua=mailto:a%2Bx%40example.net"'}
+      deleted: []
+      changed: []
   d05_pct_escape_custom_data:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net; x=100%"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net; x=100%"}
+      deleted: []
+      changed: []
   d05_pct_escape_spfrules:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net ~all"'}
+      deleted: []
+      changed: []
   d05_pct_escape_then_variable:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%x"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%x"'}
+      deleted: []
+      changed: []
   d05_pct_adjacent_variables:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"xy"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"xy"'}
+      deleted: []
+      changed: []
   d05_pct_lone_percent_rejected:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -222,11 +464,29 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_pct_escape_in_param_value_kept:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"100%%"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"100%%"'}
+      deleted: []
+      changed: []
   d05_pct_variable_name_dash_underscore:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x"'}
+      deleted: []
+      changed: []
   d05_pct_escape_in_host_a:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -270,17 +530,53 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_srv_protocol_tcp:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_protocol_udp:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_protocol_sctp:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._sctp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._sctp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_protocol_dccp:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._dccp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._dccp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_protocol_tls_rejected:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -298,17 +594,53 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_srv_protocol_uppercase:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_service_uppercase:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_service_with_hyphen_and_digit:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _xmpp-client2._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _xmpp-client2._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_service_15_chars:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _abcdefghijklmno._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _abcdefghijklmno._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_service_16_chars_rejected:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -343,14 +675,41 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_srv_protocol_and_service_variables_valid:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._dccp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._dccp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_target_dot:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 .}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 .}
+      deleted: []
+      changed: []
   d05_srv_target_dot_variable:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 .}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 .}
+      deleted: []
+      changed: []
   d05_ttl_negative_a:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -433,14 +792,32 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_ttl_no_policy_unchanged:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 1, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 1, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_mx_priority_negative:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_mx_priority_65535:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 65535 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 65535 mx.example.net.}
+      deleted: []
+      changed: []
   d05_mx_priority_65536:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -454,8 +831,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_srv_priority_65535:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 65535 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 65535 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_priority_65536:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -469,8 +855,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_srv_weight_65535:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 65535 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 65535 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_weight_65536:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -484,8 +879,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_srv_port_65535:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 65535 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 65535 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_port_65536:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -526,65 +930,245 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_ttl_zero_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_ttl_zero_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 0, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 0, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_ttl_zero_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_zero_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_zero_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_ttl_zero_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 0, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 0, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_zero_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 0, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 0, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_zero_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 0, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 0, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_zero_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 0, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 0, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_ttl_zero_spfm:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 2147483647, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 2147483647, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 2147483647, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 2147483647, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 2147483647, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 2147483647, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 2147483647, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 2147483647, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 2147483647, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 2147483647, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_ttl_above_max_clamped_spfm:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
   d05_ttl_variable_leading_zero_a:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -616,17 +1200,53 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_ttl_max_unchanged:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_ttl_variable_above_max_clamped:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_ttl_variable_zero:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_ttl_string_digits:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_ttl_literal_plus:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -682,8 +1302,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_ttl_variable_int_param:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_ttl_variable_bool_param:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -700,8 +1329,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_mx_priority_zero:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 0 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 0 mx.example.net.}
+      deleted: []
+      changed: []
   d05_mx_priority_literal_plus:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -757,8 +1395,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_mx_priority_variable_int_param:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
   d05_srv_priority_leading_zero:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -766,8 +1413,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_srv_priority_zero:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 0 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 0 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_priority_literal_plus:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -829,8 +1485,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_srv_weight_zero:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 0 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 0 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_weight_literal_plus:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -892,8 +1557,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_srv_port_zero:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 0 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 0 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_port_literal_plus:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -955,129 +1629,530 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_cname_over_existing_ns:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
   d05_cname_over_existing_a:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      changed: []
   d05_cname_over_existing_aaaa:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      changed: []
   d05_cname_over_existing_txt:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      changed: []
   d05_cname_over_existing_mx:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      changed: []
   d05_cname_over_existing_caa:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      changed: []
   d05_cname_over_existing_cname:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
   d05_cname_over_existing_srv:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
   d05_existing_cname_under_a:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_aaaa:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_cname:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
   d05_existing_cname_under_apexcname:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+      changed: []
   d05_existing_cname_under_txt:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_mx:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_ns:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_srv:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_caa:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_spfm:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_cname_over_existing_type256:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      changed: []
   d05_existing_cname_under_type256:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_existing_cname_under_redir301:
     inputs:
       redirect_records:
       - {type: A, pointsTo: 192.0.2.80, ttl: 300}
     non-tracking:
-      new_count: 2
-      delete_count: 1
       ownership: []
       extra_records:
       - {type: A, name: www, data: 192.0.2.80, ttl: 300}
+      created:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://example.net/'}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.80}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
     tracking:
       extra_records:
       - {type: A, name: www, data: 192.0.2.80, ttl: 300}
+      created:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://example.net/'}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.80}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_cname_over_existing_srv_with_name:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
   d05_cname_keeps_srv_other_owner:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_existing_cname_under_srv_with_name:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
   d05_srv_keeps_cname_at_name:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_deletes_ns_at_owner:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
   d05_srv_deletes_ns_above_owner:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
   d05_ns_deletes_srv_below:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
   d05_cname_keeps_existing_rrsig:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_rrsig_keeps_existing_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+      deleted: []
+      changed: []
   d05_self_cname_rrsig_ok:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+      deleted: []
+      changed: []
   d05_cname_keeps_existing_nsec:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_nsec_keeps_existing_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+      deleted: []
+      changed: []
   d05_self_cname_nsec_ok:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+      deleted: []
+      changed: []
   d05_cname_keeps_existing_key:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_key_keeps_existing_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+      deleted: []
+      changed: []
   d05_self_cname_key_ok:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+      deleted: []
+      changed: []
   d05_self_cname_srv_name_ok:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_self_cname_srv_owner_conflict:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -1110,74 +2185,251 @@ tests:
   d05_existing_cname_under_spfm_multi_aware:
     inputs: {provider_id: example.org, service_id: svc, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: www.example.com.
         type: TXT
         rdata: '"v=spf1 include:spf.example.net ~all"'
         _dc2:
         - {id: '2', providerId: example.org, serviceId: svc, host: '', essential: OnApply, spfTerms: ['include:spf.example.net']}
-    non-tracking: {}
+      created:
+      - name: www.example.com.
+        type: TXT
+        ttl: 300
+        rdata: '"v=spf1 include:spf.example.net ~all"'
+        _dc2:
+        - {id: '2', providerId: example.org, serviceId: svc, host: '', essential: OnApply, spfTerms: ['include:spf.example.net']}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    non-tracking:
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
     skip_legacy: true
   d05_srv_keeps_other_service:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_keeps_other_protocol:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_keeps_other_name:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_srv_replaces_same_owner:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
   d05_srv_replaces_same_owner_case:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip.__tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip.__tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
   d05_rrset_ttl_txt_none_mode:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_txt_prefix_mode:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"a=old"'}
+        after: {name: example.com., type: TXT, ttl: 3600, rdata: '"a=new"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"a=old"'}
+        after: {name: example.com., type: TXT, ttl: 3600, rdata: '"a=new"'}
     skip_legacy: true
   d05_rrset_ttl_custom:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "new.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "new.example.net"}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_existing_differ_lowest:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"new"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"new"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_lowest_a:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_lowest_aaaa:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_lowest_txt:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"second"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"second"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_lowest_mx:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 second.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 second.example.net.}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_lowest_ns:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: second.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: second.example.net.}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_lowest_srv:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 second.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 second.example.net.}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_lowest_caa:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "second.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "second.example.net"}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_new_rrset_cname:
     non-tracking: {exception: InvalidData}
@@ -1186,32 +2438,109 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_rrset_ttl_identical_kept_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.2}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.2}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+        after: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::2'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::2'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+        after: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 3600, rdata: 20 second.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 3600, rdata: 20 second.example.net.}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+        after: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns2.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns2.example.net.}
+      deleted: []
+      changed:
+      - before: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+        after: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 second.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 second.example.net.}
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+        after: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "second.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "second.example.net"}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+        after: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
     skip_legacy: true
   d05_rrset_ttl_identical_kept_cname:
     non-tracking: {exception: InvalidData}
@@ -1221,46 +2550,148 @@ tests:
     tracking: {exception: InvalidData}
     skip_legacy: true
   d05_rrset_ttl_deleted_records_do_not_count:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 60, rdata: 192.0.2.9}
+        after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 60, rdata: 192.0.2.9}
+        after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
   d05_rrset_ttl_owner_name_case_insensitive:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_other_type_not_joined:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
+      deleted: []
+      changed: []
   d05_rrset_ttl_srv_services_separate:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _xmpp._tcp.example.com., type: SRV, ttl: 600, rdata: 10 20 5222 xmpp.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _xmpp._tcp.example.com., type: SRV, ttl: 600, rdata: 10 20 5222 xmpp.example.net.}
+      deleted: []
+      changed: []
   d05_rrset_ttl_srv_protocols_separate:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._udp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._udp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_rrset_ttl_existing_without_ttl_ignored:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_existing_only_without_ttl:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_spf_new_joins_existing_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_spf_new_only_lowest:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_spf_merged_keeps_ttl:
-    non-tracking: {new_count: 2, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"other"'}
+      deleted:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:a.example ~all"'}
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"other"'}
+      deleted:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:a.example ~all"'}
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_spf_merged_multi_aware:
     inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
     tracking:
-      new_count: 2
-      delete_count: 1
       ownership:
       - name: example.com.
         type: TXT
@@ -1273,62 +2704,139 @@ tests:
         rdata: '"verify=1"'
         _dc2:
         - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
-    non-tracking: {}
+      created:
+      - name: example.com.
+        type: TXT
+        ttl: 1800
+        rdata: '"v=spf1 include:a.example mx -all"'
+        _dc2:
+        - {preExisting: true, spfTerms: [mx, -all]}
+        - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+      - name: example.com.
+        type: TXT
+        ttl: 1800
+        rdata: '"verify=1"'
+        _dc2:
+        - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+      deleted:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 mx -all"'}
+      changed: []
+    non-tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:a.example mx -all"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"verify=1"'}
+      deleted:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 mx -all"'}
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt:
     inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
     tracking:
-      new_count: 1
-      delete_count: 0
       ownership:
       - name: example.com.
         type: TXT
         rdata: '"v=spf1 include:a.example ~all"'
         _dc2:
         - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
-    non-tracking: {}
+      created:
+      - name: example.com.
+        type: TXT
+        ttl: 3600
+        rdata: '"v=spf1 include:a.example ~all"'
+        _dc2:
+        - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+      deleted: []
+      changed: []
+    non-tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:a.example ~all"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_identical_different_ttl_a:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+        after: {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
     skip_legacy: true
   d05_identical_different_ttl_aaaa:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+        after: {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
     skip_legacy: true
   d05_identical_different_ttl_cname:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 3600, rdata: target.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 3600, rdata: target.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_apexcname:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
+        after: {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_txt:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+        after: {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
     skip_legacy: true
   d05_identical_different_ttl_mx:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+        after: {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_ns:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+        after: {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_srv:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
     skip_legacy: true
   d05_identical_different_ttl_caa:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+        after: {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
     skip_legacy: true
   d05_identical_unowned_sentinel_a:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: example.com.
         type: A
@@ -1336,13 +2844,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        after:
+          name: example.com.
+          type: A
+          ttl: 300
+          rdata: 192.0.2.1
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_aaaa:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: example.com.
         type: AAAA
@@ -1350,13 +2868,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        after:
+          name: example.com.
+          type: AAAA
+          ttl: 300
+          rdata: 2001:db8::1
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_cname:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: www.example.com.
         type: CNAME
@@ -1364,13 +2892,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+        after:
+          name: www.example.com.
+          type: CNAME
+          ttl: 300
+          rdata: target.example.net.
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_apexcname:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: example.com.
         type: APEXCNAME
@@ -1378,13 +2916,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+        after:
+          name: example.com.
+          type: APEXCNAME
+          ttl: 300
+          rdata: target.example.net.
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_txt:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: example.com.
         type: TXT
@@ -1392,13 +2940,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        after:
+          name: example.com.
+          type: TXT
+          ttl: 300
+          rdata: '"hello"'
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_mx:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: example.com.
         type: MX
@@ -1406,13 +2964,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+        after:
+          name: example.com.
+          type: MX
+          ttl: 300
+          rdata: 10 mx.example.net.
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_ns:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: sub.example.com.
         type: NS
@@ -1420,13 +2988,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+        after:
+          name: sub.example.com.
+          type: NS
+          ttl: 300
+          rdata: ns1.example.net.
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_srv:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: _sip._tcp.example.com.
         type: SRV
@@ -1434,13 +3012,23 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+        after:
+          name: _sip._tcp.example.com.
+          type: SRV
+          ttl: 300
+          rdata: 10 20 5060 sip.example.net.
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_unowned_sentinel_caa:
     inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: example.com.
         type: CAA
@@ -1448,35 +3036,124 @@ tests:
         _dc2:
         - {preExisting: true}
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        after:
+          name: example.com.
+          type: CAA
+          ttl: 300
+          rdata: 0 issue "ca.example.net"
+          _dc2:
+          - {preExisting: true}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+    non-tracking: {created: [], deleted: [], changed: []}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+        after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
+        after: {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx1.example.net.}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: MX, ttl: 300, rdata: 20 mx2.example.net.}
+        after: {name: example.com., type: MX, ttl: 300, rdata: 20 mx2.example.net.}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed:
+      - before: {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
+        after: {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip1.example.net.}
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 20 20 5060 sip2.example.net.}
+        after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 20 20 5060 sip2.example.net.}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca1.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca1.example.net"}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
+        after: {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
     skip_legacy: true
   d05_identical_kept_despite_sibling_conflict_cname:
     non-tracking: {exception: InvalidData}
@@ -1485,13 +3162,17 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_identical_spfm_unchanged_kept:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+    skip_legacy: true
   d05_dc2_output:
     inputs: {provider_id: x.example, service_id: multi, unique_id: '1'}
     tracking:
-      new_count: 2
-      delete_count: 0
       ownership:
       - name: example.com.
         type: A
@@ -1503,7 +3184,27 @@ tests:
         rdata: '"hello"'
         _dc2:
         - {id: '1', providerId: x.example, serviceId: multi, host: '', essential: OnApply}
-    non-tracking: {}
+      created:
+      - name: example.com.
+        type: A
+        ttl: 300
+        rdata: 192.0.2.1
+        _dc2:
+        - {id: '1', providerId: x.example, serviceId: multi, host: '', essential: Always}
+      - name: example.com.
+        type: TXT
+        ttl: 300
+        rdata: '"hello"'
+        _dc2:
+        - {id: '1', providerId: x.example, serviceId: multi, host: '', essential: OnApply}
+      deleted: []
+      changed: []
+    non-tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_spfrules_invalid_1:
     non-tracking: {exception: InvalidData}
@@ -1530,8 +3231,19 @@ tests:
     tracking: {exception: InvalidData}
     skip_legacy: true
   d05_spfm_term_not_substring:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:a.example.net -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:a.example.net -all"'}
   d05_spfm_existing_redirect_raises:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -1541,23 +3253,88 @@ tests:
     tracking: {exception: InvalidData}
     skip_legacy: true
   d05_spfm_uppercase_version_recognised:
-    non-tracking: {new_count: 1, delete_count: 1}
-    tracking: {}
+    non-tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"V=SPF1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"V=SPF1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
   d05_spfm_macro_merge:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net mx -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net mx -all"'}
   d05_spfm_bare_version_recognised:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example"'}
   d05_spfm_rebuilt_normalised:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"V=SPF1  MX   +a  -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example MX +a -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"V=SPF1  MX   +a  -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example MX +a -all"'}
   d05_spfm_existing_no_all_mergeable:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx"'}
   d05_spfm_existing_all_not_last_mergeable:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all mx"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example a -all mx"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all mx"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example a -all mx"'}
   d05_spfm_multiple_spf_records_raises:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -1575,27 +3352,79 @@ tests:
     tracking: {exception: InvalidData}
     skip_legacy: true
   d05_spfrules_unknown_modifier_accepted:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 foo=bar.example ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 foo=bar.example ~all"'}
+      deleted: []
+      changed: []
   d05_spfm_exp_added:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example exp=explain.example mx -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example exp=explain.example mx -all"'}
   d05_spfm_exp_same_unchanged:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
+    skip_legacy: true
   d05_spfm_exp_different_raises:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
     skip_legacy: true
   d05_spfm_partial_terms_present:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
   d05_spfm_normalised_duplicate_unchanged:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 +Include:A.Example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 +Include:A.Example -all"'}
+    skip_legacy: true
   d05_spfm_new_record_terms_deduplicated:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
+      deleted: []
+      changed: []
   d05_spfrules_empty_raises:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -1609,91 +3438,328 @@ tests:
     tracking: {exception: InvalidData}
     skip_legacy: true
   d05_spfm_least_restrictive_loosens_existing:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 -include:x.example mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 -include:x.example mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx -all"'}
   d05_spfm_least_restrictive_existing_kept:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+    skip_legacy: true
   d05_spfm_least_restrictive_pass_wins:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
   d05_spfm_least_restrictive_within_rules:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx ~all"'}
+      deleted: []
+      changed: []
   d05_spfrules_validated_after_substitution:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example ip4:192.0.2.1 ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example ip4:192.0.2.1 ~all"'}
+      deleted: []
+      changed: []
   d05_spfrules_invalid_after_substitution:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
     skip_legacy: true
   d05_idn_ulabel_host_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_idn_ulabel_pointsto_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_pointsto_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_pointsto_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_srv_target:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_param:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_ulabel_domain:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.bücher.example., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.bücher.example., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_alabel_host:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_rejected:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_ulabel_conflicts_with_alabel:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+        after: {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+        after: {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
   d05_idn_alabel_conflicts_with_ulabel:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+        after: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+        after: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
   d05_idn_ulabel_identical_to_alabel:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        after: {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
     skip_legacy: true
   d05_idn_cname_ulabel_owner_vs_alabel:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      changed: []
   d05_idn_upper_ulabel_host_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_a:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1710,20 +3776,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_a:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_a:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_aaaa:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1740,20 +3842,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_aaaa:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_aaaa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_cname:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1770,20 +3908,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_cname:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_txt:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1800,20 +3974,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_txt:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_txt:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_mx:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1830,20 +4040,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_mx:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_ns:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1860,20 +4106,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_ns:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_srv:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1890,20 +4172,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_srv:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._x.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._x.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_caa:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1920,20 +4238,56 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_idn_name_too_long_host_literal_caa:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_underscore_label_ulabel_host_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_host_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_host_literal_apexcname:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1950,17 +4304,53 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_label_63_octets_host_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.}
+      deleted: []
+      changed: []
   d05_idn_underscore_label_ulabel_host_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: _x.bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: _x.bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_host_variable_apexcname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_pointsto_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_pointsto_literal_cname:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -1980,20 +4370,65 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_ulabel_pointsto_variable_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_alabel_pointsto_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+      deleted: []
+      changed: []
   d05_idn_single_label_pointsto_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.}
+      deleted: []
+      changed: []
   d05_idn_underscore_inside_label_pointsto_cname:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_pointsto_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_pointsto_literal_mx:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -2013,20 +4448,65 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_ulabel_pointsto_variable_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_alabel_pointsto_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
+      deleted: []
+      changed: []
   d05_idn_single_label_pointsto_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.}
+      deleted: []
+      changed: []
   d05_idn_underscore_inside_label_pointsto_mx:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_pointsto_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_pointsto_literal_ns:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -2046,20 +4526,65 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_ulabel_pointsto_variable_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_alabel_pointsto_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
+      deleted: []
+      changed: []
   d05_idn_single_label_pointsto_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.}
+      deleted: []
+      changed: []
   d05_idn_underscore_inside_label_pointsto_ns:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_upper_ulabel_pointsto_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_invalid_ulabel_pointsto_literal_srv:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
@@ -2079,102 +4604,320 @@ tests:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
   d05_idn_ulabel_pointsto_variable_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_alabel_pointsto_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
+      deleted: []
+      changed: []
   d05_idn_single_label_pointsto_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.}
+      deleted: []
+      changed: []
   d05_idn_underscore_inside_label_pointsto_srv:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 dkim1_key.bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_ulabel_conflicts_with_alabel_aaaa:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::9'}
+        after: {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::9'}
+        after: {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
   d05_idn_ulabel_conflicts_with_alabel_cname:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: other.example.net.}
+        after: {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: other.example.net.}
+        after: {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
   d05_idn_ulabel_conflicts_with_alabel_txt:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+        after: {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+        after: {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
   d05_idn_ulabel_conflicts_with_alabel_mx:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 other.example.net.}
+        after: {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 other.example.net.}
+        after: {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
   d05_idn_ulabel_conflicts_with_alabel_ns:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: other.example.net.}
+        after: {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: other.example.net.}
+        after: {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
   d05_idn_ulabel_conflicts_with_alabel_srv:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
+        after: {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
+        after: {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
   d05_idn_ulabel_vs_alabel_owner_caa:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
   d05_idn_ns_ulabel_zone_cut_alabel:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: www.xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: www.xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+      changed: []
   d05_idn_alabel_host_param_vs_ulabel_zone:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+        after: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+        after: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
   d05_idn_rrset_ttl_ulabel_vs_alabel:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_idn_spfm_ulabel_merges_alabel_spf:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: TXT, ttl: 600, rdata: '"v=spf1 a ~all"'}
+        after: {name: bücher.example.com., type: TXT, ttl: 600, rdata: '"v=spf1 include:x.example a ~all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: TXT, ttl: 600, rdata: '"v=spf1 a ~all"'}
+        after: {name: bücher.example.com., type: TXT, ttl: 600, rdata: '"v=spf1 include:x.example a ~all"'}
   d05_idn_ulabel_identical_to_alabel_a:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        after: {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_aaaa:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        after: {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_cname:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+        after: {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_mx:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+        after: {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_ns:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+        after: {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_srv:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+        after: {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
     skip_legacy: true
   d05_idn_ulabel_identical_to_alabel_caa:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        after: {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_cname:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_apexcname:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+        after: {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_mx:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
+        after: {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_ns:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
+        after: {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_ulabel_data_identical_to_alabel_srv:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
+        after: {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
     skip_legacy: true
   d05_idn_alabel_data_identical_to_ulabel_cname:
-    non-tracking: {new_count: 0, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
     skip_legacy: true
   d05_idn_domain_param_empty_rejected:
     non-tracking: {exception: InvalidData}
@@ -2204,11 +4947,29 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_idn_domain_param_upper_ulabel:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.Bücher.example., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.Bücher.example., type: CNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
   d05_idn_domain_param_alabel:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.xn--bcher-kva.example., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.xn--bcher-kva.example., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+      deleted: []
+      changed: []
   d05_idn_host_param_invalid_ulabel_rejected:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
@@ -2219,45 +4980,92 @@ tests:
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
   d05_idn_host_param_upper_ulabel:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_idn_host_param_underscore_label:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _token.bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _token.bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
   d05_idn_host_param_ulabel_relative_host:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
   d05_spfm_dc2_entry_has_spf_terms:
     inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
     tracking:
-      new_count: 1
-      delete_count: 0
       ownership:
       - name: example.com.
         type: TXT
         rdata: '"v=spf1 include:a.example ~all"'
         _dc2:
         - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
-    non-tracking: {}
+      created:
+      - name: example.com.
+        type: TXT
+        ttl: 6000
+        rdata: '"v=spf1 include:a.example ~all"'
+        _dc2:
+        - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+      deleted: []
+      changed: []
+    non-tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_spfm_template_essential_always_ignored:
     inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
     tracking:
-      new_count: 1
-      delete_count: 0
       ownership:
       - name: example.com.
         type: TXT
         rdata: '"v=spf1 include:a.example ~all"'
         _dc2:
         - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
-    non-tracking: {}
+      created:
+      - name: example.com.
+        type: TXT
+        ttl: 6000
+        rdata: '"v=spf1 include:a.example ~all"'
+        _dc2:
+        - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+      deleted: []
+      changed: []
+    non-tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
+      deleted: []
+      changed: []
     skip_legacy: true
   d05_spfm_pre_existing_base_in_sentinel:
     inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
     tracking:
-      new_count: 1
-      delete_count: 1
       ownership:
       - name: example.com.
         type: TXT
@@ -2265,20 +5073,88 @@ tests:
         _dc2:
         - {preExisting: true, spfTerms: [mx, -all]}
         - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
-    non-tracking: {}
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        after:
+          name: example.com.
+          type: TXT
+          ttl: 300
+          rdata: '"v=spf1 include:a.example mx -all"'
+          _dc2:
+          - {preExisting: true, spfTerms: [mx, -all]}
+          - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+    non-tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
     skip_legacy: true
   d05_spfm_two_records_one_host_new:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example ~all"'}
+      deleted: []
+      changed: []
   d05_spfm_two_records_one_host_existing:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example include:x.example -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example include:x.example -all"'}
   d05_spfm_two_records_one_host_first_present:
-    non-tracking: {new_count: 1, delete_count: 1, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
   d05_spfm_two_records_one_host_duplicate_rule:
-    non-tracking: {new_count: 1, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
+      deleted: []
+      changed: []
   d05_spfm_two_records_two_hosts:
-    non-tracking: {new_count: 2, delete_count: 0, ownership: []}
-    tracking: {}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:c.example ~all"'}
+      - {name: mail.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:c.example ~all"'}
+      - {name: mail.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example ~all"'}
+      deleted: []
+      changed: []

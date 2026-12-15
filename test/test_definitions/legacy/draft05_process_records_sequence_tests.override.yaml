@@ -1,8 +1,8 @@
-# Legacy overrides (compliance_mode "legacy", issue #121) of
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
 # ../../../compliance/apply_sequence/draft05_process_records_sequence_tests.yaml.
 # One entry per compliance case whose augmentation has skip_legacy: true; it
 # overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: legacy_override
@@ -12,118 +12,25 @@ tests:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 a groupId parameter matching no record changes nothing'
     input:
       steps:
-      - template:
-          providerId: provider.example
-          providerName: Provider Example
-          serviceId: test
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
-          - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      - template_ref: {providerId: provider.example, serviceId: test}
         group_ids:
         - nope
         expect:
           outcome: success
           zone:
           - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
-  d05_seq_spfm_reapply_changed_rules:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #76 re-applying an SPFM template keeps the SPF record'
-    input:
-      steps:
-      - template:
-          providerId: p.example
-          providerName: Provider Example
-          serviceId: s
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-      - template:
-          providerId: p.example
-          providerName: Provider Example
-          serviceId: s
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:b.example'}
-        expect:
-          outcome: success
-          spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
-    augmentation:
-      steps:
-      - inputs: {provider_id: p.example, service_id: s, unique_id: '1'}
-      - inputs: {provider_id: p.example, service_id: s, unique_id: '2'}
-  d05_seq_spfm_replace_drops_only_own_rules:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 the merged SPF record is non-essential and tracks rules per instance (§9.4)'
-    input:
-      steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
-      - template:
-          providerId: p2.example
-          providerName: Provider Example
-          serviceId: s2
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:b.example'}
-        expect:
-          outcome: success
-          contains:
-          - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-          spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:c.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
-        expect:
-          outcome: success
-          contains:
-          - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
-          spf_terms: {example.com.: ['include:a.example', 'include:b.example', 'include:c.example', ~all]}
-    augmentation:
-      steps:
-      - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
-      - inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
-      - inputs: {provider_id: p1.example, service_id: s1, unique_id: '3'}
   d05_seq_spfm_remove_drops_only_own_rules:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 the merged SPF record is non-essential and tracks rules per instance (§9.4)'
     input:
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
-      - template:
-          providerId: p2.example
-          providerName: Provider Example
-          serviceId: s2
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p2.example, serviceId: s2}
         expect:
           outcome: success
           contains:
           - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
           spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         expect:
           outcome: success
           spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
@@ -136,21 +43,8 @@ tests:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 the merged SPF record is non-essential and tracks rules per instance (§9.4)'
     input:
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         expect:
           outcome: success
           spf_terms: {example.com.: null}
@@ -163,34 +57,14 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: p1.example
-            providerName: Provider Example
-            serviceId: s1
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-            - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
-        - template:
-            providerId: p2.example
-            providerName: Provider Example
-            serviceId: s2
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-            - {type: TXT, host: '@', data: two=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: two=}
+        - template_ref: {providerId: p1.example, serviceId: s1}
+        - template_ref: {providerId: p2.example, serviceId: s2}
           expect:
             outcome: success
             zone:
             - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
             - {name: example.com., type: TXT, ttl: 300, rdata: '"two=1"'}
-        - template:
-            providerId: p3.example
-            providerName: Provider Example
-            serviceId: s3
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+        - template_ref: {providerId: p3.example, serviceId: s3}
           expect:
             outcome: success
             zone:
@@ -207,21 +81,8 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: p1.example
-            providerName: Provider Example
-            serviceId: s1
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-            - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
-        - template:
-            providerId: p3.example
-            providerName: Provider Example
-            serviceId: s3
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+        - template_ref: {providerId: p1.example, serviceId: s1}
+        - template_ref: {providerId: p3.example, serviceId: s3}
           expect:
             outcome: success
             zone:
@@ -230,101 +91,3 @@ tests:
         steps:
         - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
         - inputs: {provider_id: p3.example, service_id: s3, unique_id: '3'}
-  d05_seq_group_shared_record_two_groups:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1, decision Q1 a)'
-    tracking:
-      input:
-        steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: groups
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
-            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
-          group_ids:
-          - web
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: groups
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
-            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
-          group_ids:
-          - verify
-          expect:
-            outcome: success
-            zone:
-            - {name: example.com., type: TXT, ttl: 300, rdata: '"shared"'}
-            - {name: example.com., type: TXT, ttl: 300, rdata: '"shared"'}
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: groups
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: web=new, ttl: 300, groupId: web, txtConflictMatchingMode: None}
-            - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
-          group_ids:
-          - web
-          expect:
-            outcome: success
-            zone:
-            - {name: example.com., type: TXT, ttl: 300, rdata: '"web=new"'}
-            - {name: example.com., type: TXT, ttl: 300, rdata: '"shared"'}
-      augmentation:
-        steps:
-        - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-        - inputs: {provider_id: example.org, service_id: groups, unique_id: '2'}
-        - inputs: {provider_id: example.org, service_id: groups, unique_id: '3'}
-  d05_seq_group_spf_terms_per_group:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1, decision Q1 a)'
-    input:
-      steps:
-      - template:
-          providerId: example.org
-          providerName: Provider Example
-          serviceId: groups
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
-          - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
-        group_ids:
-        - a
-        expect:
-          outcome: success
-          spf_terms: {example.com.: ['include:a.example', ~all]}
-      - template:
-          providerId: example.org
-          providerName: Provider Example
-          serviceId: groups
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
-          - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
-        group_ids:
-        - b
-        expect:
-          outcome: success
-          spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
-      - template:
-          providerId: example.org
-          providerName: Provider Example
-          serviceId: groups
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a2.example', groupId: a}
-          - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
-        group_ids:
-        - a
-        expect:
-          outcome: success
-          spf_terms: {example.com.: ['include:a.example', 'include:a2.example', 'include:b.example', ~all]}
-    augmentation:
-      steps:
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '2'}
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '3'}

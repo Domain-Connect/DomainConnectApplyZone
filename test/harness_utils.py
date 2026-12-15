@@ -8,14 +8,17 @@ Used by all YAML harnesses (test_process_records.py, test_apply_template.py,
 The YAML suites live in two sets:
   test_definitions/standard-strict/  conformance with draft-ietf-dconn-domainconnect-05,
                                      reusable by any implementation; run with
-                                     compliance_mode "standard-strict".
+                                     the draft-05 v2 API (DomainConnectV2,
+                                     process_records_v2, issue #130).
   test_definitions/legacy/           cases whose expectation is this library's
-                                     pre-draft-05 behaviour; run with
-                                     compliance_mode "legacy" (issue #90).
+                                     pre-draft-05 behaviour; run with the
+                                     deprecated legacy API (DomainConnect,
+                                     process_records).
 """
 import glob
 import os
 import unittest
+import warnings
 
 import yaml
 
@@ -32,12 +35,18 @@ LEGACY_DIR      = os.path.join(DEFINITIONS_DIR, "legacy")
 # suite (compliance/templates/, #121) and shared with the project-specific tests.
 TEMPLATE_DIR    = os.path.join(os.path.dirname(os.path.dirname(DEFINITIONS_DIR)), "compliance", "templates")
 
-# compliance_mode values (issue #90) and the suite set run with each.
+# The two test sets and the API each runs with (issue #130): STRICT runs the
+# draft-05 v2 API, LEGACY the deprecated legacy API.
 STRICT = "standard-strict"
 LEGACY = "legacy"
 SUITE_DIRS = {STRICT: STRICT_DIR, LEGACY: LEGACY_DIR}
 
 from domainconnectzone import (
+    DomainConnect,
+    DomainConnectTemplates,
+    DomainConnectV2,
+    process_records,
+    process_records_v2,
     HostRequired,
     InvalidData,
     InvalidGroupId,
@@ -45,6 +54,60 @@ from domainconnectzone import (
     InvalidTemplate,
     MissingParameter,
 )
+
+from domainconnectzone.DomainConnectImpl import (
+    get_records_variables, get_records_variables_v2)
+
+
+# ---------------------------------------------------------------------------
+# API of a test set (issue #130): v2 for STRICT, the deprecated API for LEGACY
+# ---------------------------------------------------------------------------
+def result_tuple(result):
+    """An ApplyResult as the legacy 3-tuple (new, deleted, final): each change
+    counts as one delete (before) plus one create (after)."""
+    return (list(result.created) + [after for _, after in result.changed],
+            list(result.deleted) + [before for before, _ in result.changed],
+            list(result.final))
+
+
+def _legacy_call(fn, *args, **kwargs):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return fn(*args, **kwargs)
+
+
+def api_process_records(mode, *args, **kwargs):
+    """process_records of the API of *mode*; returns the 3-tuple."""
+    if mode == STRICT:
+        return result_tuple(process_records_v2(*args, **kwargs))
+    return _legacy_call(process_records, *args, **kwargs)
+
+
+def api_get_records_variables(mode, *args, **kwargs):
+    if mode == STRICT:
+        return get_records_variables_v2(*args, **kwargs)
+    return _legacy_call(get_records_variables, *args, **kwargs)
+
+
+def api_get_variable_names(mode, *args, **kwargs):
+    if mode == STRICT:
+        return DomainConnectTemplates.get_variable_names_v2(*args, **kwargs)
+    return _legacy_call(DomainConnectTemplates.get_variable_names, *args, **kwargs)
+
+
+class _TupleV2(DomainConnectV2):
+    """DomainConnectV2 whose apply_template returns the 3-tuple (tests only)."""
+
+    def apply_template(self, *args, **kwargs):
+        return result_tuple(super(_TupleV2, self).apply_template(*args, **kwargs))
+
+
+def api_domain_connect(mode, *args, **kwargs):
+    """DomainConnect of the API of *mode*; apply_template returns the 3-tuple."""
+    if mode == STRICT:
+        return _TupleV2(*args, **kwargs)
+    return _legacy_call(DomainConnect, *args, **kwargs)
+
 
 # ---------------------------------------------------------------------------
 # Exception name → class mapping
@@ -65,7 +128,8 @@ EXCEPTION_MAP = {
 # ---------------------------------------------------------------------------
 _SUITE_KEYS  = {"version", "suite_type", "description", "tests"}
 _CASE_KEYS   = {"id", "description", "input", "expect"}
-_EXPECT_KEYS = {"new_count", "delete_count", "records", "exception"}
+_EXPECT_KEYS = {"new_count", "delete_count", "records", "exception",
+                "created", "deleted", "changed", "compare_ownership"}
 
 _ZONE_RECORD_KEYS = {
     "type", "name", "data", "ttl",
@@ -202,6 +266,98 @@ def sorted_records(records):
 
 
 # ---------------------------------------------------------------------------
+# created / deleted / changed expectations (issue #130)
+# ---------------------------------------------------------------------------
+#: Keys of an expectation of the v2 result (lists; the counts are their lengths).
+CHANGE_KEYS = ("created", "deleted", "changed")
+
+
+def _plain(records, private):
+    import json
+    out = []
+    for r in records:
+        r = {k: v for k, v in r.items()
+             if private or not k.startswith("_")}
+        out.append(r)
+    return out
+
+
+def _pair_sort_key(pair):
+    import json
+    return json.dumps(pair, sort_keys=True, default=str)
+
+
+def check_changes(testcase, spec, outcome, mode, msg, to_record=None,
+                  private=False, derive_legacy_counts=True, canon=None):
+    """
+    Check the counts / records of an apply against *spec* (a dict that may
+    hold new_count, delete_count, created, deleted, changed).
+
+    *outcome* is the ApplyResult (STRICT, v2 API) or the 3-tuple (LEGACY).
+    In the strict run created / deleted / changed are compared as lists
+    (order ignored; ownership fields only if *private*), each record
+    converted by *to_record* (expected records only).  In the legacy run
+    (deprecated API) they are checked as counts, each change counting as one
+    delete plus one create; explicit new_count / delete_count win, and
+    counts are derived only if *derive_legacy_counts*.  *canon*, if given,
+    maps each (converted) record to the form compared (the compliance
+    harness compares by the README rules, e.g. SPF terms as a set).
+    """
+    to_record = to_record or (lambda r: r)
+    if canon is not None:
+        conv = to_record
+        to_record = lambda r: canon(conv(r))
+    has_changes = any(k in spec for k in CHANGE_KEYS)
+    if mode == STRICT:
+        new, deleted, _ = result_tuple(outcome)
+        if has_changes:
+            got_rec = canon or (lambda r: r)
+            for key in ("created", "deleted"):
+                want = [to_record(r) for r in spec.get(key) or []]
+                got = [got_rec(r) for r in getattr(outcome, key)]
+                if canon is None:
+                    got, want = (sorted_records(_plain(got, private)),
+                                 sorted_records(_plain(want, private)))
+                else:
+                    got, want = (sorted(_plain(got, private), key=_pair_sort_key),
+                                 sorted(_plain(want, private), key=_pair_sort_key))
+                testcase.assertEqual(got, want, "{}: {}".format(msg, key))
+            want = [[_plain([to_record(c["before"])], private)[0],
+                     _plain([to_record(c["after"])], private)[0]]
+                    for c in spec.get("changed") or []]
+            got = [[_plain([got_rec(b)], private)[0], _plain([got_rec(a)], private)[0]]
+                   for b, a in outcome.changed]
+            testcase.assertEqual(sorted(got, key=_pair_sort_key),
+                                 sorted(want, key=_pair_sort_key),
+                                 "{}: changed".format(msg))
+    else:
+        new, deleted, _ = outcome
+    new_count, delete_count = spec.get("new_count"), spec.get("delete_count")
+    if mode != STRICT and has_changes and derive_legacy_counts:
+        changes = len(spec.get("changed") or [])
+        if new_count is None:
+            new_count = len(spec.get("created") or []) + changes
+        if delete_count is None:
+            delete_count = len(spec.get("deleted") or []) + changes
+    if new_count is not None:
+        testcase.assertEqual(len(new), new_count, "{}: new_count".format(msg))
+    if delete_count is not None:
+        testcase.assertEqual(len(deleted), delete_count, "{}: delete_count".format(msg))
+
+
+def normalise_result_ids(outcome):
+    """normalise_random_ids on every record of an ApplyResult or 3-tuple."""
+    if isinstance(outcome, tuple):
+        for records in outcome:
+            normalise_random_ids(records)
+        return
+    for key in ("created", "deleted", "final"):
+        normalise_random_ids(getattr(outcome, key))
+    for pair in outcome.changed:
+        normalise_random_ids(list(pair))
+
+
+# ---------------------------------------------------------------------------
 # Directory scanner
 # ---------------------------------------------------------------------------
 def load_suites(directory, suite_type):
@@ -277,7 +433,7 @@ def inject_suite_sets(strict_class, legacy_class, suite_type, make_test_fn):
     """
     Inject the standard-strict set into *strict_class* (with KNOWN_FAILURES)
     and the legacy set into *legacy_class* (without).  *make_test_fn(case,
-    mode)* receives the compliance_mode to run the case with.
+    mode)* receives the set (STRICT: v2 API, LEGACY: deprecated API).
     """
     inject_tests(strict_class, suite_type, STRICT_DIR,
                  lambda case: make_test_fn(case, STRICT))

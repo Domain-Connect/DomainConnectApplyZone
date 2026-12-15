@@ -2,15 +2,16 @@ import json
 import os
 import copy
 import uuid
+import warnings
 
 from domainconnectzone.sigutil import get_publickey, verify_sig, is_valid_key_label
 from domainconnectzone.validate import *
 from domainconnectzone.validate import _name_key, _same_name, _is_plain_int
-from domainconnectzone.checks import COMPLIANCE_STANDARD_STRICT, \
-    DEFAULT_COMPLIANCE_MODE, APPLY_MODE_SYNC, check_template_spec_version, \
+from domainconnectzone.checks import APPLY_MODE_SYNC, check_template_spec_version, \
     check_apply_mode, check_sync_block, check_sync_pub_key_domain, \
     check_understood_extensions, check_record_crit, check_template_crit, \
-    check_compliance_mode, check_domain_and_host, check_ttl_policy
+    check_domain_and_host, check_ttl_policy
+from domainconnectzone.result import ApplyResult
 from domainconnectzone.exceptions import InvalidTemplate, HostRequired, \
     InvalidSignature, MissingParameter, InvalidData, InvalidGroupId
 from domainconnectzone.ownership import _normalise_record, \
@@ -65,7 +66,7 @@ If present, this contains information about the template instance(s) that set
 the record. This is useful for DNS Providers that want to remember template
 state with records.
 
-compliance_mode "standard-strict" (draft-05, decision D5, issue #87):
+v2 API (draft-05, decision D5, issue #87):
 '_dc2' is a list of ownership entries, one per template instance that owns the
 record. A legacy '_dc' dict is accepted as input and read as a one-entry list;
 output uses '_dc2' only. Each entry contains:
@@ -98,7 +99,7 @@ entry with essential "OnApply" (the SPF record is non-essential) and
 'spfTerms'. The SPF record is recomputed from base and contributions whenever
 an SPFM record is applied at its host or a contributing instance is removed.
 
-compliance_mode "legacy": '_dc' is a single dictionary with the fields above.
+Deprecated legacy API: '_dc' is a single dictionary with the fields above.
 The '_dc' of an SPF record written by SPFM has essential "OnApply" (#77).
 """
 
@@ -991,40 +992,46 @@ def _delete_ns_above(name, zone_records):
 # when its groupId is one of the given ids.
 # ---------------------------------------------------------------------------
 
-def _effective_group_ids(group_ids, compliance_mode):
+def _effective_group_ids(group_ids, strict=True):
     """The groupId parameter as used for filtering and group re-apply (#67).
 
-    standard-strict drops empty-string ids (an empty groupId query parameter
-    is "not supplied"); legacy keeps them.  Returns a list.
+    draft-05 (*strict*) drops empty-string ids (an empty groupId query
+    parameter is "not supplied"); the legacy engine keeps them.  Returns a
+    list.
     """
     group_ids = list(group_ids or [])
-    if compliance_mode == COMPLIANCE_STANDARD_STRICT:
+    if strict:
         group_ids = [g for g in group_ids if g != '']
     return group_ids
 
 
-def is_active_record(template_record, group_ids,
-                     compliance_mode=DEFAULT_COMPLIANCE_MODE):
+def is_active_record(template_record, group_ids):
     """
-    Return True if *template_record* is applied for *group_ids*.
+    Return True if *template_record* is applied for *group_ids* (draft-05
+    §10.3).
 
-    standard-strict (#67, option b): an empty-string id counts as "not
-    supplied", so [''] applies all records, like no groupId parameter, and
-    ['', 'g1'] behaves like ['g1'].  legacy: '' is an id like any other.
+    An empty-string id counts as "not supplied" (#67, option b), so ['']
+    applies all records, like no groupId parameter, and ['', 'g1'] behaves
+    like ['g1'].
 
     :param template_record: A template record (dict).
     :param group_ids: The groupId parameter: a list of group ids, or None /
         empty for "all records".
     :rtype: bool
     """
-    group_ids = _effective_group_ids(group_ids, compliance_mode)
+    return _is_active_record(template_record, group_ids, True)
+
+
+def _is_active_record(template_record, group_ids, strict):
+    """is_active_record for the draft-05 (*strict*) or the legacy engine;
+    the legacy engine treats '' as an id like any other."""
+    group_ids = _effective_group_ids(group_ids, strict)
     if not group_ids or 'groupId' not in template_record:
         return True
     return template_record['groupId'] in group_ids
 
 
-def get_active_records(template_records, group_ids,
-                       compliance_mode=DEFAULT_COMPLIANCE_MODE):
+def get_active_records(template_records, group_ids):
     """
     Return the active records of *template_records* for *group_ids*, in
     template order (see is_active_record).  Does not check that a group id
@@ -1033,7 +1040,7 @@ def get_active_records(template_records, group_ids,
     :rtype: list
     """
     return [r for r in template_records
-            if is_active_record(r, group_ids, compliance_mode)]
+            if is_active_record(r, group_ids)]
 
 
 def check_group_ids_match(template_records, group_ids):
@@ -1041,9 +1048,9 @@ def check_group_ids_match(template_records, group_ids):
     draft-05 §10.3: if *group_ids* is non-empty, at least one template record
     must carry a groupId that is one of *group_ids*.  Unknown extra ids are
     ignored when another id matches.  Empty-string ids count as not supplied
-    (an empty groupId query parameter), so [''] passes.  Called under
-    standard-strict only, where is_active_record filtering ignores them too
-    (#67); legacy filtering treats '' as an id.
+    (an empty groupId query parameter), so [''] passes.  Draft-05 only (the
+    legacy engine has no such check), like is_active_record, whose filtering
+    ignores them too (#67).
 
     :raises: InvalidGroupId if group_ids has a non-empty id and none of them
         matches a record's groupId (the active set would be ungrouped records
@@ -1059,113 +1066,23 @@ def check_group_ids_match(template_records, group_ids):
                          ', '.join(str(g) for g in group_ids))
 
 
-def process_records(template_records, zone_records, domain, host, params,
-                    group_ids, multi_aware=False, multi_instance=False,
-                    provider_id=None, service_id=None, unique_id=None,
-                    redirect_records=None,
-                    compliance_mode=DEFAULT_COMPLIANCE_MODE,
-                    ttl_policy=None,
-                    understood_extensions=None):
+def _process_records(template_records, zone_records, domain, host, params,
+                     group_ids, multi_aware, multi_instance,
+                     provider_id, service_id, unique_id,
+                     redirect_records, strict,
+                     ttl_policy=None, understood_extensions=None):
     """
-    Process template records and generate new records and deletion rules for a zone.
+    The record engine shared by process_records_v2 (*strict* True: draft-05)
+    and the deprecated process_records (*strict* False: the legacy, pre-
+    draft-05 behaviour).  Arguments as documented on process_records_v2.
 
-    :param template_records: A list of template records to process.
-    :type template_records: list
-        - elements: dict
-        - keys: 'type', 'host', 'data', 'txtConflictMatchingMode', 'txtConflictMatchingPrefix'
-
-    :param zone_records: A list of all records in the current zone.
-        Records are normalised (string field values lowercased, 'type' uppercased,
-        with the exception of 'data' for TXT and custom RR types) into a working
-        copy before processing begins; the caller's list is not mutated.
-    :type zone_records: list
-        - elements: dict
-        - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
-
-    :param domain: The domain for which to process the template records.
-    :type domain: str
-
-    :param host: The host for which to process the template records.
-    :type host: str
-
-    :param params: Additional parameters for processing the template records.
-    :type params: dict
-        - keys: 'param1', 'param2', ...
-
-    :param group_ids: A list of group IDs to apply.  A multi-aware re-apply (not multiInstance) with
-        group ids is additive (draft-05 §10.3.1, #67): only the previous
-        instance's records/entries of these groups and those without groupId
-        are replaced; other groups stay.  standard-strict drops '' ids.
-    :type group_ids: list
-
-    :param multi_aware: Whether to process the template records in a multi-aware manner.
-    :type multi_aware: bool
-        - default: False
-
-    :param multi_instance: Whether to process the template records in a multi-instance manner.
-    :type multi_instance: bool
-        - default: False
-
-    :param provider_id: The ID of the provider for which to process the template records.
-    :type provider_id: str | int | None
-
-    :param service_id: The ID of the service for which to process the template records.
-    :type service_id: str | int | None
-
-    :param unique_id: The unique ID of the template instance (for multi-aware application).
-        No id is generated if it is None.  Group re-apply (#67, both
-        compliance modes): if exactly one previous instance of the template
-        exists on the host, its id is kept and unique_id is ignored.
-    :type unique_id: str | int | None
-
-    :param redirect_records: A list of redirection records related to the template records.
-    :type redirect_records: list
-        - elements: dict
-        - keys: 'type', 'name', 'data'
-
-    :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
-        behaviour where draft-05 changes an existing outcome).
-    :type compliance_mode: str
-        - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
-
-    :param ttl_policy: Optional TTL policy (decision D3, #72), see
-        check_ttl_policy(): {'min': int, 'max': int} or {'raster': [int, ...]}.
-        Valid TTLs of the template records are moved to the nearest allowed
-        value; existing records are not changed.  standard-strict (#74, D4):
-        a new record joining a surviving RRset adopts its TTL even outside
-        the policy.
-    :type ttl_policy: dict or None
-
-    :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
-        understands, in addition to the draft-05 record fields, for record-level "crit"
-        (draft-05 §6.2.1, #63).  Any iterable of str; default None (none).
-    :type understood_extensions: iterable of str | None
-
-    :return: A tuple containing the new records, deleted records, and final records.
-        standard-strict (#74, draft-05 §10.2 step 8.b.i, decision D4): every
-        RRset (type and owner name; SRV also service and protocol) gets one
-        TTL.  A new record joining an RRset that survives the apply adopts
-        the lowest TTL of its surviving records; new records forming an RRset
-        on their own get the lowest of their TTLs.  Existing records are
-        never changed.  REDIR301/REDIR302 records form no RRset.
-    :rtype: tuple
-
-    :raises: ValueError if compliance_mode, ttl_policy or understood_extensions is invalid
-    :raises: InvalidData if a ttl/priority/weight/port value is invalid after
-        substitution (draft-05 §3/§6.2, #72; both compliance modes)
-    :raises: InvalidTemplate if a template record (active or not) lists in "crit" a
-        field that is present and not understood, or has a "crit" that is not a list
-        of strings (both compliance modes, #63)
-    :raises: InvalidGroupId (standard-strict) if group_ids is non-empty and
-        matches no template record's groupId (draft-05 §10.3)
-    :raises: InvalidData if domain is not a domain-name or host is not a valid
-        record name (#79, both compliance modes), or a host/name, pointsTo or
-        target is invalid after substitution
-    :raises: InvalidTemplate if a host/name, pointsTo or target written
-        literally in the template (no variable) is invalid (#79)
-    :raises: Exception if any of the input parameters are invalid
+    Returns (new_records, deleted_records, final_records).  Records in
+    deleted_records carry the internal '_delete' / '_replace' flags.  With
+    *strict*, the client 'id' of input zone records (#130) is set aside
+    before processing (not normalised, not compared) and put back on the
+    working copies before the result is built, so deleted, surviving and
+    ownership-only re-reported records keep it.
     """
-    check_compliance_mode(compliance_mode)
     check_ttl_policy(ttl_policy)
     understood_extensions = check_understood_extensions(understood_extensions)
     check_domain_and_host(domain, host)
@@ -1178,7 +1095,7 @@ def process_records(template_records, zone_records, domain, host, params,
     # standard-strict (draft-05 §10.3, #66): a groupId parameter that matches
     # no template record is an error; nothing is changed.  legacy applies the
     # ungrouped records only.
-    if compliance_mode == COMPLIANCE_STANDARD_STRICT:
+    if strict:
         check_group_ids_match(template_records, group_ids)
 
     # first resolve REDIR301/REDIR302 records to their corresponding equivalents
@@ -1206,9 +1123,14 @@ def process_records(template_records, zone_records, domain, host, params,
     """
 
     # Work on a normalised copy of zone_records so the caller's list is not mutated.
-    zone_records = [_normalise_record(zr) for zr in zone_records]
-
-    strict = compliance_mode == COMPLIANCE_STANDARD_STRICT
+    # draft-05 (#130): the client 'id' is set aside (not normalised, not
+    # compared) and put back before the result is built.
+    if strict:
+        record_ids = [zr.get('id') for zr in zone_records]
+        zone_records = [_normalise_record({k: v for k, v in zr.items() if k != 'id'})
+                        for zr in zone_records]
+    else:
+        zone_records = [_normalise_record(zr) for zr in zone_records]
 
     # standard-strict (#87, D5): ownership is the _dc2 list; a legacy _dc is
     # read as a one-entry list and output as _dc2.
@@ -1223,7 +1145,7 @@ def process_records(template_records, zone_records, domain, host, params,
     # #67 (draft-05 §10.3.1): with a groupId parameter a re-apply is
     # additive: only the entries (records) of the instance for the supplied
     # groups and those without groupId are removed; other groups stay.
-    reapply_groups = _effective_group_ids(group_ids, compliance_mode)
+    reapply_groups = _effective_group_ids(group_ids, strict)
     group_reapply = bool(reapply_groups) and multi_aware and not multi_instance
 
     def _in_reapplied_groups(owner):
@@ -1245,10 +1167,15 @@ def process_records(template_records, zone_records, domain, host, params,
                             entry.get('serviceId') == service_id and
                             'host' in entry and entry['host'] == host):
                         previous.add(_dc2_instance_key(entry))
+        if group_reapply and len(previous) > 1:
+            # #130 (user decision, run 80): with several previous instances
+            # the apply matches none of them; it is a new instance that
+            # conflicts with all of them, so they are removed entirely as on
+            # a re-apply without groupId.
+            group_reapply = False
         if group_reapply:
             # Only the entries of the re-applied groups are removed (Q3 a).
-            # The instance keeps its id (Q4 a); with several previous
-            # instances the caller's unique_id is used (Q4 a, (i)).
+            # The instance keeps its id (Q4 a).
             removed_entry = lambda entry: (
                 _dc2_instance_key(entry) in previous and
                 _in_reapplied_groups(entry))
@@ -1315,7 +1242,7 @@ def process_records(template_records, zone_records, domain, host, params,
     for template_record in template_records:
 
         # If we passed in a group, only apply records from the group
-        if not is_active_record(template_record, group_ids, compliance_mode):
+        if not _is_active_record(template_record, group_ids, strict):
             continue
 
         # Get the record type
@@ -1704,6 +1631,11 @@ def process_records(template_records, zone_records, domain, host, params,
     deleted_records = []
     final_records = []
 
+    if strict:
+        for zone_record, record_id in zip(zone_records, record_ids):
+            if record_id is not None:
+                zone_record['id'] = record_id
+
     for new_record in new_records:
         final_records.append(new_record)
 
@@ -1730,6 +1662,256 @@ def process_records(template_records, zone_records, domain, host, params,
             final_records.append(zone_record)
 
     return new_records, deleted_records, final_records
+
+
+_DEPRECATED = ('{} is deprecated: it implements the pre-draft-05 (legacy) '
+               'behaviour. Use {} (draft-05).')
+
+
+def _warn_deprecated(name, replacement):
+    warnings.warn(_DEPRECATED.format(name, replacement), DeprecationWarning,
+                  stacklevel=3)
+
+
+def process_records(template_records, zone_records, domain, host, params,
+                    group_ids, multi_aware=False, multi_instance=False,
+                    provider_id=None, service_id=None, unique_id=None,
+                    redirect_records=None):
+    """
+    Deprecated (#130): the pre-draft-05 (legacy) behaviour of the 4.x
+    releases.  Use process_records_v2 (draft-05).  Emits a
+    DeprecationWarning.
+
+    Arguments as process_records_v2 (without ttl_policy and
+    understood_extensions; "crit" is checked against the draft-05 names
+    only).  A zone record 'id' is an ordinary field here.
+
+    :return: (new_records, deleted_records, final_records); deleted records
+        carry '_delete' (or '_replace'), ownership is the single '_dc' dict.
+    :rtype: tuple
+    """
+    _warn_deprecated('process_records', 'process_records_v2')
+    return _process_records(template_records, zone_records, domain, host, params,
+                            group_ids, multi_aware, multi_instance,
+                            provider_id, service_id, unique_id,
+                            redirect_records, False)
+
+
+def _check_record_ids(zone_records):
+    """#130 (Q6): every client 'id' is a str, and no two records share one."""
+    seen = set()
+    for zone_record in zone_records:
+        if 'id' not in zone_record:
+            continue
+        record_id = zone_record['id']
+        if not isinstance(record_id, str):
+            raise InvalidData('Zone record id must be a string: {!r}'.format(record_id))
+        if record_id in seen:
+            raise InvalidData('Duplicate zone record id: {!r}'.format(record_id))
+        seen.add(record_id)
+
+
+_INTERNAL_FLAGS = ('_delete', '_replace')
+
+
+def _without_flags(record):
+    return {k: v for k, v in record.items() if k not in _INTERNAL_FLAGS}
+
+
+def _pair_key(record):
+    """Pairing key (#130): type and DNS owner name (SRV with _service._proto)."""
+    return (str(record.get('type', '')).upper(), _owner_name(record) or '@')
+
+
+def _content(record):
+    """The record without ownership metadata, flags and client id."""
+    return {k: v for k, v in record.items() if not k.startswith('_') and k != 'id'}
+
+
+def _pair_changes(new_records, deleted_records):
+    """
+    Split the engine's new and deleted records into created, deleted and
+    changed (#130; see ApplyResult): pairs by id, then records that differ
+    only in their ownership, then the only remaining deleted and added
+    record of an owner name and type.  The internal flags are removed;
+    *after* gets the id of *before*.
+    """
+    new = [_without_flags(r) for r in new_records]
+    old = [_without_flags(r) for r in deleted_records]
+    pair_of = {}     # index in old -> index in new
+    used = set()
+
+    def free_new(i_old, accept):
+        for j, n in enumerate(new):
+            if j not in used and _pair_key(n) == _pair_key(old[i_old]) and accept(n):
+                return j
+        return None
+
+    # 1. same id
+    for i, o in enumerate(old):
+        if o.get('id') is not None:
+            j = free_new(i, lambda n, o=o: n.get('id') == o['id'])
+            if j is not None:
+                pair_of[i] = j
+                used.add(j)
+    # 2. only the ownership differs
+    for i, o in enumerate(old):
+        if i in pair_of:
+            continue
+        j = free_new(i, lambda n, o=o: _content(n) == _content(o) and
+                     n.get('id') in (None, o.get('id')))
+        if j is not None:
+            pair_of[i] = j
+            used.add(j)
+    # 3. the only remaining deleted and added record of a key
+    groups = {}
+    for i, o in enumerate(old):
+        if i not in pair_of:
+            groups.setdefault(_pair_key(o), ([], []))[0].append(i)
+    for j, n in enumerate(new):
+        if j not in used and _pair_key(n) in groups:
+            groups[_pair_key(n)][1].append(j)
+    for olds, news in groups.values():
+        if len(olds) == 1 and len(news) == 1 and \
+                new[news[0]].get('id') in (None, old[olds[0]].get('id')):
+            pair_of[olds[0]] = news[0]
+            used.add(news[0])
+
+    changed = []
+    for i in sorted(pair_of):
+        before, after = old[i], new[pair_of[i]]
+        if before.get('id') is not None:
+            after['id'] = before['id']
+        changed.append((before, after))
+    created = [n for j, n in enumerate(new) if j not in used]
+    deleted = [o for i, o in enumerate(old) if i not in pair_of]
+    return created, deleted, changed, new
+
+
+def _apply_result(new_records, deleted_records, final_records):
+    """Build the ApplyResult of a draft-05 engine run (#130)."""
+    after_of = {id(r): k for k, r in enumerate(new_records)}
+    created, deleted, changed, new = _pair_changes(new_records, deleted_records)
+    # final shares the records of new_records: use the same (unflagged) dicts
+    final = [new[after_of[id(r)]] if id(r) in after_of else _without_flags(r)
+             for r in final_records]
+    return ApplyResult(created=created, deleted=deleted, changed=changed, final=final)
+
+
+def process_records_v2(template_records, zone_records, domain, host, params,
+                       group_ids=None, multi_aware=False, multi_instance=False,
+                       provider_id=None, service_id=None, unique_id=None,
+                       redirect_records=None, ttl_policy=None,
+                       understood_extensions=None):
+    """
+    Process template records against a zone (draft-05,
+    draft-ietf-dconn-domainconnect-05).
+
+    :param template_records: A list of template records to process.
+    :type template_records: list
+        - elements: dict
+        - keys: 'type', 'host', 'data', 'txtConflictMatchingMode', 'txtConflictMatchingPrefix'
+
+    :param zone_records: A list of all records in the current zone.  A record
+        may carry an optional client 'id' (str, unique in the list, #130),
+        which is kept on the record in deleted, changed (before and after)
+        and final and is not part of the record's content.
+        Records are normalised (string field values lowercased, 'type' uppercased,
+        with the exception of 'data' for TXT and custom RR types) into a working
+        copy before processing begins; the caller's list is not mutated.
+    :type zone_records: list
+        - elements: dict
+        - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
+
+    :param domain: The domain for which to process the template records.
+    :type domain: str
+
+    :param host: The host for which to process the template records.
+    :type host: str
+
+    :param params: Additional parameters for processing the template records.
+    :type params: dict
+        - keys: 'param1', 'param2', ...
+
+    :param group_ids: A list of group IDs to apply.  A multi-aware re-apply (not multiInstance) with
+        group ids is additive (draft-05 §10.3.1, #67): only the previous
+        instance's records/entries of these groups and those without groupId
+        are replaced; other groups stay.  With several previous instances
+        the apply is a new instance and all of them are removed entirely
+        (#130).  '' ids count as not supplied.
+    :type group_ids: list
+
+    :param multi_aware: Whether to process the template records in a multi-aware manner.
+    :type multi_aware: bool
+        - default: False
+
+    :param multi_instance: Whether to process the template records in a multi-instance manner.
+    :type multi_instance: bool
+        - default: False
+
+    :param provider_id: The ID of the provider for which to process the template records.
+    :type provider_id: str | int | None
+
+    :param service_id: The ID of the service for which to process the template records.
+    :type service_id: str | int | None
+
+    :param unique_id: The unique ID of the template instance (for multi-aware application).
+        No id is generated if it is None.  Group re-apply (#67, both
+        APIs): if exactly one previous instance of the template
+        exists on the host, its id is kept and unique_id is ignored.
+    :type unique_id: str | int | None
+
+    :param redirect_records: A list of redirection records related to the template records.
+    :type redirect_records: list
+        - elements: dict
+        - keys: 'type', 'name', 'data'
+
+    :param ttl_policy: Optional TTL policy (decision D3, #72), see
+        check_ttl_policy(): {'min': int, 'max': int} or {'raster': [int, ...]}.
+        Valid TTLs of the template records are moved to the nearest allowed
+        value; existing records are not changed.  RRset rule (#74, D4):
+        a new record joining a surviving RRset adopts its TTL even outside
+        the policy.
+    :type ttl_policy: dict or None
+
+    :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
+        understands, in addition to the draft-05 record fields, for record-level "crit"
+        (draft-05 §6.2.1, #63).  Any iterable of str; default None (none).
+    :type understood_extensions: iterable of str | None
+
+    :return: An ApplyResult (created, deleted, changed, final; see
+        domainconnectzone.result.ApplyResult).
+        Draft-05 (#74, draft-05 §10.2 step 8.b.i, decision D4): every
+        RRset (type and owner name; SRV also service and protocol) gets one
+        TTL.  A new record joining an RRset that survives the apply adopts
+        the lowest TTL of its surviving records; new records forming an RRset
+        on their own get the lowest of their TTLs.  Existing records are
+        never changed.  REDIR301/REDIR302 records form no RRset.
+    :rtype: ApplyResult
+
+    :raises: ValueError if ttl_policy or understood_extensions is invalid
+    :raises: InvalidData if a zone record has an 'id' that is not a str, or
+        two zone records have the same 'id' (#130); nothing is changed
+    :raises: InvalidData if a ttl/priority/weight/port value is invalid after
+        substitution (draft-05 §3/§6.2, #72; both APIs)
+    :raises: InvalidTemplate if a template record (active or not) lists in "crit" a
+        field that is present and not understood, or has a "crit" that is not a list
+        of strings (both APIs, #63)
+    :raises: InvalidGroupId if group_ids is non-empty and
+        matches no template record's groupId (draft-05 §10.3)
+    :raises: InvalidData if domain is not a domain-name or host is not a valid
+        record name (#79, both APIs), or a host/name, pointsTo or
+        target is invalid after substitution
+    :raises: InvalidTemplate if a host/name, pointsTo or target written
+        literally in the template (no variable) is invalid (#79)
+    :raises: Exception if any of the input parameters are invalid
+    """
+    _check_record_ids(zone_records)
+    return _apply_result(*_process_records(
+        template_records, zone_records, domain, host, params, group_ids,
+        multi_aware, multi_instance, provider_id, service_id, unique_id,
+        redirect_records, True, ttl_policy=ttl_policy,
+        understood_extensions=understood_extensions))
 
 
 #--------------------------------------------------
@@ -1772,10 +1954,22 @@ def get_record_variables(template_record, value, params):
 #
 # Will prompt for the variable values in each record in the template
 #
-def get_records_variables(template_records, group=None,
-                          compliance_mode=DEFAULT_COMPLIANCE_MODE):
+def get_records_variables(template_records, group=None):
     """
-    Extracts variables from template records.
+    Deprecated (#130): the pre-draft-05 (legacy) behaviour of the 4.x
+    releases.  Use get_records_variables_v2 (draft-05).  Emits a
+    DeprecationWarning.
+
+    As get_records_variables_v2, but without the InvalidGroupId check, and
+    an empty-string group id is an id like any other.
+    """
+    _warn_deprecated('get_records_variables', 'get_records_variables_v2')
+    return _get_records_variables(template_records, group, False)
+
+
+def get_records_variables_v2(template_records, group=None):
+    """
+    Extracts variables from template records (draft-05).
 
     :param template_records: A list of template records.
     :type template_records: list
@@ -1785,36 +1979,32 @@ def get_records_variables(template_records, group=None,
     :param group: The groupId parameter: a list of group ids, or a single
         group id as a string.  None (or empty) means all records.  Only the
         variables of active records are returned (draft-05 §10.3, the same
-        rule as process_records, see is_active_record): records without
+        rule as process_records_v2, see is_active_record): records without
         groupId are always active, grouped records only if their groupId is
-        given.  Under standard-strict an empty-string id counts as not
-        supplied.
+        given.  An empty-string id counts as not supplied.
     :type group: list or str (optional)
-
-    :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
-        behaviour where draft-05 changes an existing outcome).
-    :type compliance_mode: str
-        - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
 
     :return: A dictionary of extracted variables.
     :rtype: dict
 
-    :raises: ValueError if compliance_mode is invalid
-    :raises: InvalidGroupId (standard-strict only) if group has a non-empty id
-        and none matches a record's groupId (see check_group_ids_match).
+    :raises: InvalidGroupId if group has a non-empty id and none matches a
+        record's groupId (see check_group_ids_match).
     :raises: Exception if template_records is not a valid list of dictionaries.
     """
-    check_compliance_mode(compliance_mode)
+    return _get_records_variables(template_records, group, True)
 
+
+def _get_records_variables(template_records, group, strict):
+    """get_records_variables for the draft-05 (*strict*) or legacy engine."""
     if isinstance(group, str):
         group = [group]
-    if compliance_mode == COMPLIANCE_STANDARD_STRICT:
+    if strict:
         check_group_ids_match(template_records, group)
 
     params = {}
 
-    for template_record in get_active_records(template_records, group,
-                                              compliance_mode=compliance_mode):
+    for template_record in [r for r in template_records
+                            if _is_active_record(r, group, strict)]:
         template_record_type = template_record['type']
 
         if template_record_type in ['A', 'AAAA', 'MX', 'CNAME', 'NS', 'TXT', 'SPFM', 'REDIR301', 'REDIR302']:
@@ -1855,63 +2045,16 @@ def get_records_variables(template_records, group=None,
     return params
 
 
-class DomainConnect(object):
+class _DomainConnectBase(object):
     """
-    Two main entry points.
-    One to apply a template.
-    The other to prompt for variables in a template /!\\ deprecated!
+    Template loading and signature verification shared by DomainConnect
+    (deprecated, legacy) and DomainConnectV2 (draft-05).
     """
 
-    def __init__(self, 
-                 provider_id=None,  # Provider ID (required if not using a template)
-                 service_id=None,  # Service ID (required if not using a template)
-                 template_path=None,  # Path to template directory
-                 template=None,  # Template data (if not using a file-based template)
-                 redir_template_records=None,  # Redirect template records
-                 compliance_mode=DEFAULT_COMPLIANCE_MODE,  # "standard-strict" or "legacy"
-                 ttl_policy=None,  # Optional TTL policy (D3, #72)
-                 understood_extensions=None):  # extension names understood for "crit"
+    _STRICT = True
 
-        """
-        Initializes the DomainConnect object.
-
-        :param provider_id: Provider ID (required if not using a template)
-        :type provider_id: str
-
-        :param service_id: Service ID (required if not using a template)
-        :type service_id: str
-
-        :param template_path: Path to template directory
-        :type template_path: str
-
-        :param template: Template data (if not using a file-based template)
-        :type template: dict
-
-        :param redir_template_records: Redirect template records
-        :type redir_template_records: list
-
-        :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
-            behaviour where draft-05 changes an existing outcome); used by apply_template.
-        :type compliance_mode: str
-            - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
-
-        :param ttl_policy: Optional TTL policy (decision D3, #72), passed on by
-            apply_template to process_records: {'min': int, 'max': int} (either
-            may be left out) or {'raster': [int, ...]}.
-        :type ttl_policy: dict or None
-
-        :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
-            implements, in addition to the draft-05 template properties and record fields,
-            for "crit" (draft-05 §6.1.1, §6.2.1, #63); stored as the frozenset
-            self.understood_extensions.  Any iterable of str; default None (none).
-        :type understood_extensions: iterable of str
-
-        :raises: ValueError: If compliance_mode, ttl_policy or understood_extensions is invalid.
-        :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
-        """
-        self.compliance_mode = check_compliance_mode(compliance_mode)
-        self.ttl_policy = check_ttl_policy(ttl_policy)
-        self.understood_extensions = check_understood_extensions(understood_extensions)
+    def __init__(self, provider_id=None, service_id=None, template_path=None,
+                 template=None, redir_template_records=None):
         if (provider_id is None or service_id is None) and template is None:
             raise InvalidTemplate("Provide either providerId and ServiceId or template.")
         self._redir_template_records = redir_template_records
@@ -2018,6 +2161,171 @@ class DomainConnect(object):
         if not verify_sig(pubKey, sig, qs):
             raise InvalidSignature('Signature not valid')
 
+    def is_sig_required(self):
+        """ Will indicate if the template requires a signature """
+        return 'syncPubKeyDomain' in self.data
+
+    def prompt(self):
+        """ Will prompt for values for a template """
+
+        print('Getting parameters for ' + self.data['providerName'] +
+              ' to enable ' + self.data['serviceName'])
+        if 'variableDescription' in self.data:
+            print(self.data['variableDescription'])
+
+        # Prompt for records in the template
+        params = _get_records_variables(self.data['records'], None, self._STRICT)
+        for param in params:
+            print('Enter value for ' + param + ':')
+            params[param] = raw_input()
+        return params
+
+
+
+_DC_INIT_DOC = """
+        Loads the template.
+
+        :param provider_id: Provider ID (required if not using a template)
+        :type provider_id: str
+
+        :param service_id: Service ID (required if not using a template)
+        :type service_id: str
+
+        :param template_path: Path to template directory
+        :type template_path: str
+
+        :param template: Template data (if not using a file-based template)
+        :type template: dict
+
+        :param redir_template_records: Redirect template records
+        :type redir_template_records: list
+"""
+
+
+class DomainConnect(_DomainConnectBase):
+    """
+    Deprecated (#130): applies a template with the pre-draft-05 (legacy)
+    behaviour of the 4.x releases.  Use DomainConnectV2 (draft-05).
+    The constructor emits a DeprecationWarning.
+    """
+
+    _STRICT = False
+
+    def __init__(self,
+                 provider_id=None,  # Provider ID (required if not using a template)
+                 service_id=None,  # Service ID (required if not using a template)
+                 template_path=None,  # Path to template directory
+                 template=None,  # Template data (if not using a file-based template)
+                 redir_template_records=None):  # Redirect template records
+        _warn_deprecated('DomainConnect', 'DomainConnectV2')
+        super(DomainConnect, self).__init__(provider_id, service_id, template_path,
+                                            template, redir_template_records)
+
+    __init__.__doc__ = _DC_INIT_DOC + """
+        :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
+"""
+
+    def apply_template(self, zone_records, domain, host, params,
+                       group_ids=None, qs=None, sig=None, key=None,
+                       ignore_signature=False, multi_aware=False,
+                       unique_id=None):
+        """
+        Will apply the template to the zone, with the pre-draft-05 (legacy)
+        behaviour.  Deprecated: use DomainConnectV2.apply_template.
+
+        There is no apply mode and no syncBlock check (4.x): a template with
+        syncPubKeyDomain always requires a valid signature, unless
+        ignore_signature is set.  Arguments as DomainConnectV2.apply_template.
+
+        :return: A tuple containing three values:
+            - new_records: The new records to be added to the zone
+            - deleted_records: The records that should be deleted from the zone (flagged '_delete' or '_replace')
+            - final_records: All records that would be in the zone
+        :rtype: tuple
+            - elements: list, list, list
+
+        :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
+        :raises: InvalidTemplate: If the template or one of its records lists in "crit" a
+            name that is present and not one of the draft-05 names.
+        :raises: HostRequired: If the template requires a host and none is given.
+        :raises: InvalidTemplate: If a signature is verified and syncPubKeyDomain is not a
+            valid dc-pubkey-domain (#80).
+        :raises: InvalidSignature: If the signature is required and not valid.
+        """
+        check_template_spec_version(self.data)
+        check_template_crit(self.data, frozenset())
+
+        # Domain and host should be lower cased
+        domain = domain.lower()
+        if host:
+            host = host.lower()
+
+        # If the template requires a host, return
+        if ('hostRequired' in self.data and
+            self.data['hostRequired'] and
+            not host):
+            raise HostRequired('Template requires a host name')
+
+        # See if the template requires a signature
+        if ('syncPubKeyDomain' in self.data and
+            self.data['syncPubKeyDomain']):
+            if not ignore_signature:
+                check_sync_pub_key_domain(self.data)
+            self.verify_sig(qs, sig, key, ignore_signature)
+
+        # If we are mulit-template aware, generate a unique id for application of this template
+        # and determine if the template supports multi-instance
+        multi_instance = False
+        if multi_aware:
+            if unique_id is None:
+                unique_id = str(uuid.uuid4())
+
+            if 'multiInstance' in self.data:
+                multi_instance = self.data['multiInstance']
+
+        # Process the records in the template
+        return _process_records(copy.deepcopy(self.data['records']), zone_records,
+                                domain, host, params, group_ids,
+                                multi_aware, multi_instance,
+                                self.provider_id, self.service_id, unique_id,
+                                self._redir_template_records, False)
+
+
+class DomainConnectV2(_DomainConnectBase):
+    """
+    Applies a template to a zone following draft-ietf-dconn-domainconnect-05
+    (#130).  apply_template returns an ApplyResult.
+    """
+
+    def __init__(self,
+                 provider_id=None,  # Provider ID (required if not using a template)
+                 service_id=None,  # Service ID (required if not using a template)
+                 template_path=None,  # Path to template directory
+                 template=None,  # Template data (if not using a file-based template)
+                 redir_template_records=None,  # Redirect template records
+                 ttl_policy=None,  # Optional TTL policy (D3, #72)
+                 understood_extensions=None):  # extension names understood for "crit"
+        self.ttl_policy = check_ttl_policy(ttl_policy)
+        self.understood_extensions = check_understood_extensions(understood_extensions)
+        super(DomainConnectV2, self).__init__(provider_id, service_id, template_path,
+                                              template, redir_template_records)
+
+    __init__.__doc__ = _DC_INIT_DOC + """
+        :param ttl_policy: Optional TTL policy (decision D3, #72), passed on by
+            apply_template to process_records_v2: {'min': int, 'max': int} (either
+            may be left out) or {'raster': [int, ...]}.
+        :type ttl_policy: dict or None
+
+        :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
+            implements, in addition to the draft-05 template properties and record fields,
+            for "crit" (draft-05 §6.1.1, §6.2.1, #63); stored as the frozenset
+            self.understood_extensions.  Any iterable of str; default None (none).
+        :type understood_extensions: iterable of str
+
+        :raises: ValueError: If ttl_policy or understood_extensions is invalid.
+        :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
+"""
+
     def apply_template(self, zone_records, domain, host, params,
                         group_ids=None, qs=None, sig=None, key=None,
                         ignore_signature=False, multi_aware=False,
@@ -2025,9 +2333,8 @@ class DomainConnect(object):
         """
         Will apply the template to the zone.
 
-        Uses the compliance_mode given to the constructor (default
-        "standard-strict" since 5.0.0; pass compliance_mode="legacy" to the
-        constructor for the 4.x behaviour).
+        Draft-05: uses the ttl_policy and understood_extensions given to the
+        constructor.
 
         :param zone_records: A list of dictionaries containing an copy of all the records in the zone for the domain.
         :type zone_records: list
@@ -2047,7 +2354,9 @@ class DomainConnect(object):
         :param group_ids: Group IDs if applicable (optional).  A multi-aware re-apply (not multiInstance) with
             group ids is additive (draft-05 §10.3.1, #67): only the previous
             instance's records/entries of these groups and those without groupId
-            are replaced; other groups stay.  standard-strict drops '' ids.
+            are replaced; other groups stay.  With several previous instances
+            the apply is a new instance and all of them are removed entirely
+            (#130).  '' ids count as not supplied.
         :type group_ids: list
             - elements: str
 
@@ -2067,8 +2376,8 @@ class DomainConnect(object):
         :type multi_aware: bool
 
         :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
-            If None, a uuid is generated.  Group re-apply (#67, both compliance
-            modes): if exactly one previous instance of the template exists on
+            If None, a uuid is generated.  Group re-apply (#67, both
+            APIs): if exactly one previous instance of the template exists on
             the host, its id is kept and unique_id (or the generated uuid) is
             not used.
         :type unique_id: str
@@ -2080,12 +2389,9 @@ class DomainConnect(object):
             the signature must verify.  ignore_signature applies in both modes.
         :type mode: str
 
-        :return: A tuple containing three values:
-            - new_records: The new records to be added to the zone
-            - deleted_records: The records that should be deleted from the zone
-            - final_records: All records that would be in the zone
-        :rtype: tuple
-            - elements: list, list, list
+        :return: The created, deleted and changed records and the final
+            zone (see domainconnectzone.result.ApplyResult).
+        :rtype: ApplyResult
 
         :raises: ValueError: If mode is not "sync" or "async".
         :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
@@ -2097,7 +2403,8 @@ class DomainConnect(object):
             "sync", or "async" with sig or key) and syncPubKeyDomain is not a valid
             dc-pubkey-domain (draft-05 §3, #80).  Checked after hostRequired, immediately
             before signature verification.
-        :raises: InvalidGroupId: compliance_mode "standard-strict" only: if group_ids is
+        :raises: InvalidData: If a zone record 'id' is not a str or not unique (#130).
+        :raises: InvalidGroupId: If group_ids is
             non-empty and matches no template record's groupId (draft-05 §10.3).
         """
 
@@ -2148,31 +2455,10 @@ class DomainConnect(object):
                 multi_instance = self.data['multiInstance']
             
         # Process the records in the template
-        return process_records(copy.deepcopy(self.data['records']), zone_records,
-                               domain, host, params, group_ids,
-                               multi_aware, multi_instance,
-                               self.provider_id, self.service_id, unique_id,
-                               redirect_records=self._redir_template_records,
-                               compliance_mode=self.compliance_mode,
-                               ttl_policy=self.ttl_policy,
-                               understood_extensions=self.understood_extensions)
-
-    def is_sig_required(self):
-        """ Will indicate if the template requires a signature """
-        return 'syncPubKeyDomain' in self.data
-
-    def prompt(self):
-        """ Will prompt for values for a template """
-
-        print('Getting parameters for ' + self.data['providerName'] +
-              ' to enable ' + self.data['serviceName'])
-        if 'variableDescription' in self.data:
-            print(self.data['variableDescription'])
-
-        # Prompt for records in the template
-        params = get_records_variables(self.data['records'])
-        for param in params:
-            print('Enter value for ' + param + ':')
-            params[param] = raw_input()
-        return params
-
+        return process_records_v2(copy.deepcopy(self.data['records']), zone_records,
+                                  domain, host, params, group_ids,
+                                  multi_aware, multi_instance,
+                                  self.provider_id, self.service_id, unique_id,
+                                  redirect_records=self._redir_template_records,
+                                  ttl_policy=self.ttl_policy,
+                                  understood_extensions=self.understood_extensions)

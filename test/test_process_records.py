@@ -5,8 +5,8 @@ YAML-driven compliance test harness for process_records tests.
 Scans test_definitions/standard-strict/ and test_definitions/legacy/ for
 *.yaml files whose top-level `suite_type` is "process_records", and synthesises
 one unittest.TestCase method per test case: the standard-strict set into
-ProcessRecordsTests (run with compliance_mode "standard-strict"), the legacy set into
-LegacyProcessRecordsTests (run with compliance_mode "legacy").
+ProcessRecordsTests (run with the v2 API), the legacy set into
+LegacyProcessRecordsTests (run with the deprecated legacy API).
 
 Usage
 -----
@@ -15,17 +15,19 @@ Usage
 """
 import os
 import unittest
+import warnings
 
-from domainconnectzone import process_records
+from domainconnectzone import process_records, process_records_v2
+
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, SUITE_DIRS, check_keys,
+        EXCEPTION_MAP, LEGACY, STRICT, SUITE_DIRS, check_changes, check_keys,
         inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, SUITE_DIRS, check_keys,
+        EXCEPTION_MAP, LEGACY, STRICT, SUITE_DIRS, check_changes, check_keys,
         inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 
@@ -96,9 +98,19 @@ def _validate_suite(suite, path):
                        "redirect_records[{}] of {}".format(i, ctx))
 
 
+def _legacy_process_records(*args, **kwargs):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return process_records(*args, **kwargs)
+
+
 # ---------------------------------------------------------------------------
 # Test factory
 # ---------------------------------------------------------------------------
+def _strip_private(records):
+    return [{k: v for k, v in r.items() if not k.startswith("_")} for r in records]
+
+
 def _make_test(case, mode):
     """Return a test method that exercises process_records in compliance *mode*."""
     inp = case["input"]
@@ -107,8 +119,8 @@ def _make_test(case, mode):
 
     expected_exception = EXCEPTION_MAP.get(exp.get("exception"))
     expected_records = exp.get("records")
-    new_count = exp.get("new_count")
-    delete_count = exp.get("delete_count")
+
+    call = process_records_v2 if mode == STRICT else _legacy_process_records
 
     def test_fn(self):
         kwargs = {
@@ -123,13 +135,12 @@ def _make_test(case, mode):
         for name in _OPTIONAL_KWARGS:
             if name in inp:
                 kwargs[name] = inp[name]
-        kwargs["compliance_mode"] = mode
 
         zone_records = list(inp.get("zone_records") or [])
 
         if expected_exception is not None:
             with self.assertRaises(expected_exception, msg=title):
-                process_records(
+                call(
                     inp["template_records"],
                     zone_records,
                     inp["domain"],
@@ -139,7 +150,7 @@ def _make_test(case, mode):
                 )
             return
 
-        new_recs, del_recs, final_recs = process_records(
+        outcome = call(
             inp["template_records"],
             zone_records,
             inp["domain"],
@@ -147,17 +158,15 @@ def _make_test(case, mode):
             inp.get("params") or {},
             **kwargs,
         )
-
-        if new_count is not None:
-            self.assertEqual(len(new_recs), new_count, title)
-        if delete_count is not None:
-            self.assertEqual(len(del_recs), delete_count, title)
+        final_recs = outcome[2] if mode == LEGACY else outcome.final
+        # compare_ownership: false (#130) compares records without "_" fields
+        private = exp.get("compare_ownership", True)
+        check_changes(self, exp, outcome, mode, title, private=private)
         if expected_records is not None:
-            self.assertEqual(
-                sorted_records(final_recs),
-                sorted_records(expected_records),
-                title,
-            )
+            got, want = final_recs, expected_records
+            if not private:
+                got, want = _strip_private(got), _strip_private(want)
+            self.assertEqual(sorted_records(got), sorted_records(want), title)
 
     test_fn.__name__ = "test_" + case["id"]
     test_fn.__doc__ = title
@@ -168,11 +177,11 @@ def _make_test(case, mode):
 # Load suites, validate, and inject tests
 # ---------------------------------------------------------------------------
 class ProcessRecordsTests(unittest.TestCase):
-    """process_records, standard-strict set (compliance_mode "standard-strict")."""
+    """process_records, standard-strict set (v2 API)."""
 
 
 class LegacyProcessRecordsTests(unittest.TestCase):
-    """process_records, legacy set (compliance_mode "legacy")."""
+    """process_records, legacy set (deprecated legacy API)."""
 
 
 for _dir in SUITE_DIRS.values():

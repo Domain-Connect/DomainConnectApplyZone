@@ -8,7 +8,13 @@ augmentation and legacy override files.
 - Every compliance case has exactly one augmentation entry, and every
   augmentation entry belongs to a compliance case (no orphans).
 - skip_legacy: true <=> a legacy override entry exists.
-- Every template_ref names a vendored file in compliance/templates/.
+- Every template_ref resolves: in a sequence step to a template of the
+  case's input.templates, else (and in an apply case) to a vendored file in
+  compliance/templates/.
+- Case-level templates of a sequence (#130): each template id (providerId +
+  serviceId, case-insensitive) at most once per case and never the ids of a
+  vendored file.  With the schema (a step cannot define a template) a
+  template keeps one definition within a case.
 - Self test of the library harness: in an apply case (single step) the
   expectations contains and spf_terms are evaluated, in every run
   (tracking/non-tracking, standard-strict/legacy, both bindings); a wrong
@@ -24,12 +30,12 @@ import jsonschema
 try:
     from .compliance_utils import (
         AUG_INPUT_KEYS, AUG_KEYS, COMPLIANCE_DIR, OVR_KEYS, augmentation_files,
-        compliance_files, override_files, run_apply, schema, template_file)
+        case_template_of, compliance_files, override_files, run_apply, schema, template_file)
     from .harness_utils import LEGACY, STRICT, check_keys
 except ImportError:
     from compliance_utils import (  # type: ignore[no-redef]
         AUG_INPUT_KEYS, AUG_KEYS, COMPLIANCE_DIR, OVR_KEYS, augmentation_files,
-        compliance_files, override_files, run_apply, schema, template_file)
+        case_template_of, compliance_files, override_files, run_apply, schema, template_file)
     from harness_utils import LEGACY, STRICT, check_keys  # type: ignore[no-redef]
 
 
@@ -58,14 +64,16 @@ class ComplianceMetaTests(unittest.TestCase):
             self.assertEqual(rel.split(os.sep)[0], suite["suite_type"], rel)
 
     def test_template_refs(self):
-        """A template_ref names a vendored file whose ids are exactly those of the ref."""
+        """A template_ref names a case-level template (sequence step) or a
+        vendored file whose ids are exactly those of the ref."""
         import json
         refs = []
         for rel, suite in compliance_files():
             for case in suite.get("tests") or []:
                 inp = case.get("input") or {}
                 for part in [inp] + list(inp.get("steps") or []):
-                    if "template_ref" in part:
+                    if "template_ref" in part and \
+                            case_template_of(inp.get("templates"), part["template_ref"]) is None:
                         refs.append((case["id"], part["template_ref"]))
         self.assertTrue(refs)
         for cid, ref in refs:
@@ -75,6 +83,36 @@ class ComplianceMetaTests(unittest.TestCase):
                 t = json.load(f)
             self.assertEqual((t["providerId"], t["serviceId"]),
                              (ref["providerId"], ref["serviceId"]), cid)
+
+    def test_case_templates(self):
+        """A sequence's case-level templates: unique ids per case, no ids of
+        a vendored file (ids compared case-insensitively)."""
+        import glob
+        vendored = set()
+        for path in glob.glob(os.path.join(COMPLIANCE_DIR, "templates", "*.json")):
+            prov, serv = os.path.basename(path)[:-len(".json")].rsplit(".", 1)
+            vendored.add((prov.lower(), serv.lower()))
+        self.assertTrue(vendored)
+        seen_any = False
+        for rel, suite in compliance_files("apply_sequence"):
+            for case in suite.get("tests") or []:
+                keys = [(t["providerId"].lower(), t["serviceId"].lower())
+                        for t in case["input"].get("templates") or []]
+                seen_any = seen_any or bool(keys)
+                dup = [k for k, n in collections.Counter(keys).items() if n > 1]
+                self.assertEqual(dup, [], "{}: template defined twice".format(case["id"]))
+                clash = sorted(set(keys) & vendored)
+                self.assertEqual(clash, [], "{}: ids of a vendored template".format(case["id"]))
+                for step in case["input"]["steps"]:
+                    self.assertNotIn("template", step, case["id"])
+        self.assertTrue(seen_any)
+        # legacy overrides that replace the steps follow the same format
+        for path, suite in override_files().items():
+            for cid, entry in (suite.get("tests") or {}).items():
+                entry = entry or {}
+                for part in [entry] + [entry.get(k) or {} for k in ("tracking", "non-tracking")]:
+                    for step in (part.get("input") or {}).get("steps") or []:
+                        self.assertNotIn("template", step, "{} in {}".format(cid, path))
 
     def test_ids_unique(self):
         count = collections.Counter(cid for (_, cid) in _compliance_ids())

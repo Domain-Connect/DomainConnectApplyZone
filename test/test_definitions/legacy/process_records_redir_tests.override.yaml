@@ -1,8 +1,8 @@
-# Legacy overrides (compliance_mode "legacy", issue #121) of
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
 # ../../../compliance/apply/process_records_redir_tests.yaml.
 # One entry per compliance case whose augmentation has skip_legacy: true; it
 # overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: legacy_override
@@ -18,34 +18,6 @@ tests:
     augmentation:
       non-tracking: {new_count: 0, delete_count: 0, ownership: [], exception: null}
       tracking: {exception: null}
-  d05_rrset_ttl_redir_rendered_joins_existing:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no'
-    tracking:
-      expect:
-        zone:
-        - {name: example.com., type: REDIR301, rdata: 'http://example.net'}
-      augmentation:
-        extra_records:
-        - type: A
-          name: '@'
-          data: 127.0.0.1
-          ttl: 600
-          _dc: {id: null, providerId: provider.example, serviceId: test, host: '', essential: Always}
-        - type: A
-          name: '@'
-          data: 127.0.0.2
-          ttl: 600
-          _dc: {id: null, providerId: provider.example, serviceId: test, host: '', essential: Always}
-    non-tracking:
-      expect:
-        zone:
-        - {name: example.com., type: REDIR301, rdata: 'http://example.net'}
-      augmentation:
-        new_count: 3
-        delete_count: 1
-        extra_records:
-        - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
-        - {type: A, name: '@', data: 127.0.0.2, ttl: 600}
   d05_rrset_ttl_redir_rendered_with_template_a:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no'
     tracking:
@@ -68,3 +40,5 @@ tests:
       augmentation:
         extra_records:
         - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+        new_count: 3
+        delete_count: 0

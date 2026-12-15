@@ -59,8 +59,10 @@ tests:
       params: {}
       understood_extensions: [vnd.example.foo]
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -125,8 +127,10 @@ tests:
       dns:
         "_dck1.keys..example.net": [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -149,8 +153,10 @@ tests:
       params: {}
       ttl_policy: {min: 300, max: 86400}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
@@ -170,8 +176,10 @@ tests:
       params: {}
       ttl_policy: {raster: [300, 3600, 86400]}
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
 
@@ -189,7 +197,9 @@ tests:
       params: {IP: 127.0.0.1, test: foo}
       multi_aware: true
     expect:
-      new_count: 1
-      delete_count: 0
+      created:
+        - {type: TXT, name: '@', data: foo, ttl: 1800, _dc2: [{id: '<test only: random>', providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance, host: '', essential: Always}]}
+      deleted: []
+      changed: []
       records:
         - {type: TXT, name: '@', data: foo, ttl: 1800, _dc2: [{id: '<test only: random>', providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance, host: '', essential: Always}]}

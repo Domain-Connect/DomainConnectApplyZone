@@ -16,7 +16,7 @@ comment instead.
 
 Known failures apply to the standard-strict set (test_definitions/standard-strict/)
 only.  The legacy set (test_definitions/legacy/) describes today's behaviour
-under compliance_mode "legacy" (issue #90) and must always pass.
+with the deprecated legacy API (issues #90, #130) and must always pass.
 """
 
 KNOWN_FAILURES = {

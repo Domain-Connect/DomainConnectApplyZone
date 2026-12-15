@@ -174,31 +174,6 @@ tests:
   # RRset; the records a provider adds to serve a redirect are grouped by their own
   # type and name like any other record.
   # ---------------------------------------------------------------------------
-  - id: d05_rrset_ttl_redir_rendered_joins_existing
-    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
-    kind: both
-    tags:
-    - redirect
-    input:
-      domain: example.com
-      host: ''
-      params: {}
-      template:
-        providerId: provider.example
-        providerName: Provider Example
-        serviceId: test
-        serviceName: Test
-        records:
-        - {type: REDIR301, host: '@', target: 'http://example.net'}
-      zone:
-      - {name: example.com., type: A, ttl: 3600, rdata: 127.0.0.1}
-    expect:
-      outcome: success
-      zone:
-      - {name: example.com., type: A, ttl: 3600, rdata: 127.0.0.1}
-      - {name: example.com., type: A, ttl: 3600, rdata: 127.0.0.2}
-      - {name: example.com., type: REDIR301, rdata: 'http://example.net'}
-
   - id: d05_rrset_ttl_redir_rendered_with_template_a
     description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
     kind: both

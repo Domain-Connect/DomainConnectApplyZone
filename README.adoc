@@ -26,9 +26,11 @@ in their UX.
 This library can deal with both types of DNS Providers. If a DNS Provider wishes to remember
 template state in its zone, it simply needs to read/write this additional state with the records.
 
-IMPORTANT: Version 5.0.0 follows draft-ietf-dconn-domainconnect-05 and *defaults to its
-behaviour* (`compliance_mode="standard-strict"`). Callers that need the behaviour of 4.x must
-pass `compliance_mode="legacy"`. See "Draft-05 and compliance_mode" below and `CHANGELOG.md`.
+IMPORTANT: Version 5.0.0 follows draft-ietf-dconn-domainconnect-05 with a *new API*:
+`DomainConnectV2`, `process_records_v2()`, `get_records_variables_v2()` and
+`DomainConnectTemplates.get_variable_names_v2()`. The 4.x API (`DomainConnect`,
+`process_records()`, ...) keeps the behaviour of 4.x and is *deprecated*. See "Two APIs:
+draft-05 (v2) and legacy" below and `CHANGELOG.md`.
 
 == Installation
 
@@ -50,61 +52,72 @@ The dependencies are installed with the package. Since 5.0.0 they include
 `idna>=3.0`, which is used to validate internationalized domain names
 (IDNA2008). The full list is in `requirements.txt`.
 
-== Draft-05 and compliance_mode
+== Two APIs: draft-05 (v2) and legacy
 
-Version 5.0.0 follows draft-ietf-dconn-domainconnect-05 ("draft-05") and uses
-draft-05 behaviour by default. Where a draft-05 rule changes an outcome of
-earlier versions, the old behaviour is still available. The optional keyword
-`compliance_mode` selects it:
+Version 5.0.0 follows draft-ietf-dconn-domainconnect-05 ("draft-05"). There is
+no mode switch; the API chosen decides the behaviour:
 
-* `"standard-strict"`: draft-05 behaviour. This is the *default* since 5.0.0.
-* `"legacy"`: the behaviour of 4.x wherever draft-05 would change an existing
-  outcome. Callers that need the old behaviour must pass
-  `compliance_mode="legacy"`.
+* *v2 (draft-05)*: `DomainConnectV2`, `process_records_v2()`,
+  `get_records_variables_v2()`, `DomainConnectTemplates.get_variable_names_v2()`.
+  `apply_template()` and `process_records_v2()` return an `ApplyResult` with the
+  `created`, `deleted` and `changed` records and the `final` zone (see
+  "ApplyResult" below).
+* *legacy (deprecated)*: `DomainConnect`, `process_records()`,
+  `get_records_variables()`, `DomainConnectTemplates.get_variable_names()`. They
+  have their 4.x signatures (plus `template=`) and behaviour, return the 3-tuple
+  `(new_records, deleted_records, final_records)` and emit a `DeprecationWarning`
+  (`DomainConnect` in its constructor). They take no `ttl_policy`,
+  `understood_extensions` or `mode`, and they will be removed in a later major
+  release.
 
-Any other value raises `ValueError`. `compliance_mode` is accepted by the
-`DomainConnect` constructor, `process_records()`, `get_records_variables()` and
-`DomainConnectTemplates.get_variable_names()`.
-
-Only these behaviours depend on the mode:
+These behaviours differ between the two APIs:
 
 * a `group_ids` value that matches no template record raises `InvalidGroupId`
-  (strict) or applies only the records without `groupId` (legacy); an
-  empty-string group id counts as "not supplied" (strict) or as an id (legacy);
-* ownership metadata is the list `_dc2` (strict) or the single dict `_dc`
+  (v2) or applies only the records without `groupId` (legacy); an
+  empty-string group id counts as "not supplied" (v2) or as an id (legacy);
+* ownership metadata is the list `_dc2` (v2) or the single dict `_dc`
   (legacy), see "Records" below;
 * a template record identical to an existing record is never a conflict
-  (strict, draft-05 §10.4.1.3); legacy skips it only in some cases;
-* every RRset gets one TTL (strict, draft-05 §10.2): a new record joining an
+  (v2, draft-05 §10.4.1.3); legacy skips it only in some cases;
+* every RRset gets one TTL (v2, draft-05 §10.2): a new record joining an
   existing RRset takes the lowest TTL of its existing records;
 * `spfRules` are validated, an existing SPF record that cannot be merged raises
   `InvalidData`, and in multi-aware calls the SPF record keeps track of which
-  template added which rule (strict only);
-* an SRV `protocol` without the leading `_` (`tcp`) is accepted (legacy only).
+  template added which rule (v2 only);
+* an SRV `protocol` without the leading `_` (`tcp`) is accepted (legacy only);
+* `apply_template()` has a `mode` (`"sync"` / `"async"`) and refuses a
+  `syncBlock` template in the synchronous flow (v2 only); the legacy
+  `apply_template()` has no `mode` and no `syncBlock` check, and always requires
+  a valid signature for a template with `syncPubKeyDomain` unless
+  `ignore_signature` is set;
+* the TTL policy and the caller's `understood_extensions` (v2 only).
 
-All other draft-05 rules (for example `crit`, `syncBlock`, `templateSpecVersion`,
-variable syntax, numeric ranges, domain-name validation, CNAME exclusivity,
-SRV protocol/service values, signature verification and query-string decoding)
-apply in both modes. See `CHANGELOG.md` for the full list of changes.
+All other draft-05 rules (for example `crit` with the draft-05 names,
+`templateSpecVersion`, variable syntax, numeric ranges, domain-name validation,
+CNAME exclusivity, SRV protocol/service values, signature and `syncPubKeyDomain`
+checks and query-string decoding) apply to both APIs. See `CHANGELOG.md` for the
+full list of changes.
 
 == Usage
 
-=== DomainConnect class
+=== DomainConnectV2 class
 
 This is a Python module and corresponding class that can handle applying a
-template to a zone of records.
+template to a zone of records (draft-05). The deprecated `DomainConnect` class
+works the same way, with the constructor parameters and `apply_template()`
+parameters of 4.x (no `ttl_policy`, `understood_extensions` or `mode`) and the
+3-tuple result.
 
 The object is initialized either with a providerId, serviceId and template
 directory, or with the template itself.
 
 [source,python]
 ----
-from domainconnectzone import DomainConnect
-dc = DomainConnect("<provider_id>", "<service_id>", "<template_dir>")
+from domainconnectzone import DomainConnectV2
+dc = DomainConnectV2("<provider_id>", "<service_id>", "<template_dir>")
 
 # or with a template that is already loaded (a dict)
-dc = DomainConnect(template=template_json,
-                   compliance_mode="standard-strict")
+dc = DomainConnectV2(template=template_json)
 ----
 
 The provider id and service id map to the template name. Templates can be found
@@ -138,25 +151,20 @@ the directory has to be given.
 |(optional) The template itself. When given, the template is not read from a file
 and its `providerId`/`serviceId` are used.
 
-|*compliance_mode*
-|string
-|(optional) `"standard-strict"` (default) or `"legacy"`, see "Draft-05 and
-compliance_mode" above. Used by `apply_template()`.
-
 |*ttl_policy*
 |dict
-|(optional) A TTL policy of the DNS Provider, applied to the TTL of every
+|(optional, v2 only) A TTL policy of the DNS Provider, applied to the TTL of every
 template record (also SPFM and redirect records). Either a range
 `{"min": 300, "max": 86400}` (either key may be left out), which clamps the TTL,
 or a raster `{"raster": [300, 3600, 86400]}` (any order), which moves the TTL to
 the nearest value (the lower one on a tie). Values are non-negative integers.
-Existing records keep their TTL. In `"standard-strict"` the RRset rule (a new
+Existing records keep their TTL. The RRset rule (a new
 record joining an existing RRset takes its TTL) takes precedence over the policy.
 An invalid policy raises `ValueError`. Default: none, TTLs are used as given.
 
 |*understood_extensions*
 |iterable of string
-|(optional) Names of template properties or record fields beyond draft-05 (for
+|(optional, v2 only) Names of template properties or record fields beyond draft-05 (for
 example `vnd.example.foo`) that the DNS Provider implements, for `crit`
 (see below). Any iterable of strings; a single string or a non-string element
 raises `ValueError`.
@@ -229,9 +237,9 @@ must be a valid record name (see "Domain names" below), otherwise
 |(optional) This is a list of groups to apply. If None or empty, the entire template will be applied.
 Otherwise the records whose `groupId` is in the list are applied, and records without
 `groupId` are always applied (draft-05 §10.3). Unknown ids are ignored as long as one id
-matches. In `"standard-strict"` an id list that matches no record's `groupId` raises
+matches. In v2 an id list that matches no record's `groupId` raises
 `InvalidGroupId` before anything is changed, and empty-string ids count as not supplied
-(`['']` applies the whole template). In `"legacy"` a non-matching list applies only the
+(`['']` applies the whole template). In the legacy API a non-matching list applies only the
 records without `groupId`. In a multi-aware re-apply (template not `multiInstance`) with
 group ids, only the previous records of these groups and the records without `groupId`
 are replaced; records of other groups stay (draft-05 §10.3.1).
@@ -265,11 +273,13 @@ it is largely intended for internal tooling and testing. This defaults to False.
 |(optional, multi-aware only) The id of this template instance, written into the
 ownership metadata of the records. If None, a random UUID is generated. In a
 group re-apply (see Group Ids) the instance keeps the id of the single previous
-instance of the template on the host, and this value is not used.
+instance of the template on the host, and this value is not used. With several
+previous instances (v2) the apply is a new instance with this id, and the
+previous instances are removed entirely.
 
 |*Mode (mode)*
 |string
-|(optional) The Domain Connect flow this apply belongs to: `"sync"` (default) or
+|(optional, v2 only) The Domain Connect flow this apply belongs to: `"sync"` (default) or
 `"async"`. Any other value raises `ValueError`. In `"sync"` a template with
 `syncBlock` set to `true` raises `InvalidTemplate`, and a template with
 `syncPubKeyDomain` requires a valid signature. In `"async"` `syncBlock` is
@@ -280,7 +290,10 @@ modes.
 
 ===== Checks before applying
 
-Before any record is processed, `apply_template` checks, in this order:
+Before any record is processed, `apply_template` checks, in this order
+(the legacy `apply_template` has no `mode` and no `syncBlock` check, and always
+verifies the signature of a template with `syncPubKeyDomain` unless
+`ignore_signature` is set):
 
 . `mode` is valid (`ValueError`);
 . `templateSpecVersion`, if present, is supported: only the JSON integer `1`
@@ -293,7 +306,7 @@ Before any record is processed, `apply_template` checks, in this order:
 . the signature (`InvalidSignature`), when required (see Mode).
 
 Then the records are processed: the domain and host are checked (`InvalidData`),
-then the group ids (`InvalidGroupId`, strict only), then each record.
+then the group ids (`InvalidGroupId`, v2 only), then each record.
 
 
 ===== Example
@@ -301,24 +314,50 @@ then the group ids (`InvalidGroupId`, strict only), then each record.
 [source,python]
 ----
 import domainconnectzone
-dc = domainconnectzone.DomainConnect("exampleservice.domainconnect.org", "template1",
-                                     "compliance/templates")
+dc = domainconnectzone.DomainConnectV2("exampleservice.domainconnect.org", "template1",
+                                       "compliance/templates")
 
 zone_records = [...] # List of records in the zone
 domain = 'example.com'
 host = None
 params = {'IP': '132.148.25.185', 'RANDOMTEXT': 'shm:1553436765:Hello'}
 
-dc.apply_template(zone_records, domain, host, params)
+result = dc.apply_template(zone_records, domain, host, params)
+for record in result.created: ...           # add
+for record in result.deleted: ...           # remove
+for before, after in result.changed: ...    # replace before by after
+zone = result.final                         # the complete zone afterwards
 ----
 
-Upon success this method returns a tuple containing three lists of zone records.
+===== ApplyResult
 
-The first is the list new records being added.
+Upon success `DomainConnectV2.apply_template()` (and `process_records_v2()`)
+returns an `ApplyResult` (dataclass in `domainconnectzone.result`, also exported
+by the package):
 
-Second is the list of records to be deleted.
+* `created`: the records to add;
+* `deleted`: the records to remove, as received;
+* `changed`: `(before, after)` tuples: *before* is a zone record as received,
+  *after* the record that replaces it;
+* `final`: all records that should be in the zone afterwards.
 
-The third is the list of final (complete) records that should be written to the zone.
+A deleted and an added record are reported as one change only when the pairing
+is unambiguous: they have the same owner name and type, and
+
+. the same client `id` (see "Records"), or
+. the same content apart from the ownership metadata (`_dc2`): a record whose
+  only change is its ownership is always a change, never a delete plus a create,
+  or
+. they are the only remaining deleted and the only remaining added record with
+  that owner name and type.
+
+Everything else is in `deleted` / `created`. Returned records carry no
+`_delete` / `_replace` flags.
+
+The deprecated `DomainConnect.apply_template()` returns a tuple of three lists
+of zone records, as in 4.x: the new records (with each change's *after*), the
+records to delete (with each change's *before*, flagged `_delete` or
+`_replace`) and the final records.
 
 Calling this function can throw any of a number of exceptions.
 
@@ -339,13 +378,14 @@ Calling this function can throw any of a number of exceptions.
 |This is raised when the template requires a parameter that wasn't passed in.
 
 |*InvalidData*
-|This is raised when invalid data is passed into the template. Usually this is a
+|This is raised when invalid data is passed into the template, or (v2) a zone record
+has an `id` that is not a string or not unique. Usually this is a
 parameter that results in malformed DNS data (e.g. a TTL, priority, weight or port
 that is not a valid number after substitution, invalid `spfRules`), an invalid
 domain or host, or a template whose records conflict with each other.
 
 |*InvalidGroupId*
-|(`"standard-strict"` only) This is raised when `group_ids` is given and none of its
+|(v2 only) This is raised when `group_ids` is given and none of its
 ids matches the `groupId` of a template record (draft-05 §10.3). Nothing is
 changed. It is a subclass of `InvalidData`.
 
@@ -353,13 +393,13 @@ changed. It is a subclass of `InvalidData`.
 |This is raised when the template itself is invalid or must not be applied, e.g. a
 host/name, pointsTo or target written literally in the template (without a variable)
 that is not a valid name, an unsupported `templateSpecVersion`, a `crit` name that is
-not understood, `syncBlock` in mode `"sync"`, an invalid `syncPubKeyDomain`, a `%`
+not understood, `syncBlock` in mode `"sync"` (v2), an invalid `syncPubKeyDomain`, a `%`
 that is not part of a `%variable%` or `%%`, or a REDIR301/REDIR302 record without
 `redir_template_records`.
 
 |*ValueError*
-|This is raised for an invalid `mode`, and by the constructor for an invalid
-`compliance_mode`, `ttl_policy` or `understood_extensions`.
+|This is raised for an invalid `mode`, and by the `DomainConnectV2` constructor
+for an invalid `ttl_policy` or `understood_extensions`.
 |===
 
 ===== Variables
@@ -465,9 +505,18 @@ record is `<service>.<protocol>.<name>`, and conflicts are checked on it.
 |int
 |This is the port of the SRV record.
 
+|*id*
+|string
+|(optional, v2 only) An id the DNS Provider gives the record, e.g. its database key. It
+must be a string and unique in the zone, otherwise `InvalidData` is raised. It is not
+part of the record's content (not compared, not lowercased) and is kept on the record
+in `deleted`, `final` and in both records of a change (*after* gets the id of
+*before*), so the DNS Provider can update the record in place. Created records have no
+id. In the legacy API `id` is an ordinary field.
+
 |*_dc2*
 |json list
-|(optional, compliance_mode "standard-strict") List of ownership entries, one per template instance
+|(optional, v2) List of ownership entries, one per template instance
 that owns the record. Each entry has the fields documented for *_dc* below (*id*, *providerId*,
 *serviceId*, *host*, *essential*, and *groupId* when the template record has one). A legacy *_dc* is accepted as input and read as a one-entry list;
 output uses *_dc2*. A record is deleted when its last owning instance is removed.
@@ -475,9 +524,9 @@ A template record identical to an existing record is not a conflict: the existin
 and shared, and the new instance's entry is appended. A pre-existing record without owner that
 becomes shared gets the entry *{"preExisting": true}* first; it is not an instance, is never removed,
 and when it is the only entry left *_dc2* is dropped (the record is unowned again).
-Whenever a record's *_dc2* changes, even with unchanged DNS data, the record as received is
-returned in the deleted records and the updated one in the new records, so the stored ownership
-stays current.
+Whenever a record's *_dc2* changes, even with unchanged DNS data, the record is returned as a
+change (*before* as received, *after* with the new *_dc2*), so the stored ownership stays
+current.
 SPF records: each instance contributing SPFM rules has its own entry with
 *essential* "OnApply" (the SPF record is non-essential: replacing or removing it never removes a
 template) and *spfTerms*, the list of its SPF terms. Terms not contributed by a template
@@ -487,7 +536,7 @@ contributing instance is removed, so the rules of a removed or replaced template
 
 |*_dc*
 |json
-|(optional; legacy, written under compliance_mode "legacy") This is the json structure representing the template state for applied records. The
+|(optional; legacy API) This is the json structure representing the template state for applied records. The
 DNS Provider should store this by serializing/deserialzing the json, allowing for future extensibility.
 Fields in here are interesting to the DNS Provider and are documented below.
 
@@ -537,7 +586,7 @@ validate a query string against a signature and key.
 [source,python]
 ----
 import domainconnectzone
-dc = domainconnectzone.DomainConnect('exampleservice.domainconnect.org', 'template2')
+dc = domainconnectzone.DomainConnectV2('exampleservice.domainconnect.org', 'template2')
 sig = 'LyCE+7H0zr/XHaxX36pdD1eSQENRiGTFxm79m7A5NLDPiUKLe71IrsEgnDLN76ndQcLTZlr4+HhpWzKZKyFl9ieEpNzZlDHRp35H83Erhm0eDctUmI1Zct51alZ8RuTL+aa29WC+AM7+gSpnL/AHl9mxckyeEuFFqXcl/3ShwK2F9x/7r+cICefiUEzsZN3EuqOvwqQkBSqcdVy/ohjNAG/InYAYSX+0fUK9UNQfQYkuPqOAptPRjX+hUnYsXUk/eQq16aX7TzhZm+eEq+En+oiEgh7qps1yvGbJm6QXKovan/sqng40R6FBP3R3dvfZC6QrfCUtGpQ8c0D0S5oLBw=='
 
 key = '_dck1'
@@ -576,8 +625,8 @@ otherwise (only when a signature is verified, i.e. not with
 `ignore_signature=True`). The character-strings of each record are concatenated, and
 the `d` fragments are joined in ascending order of `p`. A `p` that is not plain
 digits, a duplicate `p`, a record that is not valid UTF-8, or an `a`/`t`
-other than `RS256`/`x509` makes verification fail. These rules apply regardless
-of `compliance_mode`.
+other than `RS256`/`x509` makes verification fail. These rules apply to both
+APIs.
 
 ==== prompt
 
@@ -588,7 +637,7 @@ suitable for passing into the Apply function.
 [source,python]
 ----
 import domainconnectzone
-dc = domainconnectzone.DomainConnect("example.com", "foo")
+dc = domainconnectzone.DomainConnectV2("example.com", "foo")
 params = dc.prompt()
 ----
 
@@ -741,15 +790,19 @@ templates.create_template(template)
 
 Raises an `EnvironmentError` if the template directory is not writable.
 
-===== get_variable_names(template, variables=None, group=None, compliance_mode="standard-strict")
+===== get_variable_names_v2(template, variables=None, group=None)
 
 Returns a dictionary of variable names and empty or previous values found in the template's records.
 You can optionally pass a `variables` dictionary to provide previous values of the variables.
 `group` is a list of group ids or a single group id: then only the variables of the records
 applied for these groups are returned, by the same rule as `apply_template()` (records
 without `groupId` are always included). Without `group` the result also contains the keys
-`domain`, `host` and `group`. With `compliance_mode="standard-strict"` (the default) a `group`
-that matches no record's `groupId` raises `InvalidGroupId`.
+`domain`, `host` and `group`. A `group` that matches no record's `groupId` raises
+`InvalidGroupId`.
+
+The deprecated `get_variable_names(template, variables=None, group=None)` is the
+legacy variant (4.x): no `InvalidGroupId`, and an empty-string group id is an id
+like any other. It emits a `DeprecationWarning`.
 
 [source,python]
 ----
@@ -760,7 +813,7 @@ template = {
 }
 
 templates = DomainConnectTemplates()
-variable_names = templates.get_variable_names(template)
+variable_names = templates.get_variable_names_v2(template)
 ----
 
 ===== get_group_ids(template)
@@ -784,8 +837,8 @@ group_ids = templates.get_group_ids(template)
 The following exceptions can be raised by the `DomainConnectTemplates` class:
 
 * `InvalidTemplate` - Raised when a template is invalid (including an invalid `providerId` or `serviceId`) or when certain operations fail.
-* `InvalidGroupId` - Raised by `get_variable_names()` in `"standard-strict"`, see above.
-* `ValueError` - Raised for an invalid `understood_extensions` or `compliance_mode`.
+* `InvalidGroupId` - Raised by `get_variable_names_v2()`, see above.
+* `ValueError` - Raised for an invalid `understood_extensions`.
 * `EnvironmentError` - Raised when the template directory is not writable.
 
 ==== Example Usage
@@ -820,32 +873,34 @@ new_template = {
 }
 
 templates.create_template(new_template)
-variable_names = templates.get_variable_names(new_template)
+variable_names = templates.get_variable_names_v2(new_template)
 print(variable_names)
 ----
 
 == Lower-level functions
 
-`DomainConnect.apply_template()` runs the checks described above and then calls
-`process_records()`. A DNS Provider that runs its own checks can call these
-functions directly.
+`DomainConnectV2.apply_template()` runs the checks described above and then calls
+`process_records_v2()`. A DNS Provider that runs its own checks can call these
+functions directly. The deprecated `process_records()` and
+`get_records_variables()` are their legacy (4.x) variants: same arguments
+without `ttl_policy` and `understood_extensions`, `process_records()` returns the
+3-tuple, and both emit a `DeprecationWarning`.
 
-=== process_records(...)
+=== process_records_v2(...)
 
 [source,python]
 ----
-from domainconnectzone import process_records
+from domainconnectzone import process_records_v2
 
-new_records, deleted_records, final_records = process_records(
-    template_records, zone_records, domain, host, params, group_ids,
+result = process_records_v2(
+    template_records, zone_records, domain, host, params, group_ids=None,
     multi_aware=False, multi_instance=False,
     provider_id=None, service_id=None, unique_id=None,
-    redirect_records=None,
-    compliance_mode="standard-strict", ttl_policy=None, understood_extensions=None)
+    redirect_records=None, ttl_policy=None, understood_extensions=None)
 ----
 
 Applies a list of template records (the `records` of a template) to the zone and
-returns the same three lists as `apply_template()`. The caller's `zone_records`
+returns an `ApplyResult` like `apply_template()`. The caller's `zone_records`
 list is not changed.
 
 * `template_records`, `zone_records`, `domain`, `host`, `params`, `group_ids`:
@@ -857,23 +912,22 @@ list is not changed.
   when `multi_aware` is True. Unlike `apply_template()`, no id is generated.
 * `redirect_records`: the records that serve a REDIR301/REDIR302 record (see
   `redir_template_records` of the constructor).
-* `compliance_mode`, `ttl_policy`, `understood_extensions`: as for the
-  constructor.
+* `ttl_policy`, `understood_extensions`: as for the constructor.
 
-Of the checks listed under "Checks before applying", `process_records` runs only
+Of the checks listed under "Checks before applying", `process_records_v2` runs only
 the record-level `crit` check (on all records, before the group-id check). It
 does not check `mode`, `templateSpecVersion`, template-level `crit`,
 `syncBlock`, `hostRequired` or signatures. It raises `ValueError`,
 `InvalidData`, `InvalidGroupId`, `InvalidTemplate` and `MissingParameter` as
 described for `apply_template()`.
 
-=== get_records_variables(template_records, group=None, compliance_mode="standard-strict")
+=== get_records_variables_v2(template_records, group=None)
 
 [source,python]
 ----
-from domainconnectzone.DomainConnectImpl import get_records_variables
+from domainconnectzone.DomainConnectImpl import get_records_variables_v2
 
-variables = get_records_variables(template['records'], group=['g1'])
+variables = get_records_variables_v2(template['records'], group=['g1'])
 # {'IP': None, 'RANDOMTEXT': None}
 ----
 
@@ -881,23 +935,25 @@ Returns a dictionary with the names of the variables used by the template
 records as keys and `None` as values. `%domain%`, `%host%` and `%fqdn%` are not
 included. `group` is a list of group ids or a single group id; only the records
 applied for these groups count, by the same rule as `apply_template()` (records
-without `groupId` are always included). With
-`compliance_mode="standard-strict"` a `group` that matches no record's
+without `groupId` are always included). A `group` that matches no record's
 `groupId` raises `InvalidGroupId`. A `%` that is not part of a `%variable%` or
 `%%` raises `InvalidTemplate`.
 
 == Modules
 
 Most DNS Providers only need the names exported by the `domainconnectzone`
-package: `DomainConnect`, `DomainConnectTemplates`, `process_records`,
-`resolve_variables`, the exceptions, `verify_sig`, `generate_sig`,
-`get_publickey`, `qs2dict` and `qsfilter`. The other modules are:
+package: `DomainConnectV2`, `process_records_v2`, `ApplyResult`,
+`DomainConnectTemplates`, `resolve_variables`, the exceptions, `verify_sig`, `generate_sig`,
+`get_publickey`, `qs2dict` and `qsfilter` (and the deprecated `DomainConnect`
+and `process_records`). The other modules are:
+
+`domainconnectzone.result`::
+`ApplyResult`, see "ApplyResult" above.
+
 
 `domainconnectzone.checks`::
 The template and argument checks used by `apply_template()` and
 `validate_template()`, and their constants:
-* `COMPLIANCE_STANDARD_STRICT`, `COMPLIANCE_LEGACY`, `COMPLIANCE_MODES`,
-  `DEFAULT_COMPLIANCE_MODE`, and `check_compliance_mode()`;
 * `APPLY_MODE_SYNC`, `APPLY_MODE_ASYNC`, `APPLY_MODES`, and `check_apply_mode()`;
 * `SUPPORTED_TEMPLATE_SPEC_VERSIONS` and `check_template_spec_version()`;
 * `check_sync_block()`, `check_sync_pub_key_domain()`, `check_sync_redirect_domain()`;
@@ -948,8 +1004,8 @@ applies, template validation, signature verification and public key assembly.
 The suite does not depend on this library, so other implementations (other
 languages, or a DNS Provider's own code) can run it. Its format, the comparison
 rules and how to run it are described in `compliance/README.md`; the JSON schema
-is in `compliance/schema/`. This library runs every case in both compliance
-modes as part of its unit tests.
+is in `compliance/schema/`. This library runs every case with both its
+APIs (v2 and legacy) as part of its unit tests.
 
 == Query String Utilities
 
@@ -993,8 +1049,7 @@ NOTE: Changed behaviour (issue #84): earlier versions returned names and values
 undecoded and raised `ValueError` on a value containing `=`. Callers that
 percent-decode the result of `qs2dict` themselves (e.g. with
 `urllib.parse.unquote`) must stop doing so, otherwise values are decoded twice
-(`%2525` would become `%` instead of `%25`). The change applies regardless of
-`compliance_mode`.
+(`%2525` would become `%` instead of `%25`). The change applies to both APIs.
 
 === qsfilter(qs, filter_items=[])
 

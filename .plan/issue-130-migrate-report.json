@@ -1,0 +1,6091 @@
+{
+ "runs": {
+  "template_apply_basic|tracking": [
+   2,
+   0,
+   0
+  ],
+  "template_apply_basic|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "template_apply_ignore_sig|tracking": [
+   3,
+   0,
+   0
+  ],
+  "template_apply_ignore_sig|non-tracking": [
+   3,
+   0,
+   0
+  ],
+  "template_apply_case_insensitive|tracking": [
+   3,
+   0,
+   0
+  ],
+  "template_apply_case_insensitive|non-tracking": [
+   3,
+   0,
+   0
+  ],
+  "template_apply_redirect|tracking": [
+   5,
+   0,
+   0
+  ],
+  "template_apply_redirect|non-tracking": [
+   5,
+   0,
+   0
+  ],
+  "template_apply_redirect_subdomain_conflict|tracking": [
+   3,
+   1,
+   2
+  ],
+  "template_apply_redirect_subdomain_conflict|non-tracking": [
+   3,
+   1,
+   2
+  ],
+  "template_apply_sig_verified|tracking": [
+   3,
+   0,
+   0
+  ],
+  "template_apply_sig_verified|non-tracking": [
+   3,
+   0,
+   0
+  ],
+  "template_apply_host_required_ok|tracking": [
+   1,
+   0,
+   0
+  ],
+  "template_apply_host_required_ok|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "template_multi_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "template_multi_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "template_multi_simple_no_id|tracking": [
+   1,
+   0,
+   0
+  ],
+  "template_multi_simple_no_id|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_crit_template_listed_absent|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_crit_template_listed_absent|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_crit_template_caller_handled|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_crit_template_caller_handled|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_template_spec_version_1|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_template_spec_version_1|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_template_spec_version_absent|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_template_spec_version_absent|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_syncblock_mode_async|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_syncblock_mode_async|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_syncblock_false_mode_sync|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_syncblock_false_mode_sync|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_syncblock_false_mode_async|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_syncblock_false_mode_async|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_no_syncblock_mode_async|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_no_syncblock_mode_async|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_mode_sync_valid|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_mode_sync_valid|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_default_mode_valid|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_default_mode_valid|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_mode_async_missing|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_mode_async_missing|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_mode_async_valid|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_sig_mode_async_valid|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_pubkey_domain_underscore_valid|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_pubkey_domain_underscore_valid|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_pubkey_domain_invalid_async_no_sig|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_at_pubkey_domain_invalid_async_no_sig|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_defined_field_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_listed_field_absent|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_crit_record_listed_field_absent|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_vnd_field_without_crit_ignored|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_vnd_field_without_crit_ignored|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_group_partial_match_applies|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_group_partial_match_applies|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_multi_group_entry_has_groupid|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_multi_group_entry_has_groupid|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_multi_group_empty_id_applies_all_types|tracking": [
+   9,
+   0,
+   0
+  ],
+  "d05_multi_group_empty_id_applies_all_types|non-tracking": [
+   9,
+   0,
+   0
+  ],
+  "d05_resubst_txt_data|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_resubst_txt_data|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_resubst_custom_data|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_resubst_custom_data|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_resubst_builtin_domain|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_resubst_builtin_domain|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_resubst_spfrules|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_resubst_spfrules|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_txt_spf_macro|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_txt_spf_macro|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_txt_uri|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_txt_uri|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_custom_data|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_custom_data|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_spfrules|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_spfrules|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_then_variable|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_then_variable|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_adjacent_variables|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_adjacent_variables|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_in_param_value_kept|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_escape_in_param_value_kept|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_variable_name_dash_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_pct_variable_name_dash_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_tcp|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_tcp|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_udp|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_udp|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_sctp|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_sctp|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_dccp|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_dccp|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_uppercase|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_uppercase|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_service_uppercase|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_service_uppercase|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_service_with_hyphen_and_digit|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_service_with_hyphen_and_digit|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_service_15_chars|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_service_15_chars|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_and_service_variables_valid|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_protocol_and_service_variables_valid|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_target_dot|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_target_dot|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_target_dot_variable|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_target_dot_variable|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_no_policy_unchanged|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_no_policy_unchanged|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_mx_priority_65535|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_mx_priority_65535|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_priority_65535|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_priority_65535|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_weight_65535|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_weight_65535|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_port_65535|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_port_65535|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_spfm|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_zero_spfm|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_spfm|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_above_max_clamped_spfm|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_max_unchanged|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_max_unchanged|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_variable_above_max_clamped|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_variable_above_max_clamped|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_variable_zero|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_variable_zero|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_string_digits|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_string_digits|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_variable_int_param|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_ttl_variable_int_param|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_mx_priority_zero|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_mx_priority_zero|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_mx_priority_variable_int_param|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_mx_priority_variable_int_param|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_priority_zero|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_priority_zero|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_weight_zero|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_weight_zero|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_port_zero|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_port_zero|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_cname_over_existing_ns|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_ns|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_a|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_a|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_aaaa|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_aaaa|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_txt|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_txt|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_mx|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_mx|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_caa|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_caa|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_cname|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_cname_over_existing_cname|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_cname_over_existing_srv|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_srv|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_a|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_a|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_aaaa|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_aaaa|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_cname|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_existing_cname_under_cname|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_existing_cname_under_apexcname|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_apexcname|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_txt|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_txt|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_mx|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_mx|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_ns|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_ns|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_srv|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_srv|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_caa|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_caa|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_spfm|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_spfm|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_type256|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_type256|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_type256|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_type256|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_redir301|tracking": [
+   2,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_redir301|non-tracking": [
+   2,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_srv_with_name|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_over_existing_srv_with_name|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_keeps_srv_other_owner|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_cname_keeps_srv_other_owner|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_existing_cname_under_srv_with_name|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_srv_with_name|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_srv_keeps_cname_at_name|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_keeps_cname_at_name|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_deletes_ns_at_owner|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_srv_deletes_ns_at_owner|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_srv_deletes_ns_above_owner|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_srv_deletes_ns_above_owner|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_ns_deletes_srv_below|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_ns_deletes_srv_below|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_cname_keeps_existing_rrsig|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_cname_keeps_existing_rrsig|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrsig_keeps_existing_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrsig_keeps_existing_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_self_cname_rrsig_ok|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_self_cname_rrsig_ok|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_cname_keeps_existing_nsec|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_cname_keeps_existing_nsec|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_nsec_keeps_existing_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_nsec_keeps_existing_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_self_cname_nsec_ok|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_self_cname_nsec_ok|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_cname_keeps_existing_key|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_cname_keeps_existing_key|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_key_keeps_existing_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_key_keeps_existing_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_self_cname_key_ok|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_self_cname_key_ok|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_self_cname_srv_name_ok|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_self_cname_srv_name_ok|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_existing_cname_under_spfm_multi_aware|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_existing_cname_under_spfm_multi_aware|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_srv_keeps_other_service|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_keeps_other_service|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_keeps_other_protocol|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_keeps_other_protocol|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_keeps_other_name|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_keeps_other_name|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_srv_replaces_same_owner|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_srv_replaces_same_owner|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_srv_replaces_same_owner_case|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_srv_replaces_same_owner_case|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_rrset_ttl_txt_none_mode|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_txt_none_mode|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_txt_prefix_mode|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_rrset_ttl_txt_prefix_mode|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_rrset_ttl_custom|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_custom|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_existing_differ_lowest|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_existing_differ_lowest|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_a|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_a|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_aaaa|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_aaaa|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_txt|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_txt|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_mx|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_mx|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_ns|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_ns|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_srv|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_srv|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_caa|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_new_rrset_lowest_caa|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_identical_kept_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_identical_kept_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_identical_kept_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_identical_kept_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_identical_kept_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_identical_kept_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_identical_kept_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_deleted_records_do_not_count|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_rrset_ttl_deleted_records_do_not_count|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_rrset_ttl_owner_name_case_insensitive|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_owner_name_case_insensitive|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_other_type_not_joined|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_other_type_not_joined|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_srv_services_separate|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_srv_services_separate|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_srv_protocols_separate|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_srv_protocols_separate|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_existing_without_ttl_ignored|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_existing_without_ttl_ignored|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_existing_only_without_ttl|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_existing_only_without_ttl|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_spf_new_joins_existing_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_spf_new_joins_existing_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_spf_new_only_lowest|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_spf_new_only_lowest|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_spf_merged_keeps_ttl|tracking": [
+   2,
+   1,
+   0
+  ],
+  "d05_rrset_ttl_spf_merged_keeps_ttl|non-tracking": [
+   2,
+   1,
+   0
+  ],
+  "d05_rrset_ttl_spf_merged_multi_aware|tracking": [
+   2,
+   1,
+   0
+  ],
+  "d05_rrset_ttl_spf_merged_multi_aware|non-tracking": [
+   2,
+   1,
+   0
+  ],
+  "d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_a|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_aaaa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_cname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_apexcname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_txt|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_mx|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_ns|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_srv|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_different_ttl_caa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_a|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_a|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_aaaa|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_aaaa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_cname|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_cname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_apexcname|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_apexcname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_txt|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_txt|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_mx|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_mx|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_ns|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_ns|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_srv|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_srv|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_unowned_sentinel_caa|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_identical_unowned_sentinel_caa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_identical_kept_despite_sibling_conflict_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_kept_despite_sibling_conflict_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_kept_despite_sibling_conflict_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_kept_despite_sibling_conflict_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_kept_despite_sibling_conflict_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_kept_despite_sibling_conflict_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_kept_despite_sibling_conflict_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_identical_spfm_unchanged_kept|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_dc2_output|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_dc2_output|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_spfm_term_not_substring|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_term_not_substring|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_uppercase_version_recognised|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_uppercase_version_recognised|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_macro_merge|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_macro_merge|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_bare_version_recognised|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_bare_version_recognised|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_rebuilt_normalised|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_rebuilt_normalised|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_existing_no_all_mergeable|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_existing_no_all_mergeable|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_existing_all_not_last_mergeable|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_existing_all_not_last_mergeable|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfrules_unknown_modifier_accepted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfrules_unknown_modifier_accepted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_exp_added|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_exp_added|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_exp_same_unchanged|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_spfm_partial_terms_present|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_partial_terms_present|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_normalised_duplicate_unchanged|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_spfm_new_record_terms_deduplicated|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_new_record_terms_deduplicated|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_least_restrictive_loosens_existing|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_least_restrictive_loosens_existing|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_least_restrictive_existing_kept|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_spfm_least_restrictive_pass_wins|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_least_restrictive_pass_wins|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_least_restrictive_within_rules|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_least_restrictive_within_rules|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfrules_validated_after_substitution|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfrules_validated_after_substitution|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_srv_target|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_srv_target|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_param|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_param|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_domain|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_domain|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_alabel_conflicts_with_ulabel|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_alabel_conflicts_with_ulabel|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_identical_to_alabel|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_cname_ulabel_owner_vs_alabel|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_idn_cname_ulabel_owner_vs_alabel|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_aaaa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_aaaa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_host_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_label_63_octets_host_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_label_ulabel_host_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_apexcname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_host_variable_apexcname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_cname|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_cname|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_ns|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_ns|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_upper_ulabel_pointsto_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_pointsto_variable_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_alabel_pointsto_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_single_label_pointsto_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_underscore_inside_label_pointsto_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_aaaa|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_aaaa|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_cname|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_cname|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_txt|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_txt|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_mx|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_mx|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_ns|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_ns|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_srv|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_conflicts_with_alabel_srv|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_vs_alabel_owner_caa|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_vs_alabel_owner_caa|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_ns_ulabel_zone_cut_alabel|tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_idn_ns_ulabel_zone_cut_alabel|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "d05_idn_alabel_host_param_vs_ulabel_zone|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_alabel_host_param_vs_ulabel_zone|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_rrset_ttl_ulabel_vs_alabel|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_rrset_ttl_ulabel_vs_alabel|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_spfm_ulabel_merges_alabel_spf|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_spfm_ulabel_merges_alabel_spf|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_idn_ulabel_identical_to_alabel_a|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_identical_to_alabel_aaaa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_identical_to_alabel_cname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_identical_to_alabel_mx|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_identical_to_alabel_ns|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_identical_to_alabel_srv|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_identical_to_alabel_caa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_data_identical_to_alabel_cname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_data_identical_to_alabel_apexcname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_data_identical_to_alabel_mx|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_data_identical_to_alabel_ns|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_ulabel_data_identical_to_alabel_srv|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_alabel_data_identical_to_ulabel_cname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "d05_idn_domain_param_upper_ulabel|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_domain_param_upper_ulabel|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_domain_param_alabel|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_domain_param_alabel|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_host_param_upper_ulabel|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_host_param_upper_ulabel|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_host_param_underscore_label|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_host_param_underscore_label|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_host_param_ulabel_relative_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_idn_host_param_ulabel_relative_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_dc2_entry_has_spf_terms|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_dc2_entry_has_spf_terms|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_template_essential_always_ignored|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_template_essential_always_ignored|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_pre_existing_base_in_sentinel|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_pre_existing_base_in_sentinel|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_two_records_one_host_new|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_two_records_one_host_new|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_two_records_one_host_existing|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_two_records_one_host_existing|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_two_records_one_host_first_present|tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_two_records_one_host_first_present|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "d05_spfm_two_records_one_host_duplicate_rule|tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_two_records_one_host_duplicate_rule|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "d05_spfm_two_records_two_hosts|tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_spfm_two_records_two_hosts|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "apexcname_basic|tracking": [
+   1,
+   0,
+   0
+  ],
+  "apexcname_basic|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "apexcname_host_at|tracking": [
+   1,
+   0,
+   0
+  ],
+  "apexcname_host_at|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "apexcname_delete_conflicts|tracking": [
+   1,
+   5,
+   0
+  ],
+  "apexcname_delete_conflicts|non-tracking": [
+   1,
+   5,
+   0
+  ],
+  "apexcname_no_delete_other_hosts|tracking": [
+   1,
+   1,
+   0
+  ],
+  "apexcname_no_delete_other_hosts|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "apexcname_variable_substitution|tracking": [
+   1,
+   0,
+   0
+  ],
+  "apexcname_variable_substitution|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "redir301_basic|tracking": [
+   1,
+   1,
+   2
+  ],
+  "redir301_basic|non-tracking": [
+   1,
+   1,
+   2
+  ],
+  "redir301_double|tracking": [
+   6,
+   0,
+   0
+  ],
+  "redir301_double|non-tracking": [
+   6,
+   0,
+   0
+  ],
+  "redir302_basic|tracking": [
+   1,
+   1,
+   2
+  ],
+  "redir302_basic|non-tracking": [
+   1,
+   1,
+   2
+  ],
+  "d05_rrset_ttl_redir_rendered_joins_existing|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_redir_rendered_with_template_a|tracking": [
+   3,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_redir_rendered_with_template_a|non-tracking": [
+   3,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_redir_two_records_not_reconciled|tracking": [
+   4,
+   0,
+   0
+  ],
+  "d05_rrset_ttl_redir_two_records_not_reconciled|non-tracking": [
+   4,
+   0,
+   0
+  ],
+  "cname_delete|tracking": [
+   1,
+   4,
+   0
+  ],
+  "cname_delete|non-tracking": [
+   1,
+   4,
+   0
+  ],
+  "cname_trailing_dot_in_pointsto|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_trailing_dot_in_pointsto|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_not_conflict_itself_other_host|tracking": [
+   2,
+   0,
+   0
+  ],
+  "cname_not_conflict_itself_other_host|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "srv_add|tracking": [
+   3,
+   0,
+   0
+  ],
+  "srv_add|non-tracking": [
+   3,
+   0,
+   0
+  ],
+  "srv_remove_underscore_in_protocol|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_remove_underscore_in_protocol|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_at_name_on_subdomain|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_at_name_on_subdomain|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_underscore_service_and_protocol_on_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_underscore_service_and_protocol_on_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_protocol_and_service_variables|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_protocol_and_service_variables|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_replace|tracking": [
+   0,
+   0,
+   1
+  ],
+  "srv_replace|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "spfm_merge_new|tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_merge_new|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_merge_existing|tracking": [
+   0,
+   0,
+   1
+  ],
+  "spfm_merge_existing|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "spfm_rule_already_present|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "spfm_new_uses_template_ttl|tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_new_uses_template_ttl|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_new_defaults_ttl_6000|tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_new_defaults_ttl_6000|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_merge_keeps_existing_ttl|tracking": [
+   0,
+   0,
+   1
+  ],
+  "spfm_merge_keeps_existing_ttl|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "ns_delete_with_a|tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_delete_with_a|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_delete_with_a_through_host|tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_delete_with_a_through_host|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_not_delete_with_a_below|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_not_delete_with_a_below|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_deletes_a_below|tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_deletes_a_below|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_deletes_a|tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_deletes_a|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_deletes_a_through_host|tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_deletes_a_through_host|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "ns_cascade_delete_multiple|tracking": [
+   1,
+   2,
+   0
+  ],
+  "ns_cascade_delete_multiple|non-tracking": [
+   1,
+   2,
+   0
+  ],
+  "NS_no_conflict_itself|tracking": [
+   2,
+   0,
+   0
+  ],
+  "NS_no_conflict_itself|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "NS_no_conflict_other_above|tracking": [
+   2,
+   0,
+   0
+  ],
+  "NS_no_conflict_other_above|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "txt_underscore_first|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_underscore_first|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_underscore_middle|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_underscore_middle|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_underscore_both|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_underscore_both|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_no_conflict_mode_cname_conflict|tracking": [
+   1,
+   1,
+   0
+  ],
+  "txt_no_conflict_mode_cname_conflict|non-tracking": [
+   1,
+   1,
+   0
+  ],
+  "txt_matching_mode_none|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_matching_mode_none|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_matching_mode_all|tracking": [
+   1,
+   3,
+   0
+  ],
+  "txt_matching_mode_all|non-tracking": [
+   1,
+   3,
+   0
+  ],
+  "txt_matching_mode_prefix|tracking": [
+   1,
+   2,
+   0
+  ],
+  "txt_matching_mode_prefix|non-tracking": [
+   1,
+   2,
+   0
+  ],
+  "a_deletes_a_aaaa_cname|tracking": [
+   0,
+   2,
+   1
+  ],
+  "a_deletes_a_aaaa_cname|non-tracking": [
+   0,
+   2,
+   1
+  ],
+  "mx_conflict_replace|tracking": [
+   1,
+   2,
+   0
+  ],
+  "mx_conflict_replace|non-tracking": [
+   1,
+   2,
+   0
+  ],
+  "param_host_set_to_domain_only|tracking": [
+   2,
+   0,
+   0
+  ],
+  "param_host_set_to_domain_only|non-tracking": [
+   2,
+   0,
+   0
+  ],
+  "param_long_domain_fully_qualified|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_long_domain_fully_qualified|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_host_domain_without_dot|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_host_domain_without_dot|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_host_domain_with_dot|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_host_domain_with_dot|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_fqdn_without_dot|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_fqdn_without_dot|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_fqdn_with_dot|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_fqdn_with_dot|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_host_with_host_param|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_host_with_host_param|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_host_without_host_param|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_host_without_host_param|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_without_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_without_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_mx_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_mx_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_mx_without_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_pointsto_mx_without_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_target_srv_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_target_srv_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_target_srv_without_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_target_srv_without_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_data_txt_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_data_txt_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_data_txt_without_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_at_in_data_txt_without_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_empty_data_txt|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_empty_data_txt|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_fqdn_in_data|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_fqdn_in_data|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_host_in_data|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_host_in_data|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_domain_in_data|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_domain_in_data|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_random_variable|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_random_variable|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_percent_in_value|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_percent_in_value|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "group_apply_one|tracking": [
+   0,
+   0,
+   1
+  ],
+  "group_apply_one|non-tracking": [
+   0,
+   0,
+   1
+  ],
+  "group_apply_two|tracking": [
+   1,
+   0,
+   1
+  ],
+  "group_apply_two|non-tracking": [
+   1,
+   0,
+   1
+  ],
+  "srv_at_name_on_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_at_name_on_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_empty_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_empty_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_relative_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_relative_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_scope_root_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_scope_root_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_fqdn_var_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_fqdn_var_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_apex_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_apex_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_domain_root_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_domain_root_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_other_host_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_absolute_other_host_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_fqdn_without_dot_is_relative|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_fqdn_without_dot_is_relative|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_fqdn_var_without_dot_is_relative|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_name_fqdn_var_without_dot_is_relative|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_underscore_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_underscore_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_underscore_leading_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_underscore_leading_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_underscore_middle_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_underscore_middle_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_underscore_leading_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_underscore_leading_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_underscore_middle_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_underscore_middle_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_underscore_leading_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_underscore_leading_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_underscore_middle_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_underscore_middle_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_underscore_leading_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_underscore_leading_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_underscore_middle_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_underscore_middle_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_underscore_leading_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_underscore_leading_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_underscore_middle_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_underscore_middle_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_underscore_middle_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_underscore_middle_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_underscore_middle_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_underscore_middle_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_underscore_middle_name|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_underscore_middle_name|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_caa_add|tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_caa_add|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_caa_no_conflict_delete|tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_caa_no_conflict_delete|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_caa_variable_substitution|tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_caa_variable_substitution|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_type256_rfc3597|tracking": [
+   1,
+   0,
+   0
+  ],
+  "custom_type256_rfc3597|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_bare_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_bare_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_bare_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_bare_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_with_sub_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_with_sub_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_with_sub_and_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_with_sub_and_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_wildcard_bare_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_wildcard_bare_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_wildcard_bare_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "a_wildcard_bare_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_variable_pointsto|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_variable_pointsto|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_fqdn_equals_domain|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_fqdn_equals_domain|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_fqdn_subdomain|tracking": [
+   1,
+   0,
+   0
+  ],
+  "cname_wildcard_fqdn_subdomain|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_wildcard_bare_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_wildcard_bare_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_wildcard_bare_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "aaaa_wildcard_bare_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_wildcard_bare_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_wildcard_bare_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_wildcard_bare_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_wildcard_bare_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_wildcard_bare_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_wildcard_bare_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_wildcard_bare_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_wildcard_bare_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_wildcard_bare_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_wildcard_bare_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_wildcard_bare_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ns_wildcard_bare_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_wildcard_bare_no_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_wildcard_bare_no_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_wildcard_bare_with_host|tracking": [
+   1,
+   0,
+   0
+  ],
+  "spfm_wildcard_bare_with_host|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_string_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_string_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_variable_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_variable_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_string_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_string_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_variable_mx|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_variable_mx|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_priority_as_string|tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_priority_as_string|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_priority_as_variable|tracking": [
+   1,
+   0,
+   0
+  ],
+  "mx_priority_as_variable|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_string_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_string_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_variable_srv|tracking": [
+   1,
+   0,
+   0
+  ],
+  "ttl_as_variable_srv|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_priority_as_string|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_priority_as_string|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_priority_as_variable|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_priority_as_variable|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_weight_as_string|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_weight_as_string|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_weight_as_variable|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_weight_as_variable|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_port_as_string|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_port_as_string|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_port_as_variable|tracking": [
+   1,
+   0,
+   0
+  ],
+  "srv_port_as_variable|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_data_two_adjacent_vars|tracking": [
+   1,
+   0,
+   0
+  ],
+  "txt_data_two_adjacent_vars|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_empty_resolves_to_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_empty_resolves_to_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_a_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_a_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_a_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_a_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_a_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_a_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_a_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_empty_resolves_to_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_empty_resolves_to_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_aaaa_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_aaaa_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_aaaa_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_aaaa_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_aaaa_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_aaaa_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_aaaa_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_cname_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_cname_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_cname_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_cname_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_cname_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_cname_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_cname_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_cname_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_cname_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_cname_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_cname_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_cname_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_empty_resolves_to_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_empty_resolves_to_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_txt_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_txt_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_txt_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_txt_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_txt_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_txt_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_txt_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_empty_resolves_to_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_empty_resolves_to_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_mx_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_mx_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_mx_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_mx_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_mx_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_mx_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_mx_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_empty_resolves_to_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_empty_resolves_to_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_ns_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_ns_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_ns_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_ns_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_ns_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_ns_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_ns_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_empty_resolves_to_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_empty_resolves_to_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_srv_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_srv_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_srv_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_srv_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_srv_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_srv_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_srv_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_empty_resolves_to_apex|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_empty_resolves_to_apex|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_in_host_caa_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_caa_simple|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_caa_simple|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_caa_dotted|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_caa_dotted|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_caa_underscore|tracking": [
+   1,
+   0,
+   0
+  ],
+  "param_var_prefix_in_host_caa_underscore|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "duplicate_skip_txt|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_txt_case_diff|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_txt_at_vs_empty|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_dont_skip_txt_case_diff|tracking": [
+   1,
+   0,
+   0
+  ],
+  "duplicate_dont_skip_txt_case_diff|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "duplicate_skip_a|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_aaaa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_cname|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_mx|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_srv|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_srv_case_diff|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_ns|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "duplicate_skip_caa|non-tracking": [
+   0,
+   0,
+   0
+  ],
+  "normalise_zone_type_uppercased|tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_type_uppercased|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_name_lowercased|tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_name_lowercased|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_data_lowercased_for_a|tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_data_lowercased_for_a|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_txt_data_preserved|tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_txt_data_preserved|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_custom_data_preserved|tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_zone_custom_data_preserved|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_new_record_type_uppercased|tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_new_record_type_uppercased|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_new_record_name_lowercased|tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_new_record_name_lowercased|non-tracking": [
+   1,
+   0,
+   0
+  ],
+  "normalise_conflict_detection_uses_normalised_name|tracking": [
+   0,
+   1,
+   1
+  ],
+  "normalise_conflict_detection_uses_normalised_name|non-tracking": [
+   0,
+   1,
+   1
+  ]
+ },
+ "nonderivable": [
+  [
+   "template_multi_aware_reapply#1",
+   "tracking"
+  ],
+  [
+   "template_multi_aware_reapply#2",
+   "tracking"
+  ],
+  [
+   "template_multi_instance_add_no_conflict#1",
+   "tracking"
+  ],
+  [
+   "template_multi_instance_add_no_conflict#2",
+   "tracking"
+  ],
+  [
+   "template_multi_instance_add_no_conflict#1",
+   "non-tracking"
+  ],
+  [
+   "template_multi_instance_add_no_conflict#2",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_spfm_reapply_same_rules#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_reapply_same_rules#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_reapply_same_rules#1",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_spfm_reapply_same_rules#2",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_spfm_reapply_changed_rules#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_reapply_changed_rules#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_second_template_keeps_first#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_second_template_keeps_first#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_second_template_keeps_first#1",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_spfm_second_template_keeps_first#2",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_spfm_replace_drops_only_own_rules#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_replace_drops_only_own_rules#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_replace_drops_only_own_rules#3",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_remove_drops_only_own_rules#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_remove_drops_only_own_rules#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_remove_drops_only_own_rules#3",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_pre_existing_rules_kept#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_spfm_pre_existing_rules_kept#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_shared_record_remove_one_owner#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_shared_record_remove_one_owner#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_shared_record_remove_one_owner#3",
+   "tracking"
+  ],
+  [
+   "d05_seq_shared_record_remove_one_owner#1",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_shared_record_remove_one_owner#2",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_shared_record_remove_one_owner#3",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_unowned_record_survives#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_unowned_record_survives#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_unowned_record_survives#1",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_unowned_record_survives#2",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_owned_record_removed_with_owner#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_owned_record_removed_with_owner#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_shared_record_two_groups#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_shared_record_two_groups#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_shared_record_two_groups#3",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_shared_record_two_groups#1",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_group_shared_record_two_groups#2",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_group_shared_record_two_groups#3",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_group_spf_terms_per_group#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_spf_terms_per_group#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_spf_terms_per_group#3",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_spf_shared_term_two_groups#1",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_spf_shared_term_two_groups#2",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_spf_shared_term_two_groups#3",
+   "tracking"
+  ],
+  [
+   "d05_seq_group_spf_shared_term_two_groups#1",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_group_spf_shared_term_two_groups#2",
+   "non-tracking"
+  ],
+  [
+   "d05_seq_group_spf_shared_term_two_groups#3",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_reapply_keeps_other_groups#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_keeps_other_groups#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_a#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_a#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_aaaa#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_aaaa#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_cname#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_cname#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_apexcname#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_apexcname#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_txt#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_txt#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_mx#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_mx#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_ns#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_ns#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_srv#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_srv#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_caa#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_caa#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_unmatched_group_entry_removed#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_unmatched_group_entry_removed#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_new_instance_uses_unique_id#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_new_instance_uses_unique_id#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_new_instance_uses_unique_id#1",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_reapply_new_instance_uses_unique_id#2",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_reapply_several_instances#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_several_instances#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_several_instances#3",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_multi_instance_unchanged#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_multi_instance_unchanged#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_multi_instance_unchanged#1",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_multi_instance_unchanged#2",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_no_cascade_into_instance#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_no_cascade_into_instance#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_no_cascade_into_instance#1",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_no_cascade_into_instance#2",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_cascades_other_instance#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_cascades_other_instance#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_reapply_conflict_cascades_other_instance#3",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_identical_record_second_group_entry#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_identical_record_second_group_entry#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_identical_record_second_group_entry#1",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_identical_record_second_group_entry#2",
+   "non-tracking"
+  ],
+  [
+   "d05_multi_group_empty_id_is_full_reapply#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_empty_id_is_full_reapply#2",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_empty_id_and_group_is_group_reapply#1",
+   "tracking"
+  ],
+  [
+   "d05_multi_group_empty_id_and_group_is_group_reapply#2",
+   "tracking"
+  ],
+  [
+   "d05_cname_deleted_by_caa_cascades#1",
+   "tracking"
+  ],
+  [
+   "d05_cname_deleted_by_caa_cascades#2",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_multi_instance#1",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_multi_instance#2",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_multi_instance#1",
+   "non-tracking"
+  ],
+  [
+   "d05_rrset_ttl_multi_instance#2",
+   "non-tracking"
+  ],
+  [
+   "d05_rrset_ttl_shared_record_counts#1",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_shared_record_counts#2",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_shared_record_counts#1",
+   "non-tracking"
+  ],
+  [
+   "d05_rrset_ttl_shared_record_counts#2",
+   "non-tracking"
+  ],
+  [
+   "d05_rrset_ttl_replaced_previous_instance_does_not_count#1",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_replaced_previous_instance_does_not_count#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_a#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_a#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_a#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_a#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_aaaa#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_aaaa#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_aaaa#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_aaaa#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_cname#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_cname#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_cname#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_cname#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_apexcname#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_apexcname#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_apexcname#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_apexcname#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_txt#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_txt#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_txt#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_txt#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_mx#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_mx#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_mx#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_mx#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_ns#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_ns#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_ns#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_ns#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_srv#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_srv#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_srv#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_srv#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_caa#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_caa#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_caa#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_shared_multi_aware_caa#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_reapply_drops_dc2#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_reapply_drops_dc2#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_reapply_drops_dc2#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_reapply_drops_dc2#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_cascade_drops_dc2#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_cascade_drops_dc2#2",
+   "tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_cascade_drops_dc2#1",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_cascade_drops_dc2#2",
+   "non-tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_record_conflict#1",
+   "tracking"
+  ],
+  [
+   "d05_identical_unowned_sentinel_record_conflict#2",
+   "tracking"
+  ],
+  [
+   "d05_dc2_conflict_removes_only_that_instance#1",
+   "tracking"
+  ],
+  [
+   "d05_dc2_conflict_removes_only_that_instance#2",
+   "tracking"
+  ],
+  [
+   "d05_dc2_conflict_removes_only_that_instance#3",
+   "tracking"
+  ],
+  [
+   "d05_dc2_conflict_removes_only_that_instance#1",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_conflict_removes_only_that_instance#2",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_conflict_removes_only_that_instance#3",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_remove_one_owner_keeps_shared_record#1",
+   "tracking"
+  ],
+  [
+   "d05_dc2_remove_one_owner_keeps_shared_record#2",
+   "tracking"
+  ],
+  [
+   "d05_dc2_remove_one_owner_keeps_shared_record#3",
+   "tracking"
+  ],
+  [
+   "d05_dc2_remove_one_owner_keeps_shared_record#1",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_remove_one_owner_keeps_shared_record#2",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_remove_one_owner_keeps_shared_record#3",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_cascade_only_essential_always#1",
+   "tracking"
+  ],
+  [
+   "d05_dc2_cascade_only_essential_always#2",
+   "tracking"
+  ],
+  [
+   "d05_dc2_cascade_only_essential_always#1",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_cascade_only_essential_always#2",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance#1",
+   "tracking"
+  ],
+  [
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance#2",
+   "tracking"
+  ],
+  [
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance#3",
+   "tracking"
+  ],
+  [
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance#1",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance#2",
+   "non-tracking"
+  ],
+  [
+   "d05_dc2_reapply_keeps_record_shared_with_other_instance#3",
+   "non-tracking"
+  ],
+  [
+   "d05_spfm_non_spf_owner_carried_over#1",
+   "tracking"
+  ],
+  [
+   "d05_spfm_non_spf_owner_carried_over#2",
+   "tracking"
+  ],
+  [
+   "d05_spfm_non_spf_owner_carried_over#1",
+   "non-tracking"
+  ],
+  [
+   "d05_spfm_non_spf_owner_carried_over#2",
+   "non-tracking"
+  ],
+  [
+   "d05_spfm_reapply_replaces_own_terms#1",
+   "tracking"
+  ],
+  [
+   "d05_spfm_reapply_replaces_own_terms#2",
+   "tracking"
+  ],
+  [
+   "d05_spfm_cascade_base_survives#1",
+   "tracking"
+  ],
+  [
+   "d05_spfm_cascade_base_survives#2",
+   "tracking"
+  ],
+  [
+   "d05_spfm_qualifier_restored_on_removal#1",
+   "tracking"
+  ],
+  [
+   "d05_spfm_qualifier_restored_on_removal#2",
+   "tracking"
+  ],
+  [
+   "multi_reapply_same_template#1",
+   "tracking"
+  ],
+  [
+   "multi_reapply_same_template#2",
+   "tracking"
+  ],
+  [
+   "multi_reapply_same_template#1",
+   "non-tracking"
+  ],
+  [
+   "multi_reapply_same_template#2",
+   "non-tracking"
+  ],
+  [
+   "multi_reapply_txt_without_multi_instance#1",
+   "tracking"
+  ],
+  [
+   "multi_reapply_txt_without_multi_instance#2",
+   "tracking"
+  ],
+  [
+   "multi_reapply_txt_with_multi_instance#1",
+   "tracking"
+  ],
+  [
+   "multi_reapply_txt_with_multi_instance#2",
+   "tracking"
+  ],
+  [
+   "multi_reapply_txt_with_multi_instance#1",
+   "non-tracking"
+  ],
+  [
+   "multi_reapply_txt_with_multi_instance#2",
+   "non-tracking"
+  ]
+ ],
+ "pending": [
+  [
+   "d05_rrset_ttl_identical_kept_a",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_aaaa",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_mx",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_ns",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_srv",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_txt",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_identical_kept_caa",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_a",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_aaaa",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_cname",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_apexcname",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_txt",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_mx",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_ns",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_srv",
+   "tracking"
+  ],
+  [
+   "d05_identical_different_ttl_caa",
+   "tracking"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_a",
+   "tracking"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_aaaa",
+   "tracking"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_txt",
+   "tracking"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_mx",
+   "tracking"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_ns",
+   "tracking"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_srv",
+   "tracking"
+  ],
+  [
+   "d05_identical_kept_despite_sibling_conflict_caa",
+   "tracking"
+  ],
+  [
+   "d05_identical_spfm_unchanged_kept",
+   "tracking"
+  ],
+  [
+   "d05_spfm_exp_same_unchanged",
+   "tracking"
+  ],
+  [
+   "d05_spfm_normalised_duplicate_unchanged",
+   "tracking"
+  ],
+  [
+   "d05_spfm_least_restrictive_existing_kept",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_a",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_aaaa",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_cname",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_mx",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_ns",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_srv",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_identical_to_alabel_caa",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_cname",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_apexcname",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_mx",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_ns",
+   "tracking"
+  ],
+  [
+   "d05_idn_ulabel_data_identical_to_alabel_srv",
+   "tracking"
+  ],
+  [
+   "d05_idn_alabel_data_identical_to_ulabel_cname",
+   "tracking"
+  ],
+  [
+   "d05_rrset_ttl_redir_rendered_joins_existing",
+   "tracking"
+  ],
+  [
+   "spfm_rule_already_present",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_txt",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_txt_case_diff",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_txt_at_vs_empty",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_a",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_aaaa",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_cname",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_mx",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_srv",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_srv_case_diff",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_ns",
+   "tracking"
+  ],
+  [
+   "duplicate_skip_caa",
+   "tracking"
+  ]
+ ],
+ "mismatch": []
+}

@@ -1,278 +1,25 @@
 # Strict augmentation (issue #121) of ../../../compliance/apply_sequence/draft05_process_records_tests.yaml.
 # One entry per compliance case id; only what the compliance case cannot say
 # (exception class, counts, ownership, library-only inputs, ...).
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: augmentation
 compliance: apply_sequence/draft05_process_records_tests.yaml
 binding: process_records
 tests:
-  d05_multi_group_reapply_keeps_other_groups:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups}
-      ownership:
-      - name: example.com.
-        type: A
-        rdata: 192.0.2.1
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
-      - name: example.com.
-        type: TXT
-        rdata: '"verify=2"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}
-      - name: example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_a:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: A
-        rdata: 192.0.2.1
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: A
-        rdata: 192.0.2.3
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_aaaa:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: AAAA
-        rdata: 2001:db8::1
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: AAAA
-        rdata: 2001:db8::3
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_cname:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: CNAME
-        rdata: keep.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: CNAME
-        rdata: new.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_apexcname:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: example.com.
-        type: APEXCNAME
-        rdata: keep.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: TXT
-        rdata: '"new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_txt:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: TXT
-        rdata: '"keep"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: TXT
-        rdata: '"new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_mx:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: MX
-        rdata: 10 mx1.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: MX
-        rdata: 10 mx3.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_ns:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: NS
-        rdata: ns1.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: NS
-        rdata: ns3.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_srv:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: _sip._tcp.k.example.com.
-        type: SRV
-        rdata: 10 20 5060 keep.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: _sip._tcp.g.example.com.
-        type: SRV
-        rdata: 10 20 5060 new.example.net.
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_caa:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: CAA
-        rdata: 0 issue "keep.example.net"
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: CAA
-        rdata: 0 issue "new.example.net"
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-      - name: u.example.com.
-        type: TXT
-        rdata: '"plain=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-    skip_legacy: true
-  d05_multi_group_reapply_unmatched_group_entry_removed:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 1
-      delete_count: 1
-      ownership:
-      - name: k.example.com.
-        type: TXT
-        rdata: '"keep"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: TXT
-        rdata: '"new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-    skip_legacy: true
   d05_multi_group_reapply_new_instance_uses_unique_id:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: other, unique_id: '1'}
+        created:
+        - {name: k.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: k.example.com., type: TXT, ttl: 300, rdata: '"other"'}
       - binding: process_records
         inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-        new_count: 1
-        delete_count: 0
         ownership:
         - name: k.example.com.
           type: TXT
@@ -284,218 +31,84 @@ tests:
           rdata: '"new"'
           _dc2:
           - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-    non-tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: other, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-    skip_legacy: true
-  d05_multi_group_reapply_several_instances:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '2'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 1
-      delete_count: 2
-      ownership:
-      - name: k1.example.com.
-        type: TXT
-        rdata: '"keep1"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: k2.example.com.
-        type: TXT
-        rdata: '"keep2"'
-        _dc2:
-        - {id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: TXT
-        rdata: '"new"'
-        _dc2:
-        - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-    skip_legacy: true
-  d05_multi_group_multi_instance_unchanged:
-    tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-        new_count: 1
-        delete_count: 0
-        ownership:
+        created:
         - name: g.example.com.
           type: TXT
-          rdata: '"old"'
-          _dc2:
-          - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-        - name: u.example.com.
-          type: TXT
-          rdata: '"plain=old"'
-          _dc2:
-          - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
-        - name: g.example.com.
-          type: TXT
+          ttl: 300
           rdata: '"new"'
           _dc2:
           - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        deleted: []
+        changed: []
     non-tracking:
       steps:
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
+      - inputs: {provider_id: example.org, service_id: other, unique_id: '1'}
+        created:
+        - {name: k.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: k.example.com., type: TXT, ttl: 300, rdata: '"other"'}
       - binding: process_records
         inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-    skip_legacy: true
-  d05_multi_group_reapply_conflict_no_cascade_into_instance:
-    tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-        new_count: 1
-        delete_count: 1
-        ownership:
-        - name: k.example.com.
-          type: TXT
-          rdata: '"keep"'
-          _dc2:
-          - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-        - name: example.com.
-          type: A
-          rdata: 192.0.2.2
-          _dc2:
-          - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-    non-tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-    skip_legacy: true
-  d05_multi_group_reapply_conflict_cascades_other_instance:
-    steps:
-    - inputs: {provider_id: example.net, service_id: other, unique_id: '5'}
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 1
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: TXT
-        rdata: '"keep"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: example.com.
-        type: A
-        rdata: 192.0.2.2
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-    skip_legacy: true
-  d05_multi_group_identical_record_second_group_entry:
-    tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-        new_count: 1
-        delete_count: 1
-        ownership:
-        - name: example.com.
-          type: TXT
-          rdata: '"shared"'
-          _dc2:
-          - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
-          - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}
-    non-tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-    skip_legacy: true
-  d05_multi_group_empty_id_is_full_reapply:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 2
-      delete_count: 2
-      ownership:
-      - name: k.example.com.
-        type: TXT
-        rdata: '"keep=new"'
-        _dc2:
-        - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: TXT
-        rdata: '"g=new"'
-        _dc2:
-        - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
-    skip_legacy: true
-  d05_multi_group_empty_id_and_group_is_group_reapply:
-    steps:
-    - inputs: {provider_id: example.org, service_id: groups, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: example.org, service_id: groups, unique_id: '9'}
-      new_count: 1
-      delete_count: 1
-      ownership:
-      - name: k.example.com.
-        type: TXT
-        rdata: '"keep=old"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
-      - name: g.example.com.
-        type: TXT
-        rdata: '"g=new"'
-        _dc2:
-        - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+        created:
+        - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_cname_deleted_by_caa_cascades:
     steps:
     - inputs: {provider_id: example.org, service_id: other, unique_id: '1'}
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: other.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: other.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
     - binding: process_records
       inputs: {provider_id: example.org, service_id: svc, unique_id: '2'}
-      new_count: 1
-      delete_count: 2
       ownership:
       - name: www.example.com.
         type: CAA
         rdata: 0 issue "ca.example.net"
         _dc2:
         - {id: '2', providerId: example.org, serviceId: svc, host: '', essential: Always}
-    skip_legacy: true
-  d05_rrset_ttl_multi_instance:
-    tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: multi, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: multi, unique_id: '2'}
-        new_count: 1
-        delete_count: 0
-        ownership:
-        - name: example.com.
-          type: TXT
-          rdata: '"token=1"'
-          _dc2:
-          - {id: '1', providerId: example.org, serviceId: multi, host: '', essential: Always}
-        - name: example.com.
-          type: TXT
-          rdata: '"token=2"'
-          _dc2:
-          - {id: '2', providerId: example.org, serviceId: multi, host: '', essential: Always}
-    non-tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: multi, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: multi, unique_id: '2'}
+      created:
+      - name: www.example.com.
+        type: CAA
+        ttl: 300
+        rdata: 0 issue "ca.example.net"
+        _dc2:
+        - {id: '2', providerId: example.org, serviceId: svc, host: '', essential: Always}
+      deleted:
+      - name: www.example.com.
+        type: CNAME
+        ttl: 300
+        rdata: target.example.net.
+        _dc2:
+        - {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}
+      - name: other.example.com.
+        type: TXT
+        ttl: 300
+        rdata: '"hello"'
+        _dc2:
+        - {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}
+      changed: []
     skip_legacy: true
   d05_rrset_ttl_shared_record_counts:
     tracking:
       steps:
       - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+        created:
+        - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
       - binding: process_records
         inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
-        new_count: 2
-        delete_count: 1
         ownership:
         - name: example.com.
           type: TXT
@@ -508,33 +121,60 @@ tests:
           rdata: '"second"'
           _dc2:
           - {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: Always}
+        created:
+        - name: example.com.
+          type: TXT
+          ttl: 3600
+          rdata: '"second"'
+          _dc2:
+          - {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: Always}
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: TXT
+            ttl: 3600
+            rdata: '"hello"'
+            _dc2:
+            - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: TXT
+            ttl: 3600
+            rdata: '"hello"'
+            _dc2:
+            - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+            - {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+        created:
+        - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
       - binding: process_records
         inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
-    skip_legacy: true
-  d05_rrset_ttl_replaced_previous_instance_does_not_count:
-    steps:
-    - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: p1.example, service_id: s1, unique_id: '2'}
-      new_count: 1
-      delete_count: 1
-      ownership:
-      - name: example.com.
-        type: TXT
-        rdata: '"new"'
-        _dc2:
-        - {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+        created:
+        - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_a:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: example.com.
           type: A
@@ -547,19 +187,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: A
+            ttl: 300
+            rdata: 192.0.2.1
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: A
+            ttl: 300
+            rdata: 192.0.2.1
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_aaaa:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: example.com.
           type: AAAA
@@ -572,19 +248,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: AAAA
+            ttl: 300
+            rdata: 2001:db8::1
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: AAAA
+            ttl: 300
+            rdata: 2001:db8::1
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_cname:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: www.example.com.
           type: CNAME
@@ -597,19 +309,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: www.example.com.
+            type: CNAME
+            ttl: 300
+            rdata: target.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: www.example.com.
+            type: CNAME
+            ttl: 300
+            rdata: target.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_apexcname:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: example.com.
           type: APEXCNAME
@@ -622,19 +370,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: APEXCNAME
+            ttl: 300
+            rdata: target.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: APEXCNAME
+            ttl: 300
+            rdata: target.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_txt:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: example.com.
           type: TXT
@@ -647,19 +431,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"hello"'
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"hello"'
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_mx:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: example.com.
           type: MX
@@ -672,19 +492,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: MX
+            ttl: 300
+            rdata: 10 mx.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: MX
+            ttl: 300
+            rdata: 10 mx.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_ns:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: sub.example.com.
           type: NS
@@ -697,19 +553,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: sub.example.com.
+            type: NS
+            ttl: 300
+            rdata: ns1.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: sub.example.com.
+            type: NS
+            ttl: 300
+            rdata: ns1.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_srv:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: _sip._tcp.example.com.
           type: SRV
@@ -722,19 +614,55 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: _sip._tcp.example.com.
+            type: SRV
+            ttl: 300
+            rdata: 10 20 5060 sip.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: _sip._tcp.example.com.
+            type: SRV
+            ttl: 300
+            rdata: 10 20 5060 sip.example.net.
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_shared_multi_aware_caa:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        delete_count: 1
         ownership:
         - name: example.com.
           type: CAA
@@ -747,98 +675,173 @@ tests:
           rdata: '"one-token"'
           _dc2:
           - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: CAA
+            ttl: 300
+            rdata: 0 issue "ca.example.net"
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: CAA
+            ttl: 300
+            rdata: 0 issue "ca.example.net"
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-    skip_legacy: true
-  d05_identical_unowned_sentinel_reapply_drops_dc2:
-    tracking:
-      steps:
-      - inputs: {provider_id: example.net, service_id: two, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        new_count: 2
-        delete_count: 1
-        ownership:
-        - name: example.com.
-          type: TXT
-          rdata: '"two=1"'
-          _dc2:
-          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    non-tracking:
-      steps:
-      - inputs: {provider_id: example.net, service_id: two, unique_id: '1'}
-      - binding: process_records
-        inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
     skip_legacy: true
   d05_identical_unowned_sentinel_cascade_drops_dc2:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed:
+        - before: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-        new_count: 2
-        delete_count: 2
         ownership:
         - name: other.example.com.
           type: TXT
           rdata: '"two-token"'
           _dc2:
           - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: A
+            ttl: 300
+            rdata: 192.0.2.1
+            _dc2:
+            - {preExisting: true}
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - before:
+            name: other.example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"one-token"'
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: other.example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"two-token"'
+            _dc2:
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
       - binding: process_records
         inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed:
+        - before: {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+          after: {name: other.example.com., type: TXT, ttl: 300, rdata: '"two-token"'}
     skip_legacy: true
   d05_identical_unowned_sentinel_record_conflict:
     steps:
     - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+      created:
+      - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"unowned"'}
+      - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
     - binding: process_records
       inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-      new_count: 1
-      delete_count: 2
       ownership:
       - name: example.com.
         type: A
         rdata: 192.0.2.2
         _dc2:
         - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-    skip_legacy: true
-  d05_dc2_conflict_removes_only_that_instance:
-    tracking:
-      steps:
-      - inputs: {provider_id: x.example, service_id: multi, unique_id: inst1}
-      - inputs: {provider_id: x.example, service_id: multi, unique_id: inst2}
-      - binding: process_records
-        inputs: {provider_id: y.example, service_id: other, unique_id: inst3}
-        new_count: 1
-        delete_count: 1
-        ownership:
-        - name: example.com.
-          type: TXT
-          rdata: '"token=2"'
+      created: []
+      deleted:
+      - name: other.example.com.
+        type: TXT
+        ttl: 300
+        rdata: '"one-token"'
+        _dc2:
+        - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+      changed:
+      - before:
+          name: example.com.
+          type: A
+          ttl: 300
+          rdata: 192.0.2.1
           _dc2:
-          - {id: inst2, providerId: x.example, serviceId: multi, host: '', essential: Always}
-        - name: example.com.
-          type: TXT
-          rdata: '"token=1-new"'
+          - {preExisting: true}
+          - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+        after:
+          name: example.com.
+          type: A
+          ttl: 300
+          rdata: 192.0.2.2
           _dc2:
-          - {id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}
-    non-tracking:
-      steps:
-      - inputs: {provider_id: x.example, service_id: multi, unique_id: inst1}
-      - inputs: {provider_id: x.example, service_id: multi, unique_id: inst2}
-      - binding: process_records
-        inputs: {provider_id: y.example, service_id: other, unique_id: inst3}
+          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
     skip_legacy: true
   d05_dc2_remove_one_owner_keeps_shared_record:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
       - inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed:
+        - before: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          after: {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
       - binding: process_records
         inputs: {provider_id: example.com.test, service_id: three, unique_id: '3'}
         ownership:
@@ -852,21 +855,78 @@ tests:
           rdata: '"one-token=new"'
           _dc2:
           - {id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: A
+            ttl: 300
+            rdata: 192.0.2.1
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: A
+            ttl: 300
+            rdata: 192.0.2.1
+            _dc2:
+            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        - before:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"one-token=1"'
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"one-token=new"'
+            _dc2:
+            - {id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
       - inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
+        created: []
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
       - binding: process_records
         inputs: {provider_id: example.com.test, service_id: three, unique_id: '3'}
+        created: []
+        deleted: []
+        changed:
+        - before: {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
+          after: {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
     skip_legacy: true
   d05_dc2_cascade_only_essential_always:
     tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
       - binding: process_records
         inputs: {provider_id: example.com.test, service_id: three, unique_id: '3'}
-        new_count: 1
-        delete_count: 1
         ownership:
         - name: example.com.
           type: A
@@ -878,45 +938,54 @@ tests:
           rdata: '"one-token=new"'
           _dc2:
           - {id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"one-token=1"'
+            _dc2:
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply}
+          after:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"one-token=new"'
+            _dc2:
+            - {id: '3', providerId: example.com.test, serviceId: three, host: '', essential: Always}
     non-tracking:
       steps:
       - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
+        created:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
       - binding: process_records
         inputs: {provider_id: example.com.test, service_id: three, unique_id: '3'}
-    skip_legacy: true
-  d05_dc2_reapply_keeps_record_shared_with_other_instance:
-    tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
-      - inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: one, unique_id: '3'}
-        ownership:
-        - name: example.com.
-          type: A
-          rdata: 192.0.2.1
-          _dc2:
-          - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
-        - name: example.com.
-          type: TXT
-          rdata: '"one-token=new"'
-          _dc2:
-          - {id: '3', providerId: example.org, serviceId: one, host: '', essential: Always}
-    non-tracking:
-      steps:
-      - inputs: {provider_id: example.org, service_id: one, unique_id: '1'}
-      - inputs: {provider_id: example.net, service_id: two, unique_id: '2'}
-      - binding: process_records
-        inputs: {provider_id: example.org, service_id: one, unique_id: '3'}
+        created: []
+        deleted: []
+        changed:
+        - before: {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=1"'}
+          after: {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
     skip_legacy: true
   d05_spfm_non_spf_owner_carried_over:
     tracking:
       steps:
       - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+        created:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
       - binding: process_records
         inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
-        new_count: 1
-        delete_count: 1
         ownership:
         - name: example.com.
           type: TXT
@@ -925,52 +994,129 @@ tests:
           - {preExisting: true, spfTerms: [mx, -all]}
           - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
           - {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}
+        created: []
+        deleted: []
+        changed:
+        - before:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"v=spf1 mx -all"'
+            _dc2:
+            - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+          after:
+            name: example.com.
+            type: TXT
+            ttl: 300
+            rdata: '"v=spf1 include:b.example mx -all"'
+            _dc2:
+            - {preExisting: true, spfTerms: [mx, -all]}
+            - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+            - {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}
     non-tracking:
       steps:
       - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+        created:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        deleted: []
+        changed: []
+        zone:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
       - binding: process_records
         inputs: {provider_id: p2.example, service_id: s2, unique_id: '2'}
-    skip_legacy: true
-  d05_spfm_reapply_replaces_own_terms:
-    steps:
-    - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
-    - binding: process_records
-      inputs: {provider_id: p1.example, service_id: s1, unique_id: '2'}
-      new_count: 1
-      delete_count: 1
-      ownership:
-      - name: example.com.
-        type: TXT
-        rdata: '"v=spf1 include:c.example mx -all"'
-        _dc2:
-        - {preExisting: true, spfTerms: [mx, -all]}
-        - {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:c.example']}
+        created: []
+        deleted: []
+        changed:
+        - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+          after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example mx -all"'}
     skip_legacy: true
   d05_spfm_cascade_base_survives:
     steps:
     - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
     - binding: process_records
       inputs: {provider_id: p3.example, service_id: s3, unique_id: '3'}
-      new_count: 2
-      delete_count: 2
       ownership:
       - name: www.example.com.
         type: CNAME
         rdata: t.example.net.
         _dc2:
         - {id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}
+      created:
+      - name: www.example.com.
+        type: CNAME
+        ttl: 300
+        rdata: t.example.net.
+        _dc2:
+        - {id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}
+      deleted:
+      - name: www.example.com.
+        type: A
+        ttl: 300
+        rdata: 192.0.2.1
+        _dc2:
+        - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+      changed:
+      - before:
+          name: example.com.
+          type: TXT
+          ttl: 300
+          rdata: '"v=spf1 include:a.example mx -all"'
+          _dc2:
+          - {preExisting: true, spfTerms: [mx, -all]}
+          - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
     skip_legacy: true
   d05_spfm_qualifier_restored_on_removal:
     steps:
     - inputs: {provider_id: p1.example, service_id: s1, unique_id: '1'}
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 -include:x.example -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
     - binding: process_records
       inputs: {provider_id: p3.example, service_id: s3, unique_id: '3'}
-      new_count: 2
-      delete_count: 2
       ownership:
       - name: www.example.com.
         type: CNAME
         rdata: t.example.net.
         _dc2:
         - {id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}
+      created:
+      - name: www.example.com.
+        type: CNAME
+        ttl: 300
+        rdata: t.example.net.
+        _dc2:
+        - {id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}
+      deleted:
+      - name: www.example.com.
+        type: A
+        ttl: 300
+        rdata: 192.0.2.1
+        _dc2:
+        - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+      changed:
+      - before:
+          name: example.com.
+          type: TXT
+          ttl: 300
+          rdata: '"v=spf1 include:x.example -all"'
+          _dc2:
+          - {preExisting: true, spfTerms: ['-include:x.example', -all]}
+          - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:x.example']}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 -include:x.example -all"'}
     skip_legacy: true

@@ -22,7 +22,8 @@ This directory contains the test suite for the `domainconnectzone` library.
 | `test_verify_signature.py` | Harness for `suite_type: verify_signature` |
 | `harness_utils.py` | Shared helpers for the YAML harnesses |
 | `known_failures.py` | `KNOWN_FAILURES`: standard-strict case id → GitHub issue that makes it pass |
-| `test_DomainConnect.py` | Python-specific API tests (constructor, signatures, `compliance_mode`, …) |
+| `test_DomainConnect.py` | Python-specific API tests (constructor, signatures, …) |
+| `test_v2_api.py` | The v2 API (`DomainConnectV2`, `process_records_v2`, `ApplyResult`, record ids, pairing) and the deprecated legacy API (#130) |
 | `test_DomainConnectTemplates.py` | Tests for template enumeration / validation |
 | `test_sigutil.py` | Tests for the signature utility module |
 | `test_qsutils.py` | Tests for the query-string utility module |
@@ -55,8 +56,8 @@ public-key assembly, signature verification and input validation.
 
 | Set | Folder | Run with | Expected failures |
 |-----|--------|----------|-------------------|
-| standard-strict | `test_definitions/standard-strict/` | `compliance_mode="standard-strict"` | Cases listed in `known_failures.py`, until their issue is implemented |
-| legacy | `test_definitions/legacy/` | `compliance_mode="legacy"` | None: every case must pass |
+| standard-strict | `test_definitions/standard-strict/` | the v2 API (`DomainConnectV2`, `process_records_v2`, ...) | Cases listed in `known_failures.py`, until their issue is implemented |
+| legacy | `test_definitions/legacy/` | the deprecated legacy API (`DomainConnect`, `process_records`, ...) | None: every case must pass |
 
 Some cases describe behaviour that draft-05 changes, for example SRV service
 names without underscore, deleting and re-adding an identical record, or
@@ -67,9 +68,10 @@ names without underscore, deleting and re-adding an identical record, or
 - In `legacy/`, in a file with the same name, with this library's earlier
   expectation, annotated `# Legacy behaviour. Under draft-05 (#NN) instead: <reason>`.
 
-The library chooses between the two behaviours with `compliance_mode` (issue
-#90).  The harnesses always pass it: `"standard-strict"` for the strict set,
-`"legacy"` for the legacy set.  Until the issue that changes an outcome is
+The library offers the two behaviours as two APIs (issue #130, replacing the
+`compliance_mode` switch of #90): the harnesses run the strict set with the
+v2 API and the legacy set with the deprecated legacy API (adapters
+`api_process_records`, `api_domain_connect`, ... in `harness_utils.py`).  Until the issue that changes an outcome is
 implemented, the draft-05 side of the case is tracked in `known_failures.py`.  The harnesses put the legacy cases into separate classes,
 `Legacy*Tests` (e.g. `LegacyProcessRecordsTests`).
 
@@ -138,13 +140,28 @@ the header of each `standard-strict/draft05_*_tests.yaml` file.
     unique_id: null
 
   expect:
+    created: [...]                    # v2: records added (library model)
+    deleted: [...]                    # v2: records deleted, as received
+    changed: [{before: {...}, after: {...}}]   # v2: unambiguous delete+add pairs
+    # legacy set (3-tuple API) instead:
     new_count: 1                      # number of records added
     delete_count: 0                   # number of records deleted
     records: [...]                    # expected final zone state (sorted)
+    compare_ownership: false          # optional (#130): compare without "_" fields
 
     # OR, for error cases:
     exception: InvalidData            # expected exception name
 ```
+
+A `process_records_sequence` case has `input.domain`, `input.zone_records`
+and `input.steps`; each step has the `process_records` inputs above
+(`template_records`, `host`, `params`, `group_ids`, `multi_aware`,
+`multi_instance`, `provider_id`, `service_id`, `unique_id`,
+`redirect_records`) and an optional `expect` with `records`, `contains`,
+`spf_terms` (SPF terms of the record at a name, as a set), `created` /
+`deleted` / `changed`, `new_count` / `delete_count`, `exception` and
+`zone_unchanged`.  Sequence records are compared without `_` fields unless
+the step sets `compare_ownership: true`; SPF terms are compared as a set.
 
 ### Record sorting
 
@@ -213,7 +230,8 @@ This library runs `../compliance/` (format: `../compliance/README.md`) through i
 `test/compliance_utils.py`). It converts compliance records to its own zone
 model, calls the library, and checks the final zone twice. First it compares
 in its own model, exactly as before (TTL and SPF term order included, so a TTL
-mismatch fails here). Then it compares with the compliance comparison rules (`compare_zones`), where a TTL mismatch is only a warning.
+mismatch fails here; a `zone` given by the augmentation is compared by the
+compliance rules plus TTL and ownership, #130). Then it compares with the compliance comparison rules (`compare_zones`), where a TTL mismatch is only a warning.
 
 ### Augmentation
 
@@ -226,17 +244,19 @@ An entry can hold:
 | Key | Meaning |
 |---|---|
 | `exception` | exception class of an error outcome |
-| `new_count`, `delete_count` | number of new / deleted records returned |
+| `created`, `deleted`, `changed` | the v2 result (#130): lists of compliance records `{name, type, ttl, rdata}` (library-model records where the entry uses `zone_records` / `records`), `changed` as `{before, after}` pairs; compared as lists (order ignored) by the compliance comparison rules (e.g. SPF terms as a set) plus TTL, with `_` fields only if the entry has `ownership`. Derived mechanically from the input and expected zones (`.plan/issue-130-migrate.py`); for the runs where that was not possible, judged from the tests and the spec by a separate reviewer and approved by the user (`.plan/issue-130-integrate-resolved.py`). In the legacy run (3-tuple) they are checked as counts, each change counting as one delete plus one create (not for `skip_legacy` cases) |
+| `new_count`, `delete_count` | number of new / deleted records returned (legacy overrides; a strict entry without derivable lists) |
+| `zone` | the full expected zone (compliance format) of a case or step whose compliance case gives none (#130) |
 | `ownership` | ownership fields (`_dc2`, legacy `_dc`) of final records, matched by `name`, `type` and `rdata`. If the key is there, records are compared with these fields; if not, without |
 | `extra_records` | library-model records in the final zone that are not in the compliance zone (redirect backing A/AAAA records) |
-| `inputs` | library-only inputs: `provider_id`/`service_id` (load the template file under these ids instead of the `template_ref` ids, e.g. other letter case), `unique_id`, `ignore_signature`, `redirect_records`, `mode` (overrides the compliance mode) |
+| `inputs` | library-only inputs: `provider_id`/`service_id` (load the template file under these ids instead of the `template_ref` ids, e.g. other letter case), `unique_id`, `ignore_signature`, `redirect_records`, `mode` (the apply mode of the v2 run; the deprecated API has none) |
 | `zone_records`, `records` | the library input zone / expected final records, when the plain-DNS form loses detail (e.g. a target written with a trailing dot) |
 | `steps` | per-step augmentation of a sequence (same keys, plus `binding` and `zone_unchanged`: check that a failed step left the zone unchanged; in the compliance format an error always implies an unchanged zone) |
 | `tracking`, `non-tracking` | parts that apply to one run of a `both` case only |
 | `skip_legacy` | the legacy run uses the legacy override of this id |
 
-Cases with `template_ref` are applied with `DomainConnect(providerId,
-serviceId, compliance/templates)`, so the library's file lookup is tested; the
+Cases with `template_ref` to a vendored file are applied with `DomainConnectV2(providerId,
+serviceId, compliance/templates)` (legacy: `DomainConnect`), so the library's file lookup is tested; the
 project-specific tests load the same files from there.
 
 A `tracking` case runs with `multi_aware=True` and a `non-tracking` case with
@@ -245,7 +265,7 @@ A `tracking` case runs with `multi_aware=True` and a `non-tracking` case with
 
 ### Legacy overrides
 
-**Legacy** (`compliance_mode="legacy"`, issue #90): every compliance case also
+**Legacy** (the deprecated legacy API, issues #90/#130): every compliance case also
 runs in the `Legacy*Tests` classes. If its augmentation has
 `skip_legacy: true`, the entry with the same id in
 `test/test_definitions/legacy/*.override.yaml` is applied first. An override
@@ -254,12 +274,16 @@ has a `reason` and changes only the fields that differ: `input`, `expect` and
 `tracking` / `non-tracking` section applies to that run only. A sequence
 override replaces `input.steps` / `augmentation.steps` as a whole.
 `validate_template`, `verify_signature` and `public_key` have no legacy run,
-because those library functions have no `compliance_mode`.
+because those library functions have only one behaviour.
 
 Meta tests (`test/test_compliance_meta.py`) check the schema, unique ids, one
 augmentation per compliance case without orphans, that `skip_legacy` is
 set exactly when a legacy override exists, and that every `template_ref` names
-a file in `../compliance/templates/` with the same ids.
+a template of the sequence case's `input.templates` or a file in
+`../compliance/templates/` with the same ids. They also check the case-level
+templates of a sequence (#130): each template id at most once per case, never
+the ids of a vendored file, and no `template` in a step (also not in a legacy
+override's steps); the schema forbids `template` in a compliance step.
 
 `expect` of an `apply` case and of a sequence step is checked by the same
 function, `_check_success` in `test/compliance_utils.py` (called by
@@ -278,6 +302,15 @@ project-specific in `test/test_definitions/standard-strict/`. So did cases
 whose stored ownership metadata cannot be rebuilt as a sequence of applies.
 Cases with stored ownership that could be rebuilt became `apply_sequence`
 cases under their old id.
+
+Issue #130 moved compliance sequences whose steps redefine a template (the
+compliance suite does not cover templates that change to a different
+version) and the redirect RRset-TTL case `d05_rrset_ttl_redir_rendered_joins_existing`
+(provider redirect records) back to the project-specific suites, in the old
+format: `standard-strict/process_records_sequence_tests.yaml` /
+`standard-strict/process_records_tests.yaml`, with their legacy overrides in
+the legacy files of the same names. A case of kind `both` became two cases,
+`<id>__tracking` and `<id>__non_tracking`.
 
 ---
 

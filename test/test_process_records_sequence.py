@@ -8,23 +8,28 @@ behaviour that spans template instances (re-apply, removal of a conflicting
 instance, shared records, SPF merging) without fixing the form of the
 ownership metadata stored in between.
 
-Records are compared without ownership metadata (fields starting with "_").
+Records are compared without ownership metadata (fields starting with "_"),
+unless the step sets ``compare_ownership: true``.  An SPF record's terms are
+compared as a set.  A step may also give the v2 result (``created``,
+``deleted``, ``changed``, #130) or ``new_count`` / ``delete_count``; the
+deprecated (legacy) API is checked by counts only.
 
 Python binding: process_records.
 """
 import copy
 import unittest
 
-from domainconnectzone import process_records
+from domainconnectzone import process_records_v2
+
 
 try:
     from .harness_utils import (
-        EXCEPTION_MAP, check_keys, inject_suite_sets,
-        sorted_records, validate_suites, validate_zone_record)
+        EXCEPTION_MAP, STRICT, api_process_records, check_changes, check_keys,
+        inject_suite_sets, sorted_records, validate_suites, validate_zone_record)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        EXCEPTION_MAP, check_keys, inject_suite_sets,
-        sorted_records, validate_suites, validate_zone_record)
+        EXCEPTION_MAP, STRICT, api_process_records, check_changes, check_keys,
+        inject_suite_sets, sorted_records, validate_suites, validate_zone_record)
 
 try:
     from .compliance_utils import inject_compliance
@@ -37,9 +42,11 @@ _INPUT_KEYS = {"domain", "zone_records", "steps"}
 _STEP_KEYS = {
     "template_records", "host", "params", "group_ids",
     "multi_aware", "multi_instance", "provider_id", "service_id", "unique_id",
-    "expect",
+    "redirect_records", "expect",
 }
-_STEP_EXPECT_KEYS = {"exception", "zone_unchanged", "records", "contains", "spf_terms"}
+_STEP_EXPECT_KEYS = {"exception", "zone_unchanged", "records", "contains", "spf_terms",
+                     "created", "deleted", "changed", "new_count", "delete_count",
+                     "compare_ownership"}
 
 
 def _validate(case, ctx):
@@ -60,8 +67,19 @@ def _validate(case, ctx):
                 validate_zone_record(rec, "expect.{}[{}] of {}".format(key, i, sctx))
 
 
-def _strip(records):
-    return sorted_records([{k: v for k, v in r.items() if not k.startswith("_")}
+def _spf_canon(rec):
+    """*rec* with the terms of an SPF record in sorted order."""
+    data = rec.get("data")
+    if rec.get("type", "").upper() == "TXT" and isinstance(data, str) and \
+            (data.lower() == "v=spf1" or data.lower().startswith("v=spf1 ")):
+        terms = data.split()
+        rec = dict(rec, data=" ".join([terms[0]] + sorted(terms[1:])))
+    return rec
+
+
+def _strip(records, private=False):
+    return sorted_records([_spf_canon({k: v for k, v in r.items()
+                                       if private or not k.startswith("_")})
                            for r in records])
 
 
@@ -93,19 +111,23 @@ def _make_test(case, mode):
                 "provider_id":    step.get("provider_id"),
                 "service_id":     step.get("service_id"),
                 "unique_id":      step.get("unique_id"),
+                "redirect_records": step.get("redirect_records"),
             }
-            kwargs["compliance_mode"] = mode
             if "exception" in exp:
                 before = copy.deepcopy(zone)
                 with self.assertRaises(EXCEPTION_MAP[exp["exception"]], msg=msg):
-                    process_records(*args, **kwargs)
+                    api_process_records(mode, *args, **kwargs)
                 if exp.get("zone_unchanged"):
                     self.assertEqual(zone, before, msg)
                 zone = before
                 continue
-            _, _, zone = process_records(*args, **kwargs)
+            outcome = process_records_v2(*args, **kwargs) if mode == STRICT \
+                else api_process_records(mode, *args, **kwargs)
+            private = exp.get("compare_ownership", False)
+            check_changes(self, exp, outcome, mode, msg, private=private, canon=_spf_canon)
+            zone = outcome.final if mode == STRICT else outcome[2]
             if "records" in exp:
-                self.assertEqual(_strip(zone), _strip(exp["records"]), msg)
+                self.assertEqual(_strip(zone, private), _strip(exp["records"], private), msg)
             for rec in exp.get("contains") or []:
                 self.assertIn(_strip([rec])[0], _strip(zone), msg)
             for name, terms in (exp.get("spf_terms") or {}).items():

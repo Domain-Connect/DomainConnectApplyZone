@@ -1,8 +1,8 @@
-# Legacy overrides (compliance_mode "legacy", issue #121) of
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
 # ../../../compliance/apply/draft05_process_records_tests.yaml.
 # One entry per compliance case whose augmentation has skip_legacy: true; it
 # overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: legacy_override
@@ -109,13 +109,15 @@ tests:
           type: TXT
           rdata: '"hello"'
           _dc: {id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        new_count: 2
+        delete_count: 0
   d05_multi_group_empty_id_applies_all_types:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
     tracking:
       expect: {zone: []}
     non-tracking:
       expect: {zone: []}
-      augmentation: {new_count: 0}
+      augmentation: {new_count: 0, delete_count: 0}
   d05_srv_protocol_without_underscore_rejected:
     reason: 'Legacy behaviour. Under draft-05 (#70) instead: the SRV protocol must start with "_" (dc-srv-protocol, draft-05 §6.2).'
     expect:
@@ -134,24 +136,32 @@ tests:
           type: TXT
           rdata: '"v=spf1 include:spf.example.net ~all"'
           _dc: {id: '2', providerId: example.org, serviceId: svc, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 1
   d05_rrset_ttl_txt_none_mode:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_txt_prefix_mode:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"a=new"'}
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"b=keep"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 1}
   d05_rrset_ttl_custom:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "new.example.net"}
       - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "old.example.net"}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_existing_differ_lowest:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
@@ -159,48 +169,64 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"a"'}
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"b"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_new_rrset_lowest_a:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       - {name: example.com., type: A, ttl: 600, rdata: 192.0.2.2}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_new_rrset_lowest_aaaa:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
       - {name: example.com., type: AAAA, ttl: 600, rdata: '2001:db8::2'}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_new_rrset_lowest_txt:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
       - {name: example.com., type: TXT, ttl: 600, rdata: '"second"'}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_new_rrset_lowest_mx:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
       - {name: example.com., type: MX, ttl: 600, rdata: 10 second.example.net.}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_new_rrset_lowest_ns:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
       - {name: sub.example.com., type: NS, ttl: 600, rdata: second.example.net.}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_new_rrset_lowest_srv:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
       - {name: _sip._tcp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 second.example.net.}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_new_rrset_lowest_caa:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset adopts its TTL'
     expect:
       zone:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
       - {name: example.com., type: CAA, ttl: 600, rdata: 0 issue "second.example.net"}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_identical_kept_a:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
@@ -279,6 +305,7 @@ tests:
         zone:
         - {name: example.com., type: TXT, ttl: 300, rdata: '"second"'}
         - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_identical_kept_caa:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     tracking:
@@ -292,6 +319,7 @@ tests:
         zone:
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "second.example.net"}
         - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_identical_kept_apexcname:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (D4, Q2/Q4): a record kept as identical (#75) keeps its RRset alive;'
     non-tracking:
@@ -307,6 +335,8 @@ tests:
       zone:
       - {name: www.example.com., type: TXT, ttl: 300, rdata: '"new"'}
       - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_existing_without_ttl_ignored:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q6): existing records without a usable TTL are ignored'
     expect:
@@ -314,6 +344,8 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
       - {name: example.com., type: TXT, rdata: '"nottl"'}
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_existing_only_without_ttl:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q6): existing records without a usable TTL are ignored'
     expect:
@@ -321,18 +353,24 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
       - {name: example.com., type: TXT, ttl: 600, rdata: '"two"'}
       - {name: example.com., type: TXT, rdata: '"nottl"'}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_spf_new_joins_existing_txt:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
     expect:
       zone:
       - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_rrset_ttl_spf_new_only_lowest:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
     expect:
       zone:
       - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:spf.example.net ~all"'}
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 0}
   d05_rrset_ttl_spf_merged_keeps_ttl:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
     expect:
@@ -340,6 +378,8 @@ tests:
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
       - {name: example.com., type: TXT, ttl: 300, rdata: '"other"'}
       - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    non-tracking:
+      augmentation: {new_count: 2, delete_count: 1}
   d05_rrset_ttl_spf_merged_multi_aware:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #74 (Q3 a): SPF records'
     tracking:
@@ -357,6 +397,8 @@ tests:
           type: TXT
           rdata: '"verify=1"'
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+        new_count: 2
+        delete_count: 1
     non-tracking:
       expect:
         zone:
@@ -375,6 +417,8 @@ tests:
           type: TXT
           rdata: '"v=spf1 include:a.example ~all"'
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 0
     non-tracking:
       expect:
         zone:
@@ -420,6 +464,8 @@ tests:
         zone:
         - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
         - {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
   d05_identical_different_ttl_txt:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
@@ -427,6 +473,8 @@ tests:
         zone:
         - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
         - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
   d05_identical_different_ttl_mx:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
     tracking:
@@ -467,6 +515,8 @@ tests:
         zone:
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
         - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
   d05_identical_unowned_sentinel_a:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -476,6 +526,8 @@ tests:
           type: A
           rdata: 192.0.2.1
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
+        delete_count: 1
   d05_identical_unowned_sentinel_aaaa:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -485,6 +537,8 @@ tests:
           type: AAAA
           rdata: 2001:db8::1
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
+        delete_count: 1
   d05_identical_unowned_sentinel_cname:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -494,6 +548,8 @@ tests:
           type: CNAME
           rdata: target.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
+        delete_count: 1
   d05_identical_unowned_sentinel_apexcname:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -508,6 +564,7 @@ tests:
           type: APEXCNAME
           rdata: target.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
   d05_identical_unowned_sentinel_txt:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -522,6 +579,7 @@ tests:
           type: TXT
           rdata: '"hello"'
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
   d05_identical_unowned_sentinel_mx:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -531,6 +589,8 @@ tests:
           type: MX
           rdata: 10 mx.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
+        delete_count: 1
   d05_identical_unowned_sentinel_ns:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -540,6 +600,8 @@ tests:
           type: NS
           rdata: ns1.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
+        delete_count: 1
   d05_identical_unowned_sentinel_srv:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -549,6 +611,8 @@ tests:
           type: SRV
           rdata: 10 20 5060 sip.example.net.
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
+        delete_count: 1
   d05_identical_unowned_sentinel_caa:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     tracking:
@@ -563,6 +627,7 @@ tests:
           type: CAA
           rdata: 0 issue "ca.example.net"
           _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+        new_count: 1
   d05_identical_kept_despite_sibling_conflict_a:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 (decision Q3/3b): a zone record identical to ANY resolved record of the'
     non-tracking:
@@ -619,6 +684,8 @@ tests:
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca1.example.net"}
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
         - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_dc2_output:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #87 _dc2 ownership list (D5); cascade by instance id'
     tracking:
@@ -632,6 +699,8 @@ tests:
           type: TXT
           rdata: '"hello"'
           _dc: {id: '1', providerId: x.example, serviceId: multi, host: '', essential: OnApply}
+        new_count: 2
+        delete_count: 0
   d05_spfrules_invalid_1:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
     expect:
@@ -759,12 +828,16 @@ tests:
         zone:
         - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
         - {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
   d05_idn_rrset_ttl_ulabel_vs_alabel:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     expect:
       zone:
       - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
       - {name: xn--bcher-kva.example.com., type: TXT, ttl: 3600, rdata: '"other"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
   d05_idn_ulabel_identical_to_alabel_a:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
@@ -838,6 +911,8 @@ tests:
         zone:
         - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
         - {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
   d05_idn_ulabel_data_identical_to_alabel_cname:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
@@ -856,6 +931,8 @@ tests:
         zone:
         - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
         - {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
   d05_idn_ulabel_data_identical_to_alabel_mx:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
     tracking:
@@ -909,6 +986,8 @@ tests:
           type: TXT
           rdata: '"v=spf1 include:a.example ~all"'
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 0
   d05_spfm_template_essential_always_ignored:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     tracking:
@@ -918,6 +997,8 @@ tests:
           type: TXT
           rdata: '"v=spf1 include:a.example ~all"'
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 0
   d05_spfm_pre_existing_base_in_sentinel:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     tracking:
@@ -927,3 +1008,29 @@ tests:
           type: TXT
           rdata: '"v=spf1 include:a.example mx -all"'
           _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 1
+  d05_identical_spfm_unchanged_kept:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfm_exp_same_unchanged:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfm_least_restrictive_existing_kept:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfm_normalised_duplicate_unchanged:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
