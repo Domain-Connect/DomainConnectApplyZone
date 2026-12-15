@@ -17,15 +17,16 @@ tests:
       domain: example.com
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+      templates:
+      - providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
       steps:
-      - template:
-          providerId: provider.example
-          providerName: Provider Example
-          serviceId: test
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
-          - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      - template_ref: {providerId: provider.example, serviceId: test}
         group_ids:
         - nope
         expect: {outcome: error}
@@ -41,24 +42,19 @@ tests:
     input:
       domain: example.com
       zone: []
+      templates:
+      - providerId: p.example
+        providerName: Provider Example
+        serviceId: s
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
       steps:
-      - template:
-          providerId: p.example
-          providerName: Provider Example
-          serviceId: s
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      - template_ref: {providerId: p.example, serviceId: s}
         expect:
           outcome: success
           spf_terms: {example.com.: ['include:a.example', ~all]}
-      - template:
-          providerId: p.example
-          providerName: Provider Example
-          serviceId: s
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      - template_ref: {providerId: p.example, serviceId: s}
         expect:
           outcome: success
           spf_terms: {example.com.: ['include:a.example', ~all]}
@@ -74,22 +70,23 @@ tests:
     input:
       domain: example.com
       zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
-      - template:
-          providerId: p2.example
-          providerName: Provider Example
-          serviceId: s2
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p2.example, serviceId: s2}
         expect:
           outcome: success
           contains:
@@ -104,34 +101,35 @@ tests:
     input:
       domain: example.com
       zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
-      - template:
-          providerId: p2.example
-          providerName: Provider Example
-          serviceId: s2
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p2.example, serviceId: s2}
         expect:
           outcome: success
           contains:
           - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
           spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         expect:
           outcome: success
           spf_terms: {example.com.: ['include:b.example', ~all]}
@@ -145,22 +143,23 @@ tests:
       domain: example.com
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         expect:
           outcome: success
           spf_terms: {example.com.: [mx, -all]}
@@ -174,36 +173,37 @@ tests:
     input:
       domain: example.com
       zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: two=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: two=}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-          - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
-      - template:
-          providerId: p2.example
-          providerName: Provider Example
-          serviceId: s2
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-          - {type: TXT, host: '@', data: two=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: two=}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p2.example, serviceId: s2}
         expect:
           outcome: success
           zone:
           - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
           - {name: example.com., type: TXT, ttl: 300, rdata: '"one=1"'}
           - {name: example.com., type: TXT, ttl: 300, rdata: '"two=1"'}
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         expect:
           outcome: success
           zone:
@@ -218,22 +218,23 @@ tests:
       domain: example.com
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-          - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         expect:
           outcome: success
           zone:
@@ -246,22 +247,23 @@ tests:
     input:
       domain: example.com
       zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-          - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         expect:
           outcome: success
           zone:

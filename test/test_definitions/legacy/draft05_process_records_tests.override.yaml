@@ -2,7 +2,7 @@
 # ../../../compliance/apply/draft05_process_records_tests.yaml.
 # One entry per compliance case whose augmentation has skip_legacy: true; it
 # overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: legacy_override

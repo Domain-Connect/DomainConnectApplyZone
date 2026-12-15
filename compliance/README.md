@@ -20,7 +20,7 @@ internally, or how it stores which template wrote which record.
 | `validate_template/` | `validate_template` | Template syntax check: valid or invalid |
 | `verify_signature/` | `verify_signature` | Signature check of the synchronous flow |
 | `public_key/` | `public_key` | Assembling the public key from TXT records |
-| `templates/` | | Template files referenced by cases (`template_ref`), named `<providerId>.<serviceId>.json` |
+| `templates/` | | Template files referenced by cases (`template_ref`), named `<providerId>.<serviceId>.json`. A case never defines a template with the ids of one of these files |
 | `schema/compliance-suite.schema.json` | | JSON schema of all suite files |
 
 Every suite file has the top-level keys `version` (`"1.0"`), `suite_type`,
@@ -103,28 +103,47 @@ pseudo-record to its own representation.
 ## `apply_sequence` cases
 
 ```yaml
-- id: d05_seq_spfm_reapply_changed_rules
+- id: d05_seq_spfm_reapply_same_rules
   kind: tracking
   input:
     domain: example.com
     zone: []                    # the zone before the first step
+    templates:                  # the inline templates of the case
+      - providerId: p.example
+        providerName: Provider Example
+        serviceId: s
+        serviceName: Test
+        records:
+          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
     steps:
-      - template: {...}         # or template_ref
+      - template_ref: {providerId: p.example, serviceId: s}
         host: ''
         params: {}
-      - template: {...}
+      - template_ref: {providerId: p.example, serviceId: s}   # re-apply
         expect:
           outcome: success
           spf_terms:
-            example.com.: ['include:b.example', '~all']
+            example.com.: ['include:a.example', '~all']
 ```
 
 The steps are applied one after the other to the same zone. A step has the
 same input fields as an `apply` case (`host`, `params`, `group_ids`, `mode`,
-`qs`, `sig`, `key`, `dns`, `template` or `template_ref`), except `domain` and
-`zone`, which are given once for the whole sequence. Re-applying a template
-that is not `multiInstance` on the same host replaces the earlier instance. A
-`multiInstance` template adds another instance.
+`qs`, `sig`, `key`, `dns`), except `domain` and `zone`, which are given once
+for the whole sequence. Re-applying a template that is not `multiInstance` on
+the same host replaces the earlier instance. A `multiInstance` template adds
+another instance.
+
+**One definition per template.** The suite does not cover templates that
+change to a different version. Within a case a template (`providerId` +
+`serviceId`, compared case-insensitively) has one definition, so the format
+keeps the templates out of the steps:
+
+- `input.templates` lists the case's inline templates, each id at most once
+  and never the ids of a file in `templates/`.
+- A step names its template with `template_ref: {providerId, serviceId}`. It is
+  the template of `input.templates` with these ids, else the file
+  `templates/<providerId>.<serviceId>.json` (as for an `apply` case). A step
+  has no `template`.
 
 ## Expectations of `apply` and `apply_sequence`
 
@@ -210,8 +229,9 @@ Skip the tags your provider does not support.
 2. Skip cases by `kind` and `tags` as your provider requires.
 3. `apply`: build your zone from `input.zone`, apply the template with the
    inputs, then check `expect` by the rules above.
-4. `apply_sequence`: start from `input.zone`, apply the steps in order on the
-   same zone, and check each step's `expect`.
+4. `apply_sequence`: install the case's `input.templates`, start from
+   `input.zone`, apply the steps in order on the same zone (each with the
+   template its `template_ref` names), and check each step's `expect`.
 5. `validate_template`, `verify_signature`, `public_key`: call your
    implementation, answering TXT lookups from `dns` / `txt_records`, and check
    `expect.valid` / `expect.key`.

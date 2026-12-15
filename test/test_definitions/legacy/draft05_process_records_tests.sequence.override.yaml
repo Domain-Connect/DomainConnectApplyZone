@@ -2,7 +2,7 @@
 # ../../../compliance/apply_sequence/draft05_process_records_tests.yaml.
 # One entry per compliance case whose augmentation has skip_legacy: true; it
 # overrides only the fields that differ from the strict case.
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: legacy_override
@@ -13,23 +13,11 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: other
-            serviceName: Test
-            records:
-            - {type: TXT, host: k, data: other, ttl: 300, essential: Always, groupId: g}
+        - template_ref: {providerId: example.org, serviceId: other}
           host: ''
           group_ids:
           - g
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: groups
-            serviceName: Test
-            records:
-            - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        - template_ref: {providerId: example.org, serviceId: groups}
           host: ''
           params: {}
           group_ids:
@@ -59,22 +47,9 @@ tests:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #73 Q5/Q10: owner names are compared case-insensitively (Templates PR 1531).'
     input:
       steps:
-      - template:
-          providerId: example.org
-          providerName: Provider Example
-          serviceId: other
-          serviceName: Test
-          records:
-          - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
-          - {type: TXT, host: other, data: hello, ttl: 300, essential: Always}
+      - template_ref: {providerId: example.org, serviceId: other}
         host: ''
-      - template:
-          providerId: example.org
-          providerName: Provider Example
-          serviceId: svc
-          serviceName: Test
-          records:
-          - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      - template_ref: {providerId: example.org, serviceId: svc}
         host: ''
         params: {}
         expect:
@@ -98,22 +73,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: p1.example
-            providerName: Provider Example
-            serviceId: s1
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: hello, ttl: 3600, essential: Always}
+        - template_ref: {providerId: p1.example, serviceId: s1}
           host: ''
-        - template:
-            providerId: p2.example
-            providerName: Provider Example
-            serviceId: s2
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
-            - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
+        - template_ref: {providerId: p2.example, serviceId: s2}
           host: ''
           params: {}
           expect:
@@ -145,22 +107,9 @@ tests:
     non-tracking:
       input:
         steps:
-        - template:
-            providerId: p1.example
-            providerName: Provider Example
-            serviceId: s1
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: hello, ttl: 3600, essential: Always}
+        - template_ref: {providerId: p1.example, serviceId: s1}
           host: ''
-        - template:
-            providerId: p2.example
-            providerName: Provider Example
-            serviceId: s2
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
-            - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
+        - template_ref: {providerId: p2.example, serviceId: s2}
           host: ''
           params: {}
           expect:
@@ -178,22 +127,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -216,22 +152,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -254,22 +177,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -292,22 +202,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -340,22 +237,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: hello, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: hello, ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -388,22 +272,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -426,22 +297,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -464,22 +322,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: SRV, name: '@', target: sip.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -502,22 +347,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -550,22 +382,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
-            - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: TXT, host: other, data: two-token, ttl: 300, txtConflictMatchingMode: All}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
           params: {}
           expect:
@@ -588,22 +407,9 @@ tests:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 pre-existing record without owner that becomes shared (decision Q1/1a):'
     input:
       steps:
-      - template:
-          providerId: example.org
-          providerName: Provider Example
-          serviceId: one
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
-          - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - template_ref: {providerId: example.org, serviceId: one}
         host: ''
-      - template:
-          providerId: example.net
-          providerName: Provider Example
-          serviceId: two
-          serviceName: Test
-          records:
-          - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      - template_ref: {providerId: example.net, serviceId: two}
         host: ''
         params: {}
         expect:
@@ -628,30 +434,11 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
-            - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.net
-            providerName: Provider Example
-            serviceId: two
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - template_ref: {providerId: example.net, serviceId: two}
           host: ''
-        - template:
-            providerId: example.com.test
-            providerName: Provider Example
-            serviceId: three
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+        - template_ref: {providerId: example.com.test, serviceId: three}
           host: ''
           params: {}
           expect:
@@ -679,22 +466,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: example.org
-            providerName: Provider Example
-            serviceId: one
-            serviceName: Test
-            records:
-            - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
-            - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: OnApply}
+        - template_ref: {providerId: example.org, serviceId: one}
           host: ''
-        - template:
-            providerId: example.com.test
-            providerName: Provider Example
-            serviceId: three
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+        - template_ref: {providerId: example.com.test, serviceId: three}
           host: ''
           params: {}
           expect:
@@ -723,21 +497,9 @@ tests:
     tracking:
       input:
         steps:
-        - template:
-            providerId: p1.example
-            providerName: Provider Example
-            serviceId: s1
-            serviceName: Test
-            records:
-            - {type: TXT, host: '@', data: v=spf1 mx -all, ttl: 300, essential: Always}
+        - template_ref: {providerId: p1.example, serviceId: s1}
           host: ''
-        - template:
-            providerId: p2.example
-            providerName: Provider Example
-            serviceId: s2
-            serviceName: Test
-            records:
-            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+        - template_ref: {providerId: p2.example, serviceId: s2}
           host: ''
           params: {}
           expect:
@@ -760,22 +522,9 @@ tests:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     input:
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:a.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+      - template_ref: {providerId: p1.example, serviceId: s1}
         host: ''
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         host: ''
         params: {}
         expect:
@@ -798,22 +547,9 @@ tests:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
     input:
       steps:
-      - template:
-          providerId: p1.example
-          providerName: Provider Example
-          serviceId: s1
-          serviceName: Test
-          records:
-          - {type: SPFM, host: '@', spfRules: 'include:x.example'}
-          - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+      - template_ref: {providerId: p1.example, serviceId: s1}
         host: ''
-      - template:
-          providerId: p3.example
-          providerName: Provider Example
-          serviceId: s3
-          serviceName: Test
-          records:
-          - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      - template_ref: {providerId: p3.example, serviceId: s3}
         host: ''
         params: {}
         expect:

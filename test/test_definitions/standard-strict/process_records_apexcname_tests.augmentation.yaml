@@ -1,7 +1,7 @@
 # Strict augmentation (issue #121) of ../../../compliance/apply/process_records_apexcname_tests.yaml.
 # One entry per compliance case id; only what the compliance case cannot say
 # (exception class, counts, ownership, library-only inputs, ...).
-# Format: compliance/README.md, section "This library's harness".
+# Format: test/README.md, section "Running the compliance suite in this library".
 
 version: '1.0'
 suite_type: augmentation

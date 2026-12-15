@@ -201,11 +201,31 @@ def template_file(ref):
 
 
 def case_template(inp):
-    """The template of an apply case / sequence step: inline or vendored (template_ref)."""
+    """The template of an apply case: inline or vendored (template_ref)."""
     if "template_ref" in inp:
         with open(template_file(inp["template_ref"])) as f:
             return json.load(f)
     return inp["template"]
+
+
+def case_template_of(templates, ref):
+    """The template of *templates* (a sequence case's input.templates) with
+    the ids of *ref*, or None."""
+    for t in templates or []:
+        if (t.get("providerId"), t.get("serviceId")) == (ref["providerId"], ref["serviceId"]):
+            return t
+    return None
+
+
+def step_template(case_input, step):
+    """
+    (template, vendored) of a sequence step (#130): its template_ref names a
+    template of the case's input.templates, else a vendored file.
+    """
+    t = case_template_of(case_input.get("templates"), step["template_ref"])
+    if t is not None:
+        return t, False
+    return case_template(step), True
 
 
 def zone_to_compliance(records, domain):
@@ -695,8 +715,10 @@ def run_sequence(testcase, case, aug, binding, mode, track):
         sa = sa or {}
         check_keys(sa, AUG_STEP_KEYS, "augmentation step {} of {!r}".format(n + 1, case["id"]))
         expect = step.get("expect") or {"outcome": "success"}
-        args = (sa.get("binding", binding), case_template(step), zone, domain, step.get("host"),
-                step.get("params"), step.get("group_ids"), track, mode, sa.get("inputs"), step)
+        template, vendored = step_template(inp, step)
+        plain = step if vendored else {k: v for k, v in step.items() if k != "template_ref"}
+        args = (sa.get("binding", binding), template, zone, domain, step.get("host"),
+                step.get("params"), step.get("group_ids"), track, mode, sa.get("inputs"), plain)
         if expect["outcome"] == "error":
             before = copy.deepcopy(zone)
             exc = EXCEPTION_MAP[sa["exception"]] if "exception" in sa else Exception

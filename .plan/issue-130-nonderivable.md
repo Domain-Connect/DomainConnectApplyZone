@@ -1,5 +1,12 @@
 # Issue #130: runs whose created/deleted/changed cannot be derived mechanically
 
+**Status: resolved.** The reviewer's results (/home/vscode/resolve-130/out/resolved.yaml,
+254 rows, approved by the user) are in the augmentations (`.plan/issue-130-integrate-resolved.py`;
+P3-1 by hand), except run 80 (user decision: both previous instances removed) and P2-42
+(moved out). Cases listed below that redefine a template between steps, and P2-42, were later
+moved to the project-specific suite (`.plan/issue-130-moved.json`), so some augmentation
+paths below no longer exist.
+
 Generated from today's strict augmentations (branch feat/issue-130-v2-api). Success runs only;
 error steps are not listed. 199 runs. Step = 1-based index in `input.steps` (sequences only).
 Result format for the resolver: the same keys as derivable runs, in the augmentation entry

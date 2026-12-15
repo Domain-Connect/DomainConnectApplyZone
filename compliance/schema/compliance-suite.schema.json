@@ -401,6 +401,14 @@
             "zone": {
               "$ref": "#/$defs/zone"
             },
+            "templates": {
+              "description": "The inline templates of the case, one per template (providerId + serviceId, compared case-insensitively, at most once per case and never the ids of a vendored file). Steps name them with template_ref; a step cannot define a template.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/template"
+              }
+            },
             "steps": {
               "type": "array",
               "minItems": 1,
@@ -408,15 +416,9 @@
                 "allOf": [
                   {
                     "$ref": "#/$defs/applyParams"
-                  },
-                  {
-                    "$ref": "#/$defs/templateChoice"
                   }
                 ],
                 "properties": {
-                  "template": {
-                    "$ref": "#/$defs/template"
-                  },
                   "expect": {
                     "$ref": "#/$defs/applyExpect"
                   },
@@ -429,10 +431,14 @@
                   "key": true,
                   "dns": true,
                   "template_ref": {
-                    "$ref": "#/$defs/templateRef"
+                    "$ref": "#/$defs/templateRef",
+                    "description": "The template of the step: the template of input.templates with these ids, else the vendored file compliance/templates/<providerId>.<serviceId>.json."
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "required": [
+                  "template_ref"
+                ]
               }
             }
           },
@@ -592,7 +598,7 @@
       "additionalProperties": false
     },
     "templateRef": {
-      "description": "Reference to a vendored template file: compliance/templates/<providerId>.<serviceId>.json, ids exactly as in the file.",
+      "description": "Reference to a template by its ids, exactly as written in the template: a vendored file compliance/templates/<providerId>.<serviceId>.json or, in a sequence step, a template of the case's input.templates.",
       "type": "object",
       "required": [
         "providerId",
