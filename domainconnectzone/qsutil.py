@@ -55,8 +55,15 @@ def qs2dict(qs, filter_items=[]):
     contain '='. Parameters without '=' are ignored; a name given twice keeps
     the last value. filter_items is compared with the decoded name.
 
-    Raises InvalidData if a name or value contains a '%' that is not followed
-    by two hex digits, or percent-encoded bytes that are not valid UTF-8.
+    :param qs: The query string, without the leading '?'.
+    :type qs: str
+    :param filter_items: Names of the parameters to leave out.
+    :type filter_items: list of str
+    :return: The decoded parameters.
+    :rtype: dict
+    :raises: InvalidData: If a name or value contains a '%' that is not
+        followed by two hex digits, or percent-encoded bytes that are not
+        valid UTF-8.
     """
     result = {}
     for param in qs.split('&'):
@@ -84,7 +91,16 @@ def qsfilter(qs, filter_items=[]):
 
     A parameter is split on its first '=' only. Only the name is
     percent-decoded, for the comparison with filter_items; a malformed escape
-    in a name raises InvalidData. Values are never decoded.
+    in a name raises InvalidData. Values are never decoded. Parameters without
+    '=' are kept.
+
+    :param qs: The query string, without the leading '?'.
+    :type qs: str
+    :param filter_items: Names of the parameters to leave out.
+    :type filter_items: list of str
+    :return: The remaining query string.
+    :rtype: str
+    :raises: InvalidData: If a name contains a malformed escape.
     """
     result = []
     for param in qs.split('&'):

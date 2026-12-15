@@ -15,15 +15,20 @@ from domainconnectzone.validate import is_valid_pubkey_domain, \
 #   "standard-strict": follows draft-ietf-dconn-domainconnect-05.
 #   "legacy":          keeps this library's pre-draft-05 behaviour wherever a
 #                      draft-05 fix would change an existing outcome.
-# The default is "legacy" until the next major release, then "standard-strict".
+# The default is "standard-strict" since 5.0.0; pass "legacy" for the old behaviour.
+#: compliance_mode value: draft-05 behaviour.
 COMPLIANCE_STANDARD_STRICT = 'standard-strict'
+#: compliance_mode value: pre-draft-05 behaviour where draft-05 changes an outcome.
 COMPLIANCE_LEGACY = 'legacy'
+#: All valid compliance_mode values.
 COMPLIANCE_MODES = (COMPLIANCE_STANDARD_STRICT, COMPLIANCE_LEGACY)
-DEFAULT_COMPLIANCE_MODE = COMPLIANCE_LEGACY
+#: The default compliance_mode: "standard-strict" since 5.0.0.
+DEFAULT_COMPLIANCE_MODE = COMPLIANCE_STANDARD_STRICT
 
 
 # Template specification versions (draft-05 §6.1 "templateSpecVersion") this
 # library implements.  An absent templateSpecVersion means version 1 (§6.1.1).
+#: Supported templateSpecVersion values (JSON integers).
 SUPPORTED_TEMPLATE_SPEC_VERSIONS = (1,)
 
 
@@ -33,8 +38,11 @@ SUPPORTED_TEMPLATE_SPEC_VERSIONS = (1,)
 #            refused; a template with syncPubKeyDomain requires a valid signature.
 #   "async": asynchronous (or another) flow.  syncBlock is ignored; a signature
 #            is not required, but is verified if sig or key is passed.
+#: apply_template mode: synchronous flow (default).
 APPLY_MODE_SYNC = 'sync'
+#: apply_template mode: asynchronous (or another) flow.
 APPLY_MODE_ASYNC = 'async'
+#: All valid apply_template mode values.
 APPLY_MODES = (APPLY_MODE_SYNC, APPLY_MODE_ASYNC)
 
 
@@ -218,6 +226,10 @@ def check_template_crit(template, understood_extensions=None):
 def check_compliance_mode(compliance_mode):
     """
     Validate a compliance_mode value and return it.
+
+    Valid values are "standard-strict" (draft-05, the default
+    DEFAULT_COMPLIANCE_MODE since 5.0.0) and "legacy" (the 4.x behaviour
+    wherever draft-05 changes an existing outcome).
 
     :raises: ValueError if *compliance_mode* is not one of COMPLIANCE_MODES.
     """

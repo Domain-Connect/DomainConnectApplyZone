@@ -462,6 +462,45 @@ class ComplianceModeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             get_records_variables(self._RECORDS, compliance_mode='strict')
 
+    # --- default (5.0.0): standard-strict -----------------------------------
+
+    _GROUPED = [{'type': 'A', 'host': '@', 'pointsTo': '%ip%', 'ttl': 300,
+                 'groupId': 'g1'}]
+
+    def test_default_constant_is_standard_strict(self):
+        from domainconnectzone.checks import DEFAULT_COMPLIANCE_MODE
+        self.assertEqual('standard-strict', DEFAULT_COMPLIANCE_MODE)
+
+    def test_constructor_default_is_standard_strict(self):
+        self.assertEqual('standard-strict',
+                         DomainConnect(template=self._TEMPLATE).compliance_mode)
+
+    def test_process_records_default_is_standard_strict(self):
+        # strict: a group id matching no record raises InvalidGroupId (#66)
+        with self.assertRaises(InvalidGroupId):
+            process_records(self._GROUPED, [], 'foo.com', '', {'ip': '127.0.0.1'},
+                            ['nope'])
+
+    def test_process_records_default_writes_dc2(self):
+        new, _, _ = process_records(self._RECORDS, [], 'foo.com', '', {'ip': '127.0.0.1'},
+                                    None, multi_aware=True, provider_id='foo.com',
+                                    service_id='bar', unique_id='u1')
+        self.assertIn('_dc2', new[0])
+        self.assertNotIn('_dc', new[0])
+
+    def test_get_records_variables_default_is_standard_strict(self):
+        with self.assertRaises(InvalidGroupId):
+            get_records_variables(self._GROUPED, group=['nope'])
+
+    def test_get_variable_names_default_is_standard_strict(self):
+        template = dict(self._TEMPLATE, records=self._GROUPED)
+        with self.assertRaises(InvalidGroupId):
+            DomainConnectTemplates.get_variable_names(template, group=['nope'])
+
+    def test_is_active_record_default_is_standard_strict(self):
+        # strict: '' counts as "not supplied" (#67)
+        self.assertTrue(is_active_record(self._GROUPED[0], ['']))
+
 
 class TemplateSpecVersionTests(unittest.TestCase):
     """
@@ -1031,11 +1070,11 @@ class GroupIdTests(unittest.TestCase):
         self.assertFalse(is_active_record(self._GROUPED2, ['', 'g1'], compliance_mode=strict))
 
     def test_is_active_record_empty_id_legacy(self):
-        # legacy: '' is a real id (unchanged), also the default mode
-        for kwargs in ({}, {'compliance_mode': 'legacy'}):
-            self.assertFalse(is_active_record(self._GROUPED, [''], **kwargs))
-            self.assertTrue(is_active_record(self._UNGROUPED, [''], **kwargs))
-            self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], **kwargs))
+        # legacy: '' is a real id (unchanged)
+        kwargs = {'compliance_mode': 'legacy'}
+        self.assertFalse(is_active_record(self._GROUPED, [''], **kwargs))
+        self.assertTrue(is_active_record(self._UNGROUPED, [''], **kwargs))
+        self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], **kwargs))
 
     # --- get_active_records -------------------------------------------------
 
@@ -1051,7 +1090,7 @@ class GroupIdTests(unittest.TestCase):
         self.assertEqual(records, get_active_records(records, [''], compliance_mode=strict))
         self.assertEqual([records[0], records[2]],
                          get_active_records(records, ['', 'g1'], compliance_mode=strict))
-        self.assertEqual([records[2]], get_active_records(records, ['']))
+        self.assertEqual(records, get_active_records(records, ['']))
         self.assertEqual([records[2]],
                          get_active_records(records, [''], compliance_mode='legacy'))
 
@@ -1131,11 +1170,6 @@ class GroupIdTests(unittest.TestCase):
     def test_check_group_ids_match_empty_string_and_no_match(self):
         with self.assertRaises(InvalidGroupId):
             check_group_ids_match(self._records(), ['', 'nope'])
-
-    def test_is_active_record_empty_string_unchanged(self):
-        # [''] is truthy: grouped records are filtered out, as before.
-        self.assertFalse(is_active_record(self._GROUPED, ['']))
-        self.assertTrue(is_active_record(self._UNGROUPED, ['']))
 
     def test_process_records_empty_string_no_grouped_records(self):
         import copy

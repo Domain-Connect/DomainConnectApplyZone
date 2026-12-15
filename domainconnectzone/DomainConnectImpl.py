@@ -1041,8 +1041,9 @@ def check_group_ids_match(template_records, group_ids):
     draft-05 §10.3: if *group_ids* is non-empty, at least one template record
     must carry a groupId that is one of *group_ids*.  Unknown extra ids are
     ignored when another id matches.  Empty-string ids count as not supplied
-    (an empty groupId query parameter), so [''] passes.  Only the check
-    ignores them; is_active_record filtering is unchanged.
+    (an empty groupId query parameter), so [''] passes.  Called under
+    standard-strict only, where is_active_record filtering ignores them too
+    (#67); legacy filtering treats '' as an id.
 
     :raises: InvalidGroupId if group_ids has a non-empty id and none of them
         matches a record's groupId (the active set would be ungrouped records
@@ -1112,9 +1113,9 @@ def process_records(template_records, zone_records, domain, host, params,
     :type service_id: str | int | None
 
     :param unique_id: The unique ID of the template instance (for multi-aware application).
-        standard-strict group re-apply (#67, Q4): if exactly one previous
-        instance of the template exists on the host, its id is kept and
-        unique_id is ignored.
+        No id is generated if it is None.  Group re-apply (#67, both
+        compliance modes): if exactly one previous instance of the template
+        exists on the host, its id is kept and unique_id is ignored.
     :type unique_id: str | int | None
 
     :param redirect_records: A list of redirection records related to the template records.
@@ -1125,7 +1126,7 @@ def process_records(template_records, zone_records, domain, host, params,
     :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
         behaviour where draft-05 changes an existing outcome).
     :type compliance_mode: str
-        - default: "legacy"
+        - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
 
     :param ttl_policy: Optional TTL policy (decision D3, #72), see
         check_ttl_policy(): {'min': int, 'max': int} or {'raster': [int, ...]}.
@@ -1793,7 +1794,7 @@ def get_records_variables(template_records, group=None,
     :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
         behaviour where draft-05 changes an existing outcome).
     :type compliance_mode: str
-        - default: "legacy"
+        - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
 
     :return: A dictionary of extracted variables.
     :rtype: dict
@@ -1867,7 +1868,6 @@ class DomainConnect(object):
                  template_path=None,  # Path to template directory
                  template=None,  # Template data (if not using a file-based template)
                  redir_template_records=None,  # Redirect template records
-                 apply_redir=None,  # Apply redirect flag
                  compliance_mode=DEFAULT_COMPLIANCE_MODE,  # "standard-strict" or "legacy"
                  ttl_policy=None,  # Optional TTL policy (D3, #72)
                  understood_extensions=None):  # extension names understood for "crit"
@@ -1890,13 +1890,10 @@ class DomainConnect(object):
         :param redir_template_records: Redirect template records
         :type redir_template_records: list
 
-        :param apply_redir: Apply redirect flag
-        :type apply_redir: bool
-
         :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
             behaviour where draft-05 changes an existing outcome); used by apply_template.
         :type compliance_mode: str
-            - default: "legacy"
+            - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
 
         :param ttl_policy: Optional TTL policy (decision D3, #72), passed on by
             apply_template to process_records: {'min': int, 'max': int} (either
@@ -1918,7 +1915,6 @@ class DomainConnect(object):
         if (provider_id is None or service_id is None) and template is None:
             raise InvalidTemplate("Provide either providerId and ServiceId or template.")
         self._redir_template_records = redir_template_records
-        self._apply_redir = apply_redir
 
         # Read in the template
         if template is None:
@@ -2029,6 +2025,10 @@ class DomainConnect(object):
         """
         Will apply the template to the zone.
 
+        Uses the compliance_mode given to the constructor (default
+        "standard-strict" since 5.0.0; pass compliance_mode="legacy" to the
+        constructor for the 4.x behaviour).
+
         :param zone_records: A list of dictionaries containing an copy of all the records in the zone for the domain.
         :type zone_records: list
             - elements: dict
@@ -2067,9 +2067,10 @@ class DomainConnect(object):
         :type multi_aware: bool
 
         :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
-            standard-strict group re-apply (#67, Q4): if exactly one previous
-            instance of the template exists on the host, its id is kept and
-            unique_id (or the generated uuid) is not used.
+            If None, a uuid is generated.  Group re-apply (#67, both compliance
+            modes): if exactly one previous instance of the template exists on
+            the host, its id is kept and unique_id (or the generated uuid) is
+            not used.
         :type unique_id: str
 
         :param mode: The Domain Connect flow of this apply (optional): "sync" (default) or
