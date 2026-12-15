@@ -227,6 +227,10 @@ def check_compliance_mode(compliance_mode):
     """
     Validate a compliance_mode value and return it.
 
+    Valid values are "standard-strict" (draft-05, the default
+    DEFAULT_COMPLIANCE_MODE since 5.0.0) and "legacy" (the 4.x behaviour
+    wherever draft-05 changes an existing outcome).
+
     :raises: ValueError if *compliance_mode* is not one of COMPLIANCE_MODES.
     """
     if not isinstance(compliance_mode, str) or compliance_mode not in COMPLIANCE_MODES:

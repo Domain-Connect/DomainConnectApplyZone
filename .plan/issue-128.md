@@ -1,4 +1,4 @@
-# Issue #128: docs and release 4.8.0 for the draft-05 sync (#91)
+# Issue #128: docs and release 5.0.0 (was 4.8.0) for the draft-05 sync (#91)
 
 Branch `docs/issue-128-release-4.8.0`, base integration branch at 0fb4bba (#126 merged).
 Docs, docstrings (text only), `setup.py` version and a new CHANGELOG.md. No behaviour change.
@@ -78,6 +78,20 @@ differ by mode (strict: `''` = not supplied, #67; legacy: `''` is an id).
   --add-to-override-result` (reason as for #74). Needs the user's approval.
 - Tool unit tests: 38 passed.
 
-### Not done yet (waiting for the decisions above)
-Version 5.0.0 (setup.py, conf.py, CHANGELOG.md), README/CHANGELOG/docstrings/Sphinx/CLAUDE.md
-wording for the new default, PR title/description.
+### User decisions (2026-12-15) and round 3
+- 1: `test_is_active_record_empty_id_legacy`: only the explicit legacy run, comment fixed. Done.
+- 2: `test_get_active_records_empty_id`: no-mode call expects all records. Done.
+- 3: `test_is_active_record_empty_string_unchanged`: deleted. Done.
+- 4: Templates PR #4018 recorded with `--add-to-override-result "#74 D4: RRset TTL
+  reconciliation"` (2 `override_expected` entries). Done.
+- apply_redir CHANGELOG wording: "The unused `apply_redir` argument was removed from
+  `DomainConnect(...)`." (breaking, both modes). Done.
+- [x] version 5.0.0: setup.py, docs conf.py, CHANGELOG.md, README.
+- [x] README: IMPORTANT note near the top, compliance_mode section, constructor table,
+      function signatures.
+- [x] CHANGELOG 5.0.0: default switch first, "Breaking changes", split into strict-only and
+      both modes (no change is legacy-only).
+- [x] docstrings (DomainConnect.__init__, apply_template, process_records,
+      get_records_variables, get_variable_names, check_compliance_mode), Sphinx note, CLAUDE.md.
+- [x] pytest 5333 passed + 271 subtests; `sphinx-build -W` clean.
+- [x] regression check: legacy 2789/2789, standard-strict 2789/2789.

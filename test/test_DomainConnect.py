@@ -1070,11 +1070,11 @@ class GroupIdTests(unittest.TestCase):
         self.assertFalse(is_active_record(self._GROUPED2, ['', 'g1'], compliance_mode=strict))
 
     def test_is_active_record_empty_id_legacy(self):
-        # legacy: '' is a real id (unchanged), also the default mode
-        for kwargs in ({}, {'compliance_mode': 'legacy'}):
-            self.assertFalse(is_active_record(self._GROUPED, [''], **kwargs))
-            self.assertTrue(is_active_record(self._UNGROUPED, [''], **kwargs))
-            self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], **kwargs))
+        # legacy: '' is a real id (unchanged)
+        kwargs = {'compliance_mode': 'legacy'}
+        self.assertFalse(is_active_record(self._GROUPED, [''], **kwargs))
+        self.assertTrue(is_active_record(self._UNGROUPED, [''], **kwargs))
+        self.assertTrue(is_active_record(self._GROUPED, ['', 'g1'], **kwargs))
 
     # --- get_active_records -------------------------------------------------
 
@@ -1090,7 +1090,7 @@ class GroupIdTests(unittest.TestCase):
         self.assertEqual(records, get_active_records(records, [''], compliance_mode=strict))
         self.assertEqual([records[0], records[2]],
                          get_active_records(records, ['', 'g1'], compliance_mode=strict))
-        self.assertEqual([records[2]], get_active_records(records, ['']))
+        self.assertEqual(records, get_active_records(records, ['']))
         self.assertEqual([records[2]],
                          get_active_records(records, [''], compliance_mode='legacy'))
 
@@ -1170,11 +1170,6 @@ class GroupIdTests(unittest.TestCase):
     def test_check_group_ids_match_empty_string_and_no_match(self):
         with self.assertRaises(InvalidGroupId):
             check_group_ids_match(self._records(), ['', 'nope'])
-
-    def test_is_active_record_empty_string_unchanged(self):
-        # [''] is truthy: grouped records are filtered out, as before.
-        self.assertFalse(is_active_record(self._GROUPED, ['']))
-        self.assertTrue(is_active_record(self._UNGROUPED, ['']))
 
     def test_process_records_empty_string_no_grouped_records(self):
         import copy

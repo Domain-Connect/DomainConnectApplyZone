@@ -489,7 +489,7 @@ class DomainConnectTemplates(object):
         :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
             behaviour where draft-05 changes an existing outcome).
         :type compliance_mode: str
-            - If not provided, it defaults to "legacy".
+            - If not provided, it defaults to "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour).
         :return: A dictionary of variable names for the template.
         :rtype: dict
         :raises: ValueError if compliance_mode is invalid.

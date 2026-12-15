@@ -26,6 +26,10 @@ in their UX.
 This library can deal with both types of DNS Providers. If a DNS Provider wishes to remember
 template state in its zone, it simply needs to read/write this additional state with the records.
 
+IMPORTANT: Version 5.0.0 follows draft-ietf-dconn-domainconnect-05 and *defaults to its
+behaviour* (`compliance_mode="standard-strict"`). Callers that need the behaviour of 4.x must
+pass `compliance_mode="legacy"`. See "Draft-05 and compliance_mode" below and `CHANGELOG.md`.
+
 == Installation
 
 The package can be installed from PyPi
@@ -42,20 +46,21 @@ python setup.py build
 python setup.py install
 ----
 
-The dependencies are installed with the package. Since 4.8.0 they include
+The dependencies are installed with the package. Since 5.0.0 they include
 `idna>=3.0`, which is used to validate internationalized domain names
 (IDNA2008). The full list is in `requirements.txt`.
 
 == Draft-05 and compliance_mode
 
-Version 4.8.0 follows draft-ietf-dconn-domainconnect-05 ("draft-05"). Where a
-draft-05 rule changes an outcome of earlier versions, the old behaviour is
-still available. The optional keyword `compliance_mode` selects it:
+Version 5.0.0 follows draft-ietf-dconn-domainconnect-05 ("draft-05") and uses
+draft-05 behaviour by default. Where a draft-05 rule changes an outcome of
+earlier versions, the old behaviour is still available. The optional keyword
+`compliance_mode` selects it:
 
-* `"standard-strict"`: draft-05 behaviour.
-* `"legacy"`: the behaviour of earlier versions wherever draft-05 would
-  change an existing outcome. This is the *default* until the next major
-  release.
+* `"standard-strict"`: draft-05 behaviour. This is the *default* since 5.0.0.
+* `"legacy"`: the behaviour of 4.x wherever draft-05 would change an existing
+  outcome. Callers that need the old behaviour must pass
+  `compliance_mode="legacy"`.
 
 Any other value raises `ValueError`. `compliance_mode` is accepted by the
 `DomainConnect` constructor, `process_records()`, `get_records_variables()` and
@@ -135,7 +140,7 @@ and its `providerId`/`serviceId` are used.
 
 |*compliance_mode*
 |string
-|(optional) `"standard-strict"` or `"legacy"` (default), see "Draft-05 and
+|(optional) `"standard-strict"` (default) or `"legacy"`, see "Draft-05 and
 compliance_mode" above. Used by `apply_template()`.
 
 |*ttl_policy*
@@ -678,7 +683,7 @@ templates.validate_template(template)
 
 If the template is invalid, it raises an `InvalidTemplate` exception at the
 first error, naming the record index and field. An invalid `providerId`/`serviceId`
-raises `InvalidTemplate` too (before 4.8.0 it raised `InvalidData`). If
+raises `InvalidTemplate` too (before 5.0.0 it raised `InvalidData`). If
 `understood_extensions` is given (not None), it replaces the set given to the
 constructor for this call.
 The draft-05 syntax rules (§3, §6.1, §6.2, §9.1.2) are checked in code, also
@@ -736,15 +741,15 @@ templates.create_template(template)
 
 Raises an `EnvironmentError` if the template directory is not writable.
 
-===== get_variable_names(template, variables=None, group=None, compliance_mode="legacy")
+===== get_variable_names(template, variables=None, group=None, compliance_mode="standard-strict")
 
 Returns a dictionary of variable names and empty or previous values found in the template's records.
 You can optionally pass a `variables` dictionary to provide previous values of the variables.
 `group` is a list of group ids or a single group id: then only the variables of the records
 applied for these groups are returned, by the same rule as `apply_template()` (records
 without `groupId` are always included). Without `group` the result also contains the keys
-`domain`, `host` and `group`. With `compliance_mode="standard-strict"` a `group` that matches
-no record's `groupId` raises `InvalidGroupId`.
+`domain`, `host` and `group`. With `compliance_mode="standard-strict"` (the default) a `group`
+that matches no record's `groupId` raises `InvalidGroupId`.
 
 [source,python]
 ----
@@ -836,7 +841,7 @@ new_records, deleted_records, final_records = process_records(
     multi_aware=False, multi_instance=False,
     provider_id=None, service_id=None, unique_id=None,
     redirect_records=None,
-    compliance_mode="legacy", ttl_policy=None, understood_extensions=None)
+    compliance_mode="standard-strict", ttl_policy=None, understood_extensions=None)
 ----
 
 Applies a list of template records (the `records` of a template) to the zone and
@@ -862,7 +867,7 @@ does not check `mode`, `templateSpecVersion`, template-level `crit`,
 `InvalidData`, `InvalidGroupId`, `InvalidTemplate` and `MissingParameter` as
 described for `apply_template()`.
 
-=== get_records_variables(template_records, group=None, compliance_mode="legacy")
+=== get_records_variables(template_records, group=None, compliance_mode="standard-strict")
 
 [source,python]
 ----

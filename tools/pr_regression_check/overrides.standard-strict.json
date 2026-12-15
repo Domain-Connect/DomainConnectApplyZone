@@ -11281,5 +11281,233 @@
         ]
       }
     }
+  },
+  "4018": {
+    "kooko.pro": {
+      "mail": {
+        "": [
+          {
+            "params": {
+              "domain": "kooko.me",
+              "host": "",
+              "group": [
+                "verify",
+                "send",
+                "receive",
+                "dmarc"
+              ],
+              "verif": "Zk3qT8pLm2Rx7Vb1Nc4Hd9Wy6Ga0Ef5S",
+              "dkimkey": "0f3a9c2e7b1d4a6f8e5c3b2a1d0f9e8c"
+            },
+            "action": "override_expected",
+            "reason": "#74 D4: RRset TTL reconciliation",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "kooko-verification=Zk3qT8pLm2Rx7Vb1Nc4Hd9Wy6Ga0Ef5S",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "100dc84e-1d24-44cd-b267-27caef916a1d._domainkey",
+                  "data": "0f3a9c2e7b1d4a6f8e5c3b2a1d0f9e8c.dkim.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autoconfig",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=none; adkim=r; aspf=r; rua=mailto:dmarc@kooko.pro;",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:_spf.tem.scaleway.com include:_spf.kooko.me ~all",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "kooko-verification=Zk3qT8pLm2Rx7Vb1Nc4Hd9Wy6Ga0Ef5S",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "100dc84e-1d24-44cd-b267-27caef916a1d._domainkey",
+                  "data": "0f3a9c2e7b1d4a6f8e5c3b2a1d0f9e8c.dkim.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autoconfig",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=none; adkim=r; aspf=r; rua=mailto:dmarc@kooko.pro;",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:_spf.tem.scaleway.com include:_spf.kooko.me ~all",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "kooko.me",
+              "host": "mail",
+              "group": [
+                "verify",
+                "send",
+                "receive",
+                "dmarc"
+              ],
+              "verif": "Zk3qT8pLm2Rx7Vb1Nc4Hd9Wy6Ga0Ef5S",
+              "dkimkey": "0f3a9c2e7b1d4a6f8e5c3b2a1d0f9e8c"
+            },
+            "action": "override_expected",
+            "reason": "#74 D4: RRset TTL reconciliation",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "kooko-verification=Zk3qT8pLm2Rx7Vb1Nc4Hd9Wy6Ga0Ef5S",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "100dc84e-1d24-44cd-b267-27caef916a1d._domainkey.mail",
+                  "data": "0f3a9c2e7b1d4a6f8e5c3b2a1d0f9e8c.dkim.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autoconfig.mail",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover.mail",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none; adkim=r; aspf=r; rua=mailto:dmarc@kooko.pro;",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 include:_spf.tem.scaleway.com include:_spf.kooko.me ~all",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "kooko-verification=Zk3qT8pLm2Rx7Vb1Nc4Hd9Wy6Ga0Ef5S",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "100dc84e-1d24-44cd-b267-27caef916a1d._domainkey.mail",
+                  "data": "0f3a9c2e7b1d4a6f8e5c3b2a1d0f9e8c.dkim.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autoconfig.mail",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "autodiscover.mail",
+                  "data": "mail.kooko.me",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none; adkim=r; aspf=r; rua=mailto:dmarc@kooko.pro;",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 include:_spf.tem.scaleway.com include:_spf.kooko.me ~all",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 }

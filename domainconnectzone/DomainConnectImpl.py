@@ -1126,7 +1126,7 @@ def process_records(template_records, zone_records, domain, host, params,
     :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
         behaviour where draft-05 changes an existing outcome).
     :type compliance_mode: str
-        - default: "legacy"
+        - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
 
     :param ttl_policy: Optional TTL policy (decision D3, #72), see
         check_ttl_policy(): {'min': int, 'max': int} or {'raster': [int, ...]}.
@@ -1794,7 +1794,7 @@ def get_records_variables(template_records, group=None,
     :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
         behaviour where draft-05 changes an existing outcome).
     :type compliance_mode: str
-        - default: "legacy"
+        - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
 
     :return: A dictionary of extracted variables.
     :rtype: dict
@@ -1893,7 +1893,7 @@ class DomainConnect(object):
         :param compliance_mode: "standard-strict" (draft-05) or "legacy" (pre-draft-05
             behaviour where draft-05 changes an existing outcome); used by apply_template.
         :type compliance_mode: str
-            - default: "legacy"
+            - default: "standard-strict" (since 5.0.0; pass "legacy" for the 4.x behaviour)
 
         :param ttl_policy: Optional TTL policy (decision D3, #72), passed on by
             apply_template to process_records: {'min': int, 'max': int} (either
@@ -2024,6 +2024,10 @@ class DomainConnect(object):
                         unique_id=None, mode=APPLY_MODE_SYNC):
         """
         Will apply the template to the zone.
+
+        Uses the compliance_mode given to the constructor (default
+        "standard-strict" since 5.0.0; pass compliance_mode="legacy" to the
+        constructor for the 4.x behaviour).
 
         :param zone_records: A list of dictionaries containing an copy of all the records in the zone for the domain.
         :type zone_records: list

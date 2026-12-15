@@ -5,8 +5,13 @@ domainconnectzone package
 
 The ``domainconnectzone`` package applies Domain Connect templates
 (draft-ietf-dconn-domainconnect-05) to a DNS zone. See ``README.adoc`` for
-the full description, including ``compliance_mode`` (``"standard-strict"`` or
-``"legacy"``, the default).
+the full description, including ``compliance_mode``.
+
+.. important::
+
+   Since 5.0.0 the default ``compliance_mode`` is ``"standard-strict"``
+   (draft-05 behaviour). Callers that need the 4.x behaviour must pass
+   ``compliance_mode="legacy"``.
 
 Classes
 ------------------------------------------
