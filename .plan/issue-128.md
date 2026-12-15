@@ -65,3 +65,19 @@ differ by mode (strict: `''` = not supplied, #67; legacy: `''` is an id).
    without mode expected False ("[''] is truthy ... as before"), a pre-#67 legacy test.
    Recommendation: pass `compliance_mode='legacy'` explicitly (it documents the legacy
    behaviour; strict is covered by `test_is_active_record_empty_id_strict`).
+
+### PR regression check (cache copied from /workspaces, 2789 PRs)
+- legacy: 2789/2789 OK.
+- standard-strict: 2788/2789; 1 failure: Templates PR #4018 "Add kooko.pro.mail template"
+  (merged 2026-12-15, new in the cache), hosts '' and 'mail'. Only the TTL differs: the new SPF
+  record gets 3600 (the TXT RRset TTL at the host, #74 RRset rule) instead of the recorded 6000.
+  It fails the same way at 32e63a5 (before the default switch), so it is not caused by this
+  change; it is the same kind of difference as the 90 #74 links already approved in
+  `overrides.standard-strict.json`.
+  Recommendation: record it with `--pr 4018 --compliance-mode standard-strict
+  --add-to-override-result` (reason as for #74). Needs the user's approval.
+- Tool unit tests: 38 passed.
+
+### Not done yet (waiting for the decisions above)
+Version 5.0.0 (setup.py, conf.py, CHANGELOG.md), README/CHANGELOG/docstrings/Sphinx/CLAUDE.md
+wording for the new default, PR title/description.
