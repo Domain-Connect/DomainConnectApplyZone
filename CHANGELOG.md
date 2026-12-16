@@ -18,6 +18,9 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - The unused `apply_redir` argument of `DomainConnect(...)` was removed.
 - `apply_template` raises `InvalidTemplate` for a `templateSpecVersion` other than `1`, and for a
   `crit` name (template or record) that is present and not a draft-05 name.
+- A template record `type` must be an uppercase RR type mnemonic (`dc-record-type`); otherwise
+  `InvalidTemplate` is raised before anything changes, for every record of the template (4.7.2
+  uppercased a lowercase type such as `txt`, and raised `TypeError` for e.g. `!INVALID`).
 - `apply_template` checks `syncPubKeyDomain` before a signature is verified and raises
   `InvalidTemplate` for an invalid one (4.7.2: `InvalidSignature` after the DNS lookup).
 - `domain` must be a valid domain name and `host` a valid record name (`InvalidData`).
@@ -103,7 +106,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   - `%%` in a template field is a literal `%` (4.7.2: `MissingParameter`);
   - internationalized domain names (IDNA2008 U-labels) in host, pointsTo and target; a U-label
     equals its A-label in all conflict rules (`bücher` = `xn--bcher-kva`); output keeps the form
-    given;
+    given. Names are lowercased before the check, also `syncPubKeyDomain` and
+    `syncRedirectDomain` in `validate_template` (`Bücher.de` is accepted);
   - SRV target `.` ("service not available");
   - multi-aware ownership metadata (`_dc`, `_dc2`) carries the `groupId` of the template record;
   - `is_active_record` / `get_active_records` in `DomainConnectImpl` (draft-05 group rule);
@@ -111,7 +115,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   - new modules `checks`, `spfutil`, `ownership`, `exceptions` and `result` with public helpers
     and constants (import them from these modules);
   - `compliance/`: an implementation-agnostic draft-05 compliance suite that other
-    implementations can run.
+    implementations can run, split into topic files, each case annotated with the spec
+    sections it checks.
 
 ### Changed
 

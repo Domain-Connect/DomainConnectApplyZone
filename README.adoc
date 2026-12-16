@@ -536,7 +536,9 @@ changed. It is a subclass of `InvalidData`.
 |This is raised when the template itself is invalid or must not be applied, e.g. a
 host/name, pointsTo or target written literally in the template (without a variable)
 that is not a valid name, an unsupported `templateSpecVersion`, a `crit` name that is
-not understood, `syncBlock` in mode `"sync"` (v2), an invalid `syncPubKeyDomain`, a `%`
+not understood, a record `type` that is not an uppercase RR type mnemonic
+(`dc-record-type`, so `txt` is rejected; both APIs, every record of the template),
+`syncBlock` in mode `"sync"` (v2), an invalid `syncPubKeyDomain`, a `%`
 that is not part of a `%variable%` or `%%`, or a REDIR301/REDIR302 record without
 `redir_template_records`.
 
@@ -900,7 +902,8 @@ named like reserved apply parameters (e.g. `%state%`, `%key%`).
 `syncPubKeyDomain` must be a `dc-pubkey-domain` and `syncRedirectDomain` a
 `dc-host-list` (draft-05 Section 3); otherwise, or if the value is not a string,
 `InvalidTemplate` is raised. A domain name may use A-labels (`xn--...`) or
-U-labels (validated per IDNA2008, without mapping, so `Bücher.de` is rejected);
+U-labels (validated per IDNA2008 after lowercasing, as at apply time, so
+`Bücher.de` is accepted as `bücher.de`; there is no other mapping);
 it needs at least two labels, its last label must not be all digits, it must not
 end with a dot, and it may have at most 63 octets per label and 253 octets in
 total (A-label form). `syncPubKeyDomain` may start with underscore labels

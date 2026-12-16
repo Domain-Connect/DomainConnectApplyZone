@@ -230,3 +230,37 @@ Approved: items 1, 3, 4, 5, 6, 8 (numbering of the coordinator: Q1, Q3, Q4, Q5, 
   `d05_sig_form_decoded` kept as converted (literal spaces), for the QA agent.
 - Next (other agent): QA review/annotation and split of the compliance files; then re-split the
   augmentation/override files to match.
+
+## Round 4: QA-reviewed compliance suite (relayed 2026-12-16)
+
+- compliance/ replaced by the QA tree (/home/vscode/qa-review/compliance): topic files, every
+  case with `# Spec:` / `# QA:` comments, tags `should` and `async`. Augmentation and legacy
+  override files re-split one per compliance file, `<dir>.<base>.augmentation.yaml` /
+  `<dir>.<base>.override.yaml` (`.plan/issue-130-qa-split.py`; entries copied as text,
+  own `binding:` only where it differs from the file's). Meta test `test_file_layout`.
+- Deleted (QA): template_apply_sig_verified, d05_sig_form_decoded, duplicate_skip_txt_case_diff.
+- Moved to the project-specific suites with their original expectations: the apply cases
+  d05_idn_domain_param_single_label_rejected, d05_idn_domain_param_numeric_tld_rejected,
+  d05_ttl_redir_records_negative, exception_redir301_missing_redirect_records (QA) and
+  d05_rrset_ttl_redir_rendered_with_template_a (user decision B, provider A 127.0.0.1 kept;
+  `.plan/issue-130-move-redir-a.py`) -> standard-strict/process_records_tests.yaml plus legacy
+  twins; d05_vt_redirect_domain_single_label, d05_vt_redirect_domain_numeric_tld,
+  d05_vt_pubkey_domain_underscore_single_label_rest -> standard-strict/draft05_validate_template_tests.yaml;
+  d05_pubkey_unsupported_algorithm -> standard-strict/draft05_public_key_tests.yaml (new).
+- Library (TDD, both APIs):
+  - Q11: check_sync_pub_key_domain / check_sync_redirect_domain lowercase a str value before
+    the check (call sites only; is_valid_domain_name stays strict).
+  - Q14: check_record_types (checks.py), called by _process_records after the record crit
+    check, on every template record: a type that is not a dc-record-type -> InvalidTemplate
+    (lowercase `txt`; `!INVALID` was TypeError).
+- User decisions on the stop:
+  - A: the QA-corrected TXT cases (duplicate_skip_txt, duplicate_skip_txt_at_vs_empty,
+    duplicate_dont_skip_txt_case_diff) stay; issue #133 (template TXT data is presentation
+    format). Strict runs in KNOWN_FAILURES (#133); legacy runs: skip_legacy + legacy override
+    with today's legacy result, reason "Known failure until #133 ..."
+    (`.plan/issue-130-txt-known-failure.py`).
+  - B: d05_rrset_ttl_redir_rendered_with_template_a moved out (above).
+  - C: stale augmentation lists of d05_srv_replaces_same_owner_case and the three d05_at_sig /
+    pubkey_domain_underscore_valid cases updated mechanically to the corrected inputs.
+- Banners that no longer fit removed (TXT at the top of apply/host_rendering.yaml, duplicated
+  banners in apply/groups.yaml and apply_sequence/reapply_and_ownership.yaml).

@@ -131,6 +131,26 @@ class ComplianceMetaTests(unittest.TestCase):
         self.assertEqual(sorted(set(augs) - ids), [], "orphaned augmentation entries")
         self.assertEqual([k for k, n in augs.items() if n > 1], [], "duplicate augmentation entries")
 
+    def test_file_layout(self):
+        # #130 round 4: one augmentation file per compliance file, named
+        # <dir>.<base>.augmentation.yaml after compliance/<dir>/<base>.yaml;
+        # legacy override files likewise (<dir>.<base>.override.yaml), at
+        # most one per compliance file.
+        def expected(rel, kind):
+            d, base = rel.split("/")
+            return "{}.{}.{}.yaml".format(d, base[:-len(".yaml")], kind)
+        comp = {rel for rel, _ in compliance_files()}
+        aug = collections.Counter()
+        for path, suite in augmentation_files().items():
+            self.assertEqual(os.path.basename(path),
+                             expected(suite["compliance"], "augmentation"), path)
+            aug[suite["compliance"]] += 1
+        self.assertEqual(sorted(comp - set(aug)), [], "compliance files without augmentation file")
+        self.assertEqual([r for r, n in aug.items() if n > 1], [])
+        for path, suite in override_files().items():
+            self.assertEqual(os.path.basename(path),
+                             expected(suite["compliance"], "override"), path)
+
     def test_augmentation_keys(self):
         for path, suite in augmentation_files().items():
             for cid, entry in (suite.get("tests") or {}).items():
