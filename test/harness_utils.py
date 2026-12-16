@@ -100,6 +100,17 @@ class _TupleV2(v2.DomainConnect):
         return result_tuple(super(_TupleV2, self).apply_template(*args, **kwargs))
 
 
+def signature_kwargs(mode, query_string):
+    """apply_template keyword arguments for the received *query_string*:
+    the v2 API takes it unchanged; for the deprecated API it is split into
+    qs / sig / key with qsutil (the same split the v2 API does, #130)."""
+    if mode == STRICT:
+        return {"query_string": query_string}
+    from domainconnectzone.qsutil import _split_signed_query_string
+    signed, sig, key = _split_signed_query_string(query_string)
+    return {"qs": signed or None, "sig": sig, "key": key}
+
+
 def api_domain_connect(mode, *args, **kwargs):
     """DomainConnect of the API of *mode*; apply_template returns the 3-tuple."""
     if mode == STRICT:

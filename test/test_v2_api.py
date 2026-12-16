@@ -252,8 +252,10 @@ class V2ApiTests(unittest.TestCase):
                          params)
         params = list(inspect.signature(DomainConnectV2.apply_template).parameters)
         self.assertEqual(['self', 'zone_records', 'domain', 'host', 'params', 'group_ids',
-                          'qs', 'sig', 'key', 'ignore_signature', 'multi_aware',
+                          'query_string', 'ignore_signature', 'multi_aware',
                           'unique_id', 'mode'], params)
+        self.assertEqual(['self', 'query_string', 'ignore_signature'],
+                         list(inspect.signature(DomainConnectV2.verify_sig).parameters))
         self.assertNotIn('compliance_mode', inspect.signature(process_records_v2).parameters)
 
     def test_v2_is_draft05(self):
@@ -383,6 +385,147 @@ class LegacyApiTests(unittest.TestCase):
             dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'})
         new, deleted, final = dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'},
                                                 ignore_signature=True)
+        self.assertEqual(1, len(new))
+
+
+# ---------------------------------------------------------------------------
+# Signatures from the full query string (#130 rework): v2 takes the received
+# query string with sig and key and splits it itself.
+# ---------------------------------------------------------------------------
+def _sig_fixture():
+    import os
+    import yaml
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'compliance',
+                        'verify_signature', 'draft05_verify_signature_tests.yaml')
+    with open(path) as handle:
+        suite = yaml.safe_load(handle)
+    case = [c for c in suite['tests'] if c['id'] == 'd05_sig_valid'][0]['input']
+    import urllib.parse
+    if 'query_string' in case:
+        # SIGNED + '&sig=' + SIG + '&key=_dck1'
+        signed, rest = case['query_string'].split('&sig=', 1)
+        sig = rest.split('&key=', 1)[0]
+    else:
+        signed, sig = case['qs'], case['sig']
+    return case['dns'], signed, sig
+
+
+try:
+    from .harness_utils import mock_dns
+except ImportError:
+    from harness_utils import mock_dns  # type: ignore[no-redef]
+
+SIG_DNS, SIGNED_QS, SIG = _sig_fixture()
+SIG_ENC = SIG.replace('/', '%2F').replace('+', '%2B').replace('=', '%3D')
+SIG_RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '%IP%', 'ttl': 300}]
+
+
+class QueryStringSignatureTests(unittest.TestCase):
+    """v2 apply_template / verify_sig take the full received query string."""
+
+    def _dc(self, **extra):
+        return DomainConnectV2(template=_template(SIG_RECORDS, syncPubKeyDomain='keys.example.net',
+                                                  **extra))
+
+    def _apply(self, query_string, **kwargs):
+        with mock_dns(SIG_DNS):
+            return self._dc().apply_template([], DOMAIN, '', {'IP': '192.0.2.1'},
+                                             query_string=query_string, **kwargs)
+
+    def _verify(self, query_string):
+        with mock_dns(SIG_DNS):
+            return self._dc().verify_sig(query_string)
+
+    def _rejected(self, query_string, **kwargs):
+        with self.assertRaises(InvalidSignature):
+            self._apply(query_string, **kwargs)
+
+    # valid
+    def test_sig_key_at_end(self):
+        self.assertEqual(1, len(self._apply(SIGNED_QS + '&sig=' + SIG + '&key=_dck1').created))
+
+    def test_percent_encoded_sig(self):
+        self.assertEqual(1, len(self._apply(SIGNED_QS + '&sig=' + SIG_ENC + '&key=_dck1').created))
+
+    def test_key_first_sig_middle(self):
+        first, rest = SIGNED_QS.split('&', 1)
+        qs = 'key=_dck1&' + first + '&sig=' + SIG_ENC + '&' + rest
+        self.assertEqual(1, len(self._apply(qs).created))
+
+    def test_percent_encoded_key_value(self):
+        self._verify(SIGNED_QS + '&sig=' + SIG_ENC + '&key=%5Fdck1')
+
+    def test_percent_encoded_names(self):
+        # names are matched after percent-decoding (qsfilter contract)
+        self._verify(SIGNED_QS + '&si%67=' + SIG_ENC + '&%6Bey=_dck1')
+
+    def test_verify_sig_valid(self):
+        self.assertIsNone(self._verify(SIGNED_QS + '&sig=' + SIG + '&key=_dck1'))
+
+    def test_ignore_signature(self):
+        with mock_dns(SIG_DNS):
+            self._dc().verify_sig('a=1', ignore_signature=True)
+        self.assertEqual(1, len(self._apply(None, ignore_signature=True).created))
+
+    # invalid
+    def test_signed_part_changed(self):
+        self._rejected(SIGNED_QS + '&x=1&sig=' + SIG + '&key=_dck1')
+
+    def test_signed_part_reordered(self):
+        first, rest = SIGNED_QS.split('&', 1)
+        self._rejected(rest + '&' + first + '&sig=' + SIG + '&key=_dck1')
+
+    def test_no_sig_no_key_sync(self):
+        self._rejected(SIGNED_QS)
+
+    def test_no_query_string_sync(self):
+        self._rejected(None)
+
+    def test_sig_without_key(self):
+        self._rejected(SIGNED_QS + '&sig=' + SIG)
+        self._rejected(SIGNED_QS + '&sig=' + SIG, mode='async')
+
+    def test_key_without_sig(self):
+        self._rejected(SIGNED_QS + '&key=_dck1')
+        self._rejected(SIGNED_QS + '&key=_dck1', mode='async')
+
+    def test_empty_sig(self):
+        self._rejected(SIGNED_QS + '&sig=&key=_dck1')
+
+    def test_duplicate_sig(self):
+        self._rejected(SIGNED_QS + '&sig=' + SIG + '&sig=' + SIG + '&key=_dck1')
+
+    def test_duplicate_key(self):
+        self._rejected(SIGNED_QS + '&sig=' + SIG + '&key=_dck1&key=_dck1')
+
+    def test_duplicate_sig_verify_sig(self):
+        with self.assertRaises(InvalidSignature):
+            self._verify(SIGNED_QS + '&sig=' + SIG + '&si%67=' + SIG + '&key=_dck1')
+
+    def test_malformed_name_escape(self):
+        with self.assertRaises(InvalidData):
+            self._apply(SIGNED_QS + '&s%zz=1&sig=' + SIG + '&key=_dck1')
+
+    # async: no signature needed, but verified if sig or key is present
+    def test_async_without_sig_and_key(self):
+        self.assertEqual(1, len(self._apply(SIGNED_QS, mode='async').created))
+        self.assertEqual(1, len(self._apply(None, mode='async').created))
+
+    def test_async_with_valid_sig(self):
+        self.assertEqual(1, len(self._apply(SIGNED_QS + '&sig=' + SIG_ENC + '&key=_dck1',
+                                            mode='async').created))
+
+    def test_async_with_bad_sig(self):
+        self._rejected(SIGNED_QS + '&x=1&sig=' + SIG_ENC + '&key=_dck1', mode='async')
+
+    def test_legacy_api_keeps_qs_sig_key(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', DeprecationWarning)
+            dc = DomainConnect(template=_template(SIG_RECORDS, syncPubKeyDomain='keys.example.net'))
+            with mock_dns(SIG_DNS):
+                dc.verify_sig(SIGNED_QS, SIG, '_dck1')
+                new, _, _ = dc.apply_template([], DOMAIN, '', {'IP': '192.0.2.1'},
+                                              qs=SIGNED_QS, sig=SIG, key='_dck1')
         self.assertEqual(1, len(new))
 
 

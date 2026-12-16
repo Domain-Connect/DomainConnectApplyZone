@@ -20,13 +20,13 @@ import unittest
 try:
     from .harness_utils import (
         EXCEPTION_MAP, LEGACY, SUITE_DIRS, check_changes, inject_suite_sets,
-        load_suites, mock_dns, normalise_result_ids, sorted_records,
+        load_suites, mock_dns, normalise_result_ids, signature_kwargs, sorted_records,
         TEMPLATE_DIR, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
         EXCEPTION_MAP, LEGACY, SUITE_DIRS, check_changes, inject_suite_sets,
-        load_suites, mock_dns, normalise_result_ids, sorted_records,
+        load_suites, mock_dns, normalise_result_ids, signature_kwargs, sorted_records,
         TEMPLATE_DIR, validate_common_case,
     )
 
@@ -49,7 +49,7 @@ _REDIR_TEMPLATE_RECORDS = [
 _INPUT_KEYS = {
     "provider_id", "service_id", "zone_records", "domain", "host", "params",
     "group_ids", "ignore_signature", "multi_aware", "unique_id",
-    "qs", "sig", "key",
+    "query_string",           # the received query string, sig and key included
     # draft-05 additions, all optional and passed only when present:
     "template",               # inline template instead of provider_id/service_id
     "mode",                   # apply_template mode: sync / async (D1, #65)
@@ -118,13 +118,11 @@ def _make_test(case, mode):
 
         apply_kwargs = {
             "group_ids":        inp.get("group_ids"),
-            "qs":               inp.get("qs"),
-            "sig":              inp.get("sig"),
-            "key":              inp.get("key"),
             "ignore_signature": inp.get("ignore_signature", False),
             "multi_aware":      multi_aware,
             "unique_id":        unique_id,
         }
+        apply_kwargs.update(signature_kwargs(mode, inp.get("query_string")))
         for name in _OPTIONAL_APPLY_KWARGS:
             # the deprecated legacy API has no apply mode (#130, Q2)
             if name in inp and mode != LEGACY:

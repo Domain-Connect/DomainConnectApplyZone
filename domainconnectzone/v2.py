@@ -15,6 +15,7 @@ import copy
 import uuid
 
 from domainconnectzone.result import ApplyResult
+from domainconnectzone.qsutil import _split_signed_query_string
 from domainconnectzone.DomainConnectImpl import (
     APPLY_MODE_SYNC,
     HostRequired,
@@ -218,7 +219,7 @@ class DomainConnect(_DomainConnectBase):
 """
 
     def apply_template(self, zone_records, domain, host, params,
-                        group_ids=None, qs=None, sig=None, key=None,
+                        group_ids=None, query_string=None,
                         ignore_signature=False, multi_aware=False,
                         unique_id=None, mode=APPLY_MODE_SYNC):
         """
@@ -251,14 +252,11 @@ class DomainConnect(_DomainConnectBase):
         :type group_ids: list
             - elements: str
 
-        :param qs: Query string if applicable (optional).
-        :type qs: str
-
-        :param sig: Signature if applicable (optional).
-        :type sig: str
-
-        :param key: Key for signature verification if applicable (optional).
-        :type key: str
+        :param query_string: The query string of the apply request exactly as
+            received, without the leading '?', with the sig and key parameters
+            (optional).  It is split here: the signed data is the query string
+            minus sig and key, never decoded or re-encoded; see verify_sig.
+        :type query_string: str
 
         :param ignore_signature: Flag to ignore signature verification if applicable (optional). Defaults to False.
         :type ignore_signature: bool
@@ -276,8 +274,8 @@ class DomainConnect(_DomainConnectBase):
         :param mode: The Domain Connect flow of this apply (optional): "sync" (default) or
             "async".  In "sync" a template with syncBlock true is refused and a template with
             syncPubKeyDomain requires a valid signature.  In "async" syncBlock is ignored and
-            a signature is not required; if sig or key is passed, both must be present and
-            the signature must verify.  ignore_signature applies in both modes.
+            a signature is not required; if query_string carries sig or key, both must be
+            present and the signature must verify.  ignore_signature applies in both modes.
         :type mode: str
 
         :return: The created, deleted and changed records and the final
@@ -291,7 +289,7 @@ class DomainConnect(_DomainConnectBase):
             or has a "crit" that is not a list of strings.
         :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
         :raises: InvalidTemplate: If a signature is verified (not ignore_signature; mode
-            "sync", or "async" with sig or key) and syncPubKeyDomain is not a valid
+            "sync", or "async" with sig or key in query_string) and syncPubKeyDomain is not a valid
             dc-pubkey-domain (draft-05 §3, #80).  Checked after hostRequired, immediately
             before signature verification.
         :raises: InvalidData: If a zone record 'id' is not a str or not unique (#130).
@@ -324,16 +322,18 @@ class DomainConnect(_DomainConnectBase):
             raise HostRequired('Template requires a host name')
 
         # See if the template requires a signature.  In the async flow a signature
-        # is optional, but verified if the call carries sig or key (#65, D1).
+        # is optional, but verified if the query string carries sig or key
+        # (#65, D1).
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
+            _, sig, key = _split_signed_query_string(query_string)
             if mode == APPLY_MODE_SYNC or sig is not None or key is not None:
                 # syncPubKeyDomain must be a dc-pubkey-domain before it is used
                 # for the key lookup (draft-05 §6.1, #80, Q5); not checked when
                 # the signature is not verified.
                 if not ignore_signature:
                     check_sync_pub_key_domain(self.data)
-                self.verify_sig(qs, sig, key, ignore_signature)
+                self.verify_sig(query_string, ignore_signature)
 
         # If we are mulit-template aware, generate a unique id for application of this template
         # and determine if the template supports multi-instance
@@ -353,6 +353,34 @@ class DomainConnect(_DomainConnectBase):
                                   redirect_records=self._redir_template_records,
                                   ttl_policy=self.ttl_policy,
                                   understood_extensions=self.understood_extensions)
+
+    def verify_sig(self, query_string, ignore_signature=False):
+        """
+        Verify the signature of an apply request (draft-05 Section 8.3.4).
+
+        :param query_string: The query string exactly as received, without
+            the leading '?', with the sig and key parameters. Parameter names
+            are compared after percent-decoding. The signed data is the query
+            string minus sig and key, not reordered, decoded or re-encoded
+            (qsutil.qsfilter). The sig value is accepted raw (percent-encoded),
+            percent-decoded or form-decoded; the key value is percent-decoded
+            and must be a single dc-key-label (an LDH label or an underscore
+            label of at most 63 octets).
+        :type query_string: str
+
+        :param ignore_signature: If set, return without verifying.
+        :type ignore_signature: bool
+
+        :raises: InvalidSignature: If sig or key is missing, empty or given
+            more than once, the key is not a dc-key-label, no public key is
+            found, or the signature does not verify.
+        :raises: InvalidData: If a parameter name has a malformed
+            percent-escape.
+        """
+        if ignore_signature:
+            return
+        signed, sig, key = _split_signed_query_string(query_string)
+        _DomainConnectBase.verify_sig(self, signed, sig, key)
 
 
 class DomainConnectTemplates(_DomainConnectTemplates):

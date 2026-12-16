@@ -32,12 +32,12 @@ try:
     from .harness_utils import (
         CHANGE_KEYS, EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
         api_domain_connect, check_changes, check_keys, mock_dns, normalise_result_ids,
-        sorted_records)
+        signature_kwargs, sorted_records)
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
         CHANGE_KEYS, EXCEPTION_MAP, LEGACY, LEGACY_DIR, STRICT, STRICT_DIR, TEMPLATE_DIR,
         api_domain_connect, check_changes, check_keys, mock_dns, normalise_result_ids,
-        sorted_records)
+        signature_kwargs, sorted_records)
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 COMPLIANCE_DIR = os.path.join(ROOT_DIR, "compliance")
@@ -525,7 +525,7 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
     *binding* ("process_records" or "apply_template") of the API of *mode*
     (STRICT: v2.process_records / v2.DomainConnect; LEGACY: the deprecated
     process_records / DomainConnect, issue #130).  *plain* holds the
-    remaining compliance inputs (mode, qs, sig, key, dns).
+    remaining compliance inputs (mode, query_string, dns).
     Returns the ApplyResult (STRICT) or the 3-tuple (LEGACY), or raises.
     """
     import warnings
@@ -565,13 +565,11 @@ def call_library(binding, template, zone, domain, host, params, group_ids,
             dc = make_dc(mode, template=copy.deepcopy(template), **ctor)
         kwargs = {
             "group_ids":        group_ids,
-            "qs":               plain.get("qs"),
-            "sig":              plain.get("sig"),
-            "key":              plain.get("key"),
             "ignore_signature": inputs.get("ignore_signature", False),
             "multi_aware":      track,
             "unique_id":        inputs.get("unique_id"),
         }
+        kwargs.update(signature_kwargs(mode, plain.get("query_string")))
         apply_mode = inputs.get("mode", plain.get("mode"))
         if apply_mode is not None and mode == STRICT:
             # the deprecated legacy API has no apply mode (#130, Q2)

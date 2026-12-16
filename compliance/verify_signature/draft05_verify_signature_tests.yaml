@@ -18,9 +18,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: true}
 
   - id: d05_sig_tampered
@@ -31,9 +29,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Atlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Atlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: false}
 
   - id: d05_sig_qs_changed
@@ -44,9 +40,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&x=1
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&x=1&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: false}
 
   - id: d05_sig_missing
@@ -57,8 +51,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&key=_dck1"
     expect: {valid: false}
 
   - id: d05_sig_key_not_published
@@ -69,9 +62,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck2
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck2"
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
@@ -85,9 +76,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg%2Fcf7s12%2BUmE%2FqomLGFKASm6Aw0%2BG8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS%2F5uVB%2FtROKXSHD6aggrCThY6miY02Bt1kyFVCxbc%2FwplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs%2BlBtP3gK%2FUp7wSpw9G%2Fsdx1iLfurrOjjMM9bLrpD79anX9gW%2FsgLnhc2eF0LII%2BPE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u%2BB3r396dU%2BXY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA%3D%3D
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg%2Fcf7s12%2BUmE%2FqomLGFKASm6Aw0%2BG8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS%2F5uVB%2FtROKXSHD6aggrCThY6miY02Bt1kyFVCxbc%2FwplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs%2BlBtP3gK%2FUp7wSpw9G%2Fsdx1iLfurrOjjMM9bLrpD79anX9gW%2FsgLnhc2eF0LII%2BPE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u%2BB3r396dU%2BXY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA%3D%3D&key=_dck1"
     expect: {valid: true}
 
   - id: d05_sig_form_decoded
@@ -98,9 +87,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12 UmE/qomLGFKASm6Aw0 G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u B3r396dU XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12 UmE/qomLGFKASm6Aw0 G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u B3r396dU XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: true}
 
   - id: d05_sig_key_with_dot_rejected
@@ -114,9 +101,7 @@ tests:
         _dck1.attacker.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1.attacker
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1.attacker"
     expect: {valid: false}
 
   - id: d05_sig_key_record_split_over_strings
@@ -128,9 +113,7 @@ tests:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0
           - p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: true}
 
   - id: d05_sig_malformed_key_record
@@ -141,9 +124,7 @@ tests:
         _dck1.keys.example.net:
         - - p=x,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: false}
 
   # ---------------------------------------------------------------------------
@@ -158,9 +139,7 @@ tests:
         key1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: key1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key1"
     expect: {valid: true}
 
   - id: d05_sig_key_xn_label
@@ -171,9 +150,7 @@ tests:
         xn--bcher-kva.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: xn--bcher-kva
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=xn--bcher-kva"
     expect: {valid: true}
 
   - id: d05_sig_key_ldh_63_octets
@@ -184,9 +161,7 @@ tests:
         kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
     expect: {valid: true}
 
   - id: d05_sig_key_underscore_63_octets
@@ -197,9 +172,7 @@ tests:
         _kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
     expect: {valid: true}
 
   - id: d05_sig_key_leading_hyphen_rejected
@@ -210,9 +183,7 @@ tests:
         -key1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: -key1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=-key1"
     expect: {valid: false}
 
   - id: d05_sig_key_trailing_hyphen_rejected
@@ -223,9 +194,7 @@ tests:
         key1-.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: key1-
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key1-"
     expect: {valid: false}
 
   - id: d05_sig_key_ldh_too_long_rejected
@@ -236,9 +205,7 @@ tests:
         kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
     expect: {valid: false}
 
   - id: d05_sig_key_underscore_too_long_rejected
@@ -249,9 +216,7 @@ tests:
         _kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
     expect: {valid: false}
 
   - id: d05_sig_key_inner_underscore_rejected
@@ -262,9 +227,7 @@ tests:
         key_1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: key_1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key_1"
     expect: {valid: false}
 
   - id: d05_sig_key_underscore_label_inner_underscore_rejected
@@ -275,9 +238,7 @@ tests:
         _dck_1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck_1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck_1"
     expect: {valid: false}
 
   - id: d05_sig_key_invalid_character_rejected
@@ -288,9 +249,7 @@ tests:
         key*1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: key*1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key*1"
     expect: {valid: false}
 
   - id: d05_sig_key_bare_underscore_rejected
@@ -301,9 +260,7 @@ tests:
         _.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_"
     expect: {valid: false}
 
   - id: d05_sig_malformed_escape
@@ -314,9 +271,7 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg%2Gcf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg%2Gcf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: false}
 
   - id: d05_sig_invalid_base64_character
@@ -327,7 +282,5 @@ tests:
         _dck1.keys.example.net:
         - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
         - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
-      qs: domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello
-      sig: Ctlg/cf7s1!2+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==
-      key: _dck1
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s1!2+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
     expect: {valid: false}

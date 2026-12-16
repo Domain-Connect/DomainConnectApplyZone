@@ -550,14 +550,14 @@ class ApplyModeTests(unittest.TestCase):
     def test_async_ignore_signature_with_sig_and_key(self):
         template = self._template(syncPubKeyDomain='keys.example.net')
         new, deleted, final = self._apply(template, 'standard-strict', mode='async',
-                                          qs='a=b', sig='bogus', key='_dck1',
+                                          query_string='a=b&sig=bogus&key=_dck1',
                                           ignore_signature=True)
         self.assertEqual(1, len(new))
 
     def test_async_ignore_signature_with_only_key(self):
         template = self._template(syncPubKeyDomain='keys.example.net')
         new, deleted, final = self._apply(template, 'standard-strict', mode='async',
-                                          key='_dck1', ignore_signature=True)
+                                          query_string='key=_dck1', ignore_signature=True)
         self.assertEqual(1, len(new))
 
     def test_sync_ignore_signature_without_sig(self):
@@ -616,9 +616,12 @@ class SyncPubKeyDomainTests(unittest.TestCase):
             template = self._template(syncPubKeyDomain='keys..example.net')
             with self.assertRaises(InvalidTemplate, msg=cm):
                 self._apply(template, cm)
-            kwargs = {'mode': 'async'} if cm == 'standard-strict' else {}
+            if cm == 'standard-strict':
+                kwargs = {'mode': 'async', 'query_string': 'a=b&sig=bogus&key=_dck1'}
+            else:
+                kwargs = {'qs': 'a=b', 'sig': 'bogus', 'key': '_dck1'}
             with self.assertRaises(InvalidTemplate, msg=cm):
-                self._apply(template, cm, qs='a=b', sig='bogus', key='_dck1', **kwargs)
+                self._apply(template, cm, **kwargs)
 
     def test_non_string_pubkey_domain_rejected(self):
         for value in (5, ['keys.example.net'], True):

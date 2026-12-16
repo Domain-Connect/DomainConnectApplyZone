@@ -225,14 +225,9 @@
             "async"
           ]
         },
-        "qs": {
-          "type": "string"
-        },
-        "sig": {
-          "type": "string"
-        },
-        "key": {
-          "type": "string"
+        "query_string": {
+          "type": "string",
+          "description": "The query string of the apply request exactly as received (without the leading '?'), including the sig and key parameters. The signed data is this string minus sig and key, not reordered, decoded or re-encoded (draft-05 Section 8.3.4)."
         },
         "dns": {
           "$ref": "#/$defs/dns"
@@ -351,9 +346,7 @@
             "params": true,
             "group_ids": true,
             "mode": true,
-            "qs": true,
-            "sig": true,
-            "key": true,
+            "query_string": true,
             "dns": true,
             "template_ref": {
               "$ref": "#/$defs/templateRef"
@@ -426,9 +419,7 @@
                   "params": true,
                   "group_ids": true,
                   "mode": true,
-                  "qs": true,
-                  "sig": true,
-                  "key": true,
+                  "query_string": true,
                   "dns": true,
                   "template_ref": {
                     "$ref": "#/$defs/templateRef",
@@ -504,8 +495,7 @@
           "type": "object",
           "required": [
             "sync_pub_key_domain",
-            "qs",
-            "key"
+            "query_string"
           ],
           "properties": {
             "sync_pub_key_domain": {
@@ -514,20 +504,9 @@
             "dns": {
               "$ref": "#/$defs/dns"
             },
-            "qs": {
-              "type": "string"
-            },
-            "sig": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "key": {
-              "type": [
-                "string",
-                "null"
-              ]
+            "query_string": {
+              "type": "string",
+              "description": "The query string of the apply request exactly as received (without the leading '?'), including the sig and key parameters. The signed data is this string minus sig and key, not reordered, decoded or re-encoded (draft-05 Section 8.3.4)."
             }
           },
           "additionalProperties": false
