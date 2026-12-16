@@ -7,7 +7,6 @@ suite_type: apply
 description: "Host name rendering: relative, absolute, \"@\", empty, wildcard and underscore names"
 tests:
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: txt_underscore_first
@@ -30,7 +29,6 @@ tests:
       zone:
       - {name: _bar.sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: txt_underscore_middle
@@ -53,7 +51,6 @@ tests:
       zone:
       - {name: bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: txt_underscore_both
@@ -1083,7 +1080,6 @@ tests:
   # ---------------------------------------------------------------------------
   # Underscore in host — all core record types
   # ---------------------------------------------------------------------------
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: a_underscore_leading_host
@@ -1106,7 +1102,6 @@ tests:
       zone:
       - {name: _verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: a_underscore_middle_host
@@ -1129,7 +1124,6 @@ tests:
       zone:
       - {name: tinkermail_verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: aaaa_underscore_leading_host
@@ -1152,7 +1146,6 @@ tests:
       zone:
       - {name: _verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: aaaa_underscore_middle_host
@@ -1175,7 +1168,6 @@ tests:
       zone:
       - {name: tinkermail_verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: mx_underscore_leading_host
@@ -1198,7 +1190,6 @@ tests:
       zone:
       - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: mx_underscore_middle_host
@@ -1221,7 +1212,6 @@ tests:
       zone:
       - {name: sub_domain.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_underscore_leading_host
@@ -1244,7 +1234,6 @@ tests:
       zone:
       - {name: _verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_underscore_middle_host
@@ -1267,7 +1256,6 @@ tests:
       zone:
       - {name: tinkermail_verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: ns_underscore_leading_host
@@ -1290,7 +1278,6 @@ tests:
       zone:
       - {name: _sub.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: ns_underscore_middle_host
@@ -1313,7 +1300,6 @@ tests:
       zone:
       - {name: sub_zone.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: txt_underscore_middle_host
@@ -1336,7 +1322,6 @@ tests:
       zone:
       - {name: tinkermail_verify.foo.com., type: TXT, ttl: 300, rdata: '"somevalue"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: srv_underscore_middle_name
@@ -1380,7 +1365,6 @@ tests:
   # ---------------------------------------------------------------------------
   # Wildcard host support
   # ---------------------------------------------------------------------------
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_wildcard_bare_no_host
@@ -1403,7 +1387,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_wildcard_bare_with_host
@@ -1426,7 +1409,6 @@ tests:
       zone:
       - {name: '*.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_wildcard_with_sub_no_host
@@ -1449,7 +1431,6 @@ tests:
       zone:
       - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_wildcard_with_sub_and_host
@@ -1472,7 +1453,6 @@ tests:
       zone:
       - {name: '*.sub.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: a_wildcard_bare_no_host
@@ -1495,7 +1475,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: a_wildcard_bare_with_host
@@ -1518,7 +1497,6 @@ tests:
       zone:
       - {name: '*.bar.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_wildcard_variable_pointsto
@@ -1541,7 +1519,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: myserver.hav.sh.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_wildcard_fqdn_equals_domain
@@ -1564,7 +1541,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: cname_wildcard_fqdn_subdomain
@@ -1587,7 +1563,6 @@ tests:
       zone:
       - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: aaaa_wildcard_bare_no_host
@@ -1610,7 +1585,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: aaaa_wildcard_bare_with_host
@@ -1633,7 +1607,6 @@ tests:
       zone:
       - {name: '*.bar.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: txt_wildcard_bare_no_host
@@ -1656,7 +1629,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: txt_wildcard_bare_with_host
@@ -1679,7 +1651,6 @@ tests:
       zone:
       - {name: '*.bar.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: mx_wildcard_bare_no_host
@@ -1702,7 +1673,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: mx_wildcard_bare_with_host
@@ -1725,7 +1695,6 @@ tests:
       zone:
       - {name: '*.bar.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: ns_wildcard_bare_no_host
@@ -1748,7 +1717,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.3.2, Section 3
   - id: ns_wildcard_bare_with_host

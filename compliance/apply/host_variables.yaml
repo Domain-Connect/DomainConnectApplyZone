@@ -88,7 +88,6 @@ tests:
       zone:
       - {name: child.sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_a_underscore
@@ -171,7 +170,6 @@ tests:
       zone:
       - {name: child.sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_a_underscore
@@ -258,7 +256,6 @@ tests:
       zone:
       - {name: child.sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_aaaa_underscore
@@ -341,7 +338,6 @@ tests:
       zone:
       - {name: child.sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_aaaa_underscore
@@ -425,7 +421,6 @@ tests:
       zone:
       - {name: child.sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_cname_underscore
@@ -508,7 +503,6 @@ tests:
       zone:
       - {name: child.sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_cname_underscore
@@ -595,7 +589,6 @@ tests:
       zone:
       - {name: child.sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_txt_underscore
@@ -678,7 +671,6 @@ tests:
       zone:
       - {name: child.sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_txt_underscore
@@ -765,7 +757,6 @@ tests:
       zone:
       - {name: child.sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_mx_underscore
@@ -848,7 +839,6 @@ tests:
       zone:
       - {name: child.sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_mx_underscore
@@ -935,7 +925,6 @@ tests:
       zone:
       - {name: child.sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_ns_underscore
@@ -1018,7 +1007,6 @@ tests:
       zone:
       - {name: child.sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_ns_underscore
@@ -1105,7 +1093,6 @@ tests:
       zone:
       - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_srv_underscore
@@ -1188,7 +1175,6 @@ tests:
       zone:
       - {name: _sip._tcp._sip.sub._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_srv_underscore
@@ -1275,7 +1261,6 @@ tests:
       zone:
       - {name: child.sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_in_host_caa_underscore
@@ -1358,7 +1343,6 @@ tests:
       zone:
       - {name: child.sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3
   - id: param_var_prefix_in_host_caa_underscore

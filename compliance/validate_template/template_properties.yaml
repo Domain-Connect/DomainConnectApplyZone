@@ -1065,7 +1065,6 @@ tests:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.1.1, Section 3
   - id: d05_vt_property_name_underscore
@@ -1082,7 +1081,6 @@ tests:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.1.1, Section 3
   - id: d05_vt_property_name_hyphen
@@ -1099,7 +1097,6 @@ tests:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.1.1, Section 3
   - id: d05_vt_property_name_vnd_digit
@@ -1116,7 +1113,6 @@ tests:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.1.1, Section 3
   - id: d05_vt_property_name_vnd_empty_label
@@ -1133,7 +1129,6 @@ tests:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.1.1, Section 3
   - id: d05_vt_property_name_vnd_only

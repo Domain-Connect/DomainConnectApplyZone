@@ -279,7 +279,6 @@ tests:
         - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_a
@@ -421,7 +420,6 @@ tests:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_aaaa
@@ -563,7 +561,6 @@ tests:
         - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_cname
@@ -705,7 +702,6 @@ tests:
         - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
   - id: d05_vt_rec_field_name_underscore_apexcname
@@ -847,7 +843,6 @@ tests:
         - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_txt
@@ -989,7 +984,6 @@ tests:
         - {type: TXT, host: '@', data: hello, ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_mx
@@ -1131,7 +1125,6 @@ tests:
         - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_ns
@@ -1273,7 +1266,6 @@ tests:
         - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_srv
@@ -1415,7 +1407,6 @@ tests:
         - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_caa
@@ -1557,7 +1548,6 @@ tests:
         - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3
   - id: d05_vt_rec_field_name_underscore_spfm
@@ -1699,7 +1689,6 @@ tests:
         - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', crit: ['%x%']}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#247
   # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
   # Spec: Section 6.2.1, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
   - id: d05_vt_rec_field_name_underscore_redir301

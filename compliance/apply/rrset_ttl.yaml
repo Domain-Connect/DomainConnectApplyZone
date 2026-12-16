@@ -763,7 +763,6 @@ tests:
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
       - {name: example.com., type: TXT, ttl: 1800, rdata: '"other"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 10.2, Section 6.2
   - id: d05_rrset_ttl_spf_merged_multi_aware

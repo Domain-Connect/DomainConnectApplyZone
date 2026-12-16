@@ -269,7 +269,6 @@ tests:
       zone:
       - {name: _abcdefghijklmno._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#243
   # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_service_16_chars_rejected
@@ -289,7 +288,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#243
   # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_service_no_letter_rejected
@@ -309,7 +307,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#243
   # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_service_leading_hyphen_rejected
@@ -329,7 +326,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#243
   # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_service_trailing_hyphen_rejected
@@ -349,7 +345,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#243
   # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_service_double_hyphen_rejected
@@ -459,7 +454,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#243
   # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_service_variable_rfc6335_invalid
@@ -698,8 +692,7 @@ tests:
       zone:
       - {name: _tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
 
-  # QA: resolved per spec issue open (SRV conflicts: which "host"?)
-  # Spec issue: open (SRV conflicts: which "host"?) (full owner name)
+  # Spec issue: Domain-Connect/spec#252 (full owner name)
   # Spec: Section 10.4, Section 6.2
   - id: d05_srv_keeps_other_service
     description: SRV template record _sip/_tcp/@ keeps an existing SRV _xmpp/tcp/@ (different owner name)
@@ -723,8 +716,7 @@ tests:
       - {name: _xmpp._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
-  # QA: resolved per spec issue open (SRV conflicts: which "host"?)
-  # Spec issue: open (SRV conflicts: which "host"?) (full owner name)
+  # Spec issue: Domain-Connect/spec#252 (full owner name)
   # Spec: Section 10.4, Section 6.2
   - id: d05_srv_keeps_other_protocol
     description: SRV template record _sip/_tcp/@ keeps an existing SRV _sip/udp/@ (different owner name)
@@ -793,7 +785,6 @@ tests:
       zone:
       - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
 
-  # QA: corrected, input owner "_SIP.__TCP" had a double underscore, now "_SIP._TCP"
   # Spec: Section 10.4, Section 6.2
   - id: d05_srv_replaces_same_owner_case
     description: SRV template record _sip/_tcp/@ deletes an existing SRV _SIP/_TCP/@ (owner name compared case-insensitively)
@@ -844,7 +835,6 @@ tests:
       - {name: _foo._tcp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
       - {name: _foo._sctp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 6.2, Section 3
   - id: srv_remove_underscore_in_protocol

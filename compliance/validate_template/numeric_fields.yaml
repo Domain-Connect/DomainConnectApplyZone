@@ -164,7 +164,6 @@ tests:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_a
@@ -236,7 +235,6 @@ tests:
         - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_aaaa
@@ -308,7 +306,6 @@ tests:
         - {type: CNAME, host: www, pointsTo: target.example.net, ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_cname
@@ -380,7 +377,6 @@ tests:
         - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
   - id: d05_vt_num_ttl_leading_zero_apexcname
@@ -452,7 +448,6 @@ tests:
         - {type: TXT, host: '@', data: hello, ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_txt
@@ -524,7 +519,6 @@ tests:
         - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_mx
@@ -596,7 +590,6 @@ tests:
         - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_ns
@@ -668,7 +661,6 @@ tests:
         - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_srv
@@ -740,7 +732,6 @@ tests:
         - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_caa
@@ -812,7 +803,6 @@ tests:
         - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: -5}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_ttl_leading_zero_spfm
@@ -968,7 +958,6 @@ tests:
         - {type: MX, host: '@', pointsTo: mx.example.net, priority: 65535, ttl: 300}
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_priority_leading_zero_mx
@@ -1040,7 +1029,6 @@ tests:
         - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 65535, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_num_priority_leading_zero_srv

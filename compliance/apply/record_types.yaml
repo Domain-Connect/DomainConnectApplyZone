@@ -521,7 +521,6 @@ tests:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "LetsEncrypt.Org"}
       - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
 
-  # QA: changed per user decision (Q14)
   # Spec: Section 6.2, Section 10.4 (lowercase type is not a dc-type-name)
   - id: normalise_new_record_type_uppercased
     description: 'Normalisation: template ''type'' in lowercase is not a dc-type-name -> error'

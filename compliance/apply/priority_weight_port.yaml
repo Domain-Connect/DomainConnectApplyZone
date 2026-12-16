@@ -379,7 +379,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_mx_priority_leading_zero
@@ -399,7 +398,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_mx_priority_variable_leading_zero
@@ -785,7 +783,6 @@ tests:
       zone:
       - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_priority_leading_zero
@@ -805,7 +802,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_priority_variable_leading_zero
@@ -1170,7 +1166,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_weight_leading_zero
@@ -1190,7 +1185,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_weight_variable_leading_zero
@@ -1555,7 +1549,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_port_leading_zero
@@ -1575,7 +1568,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_srv_port_variable_leading_zero
