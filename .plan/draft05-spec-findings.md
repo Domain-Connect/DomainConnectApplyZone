@@ -217,11 +217,15 @@ Spec issue: [Domain-Connect/spec#248](https://github.com/Domain-Connect/spec/iss
 
 ## Group re-apply with several existing instances
 
+Not posted (user decision).
+
 - 10.3/10.4 don't say what a group re-apply does when several instances of the template exist on the host (only possible after the template changed from multiInstance to non-multiInstance).
 - We treat the application as a new instance that conflicts with all previous instances, so they are removed entirely. One sentence would settle it.
 
 
 ## SPFM merge into another template's essential record
+
+Spec issue: posted as a comment on [Domain-Connect/spec#236](https://github.com/Domain-Connect/spec/issues/236#issuecomment-7783103205)
 
 - 9.4 makes the merged SPF record non-essential, but 10.4.1.2 says modifying an essential record is a conflict indicator.
 - When the SPF TXT record is owned by another template with essential: Always, it's unclear whether the merge removes that template, aborts, or just merges.
@@ -230,12 +234,16 @@ Spec issue: [Domain-Connect/spec#248](https://github.com/Domain-Connect/spec/iss
 
 ## Invalid TTL at apply time: reject or pick a default?
 
+Spec issue: [Domain-Connect/spec#250](https://github.com/Domain-Connect/spec/issues/250)
+
 - 6.2 says the ttl MUST conform to dc-ttl-value, but also that a provider SHOULD NOT reject the template for an invalid value and should pick the nearest supported value or a default.
 - Unclear whether that leniency covers syntax errors (-1, "abc", 1.5) or only out-of-range numbers.
 - We reject a syntax error with an error and clamp only values above the maximum.
 
 
 ## Additions from the compliance suite review
+
+Posted as comments on #244, #236 and #247.
 
 - #244: same for a leading "*" (RFC 4592 wildcard) in host/pointsTo, and for uppercase in U-labels ("Bücher"): we accept both, lowercasing first.
 - #236: the output text of a merge isn't specified (keep the existing "all" qualifier and term text?). We keep both. An existing record with an invalid term: we treat it as unmergeable (error).
@@ -244,6 +252,8 @@ Spec issue: [Domain-Connect/spec#248](https://github.com/Domain-Connect/spec/iss
 
 ## CNAME and DNSSEC types
 
+Spec issue: [Domain-Connect/spec#251](https://github.com/Domain-Connect/spec/issues/251)
+
 - 10.4 says a CNAME conflicts with "any other record".
 - RFC 2181 10.1 lets RRSIG, NSEC and KEY sit next to a CNAME.
 - We let them coexist. 10.4 should name the exceptions.
@@ -251,11 +261,15 @@ Spec issue: [Domain-Connect/spec#248](https://github.com/Domain-Connect/spec/iss
 
 ## SRV conflicts: which "host"?
 
+Spec issue: [Domain-Connect/spec#252](https://github.com/Domain-Connect/spec/issues/252)
+
 - For SRV, the spec doesn't say whether "same host" means name or the full owner _service._proto.name.
 - We use the full owner name, so _sip._tcp doesn't remove _xmpp._tcp.
 
 
 ## crit on a record left out by groupId
+
+Spec issue: [Domain-Connect/spec#253](https://github.com/Domain-Connect/spec/issues/253)
 
 - 6.2.1 says crit rejects the template as a whole, 10.3 says inactive records are excluded from all processing.
 - We check crit on all records, so the template is rejected. Please confirm.
@@ -263,11 +277,15 @@ Spec issue: [Domain-Connect/spec#248](https://github.com/Domain-Connect/spec/iss
 
 ## Single-label and numeric-TLD domain names
 
+Spec issue: [Domain-Connect/spec#254](https://github.com/Domain-Connect/spec/issues/254)
+
 - The domain-name rule (RFC 5890 based) doesn't exclude a single label or an all-digit TLD.
 - We reject both for the domain parameter, syncPubKeyDomain and syncRedirectDomain. Should the spec say so?
 
 
 ## "@" alone in TXT data
+
+Merged into Domain-Connect/spec#256 (TXT data).
 
 - A comment in the Section 3 grammar allows "@" alone in data fields, 9.1.2 lists it only for host, name, pointsTo and target.
 - We keep "@" in TXT data as a literal.
@@ -275,11 +293,15 @@ Spec issue: [Domain-Connect/spec#248](https://github.com/Domain-Connect/spec/iss
 
 ## Public key records that don't parse
 
+Spec issue: [Domain-Connect/spec#255](https://github.com/Domain-Connect/spec/issues/255)
+
 - The spec doesn't say what to do with a key record without p=, unknown keys, or an algorithm other than RS256.
 - We ignore malformed records and unknown keys, and support RS256 only.
 
 
 ## TXT data in presentation format (#133)
+
+Spec issue: [Domain-Connect/spec#256](https://github.com/Domain-Connect/spec/issues/256) (with the "@" finding)
 
 - 6.2 lets the quotes of a single string be dropped even with spaces, which RFC 1035 doesn't. Escapes and a bare " in that form aren't covered. We decode escapes and keep a bare " literal.
 - dc-prop-value says parameters are presentation format, but not how they combine with the template's quoting. We parse after substitution.
