@@ -302,7 +302,7 @@ class DomainConnectTests(unittest.TestCase):
 
 class VariableTokenizerTests(unittest.TestCase):
     """
-    tokenize_template_string(): the shared variable grammar of draft-05 §3
+    tokenize_template_string(): the shared variable grammar of draft-05 Section 3
     with the %% escape (decision D2, issue #69).  Protocol behaviour is
     tested in the YAML suites; this covers the Python API of the tokenizer.
     """
@@ -437,9 +437,9 @@ class DomainConnectDraft05Tests(unittest.TestCase):
 
 class TemplateSpecVersionTests(unittest.TestCase):
     """
-    templateSpecVersion (#64, draft-05 §6.1.1): an unsupported version is
+    templateSpecVersion (#64, draft-05 Section 6.1.1): an unsupported version is
     rejected by apply_template in both compliance modes; absent means 1.
-    The only supported version is the JSON integer 1 (§6.1: Integer,
+    The only supported version is the JSON integer 1 (Section 6.1: Integer,
     dc-version syntax).
     """
 
@@ -654,8 +654,8 @@ class SyncPubKeyDomainTests(unittest.TestCase):
 
 class CritTests(unittest.TestCase):
     """
-    "crit" must-understand markers (#63, decision D8, draft-05 §6.1.1,
-    §6.2.1), in both compliance modes.  Every draft-05 template property and
+    "crit" must-understand markers (#63, decision D8, draft-05 Section 6.1.1,
+    Section 6.2.1), in both compliance modes.  Every draft-05 template property and
     record field is understood; callers declare more names with
     understood_extensions.  A listed name that is present (whatever its value)
     and not understood rejects the whole template with InvalidTemplate, also
@@ -845,7 +845,7 @@ class CritTests(unittest.TestCase):
             self.assertEqual(1, len(new), mode)
 
     def test_record_all_draft05_fields_understood_any_type(self):
-        # one global set of §6.2 fields, regardless of the record's type
+        # one global set of Section 6.2 fields, regardless of the record's type
         for mode in self._MODES:
             rec = {'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300,
                    'groupId': 'g1', 'essential': 'OnApply', 'priority': 10,
@@ -956,7 +956,7 @@ class CritTests(unittest.TestCase):
 
 class GroupIdTests(unittest.TestCase):
     """
-    groupId parameter matching no record (draft-05 §10.3, issue #66) and the
+    groupId parameter matching no record (draft-05 Section 10.3, issue #66) and the
     shared group-filtering helpers.  Protocol behaviour per RR type is in the
     YAML suites (d05_group_no_match_raises_*).
     """
@@ -1184,7 +1184,7 @@ class GroupIdTests(unittest.TestCase):
 
 class NumericFieldTests(unittest.TestCase):
     """
-    #72 (draft-05 §3/§6.2, decision D3): ttl / priority / weight / port are
+    #72 (draft-05 Section 3/Section 6.2, decision D3): ttl / priority / weight / port are
     checked after substitution in both compliance modes: ASCII digits only, no
     leading zero (a single 0 is valid), uint16 at most 65535; an invalid value
     raises InvalidData (never ValueError).  A TTL above 2147483647 is clamped.

@@ -9,7 +9,7 @@ suite_type: legacy_override
 compliance: apply/identical_records.yaml
 tests:
   d05_identical_different_ttl_a:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -20,7 +20,7 @@ tests:
         - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_aaaa:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -31,7 +31,7 @@ tests:
         - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_cname:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -42,7 +42,7 @@ tests:
         - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_apexcname:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -51,7 +51,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 0, delete_count: 0}
   d05_identical_different_ttl_txt:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -60,7 +60,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 0, delete_count: 0}
   d05_identical_different_ttl_mx:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -71,7 +71,7 @@ tests:
         - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_ns:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -82,7 +82,7 @@ tests:
         - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_srv:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -93,7 +93,7 @@ tests:
         - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
       augmentation: {new_count: 1, delete_count: 1}
   d05_identical_different_ttl_caa:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (§10.4.1.3)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #75 byte-identical records are not a conflict (Section 10.4.1.3)'
     tracking:
       expect:
         zone:
@@ -313,23 +313,23 @@ tests:
       - {name: example.com., type: TXT, ttl: 600, rdata: '"Hello WORLD"'}
     augmentation: {new_count: 1, delete_count: 0}
   duplicate_skip_a:
-    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).'
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).'
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_aaaa:
-    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).'
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).'
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_cname:
-    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).'
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).'
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_mx:
-    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).'
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).'
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_srv:
-    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2). #73 (Q9/Q12): SRV records are matched by full owner name, so zone and template record both use name ''@'' + _sip/tcp (owner _sip._tcp).'
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict (draft-05 Section 10.4.1.3); SRV fields in draft-05 form (Section 6.2). #73 (Q9/Q12): SRV records are matched by full owner name, so zone and template record both use name ''@'' + _sip/tcp (owner _sip._tcp).'
     input:
       template:
         providerId: provider.example
@@ -341,7 +341,7 @@ tests:
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_srv_case_diff:
-    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict (draft-05 §10.4.1.3); SRV fields in draft-05 form (§6.2). #73 (Q9/Q12): SRV records are matched by full owner name, so zone and template record both use name ''@'' + _sip/tcp (owner _sip._tcp).'
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict (draft-05 Section 10.4.1.3); SRV fields in draft-05 form (Section 6.2). #73 (Q9/Q12): SRV records are matched by full owner name, so zone and template record both use name ''@'' + _sip/tcp (owner _sip._tcp).'
     input:
       template:
         providerId: provider.example
@@ -353,7 +353,7 @@ tests:
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_ns:
-    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).'
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).'
     augmentation:
       non-tracking: {new_count: 1, delete_count: 1}
   duplicate_skip_caa:

@@ -3,7 +3,7 @@
 YAML-driven harness for template_variables suites.
 
 The variables a caller has to supply to apply the given template records with
-the given groupId parameter (draft-05 §9.1, §10.3): the variables of all
+the given groupId parameter (draft-05 Section 9.1, Section 10.3): the variables of all
 active records.  Built-in variables (domain, host, fqdn, @) are not listed.
 
 expect.variables is compared as a set.  expect.exception names an exception

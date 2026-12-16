@@ -4,7 +4,7 @@ description: "draft-ietf-dconn-domainconnect-05 template syntax validation"
 
 # =============================================================================
 # Syntax validation of a template definition without any external JSON schema
-# (draft-05 §3, §6; issues #80, #81).
+# (draft-05 Section 3, Section 6; issues #80, #81).
 #
 # TEST CASE
 #   input.template  the template definition

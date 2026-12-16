@@ -341,7 +341,7 @@ class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
         result = DomainConnectTemplates.get_variable_names(self.template)
         self.assertEqual(result, {"domain": '', "host": '', "group": '', "d": None, "h": None})
 
-    # Records without groupId are always active (draft-05 §10.3), in both
+    # Records without groupId are always active (draft-05 Section 10.3), in both
     # compliance modes (#82, a bug fix).  Standard-strict:
     # TestGetVariableNamesDraft05.
     def test_get_variable_names_with_group(self):
@@ -655,7 +655,7 @@ class TestDomainConnectTemplatesCrit(unittest.TestCase):
 
 class TestGetVariableNamesDraft05(unittest.TestCase):
     """
-    draft-05 §10.3 for DomainConnectTemplates.get_variable_names (#82).
+    draft-05 Section 10.3 for DomainConnectTemplates.get_variable_names (#82).
     The same rule for get_records_variables is tested in
     test_definitions/standard-strict/draft05_template_variables_tests.yaml.
     """

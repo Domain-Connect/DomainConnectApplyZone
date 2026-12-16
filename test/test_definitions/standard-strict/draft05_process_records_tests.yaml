@@ -21,8 +21,8 @@ description: "draft-ietf-dconn-domainconnect-05 conformance tests for process_re
 #                                   caller understands, for "crit" (D8, #63).
 #
 # TEMPLATE RECORD FIELDS
-#   crit       list     Must-understand field names (§6.2.1).
-#   vnd.*      any      Vendor fields (§6.2.1).
+#   crit       list     Must-understand field names (Section 6.2.1).
+#   vnd.*      any      Vendor fields (Section 6.2.1).
 #
 # ZONE RECORD FIELDS
 #   _dc2       list     Ownership entries (decision D5, #87), one per owning

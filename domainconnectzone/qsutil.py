@@ -1,5 +1,5 @@
 """
-Query-string helpers for the Domain Connect flows (draft-05 §8.3.2, §8.3.4).
+Query-string helpers for the Domain Connect flows (draft-05 Section 8.3.2, Section 8.3.4).
 
 Encoding contract (decision D7, issue #84):
 
@@ -90,7 +90,7 @@ def qsfilter(qs, filter_items=[]):
 
     The kept parameters are returned exactly as received: nothing is decoded
     or re-encoded. The result is therefore the signing input of draft-05
-    §8.3.4 (the received query string minus sig and key) that verify_sig
+    Section 8.3.4 (the received query string minus sig and key) that verify_sig
     expects as qs.
 
     A parameter is split on its first '=' only. Only the name is

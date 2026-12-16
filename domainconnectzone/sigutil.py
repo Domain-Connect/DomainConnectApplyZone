@@ -15,18 +15,18 @@ from dns.exception import (
     DNSException
 )
 
-# dc-key-label (draft-05 §3): an LDH label (1-63 octets, no hyphen at either
+# dc-key-label (draft-05 Section 3): an LDH label (1-63 octets, no hyphen at either
 # end; xn-- A-labels included) or an RFC 8552 underscore label ("_" followed
 # by letters, digits or hyphens, at most 63 octets in total).
 _LDH_LABEL = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\Z')
 _UNDERSCORE_LABEL = UNDERSCORE_LABEL_RE
 
-# dc-frag-index (draft-05 §6.4): plain ASCII digits only.
+# dc-frag-index (draft-05 Section 6.4): plain ASCII digits only.
 _FRAG_INDEX = re.compile(r'[0-9]+\Z')
 
 
 def is_valid_key_label(key):
-    """ Returns True if key is a valid dc-key-label (draft-05 §3): a single
+    """ Returns True if key is a valid dc-key-label (draft-05 Section 3): a single
     LDH label or an underscore label, at most 63 octets. """
     if not isinstance(key, str):
         return False
@@ -34,7 +34,7 @@ def is_valid_key_label(key):
 
 
 def _normalize_sig(signature):
-    """ Undo the transport encoding of a sig value (draft-05 §8.3.4 step 7,
+    """ Undo the transport encoding of a sig value (draft-05 Section 8.3.4 step 7,
     decision D7). sig may be given raw (percent-encoded, as in the query
     string), percent-decoded, or form-decoded ('+' turned into a space). This
     is unambiguous because base64 contains neither '%' nor a space. Raises
@@ -96,7 +96,7 @@ def generate_sig(private_key, data):
 
 
 def get_publickey(domain):
-        """ Gets a public key from DNS (draft-05 §6.4).
+        """ Gets a public key from DNS (draft-05 Section 6.4).
 
         Reads the TXT records of *domain* (``<key>.<syncPubKeyDomain>``). The
         character-strings of each record are concatenated; each record is a
@@ -121,7 +121,7 @@ def get_publickey(domain):
             record_strings = []
             for record in records:
                 # A TXT record longer than 255 octets is split into several
-                # character-strings, which are concatenated (draft-05 §6.4).
+                # character-strings, which are concatenated (draft-05 Section 6.4).
                 try:
                     text = b''.join(record.strings).decode('utf-8')
                 except UnicodeDecodeError:
@@ -143,7 +143,7 @@ def get_publickey(domain):
                         return None
 
                 if index != -1 and indexData is not None:
-                    # Fragment indices must be distinct (draft-05 §6.4).
+                    # Fragment indices must be distinct (draft-05 Section 6.4).
                     if index in segments:
                         return None
                     segments[index] = indexData
@@ -151,7 +151,7 @@ def get_publickey(domain):
             keys = segments.keys()
             keys = sorted(keys)
 
-            # Concatenate all of the key segments (draft-05 §6.4). Each d value
+            # Concatenate all of the key segments (draft-05 Section 6.4). Each d value
             # is taken as given; only surrounding whitespace is removed (#88).
             for key in keys:
                 pembits = pembits + segments[key].strip()

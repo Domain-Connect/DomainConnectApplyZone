@@ -76,7 +76,7 @@ def process_records(template_records, zone_records, domain, host, params,
         - keys: 'param1', 'param2', ...
 
     :param group_ids: A list of group IDs to apply.  A multi-aware re-apply (not multiInstance) with
-        group ids is additive (draft-05 §10.3.1, #67): only the previous
+        group ids is additive (draft-05 Section 10.3.1, #67): only the previous
         instance's records/entries of these groups and those without groupId
         are replaced; other groups stay.  With several previous instances
         the apply is a new instance and all of them are removed entirely
@@ -118,12 +118,12 @@ def process_records(template_records, zone_records, domain, host, params,
 
     :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
         understands, in addition to the draft-05 record fields, for record-level "crit"
-        (draft-05 §6.2.1, #63).  Any iterable of str; default None (none).
+        (draft-05 Section 6.2.1, #63).  Any iterable of str; default None (none).
     :type understood_extensions: iterable of str | None
 
     :return: An ApplyResult (created, deleted, changed, final; see
         domainconnectzone.result.ApplyResult).
-        Draft-05 (#74, draft-05 §10.2 step 8.b.i, decision D4): every
+        Draft-05 (#74, draft-05 Section 10.2 step 8.b.i, decision D4): every
         RRset (type and owner name; SRV also service and protocol) gets one
         TTL.  A new record joining an RRset that survives the apply adopts
         the lowest TTL of its surviving records; new records forming an RRset
@@ -135,12 +135,12 @@ def process_records(template_records, zone_records, domain, host, params,
     :raises: InvalidData if a zone record has an 'id' that is not a str, or
         two zone records have the same 'id' (#130); nothing is changed
     :raises: InvalidData if a ttl/priority/weight/port value is invalid after
-        substitution (draft-05 §3/§6.2, #72; both APIs)
+        substitution (draft-05 Section 3/Section 6.2, #72; both APIs)
     :raises: InvalidTemplate if a template record (active or not) lists in "crit" a
         field that is present and not understood, or has a "crit" that is not a list
         of strings (both APIs, #63)
     :raises: InvalidGroupId if group_ids is non-empty and
-        matches no template record's groupId (draft-05 §10.3)
+        matches no template record's groupId (draft-05 Section 10.3)
     :raises: InvalidData if domain is not a domain-name or host is not a valid
         record name (#79, both APIs), or a host/name, pointsTo or
         target is invalid after substitution
@@ -167,7 +167,7 @@ def get_records_variables(template_records, group=None):
 
     :param group: The groupId parameter: a list of group ids, or a single
         group id as a string.  None (or empty) means all records.  Only the
-        variables of active records are returned (draft-05 §10.3, the same
+        variables of active records are returned (draft-05 Section 10.3, the same
         rule as process_records, see is_active_record): records without
         groupId are always active, grouped records only if their groupId is
         given.  An empty-string id counts as not supplied.
@@ -210,7 +210,7 @@ class DomainConnect(_DomainConnectBase):
 
         :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
             implements, in addition to the draft-05 template properties and record fields,
-            for "crit" (draft-05 §6.1.1, §6.2.1, #63); stored as the frozenset
+            for "crit" (draft-05 Section 6.1.1, Section 6.2.1, #63); stored as the frozenset
             self.understood_extensions.  Any iterable of str; default None (none).
         :type understood_extensions: iterable of str
 
@@ -244,7 +244,7 @@ class DomainConnect(_DomainConnectBase):
             - keys: variable names
 
         :param group_ids: Group IDs if applicable (optional).  A multi-aware re-apply (not multiInstance) with
-            group ids is additive (draft-05 §10.3.1, #67): only the previous
+            group ids is additive (draft-05 Section 10.3.1, #67): only the previous
             instance's records/entries of these groups and those without groupId
             are replaced; other groups stay.  With several previous instances
             the apply is a new instance and all of them are removed entirely
@@ -285,29 +285,29 @@ class DomainConnect(_DomainConnectBase):
         :raises: ValueError: If mode is not "sync" or "async".
         :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
         :raises: InvalidTemplate: If the template or one of its records (active or not) lists
-            in "crit" a name that is present and not understood (draft-05 §6.1.1, §6.2.1),
+            in "crit" a name that is present and not understood (draft-05 Section 6.1.1, Section 6.2.1),
             or has a "crit" that is not a list of strings.
         :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
         :raises: InvalidTemplate: If a signature is verified (not ignore_signature; mode
             "sync", or "async" with sig or key in query_string) and syncPubKeyDomain is not a valid
-            dc-pubkey-domain (draft-05 §3, #80).  Checked after hostRequired, immediately
+            dc-pubkey-domain (draft-05 Section 3, #80).  Checked after hostRequired, immediately
             before signature verification.
         :raises: InvalidData: If a zone record 'id' is not a str or not unique (#130).
         :raises: InvalidGroupId: If group_ids is
-            non-empty and matches no template record's groupId (draft-05 §10.3).
+            non-empty and matches no template record's groupId (draft-05 Section 10.3).
         """
 
         # Validate the apply mode (#65, D1)
         check_apply_mode(mode)
 
-        # Reject an unsupported template specification version (draft-05 §6.1.1)
+        # Reject an unsupported template specification version (draft-05 Section 6.1.1)
         check_template_spec_version(self.data)
 
         # "crit" must-understand markers, template level and all records
-        # (draft-05 §6.1.1, §6.2.1, #63, D8)
+        # (draft-05 Section 6.1.1, Section 6.2.1, #63, D8)
         check_template_crit(self.data, self.understood_extensions)
 
-        # Refuse a syncBlock template in the synchronous flow (draft-05 §6.1, #65)
+        # Refuse a syncBlock template in the synchronous flow (draft-05 Section 6.1, #65)
         check_sync_block(self.data, mode)
 
         # Domain and host should be lower cased
@@ -329,7 +329,7 @@ class DomainConnect(_DomainConnectBase):
             _, sig, key = _split_signed_query_string(query_string)
             if mode == APPLY_MODE_SYNC or sig is not None or key is not None:
                 # syncPubKeyDomain must be a dc-pubkey-domain before it is used
-                # for the key lookup (draft-05 §6.1, #80, Q5); not checked when
+                # for the key lookup (draft-05 Section 6.1, #80, Q5); not checked when
                 # the signature is not verified.
                 if not ignore_signature:
                     check_sync_pub_key_domain(self.data)
@@ -402,7 +402,7 @@ class DomainConnectTemplates(_DomainConnectTemplates):
             - If not provided, it defaults to an empty dictionary.
         :param group: The groupId parameter: a list of group ids or a single
             group id.  Only variables of active records are returned (records
-            without groupId are always active, draft-05 §10.3); see
+            without groupId are always active, draft-05 Section 10.3); see
             get_records_variables.
         :type group: list, str or None
             - If not provided, it defaults to None (all records).

@@ -245,7 +245,7 @@ def _find_identical_zone_record(new_record, zone_records,
 
 
 def _share_identical_records(new_records, zone_records, multi_aware):
-    """v2 API (#75, draft-05 §10.4.1.3): keep identical records.
+    """v2 API (#75, draft-05 Section 10.4.1.3): keep identical records.
 
     Each new record that is identical (_RECORD_COMPARE_SKIP_STRICT: ttl and
     ownership metadata ignored) to a zone record not flagged '_replace' is not

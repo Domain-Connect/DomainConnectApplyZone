@@ -8,7 +8,7 @@ description: "Legacy behaviour (compliance_mode legacy): variables of a template
 # Run with compliance_mode "legacy" (issue #90).  The format is that of
 # ../standard-strict/draft05_template_variables_tests.yaml.
 #
-# Ungrouped records are active whatever the groupId (§10.3, #82, a bug fix in
+# Ungrouped records are active whatever the groupId (Section 10.3, #82, a bug fix in
 # both modes), so the per-RR-type cases have the same expectation as in the
 # standard-strict set.  Legacy differences (pre-draft-05 behaviour of the
 # groupId parameter, as in process_records): no check that a groupId matches a
@@ -18,7 +18,7 @@ description: "Legacy behaviour (compliance_mode legacy): variables of a template
 tests:
 
   # ---------------------------------------------------------------------------
-  # #82 an ungrouped record of every RR type stays active with a groupId (§10.3)
+  # #82 an ungrouped record of every RR type stays active with a groupId (Section 10.3)
   # ---------------------------------------------------------------------------
   - id: d05_vars_group_ungrouped_a
     description: Ungrouped A record stays active with groupId g1

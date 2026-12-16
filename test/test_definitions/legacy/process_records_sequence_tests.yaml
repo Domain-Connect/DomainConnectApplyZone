@@ -118,7 +118,7 @@ tests:
   # Moved from compliance/apply_sequence/apply_template_tests.yaml (#130).
   # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
   # the _dc2 ownership list (decision D5); the re-apply removes instance id1, so
-  # the A record belongs to id2 only (§10.1).
+  # the A record belongs to id2 only (Section 10.1).
   - id: template_multi_aware_reapply
     description: Re-applying a template (as a new instance) replaces the old records
     input:
@@ -263,7 +263,7 @@ tests:
   # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
   # Strict section: #77 the merged SPF record is non-essential and tracks rules
-  # per instance (§9.4)
+  # per instance (Section 9.4)
   - id: d05_seq_spfm_replace_drops_only_own_rules
     description: Replacing one instance drops only its own rules
     input:
@@ -305,7 +305,7 @@ tests:
   # Moved from
   # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1,
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1,
   # decision Q1 a)
   - id: d05_seq_group_shared_record_two_groups__tracking
     description: A record written by groups web and verify of one instance survives a re-apply of group web that no longer writes it
@@ -355,7 +355,7 @@ tests:
   # Moved from
   # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1,
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1,
   # decision Q1 a)
   - id: d05_seq_group_shared_record_two_groups__non_tracking
     description: A record written by groups web and verify of one instance survives a re-apply of group web that no longer writes it
@@ -407,7 +407,7 @@ tests:
   # Moved from
   # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1,
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1,
   # decision Q1 a)
   - id: d05_seq_group_spf_terms_per_group
     description: 'SPF terms are kept per (instance, groupId): re-applying group a with changed rules keeps the terms of group b'
@@ -454,7 +454,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_keeps_other_groups
     description: 'Re-apply with group_ids [verify]: records of group web stay, group verify and ungrouped records of the instance are replaced; it stays the same instance'
     input:
@@ -504,7 +504,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_a
     description: 'A: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -557,7 +557,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_aaaa
     description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -610,7 +610,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_cname
     description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -663,7 +663,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_apexcname
     description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep, replaces the TXT record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -716,7 +716,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_txt
     description: 'TXT: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -769,7 +769,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_mx
     description: 'MX: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -824,7 +824,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_ns
     description: 'NS: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -877,7 +877,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_srv
     description: 'SRV: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -940,7 +940,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_caa
     description: 'CAA: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
     input:
@@ -993,7 +993,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_unmatched_group_entry_removed
     description: 'Re-apply with group_ids [g, gone]: the records of group gone (no longer in the template) are removed as well'
     input:
@@ -1040,7 +1040,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_several_instances
     description: 'Two existing instances of the template on the host: the group''s records of both are removed, other groups stay; the new records form a new instance'
     input:
@@ -1104,7 +1104,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_multi_instance_unchanged__tracking
     description: 'multiInstance with group_ids: nothing of the existing instance is removed, the apply is a new instance'
     input:
@@ -1155,7 +1155,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_multi_instance_unchanged__non_tracking
     description: 'multiInstance with group_ids: nothing of the existing instance is removed, the apply is a new instance'
     input:
@@ -1195,7 +1195,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_conflict_no_cascade_into_instance__tracking
     description: A new record of group g deletes a conflicting essential record of group keep of the same instance; this does not cascade into the instance, the other keep record stays
     input:
@@ -1241,7 +1241,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_conflict_no_cascade_into_instance__non_tracking
     description: A new record of group g deletes a conflicting essential record of group keep of the same instance; this does not cascade into the instance, the other keep record stays
     input:
@@ -1280,7 +1280,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_reapply_conflict_cascades_other_instance
     description: 'Group re-apply: a deleted essential record of another template still cascades into that template (only the re-applied instance is spared)'
     input:
@@ -1332,7 +1332,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_identical_record_second_group_entry__tracking
     description: 'A record written by group web is identical to the record of group verify: it is shared by both groups of the same instance'
     input:
@@ -1376,7 +1376,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_identical_record_second_group_entry__non_tracking
     description: 'A record written by group web is identical to the record of group verify: it is shared by both groups of the same instance'
     input:
@@ -1411,7 +1411,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_empty_id_is_full_reapply
     description: 'group_ids [""] is "not supplied": all records are applied and the re-apply replaces the whole instance'
     input:
@@ -1457,7 +1457,7 @@ tests:
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
   # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
-  # Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
   - id: d05_multi_group_empty_id_and_group_is_group_reapply
     description: 'group_ids ["", g] behaves like [g]: group keep stays'
     input:
@@ -1992,8 +1992,8 @@ tests:
   # Moved from compliance/apply_sequence/process_records_tests.yaml (#130).
   # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
   # the _dc2 ownership list (decision D5); a new record joining a surviving
-  # RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
-  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  # RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
   - id: multi_reapply_txt_with_multi_instance__tracking
     description: Re-applying TXT with multi-instance keeps old TXT and adds new one
     input:
@@ -2035,8 +2035,8 @@ tests:
   # Moved from compliance/apply_sequence/process_records_tests.yaml (#130).
   # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
   # the _dc2 ownership list (decision D5); a new record joining a surviving
-  # RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).
-  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  # RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
   - id: multi_reapply_txt_with_multi_instance__non_tracking
     description: Re-applying TXT with multi-instance keeps old TXT and adds new one
     input:

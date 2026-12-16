@@ -9,14 +9,14 @@ suite_type: legacy_override
 compliance: apply/redirect_apexcname.yaml
 tests:
   d05_spfm_existing_redirect_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example redirect=_spf.example.net"'}
     augmentation: {exception: null}
   d05_spfrules_redirect_rejected:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:

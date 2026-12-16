@@ -3,7 +3,7 @@ suite_type: query_string
 description: "draft-ietf-dconn-domainconnect-05 query-string handling"
 
 # =============================================================================
-# Query-string handling of the asynchronous flow (draft-05 §8.3.2, §8.3.4;
+# Query-string handling of the asynchronous flow (draft-05 Section 8.3.2, Section 8.3.4;
 # issue #84, decision D7).
 #
 # TEST CASE
@@ -176,7 +176,7 @@ tests:
 
 
   # ---------------------------------------------------------------------------
-  # #84 filtering: the raw string is kept, without decoding or re-encoding (§8.3.4 step 6)
+  # #84 filtering: the raw string is kept, without decoding or re-encoding (Section 8.3.4 step 6)
   # ---------------------------------------------------------------------------
   - id: d05_qs_filter_keeps_raw_encoding
     description: Encoded values and '+' are kept as received

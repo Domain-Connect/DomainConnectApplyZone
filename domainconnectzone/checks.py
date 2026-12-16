@@ -11,8 +11,8 @@ from domainconnectzone.validate import is_valid_pubkey_domain, \
     is_valid_record_type, _is_plain_int
 
 
-# Template specification versions (draft-05 §6.1 "templateSpecVersion") this
-# library implements.  An absent templateSpecVersion means version 1 (§6.1.1).
+# Template specification versions (draft-05 Section 6.1 "templateSpecVersion") this
+# library implements.  An absent templateSpecVersion means version 1 (Section 6.1.1).
 #: Supported templateSpecVersion values (JSON integers).
 SUPPORTED_TEMPLATE_SPEC_VERSIONS = (1,)
 
@@ -33,9 +33,9 @@ APPLY_MODES = (APPLY_MODE_SYNC, APPLY_MODE_ASYNC)
 
 def check_template_spec_version(template):
     """
-    Reject a template whose templateSpecVersion is not supported (draft-05 §6.1.1).
+    Reject a template whose templateSpecVersion is not supported (draft-05 Section 6.1.1).
 
-    The value is a JSON integer (§6.1); an absent property means version 1.
+    The value is a JSON integer (Section 6.1); an absent property means version 1.
     Strings, floats and booleans are rejected even if they look like 1.
 
     :raises: InvalidTemplate if templateSpecVersion is present and not supported.
@@ -63,7 +63,7 @@ def check_apply_mode(mode):
 
 def check_sync_block(template, mode):
     """
-    Refuse a template with syncBlock true in the synchronous flow (draft-05 §6.1,
+    Refuse a template with syncBlock true in the synchronous flow (draft-05 Section 6.1,
     issue #65, D1).  Only the JSON boolean true blocks; other values are left
     to template validation.
 
@@ -82,7 +82,7 @@ def _lowered(value):
 def check_sync_pub_key_domain(template):
     """
     Check the template's syncPubKeyDomain, if present, against dc-pubkey-domain
-    (draft-05 §3, §6.1, issue #80): optional leading underscore labels, then an
+    (draft-05 Section 3, Section 6.1, issue #80): optional leading underscore labels, then an
     IDNA2008 domain name (see validate.is_valid_pubkey_domain).  The value is
     lowercased before the check, as host and domain are at apply time (#79),
     so an uppercase U-label such as 'Bücher' is accepted (QA Q11, #130).  A
@@ -118,7 +118,7 @@ def check_record_types(template_records):
 def check_sync_redirect_domain(template):
     """
     Check the template's syncRedirectDomain, if present, against dc-host-list
-    (draft-05 §3, §6.1, issue #80): IDNA2008 domain names separated by a comma
+    (draft-05 Section 3, Section 6.1, issue #80): IDNA2008 domain names separated by a comma
     with optional spaces (SP only); no empty element.  The value is lowercased
     before the check (uppercase U-labels accepted, QA Q11, #130).  A value
     that is not a string is invalid too.  Used by validate_template; both
@@ -132,9 +132,9 @@ def check_sync_redirect_domain(template):
                               '{!r}'.format(template['syncRedirectDomain']))
 
 
-# "crit" must-understand markers (draft-05 §6.1.1, §6.2.1, issue #63, D8).
-# Names understood by the library: every template property (§6.1) and every
-# template record field (§6.2) defined in draft-05, including properties a
+# "crit" must-understand markers (draft-05 Section 6.1.1, Section 6.2.1, issue #63, D8).
+# Names understood by the library: every template property (Section 6.1) and every
+# template record field (Section 6.2) defined in draft-05, including properties a
 # caller handles itself (providerName, logoUrl, syncRedirectDomain, ...).  A
 # caller relying on this must implement those caller-side properties, as a
 # conformant DNS Provider has to anyway.  Record fields form one set for all
@@ -207,7 +207,7 @@ def _check_crit(element, understood, where):
 
 def check_record_crit(template_records, understood_extensions=None):
     """
-    Record-level "crit" (draft-05 §6.2.1, issue #63, D8): checked on all
+    Record-level "crit" (draft-05 Section 6.2.1, issue #63, D8): checked on all
     template records, including those inactive by group filtering; a failure
     rejects the whole template.
 
@@ -223,7 +223,7 @@ def check_record_crit(template_records, understood_extensions=None):
 
 def check_template_crit(template, understood_extensions=None):
     """
-    Template-level and record-level "crit" (draft-05 §6.1.1, §6.2.1,
+    Template-level and record-level "crit" (draft-05 Section 6.1.1, Section 6.2.1,
     issue #63, D8).
 
     :raises: InvalidTemplate
@@ -237,7 +237,7 @@ def check_template_crit(template, understood_extensions=None):
 
 def check_domain_and_host(domain, host):
     """
-    Validates the applied domain and host (draft-05 §3, §9; #79, decisions
+    Validates the applied domain and host (draft-05 Section 3, Section 9; #79, decisions
     Q3 c / Q14 a; both APIs).  Both are lowercased first (Q2).
 
     - domain must be a domain-name (validate.is_valid_domain_name: IDNA2008

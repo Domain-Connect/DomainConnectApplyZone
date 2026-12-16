@@ -18,14 +18,14 @@ SPFM_DEFAULT_TTL = 6000
 
 
 # ---------------------------------------------------------------------------
-# SPF term parser and term-level merge (issue #78, draft-05 §6.2, RFC 7208).
+# SPF term parser and term-level merge (issue #78, draft-05 Section 6.2, RFC 7208).
 #
 # These helpers know nothing about zone records, so they can be reused to
 # recompute a merged SPF record from per-instance rule terms (#77).
 #
 # Syntax check (decision Q2 in #78, the "lighter" check): a term is a known
 # mechanism or modifier name with a non-empty argument where one is needed,
-# and every domain-spec / modifier value is a valid RFC 7208 §7.1
+# and every domain-spec / modifier value is a valid RFC 7208 Section 7.1
 # macro-string.  IP addresses, CIDR lengths and domain-end are not checked.
 # ---------------------------------------------------------------------------
 
@@ -35,7 +35,7 @@ SpfTerm = collections.namedtuple('SpfTerm', ['qualifier', 'name', 'sep', 'value'
 
 _SPF_MECHANISMS = ('all', 'include', 'a', 'mx', 'ptr', 'ip4', 'ip6', 'exists')
 _SPF_MACRO_LETTERS = 'slodiphv'
-_SPF_EXP_MACRO_LETTERS = 'slodiphvcrt'     # c, r, t only in exp= (RFC 7208 §7.2)
+_SPF_EXP_MACRO_LETTERS = 'slodiphvcrt'     # c, r, t only in exp= (RFC 7208 Section 7.2)
 _SPF_TERM_RE = _re.compile(r'([+\-~?]?)([A-Za-z][A-Za-z0-9\-_.]*)(.*)\Z', _re.S)
 _SPF_MACRO_EXPAND_RE = _re.compile(r'%\{([A-Za-z])[0-9]*[rR]?[.\-+,/_=]*\}|%[%_\-]')
 _SPF_MACRO_SPLIT_RE = _re.compile(r'(%\{[^}]*\})')
@@ -46,7 +46,7 @@ def _spf_invalid(term, why):
 
 
 def _check_spf_macro_string(term, value, letters):
-    """Check *value* is a non-empty RFC 7208 §7.1 macro-string."""
+    """Check *value* is a non-empty RFC 7208 Section 7.1 macro-string."""
     if not value:
         raise _spf_invalid(term, 'empty argument')
     i = 0
@@ -89,7 +89,7 @@ def _split_spf_cidr(value):
 def is_spf_record(data):
     """
     Return True if TXT *data* is an SPF record: exactly "v=spf1" or starting
-    with "v=spf1 ", compared case-insensitively (RFC 7208 §4.5).
+    with "v=spf1 ", compared case-insensitively (RFC 7208 Section 4.5).
     """
     if not isinstance(data, str):
         return False
@@ -341,7 +341,7 @@ def process_spfm_record(template_record, zone_records, strict=False):
     An existing SPF record is a TXT record at the host whose data is exactly
     "v=spf1" or starts with "v=spf1 ", compared case-insensitively (both APIs).
 
-    v2 API (draft-05 §6.2, §9.4, issue #78): spfRules are validated as
+    v2 API (draft-05 Section 6.2, Section 9.4, issue #78): spfRules are validated as
     RFC 7208 terms (parse_spf_rules) and merged on term level
     (merge_spf_terms); the merged record is rebuilt with build_spf_record.
     InvalidData is raised for invalid spfRules and for an existing SPF record

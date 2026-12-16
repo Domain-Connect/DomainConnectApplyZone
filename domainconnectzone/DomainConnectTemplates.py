@@ -19,10 +19,10 @@ from domainconnectzone.validate import is_valid_dc_id, is_valid_property_name, \
 
 
 # ---------------------------------------------------------------------------
-# Template syntax checks (draft-05 §3, §6.1, §6.2, §9.1.2; issue #81).
+# Template syntax checks (draft-05 Section 3, Section 6.1, Section 6.2, Section 9.1.2; issue #81).
 # All raise InvalidTemplate at the first error (decisions Q10, Q11); no
 # mode switch (Q13).  Type-specific fields are checked only on the record
-# types that define them (§6.2.1, Q6); unknown fields are ignored.
+# types that define them (Section 6.2.1, Q6); unknown fields are ignored.
 # ---------------------------------------------------------------------------
 
 _REQUIRED_TEMPLATE_PROPERTIES = ('providerId', 'providerName', 'serviceId', 'serviceName',
@@ -31,7 +31,7 @@ _BOOLEAN_TEMPLATE_PROPERTIES = ('syncBlock', 'shared', 'sharedProviderName',
                                 'sharedServiceName', 'multiInstance', 'warnPhishing',
                                 'hostRequired')
 
-# Fields defined per record type (draft-05 §6.2, Table 1; APEXCNAME, REDIR301
+# Fields defined per record type (draft-05 Section 6.2, Table 1; APEXCNAME, REDIR301
 # and REDIR302 are library extensions; SPFM ttl is used for a new SPF record).
 # Generic (custom) types use _GENERIC_FIELDS.
 _DEFINED_FIELDS = {
@@ -86,7 +86,7 @@ def _is_valid_numeric_literal(value, maximum, field):
 
 def check_template_properties(template):
     """
-    Template-level syntax (draft-05 §3, §6.1, §6.1.1; #81).
+    Template-level syntax (draft-05 Section 3, Section 6.1, Section 6.1.1; #81).
 
     :raises: InvalidTemplate
     """
@@ -126,7 +126,7 @@ def check_template_properties(template):
 
 
 def _check_crit_syntax(element, where):
-    """crit (§6.1, §6.2): a non-empty list of property / field names."""
+    """crit (Section 6.1, Section 6.2): a non-empty list of property / field names."""
     if CRIT_KEY not in element:
         return
     crit = element[CRIT_KEY]
@@ -140,7 +140,7 @@ def _check_crit_syntax(element, where):
 
 def check_record_syntax(index, record):
     """
-    Syntax of one template record (draft-05 §3, §6.2, §6.2.1, §9.1.2; #81).
+    Syntax of one template record (draft-05 Section 3, Section 6.2, Section 6.2.1, Section 9.1.2; #81).
 
     :raises: InvalidTemplate naming the record index and the field
     """
@@ -179,7 +179,7 @@ def check_record_syntax(index, record):
                 not _is_valid_numeric_literal(value, _NUMERIC_FIELDS[field], field):
             fail(field, '{!r} is not a valid number or a single %variable%'.format(value))
 
-    # TXT conflict matching (§6.2; Q3, Q4)
+    # TXT conflict matching (Section 6.2; Q3, Q4)
     if 'txtConflictMatchingMode' in present:
         mode = record['txtConflictMatchingMode']
         if mode not in _TXT_CONFLICT_MODES:
@@ -193,7 +193,7 @@ def check_record_syntax(index, record):
                 fail('txtConflictMatchingPrefix', '{!r} is not a non-empty printable ASCII '
                      'string'.format(record['txtConflictMatchingPrefix']))
 
-    # Variables: grammar (#69 tokenizer) and reserved names (§9.1.2, Q2)
+    # Variables: grammar (#69 tokenizer) and reserved names (Section 9.1.2, Q2)
     for field in present:
         value = record[field]
         if field in _SUBSTITUTED_FIELDS and isinstance(value, str):
@@ -202,7 +202,7 @@ def check_record_syntax(index, record):
                     fail(field, 'variable %{}% is named like a reserved apply '
                                 'parameter'.format(text))
 
-    # "@" only alone (dc-name-char); not in A/AAAA/NS pointsTo (§9.1.2)
+    # "@" only alone (dc-name-char); not in A/AAAA/NS pointsTo (Section 9.1.2)
     for field in ('host', 'name', 'pointsTo', 'target'):
         if field not in present or (field == 'target' and rtype in ('REDIR301', 'REDIR302')):
             continue
@@ -285,7 +285,7 @@ class DomainConnectTemplates(object):
 
     :param understood_extensions: Extension names (e.g. "vnd.example.foo") the caller
         implements, in addition to the draft-05 template properties and record fields,
-        for "crit" (draft-05 §6.1.1, §6.2.1, #63).  Used by validate_template,
+        for "crit" (draft-05 Section 6.1.1, Section 6.2.1, #63).  Used by validate_template,
         create_template and update_template; stored as the frozenset
         self.understood_extensions.  Any iterable of str; default None (none).
     :type understood_extensions: iterable of str or None
@@ -369,12 +369,12 @@ class DomainConnectTemplates(object):
         :raises: ValueError: If understood_extensions is invalid.
         :raises: InvalidTemplate: If the template or one of its records lists in "crit"
             a name that is present and not understood, or has a "crit" that is not a
-            list of strings (draft-05 §6.1.1, §6.2.1, #63).
+            list of strings (draft-05 Section 6.1.1, Section 6.2.1, #63).
         :raises: InvalidTemplate: If the template breaks a draft-05 syntax rule (#81, see
             check_template_syntax); raised at the first error, naming the record
             index and field.  providerId / serviceId errors are InvalidTemplate too.
         :raises: InvalidTemplate: If syncPubKeyDomain is not a dc-pubkey-domain or
-            syncRedirectDomain is not a dc-host-list (draft-05 §3; IDNA2008 names,
+            syncRedirectDomain is not a dc-host-list (draft-05 Section 3; IDNA2008 names,
             at least two labels, last label not all digits, no trailing dot, at most
             253 octets in A-label form; leading underscore labels only in
             syncPubKeyDomain; only spaces around commas, no empty element), #80.
@@ -390,7 +390,7 @@ class DomainConnectTemplates(object):
                 raise InvalidTemplate('Invalid {} {!r} (not a dc-id)'.format(
                     name, template[name]))
         # syncPubKeyDomain (dc-pubkey-domain) / syncRedirectDomain (dc-host-list),
-        # draft-05 §3, §6.1, #80
+        # draft-05 Section 3, Section 6.1, #80
         check_sync_pub_key_domain(template)
         check_sync_redirect_domain(template)
         if self._schema is not None:

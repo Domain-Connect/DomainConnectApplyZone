@@ -17,7 +17,7 @@ tests:
   # syncRedirectDomain, variableDescription, version, warnPhishing).
   # draft-05: the re-apply of the non-multiInstance template removes instance
   # id1, so the A record is not shared: it belongs to id2 only (a change of
-  # owner, §10.1).
+  # owner, Section 10.1).
   - id: template_multi_aware_reapply
     description: Re-applying a template (as a new instance) replaces the old records
     input:
@@ -3111,7 +3111,7 @@ tests:
 
   # Moved from compliance/apply_sequence/process_records_tests.yaml (#130):
   # steps 1 and 2 define e.d.org.t1 differently (records).
-  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
   - id: multi_reapply_txt_with_multi_instance__tracking
     description: Re-applying TXT with multi-instance keeps old TXT and adds new one
     input:
@@ -3168,7 +3168,7 @@ tests:
 
   # Moved from compliance/apply_sequence/process_records_tests.yaml (#130):
   # steps 1 and 2 define e.d.org.t1 differently (records).
-  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
   - id: multi_reapply_txt_with_multi_instance__non_tracking
     description: Re-applying TXT with multi-instance keeps old TXT and adds new one
     input:
