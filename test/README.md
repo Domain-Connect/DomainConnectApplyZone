@@ -247,7 +247,7 @@ An entry can hold:
 | Key | Meaning |
 |---|---|
 | `exception` | exception class of an error outcome |
-| `created`, `deleted`, `changed` | the v2 result (#130): lists of compliance records `{name, type, ttl, rdata}` (library-model records where the entry uses `zone_records` / `records`), `changed` as `{before, after}` pairs; compared as lists (order ignored) by the compliance comparison rules (e.g. SPF terms as a set) plus TTL, with `_` fields only if the entry has `ownership`. Derived mechanically from the input and expected zones (`.plan/issue-130-migrate.py`); for the runs where that was not possible, judged from the tests and the spec by a separate reviewer and approved by the user (`.plan/issue-130-integrate-resolved.py`). In the legacy run (3-tuple) they are checked as counts, each change counting as one delete plus one create (not for `skip_legacy` cases) |
+| `created`, `deleted`, `changed` | the v2 result (#130): lists of compliance records `{name, type, ttl, rdata}` (library-model records where the entry uses `zone_records` / `records`), `changed` as `{before, after}` pairs; compared as lists (order ignored) by the compliance comparison rules (e.g. SPF terms as a set) plus TTL, with `_` fields only if the entry has `ownership`. Derived mechanically from the input and expected zones (migration script in git history); for the runs where that was not possible, judged from the tests and the spec by a separate reviewer and approved by the user. In the legacy run (3-tuple) they are checked as counts, each change counting as one delete plus one create (not for `skip_legacy` cases) |
 | `new_count`, `delete_count` | number of new / deleted records returned (legacy overrides; a strict entry without derivable lists) |
 | `zone` | the full expected zone (compliance format) of a case or step whose compliance case gives none (#130) |
 | `ownership` | ownership fields (`_dc2`, legacy `_dc`) of final records, matched by `name`, `type` and `rdata`. If the key is there, records are compared with these fields; if not, without |
@@ -301,7 +301,7 @@ it: an apply case with a wrong `contains` or `spf_terms` must fail.
 
 The compliance suite was extracted once (issue #121, script in git history) from this library's
 `standard-strict` YAML suites, using the DomainConnectProxy `dns_transformer`
-with a local configuration override (see `.plan/issue-121.md`). Cases that depend on a provider policy
+with a local configuration override. Cases that depend on a provider policy
 choice (TTL policy, the provider's own understood extensions) stayed
 project-specific in `test/test_definitions/standard-strict/`. So did cases
 whose stored ownership metadata cannot be rebuilt as a sequence of applies.
