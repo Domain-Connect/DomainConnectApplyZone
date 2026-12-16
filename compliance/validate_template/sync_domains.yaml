@@ -368,8 +368,7 @@ tests:
         syncPubKeyDomain: _k.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
     expect: {valid: false}
 
-  # QA: resolved per spec issue open (Single-label and numeric-TLD domain names)
-  # Spec issue: open (Single-label and numeric-TLD domain names) (trailing dot rejected)
+  # Spec issue: Domain-Connect/spec#254 (trailing dot rejected)
   # Spec: Section 6.1, Section 3
   - id: d05_vt_pubkey_domain_trailing_dot
     description: syncPubKeyDomain with a trailing dot -> rejected
@@ -460,7 +459,6 @@ tests:
         syncPubKeyDomain: keys.example.com,keys.example.net
     expect: {valid: false}
 
-  # QA: changed per user decision (Q11)
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 6.1, Section 3
   - id: d05_vt_pubkey_domain_ulabel_uppercase
@@ -522,7 +520,6 @@ tests:
         syncRedirectDomain: my_app.example.com
     expect: {valid: false}
 
-  # QA: changed per user decision (Q11)
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 6.1, Section 3
   - id: d05_vt_redirect_domain_ulabel_uppercase
@@ -644,8 +641,7 @@ tests:
         syncRedirectDomain: .example.com
     expect: {valid: false}
 
-  # QA: resolved per spec issue open (Single-label and numeric-TLD domain names)
-  # Spec issue: open (Single-label and numeric-TLD domain names) (trailing dot rejected)
+  # Spec issue: Domain-Connect/spec#254 (trailing dot rejected)
   # Spec: Section 6.1, Section 3
   - id: d05_vt_redirect_domain_trailing_dot
     description: syncRedirectDomain with a trailing dot -> rejected

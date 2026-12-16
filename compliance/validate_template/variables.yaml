@@ -605,7 +605,6 @@ tests:
         - {type: TXT, host: '@', data: '%PROVIDERID%', ttl: 300}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#248
   # Spec issue: Domain-Connect/spec#248 (names case-sensitive, built-ins exact, collision check case-insensitive)
   # Spec: Section 9.1.2, Section 3
   - id: d05_vt_var_reserved_domain_other_case
@@ -1058,8 +1057,7 @@ tests:
         - {type: REDIR301, host: www, target: 'https://user@example.net/'}
     expect: {valid: true}
 
-  # QA: resolved per spec issue open ("@" alone in TXT data)
-  # Spec issue: open ("@" alone in TXT data) ("@" in TXT data is literal)
+  # Spec issue: Domain-Connect/spec#256 ("@" in TXT data is literal)
   # Spec: Section 9.1.2, Section 3
   - id: d05_vt_at_in_txt_data
     description: 'TXT: "@" in data -> accepted'
@@ -1090,7 +1088,6 @@ tests:
         - {type: TXT, host: '@', data: '%FQDN% %Fqdn%', ttl: 300}
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#248
   # Spec issue: Domain-Connect/spec#248 (names case-sensitive, built-ins exact, collision check case-insensitive)
   # Spec: Section 9.1.2, Section 3
   - id: d05_vt_var_host_other_case

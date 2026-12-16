@@ -7,8 +7,7 @@ suite_type: apply
 description: "Conflicts between records of the same template"
 tests:
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.2, RFC 2181 Section 10.1
   - id: d05_self_cname_rrsig_ok
     description: A template with a CNAME and a RRSIG at the same owner name is accepted
@@ -32,8 +31,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.2, RFC 2181 Section 10.1
   - id: d05_self_cname_nsec_ok
     description: A template with a CNAME and a NSEC at the same owner name is accepted
@@ -57,8 +55,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.2, RFC 2181 Section 10.1
   - id: d05_self_cname_key_ok
     description: A template with a CNAME and a KEY at the same owner name is accepted

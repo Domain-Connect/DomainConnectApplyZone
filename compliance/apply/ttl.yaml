@@ -7,8 +7,7 @@ suite_type: apply
 description: "The ttl field: literal, variable, invalid values and clamping"
 tests:
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_at_ttl_invalid
     description: Negative TTL -> error
@@ -30,8 +29,7 @@ tests:
   # ---------------------------------------------------------------------------
   # Numeric fields after substitution
   # ---------------------------------------------------------------------------
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_a
     description: 'A: negative ttl -> error'
@@ -50,8 +48,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_aaaa
     description: 'AAAA: negative ttl -> error'
@@ -70,8 +67,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_cname
     description: 'CNAME: negative ttl -> error'
@@ -90,8 +86,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
   - id: d05_ttl_negative_apexcname
     description: 'APEXCNAME: negative ttl -> error'
@@ -112,8 +107,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_txt
     description: 'TXT: negative ttl -> error'
@@ -132,8 +126,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_mx
     description: 'MX: negative ttl -> error'
@@ -152,8 +145,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_ns
     description: 'NS: negative ttl -> error'
@@ -172,8 +164,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_srv
     description: 'SRV: negative ttl -> error'
@@ -192,8 +183,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_caa
     description: 'CAA: negative ttl -> error'
@@ -212,8 +202,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_a
     description: 'A: ttl variable with a non-numeric value -> error'
@@ -232,8 +221,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_aaaa
     description: 'AAAA: ttl variable with a non-numeric value -> error'
@@ -252,8 +240,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_cname
     description: 'CNAME: ttl variable with a non-numeric value -> error'
@@ -272,8 +259,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
   - id: d05_ttl_variable_non_numeric_apexcname
     description: 'APEXCNAME: ttl variable with a non-numeric value -> error'
@@ -294,8 +280,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_txt
     description: 'TXT: ttl variable with a non-numeric value -> error'
@@ -314,8 +299,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_mx
     description: 'MX: ttl variable with a non-numeric value -> error'
@@ -334,8 +318,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_ns
     description: 'NS: ttl variable with a non-numeric value -> error'
@@ -354,8 +337,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_srv
     description: 'SRV: ttl variable with a non-numeric value -> error'
@@ -374,8 +356,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_numeric_caa
     description: 'CAA: ttl variable with a non-numeric value -> error'
@@ -394,8 +375,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_a
     description: 'A: ttl variable with a negative value -> error'
@@ -414,8 +394,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_aaaa
     description: 'AAAA: ttl variable with a negative value -> error'
@@ -434,8 +413,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_cname
     description: 'CNAME: ttl variable with a negative value -> error'
@@ -454,8 +432,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
   - id: d05_ttl_variable_negative_apexcname
     description: 'APEXCNAME: ttl variable with a negative value -> error'
@@ -476,8 +453,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_txt
     description: 'TXT: ttl variable with a negative value -> error'
@@ -496,8 +472,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_mx
     description: 'MX: ttl variable with a negative value -> error'
@@ -516,8 +491,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_ns
     description: 'NS: ttl variable with a negative value -> error'
@@ -536,8 +510,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_srv
     description: 'SRV: ttl variable with a negative value -> error'
@@ -556,8 +529,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_negative_caa
     description: 'CAA: ttl variable with a negative value -> error'
@@ -602,7 +574,6 @@ tests:
   # valid), TTL clamped to 2147483647
   # ---------------------------------------------------------------------------
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_a
@@ -622,7 +593,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_aaaa
@@ -642,7 +612,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_cname
@@ -662,7 +631,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
   - id: d05_ttl_leading_zero_apexcname
@@ -684,7 +652,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_txt
@@ -704,7 +671,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_mx
@@ -724,7 +690,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_ns
@@ -744,7 +709,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_srv
@@ -764,7 +728,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_caa
@@ -784,7 +747,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_leading_zero_spfm
@@ -1234,7 +1196,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"v=spf1 include:spf.example.net ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_a
@@ -1254,7 +1215,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_aaaa
@@ -1274,7 +1234,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_cname
@@ -1294,7 +1253,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
   - id: d05_ttl_variable_leading_zero_apexcname
@@ -1316,7 +1274,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_txt
@@ -1336,7 +1293,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_mx
@@ -1356,7 +1312,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_ns
@@ -1376,7 +1331,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_srv
@@ -1396,7 +1350,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_caa
@@ -1416,7 +1369,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#241
   # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_zero_spfm
@@ -1522,8 +1474,7 @@ tests:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_plus
     description: ttl literal '+300' -> error
@@ -1542,8 +1493,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_plus
     description: ttl variable value '+300' -> error
@@ -1562,8 +1512,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_leading_space
     description: ttl literal ' 300' -> error
@@ -1582,8 +1531,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_leading_space
     description: ttl variable value ' 300' -> error
@@ -1602,8 +1550,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_trailing_space
     description: ttl literal '300 ' -> error
@@ -1622,8 +1569,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_trailing_space
     description: ttl variable value '300 ' -> error
@@ -1642,8 +1588,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_underscore
     description: ttl literal '1_000' -> error
@@ -1662,8 +1607,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_underscore
     description: ttl variable value '1_000' -> error
@@ -1682,8 +1626,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_non_ascii_digits
     description: ttl literal '٣٠٠' -> error
@@ -1702,8 +1645,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_non_ascii_digits
     description: ttl variable value '٣٠٠' -> error
@@ -1722,8 +1664,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_empty
     description: ttl literal '' -> error
@@ -1742,8 +1683,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_empty
     description: ttl variable value '' -> error
@@ -1762,8 +1702,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_decimal
     description: ttl literal '300.0' -> error
@@ -1782,8 +1721,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_decimal
     description: ttl variable value '300.0' -> error
@@ -1802,8 +1740,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_hex
     description: ttl literal '0x1f' -> error
@@ -1822,8 +1759,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_hex
     description: ttl variable value '0x1f' -> error
@@ -1842,8 +1778,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_float
     description: ttl JSON float 300.0 -> error
@@ -1862,8 +1797,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_literal_bool
     description: ttl JSON boolean true -> error
@@ -1903,8 +1837,7 @@ tests:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_bool_param
     description: ttl variable whose parameter value is a boolean -> error
@@ -1923,8 +1856,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_variable_float_param
     description: ttl variable whose parameter value is a float -> error
@@ -1943,8 +1875,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: d05_ttl_negative_spfm
     description: 'SPFM: negative ttl -> error'
@@ -2100,8 +2031,7 @@ tests:
   # or exactly one %variable% token — no constant parts mixed in, no two vars
   # ---------------------------------------------------------------------------
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: ttl_two_vars_invalid
     description: ttl with two adjacent %variables% is rejected
@@ -2120,8 +2050,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: ttl_const_prefix_invalid
     description: ttl with a constant prefix before a variable is rejected
@@ -2140,8 +2069,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Invalid TTL at apply time)
-  # Spec issue: open (Invalid TTL at apply time) (syntax error rejected, only values above the maximum clamped)
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
   # Spec: Section 6.2, Section 3
   - id: ttl_const_suffix_invalid
     description: ttl with a constant suffix after a variable is rejected

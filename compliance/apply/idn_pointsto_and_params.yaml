@@ -133,7 +133,6 @@ tests:
       zone:
       - {name: www.bücher.example., type: CNAME, ttl: 300, rdata: bücher.example.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_upper_ulabel_pointsto_cname
@@ -327,7 +326,6 @@ tests:
       zone:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_underscore_inside_label_pointsto_cname
@@ -350,7 +348,6 @@ tests:
       zone:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: dkim1_key.bücher.example.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_upper_ulabel_pointsto_mx
@@ -544,7 +541,6 @@ tests:
       zone:
       - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_underscore_inside_label_pointsto_mx
@@ -567,7 +563,6 @@ tests:
       zone:
       - {name: www.example.com., type: MX, ttl: 300, rdata: 10 dkim1_key.bücher.example.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_upper_ulabel_pointsto_ns
@@ -761,7 +756,6 @@ tests:
       zone:
       - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_underscore_inside_label_pointsto_ns
@@ -784,7 +778,6 @@ tests:
       zone:
       - {name: www.example.com., type: NS, ttl: 300, rdata: dkim1_key.bücher.example.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_upper_ulabel_pointsto_srv
@@ -978,7 +971,6 @@ tests:
       zone:
       - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_underscore_inside_label_pointsto_srv
@@ -1019,8 +1011,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Single-label and numeric-TLD domain names)
-  # Spec issue: open (Single-label and numeric-TLD domain names) (trailing dot rejected)
+  # Spec issue: Domain-Connect/spec#254 (trailing dot rejected)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_domain_param_trailing_dot_rejected
     description: domain with a trailing dot -> error (both modes)
@@ -1129,7 +1120,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_domain_param_upper_ulabel
@@ -1227,7 +1217,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_host_param_upper_ulabel
@@ -1250,7 +1239,6 @@ tests:
       zone:
       - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 3, Section 10.4
   - id: d05_idn_host_param_underscore_label

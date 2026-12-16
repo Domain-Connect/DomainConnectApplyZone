@@ -51,7 +51,6 @@ tests:
       - {name: www.bar.foo.com., type: TXT, ttl: 1800, rdata: '"shm:foobar"'}
       - {name: bar.foo.com., type: REDIR301, rdata: 'http://www.bar.foo.com'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_existing_redirect_raises
@@ -74,7 +73,6 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 redirect=_spf.example.net"'}
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (redirect= rejected in spfRules)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfrules_redirect_rejected

@@ -129,7 +129,6 @@ tests:
   # dc-key-label rule (LDH or underscore label, 1-63
   # octets), malformed sig escape, strict base64
   # ---------------------------------------------------------------------------
-  # QA: resolved per spec issue Domain-Connect/spec#239
   # Spec issue: Domain-Connect/spec#239 (any LDH label accepted as key)
   # Spec: Section 8.3.4, Section 6.4, Section 3
   - id: d05_sig_key_ldh_label
@@ -155,7 +154,6 @@ tests:
       query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=xn--bcher-kva"
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#239
   # Spec issue: Domain-Connect/spec#239 (any LDH label accepted as key)
   # Spec: Section 8.3.4, Section 6.4, Section 3
   - id: d05_sig_key_ldh_63_octets

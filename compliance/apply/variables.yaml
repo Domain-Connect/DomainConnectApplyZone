@@ -329,7 +329,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: d05_pct_escape_txt_uri
@@ -352,7 +351,6 @@ tests:
       zone:
       - {name: _dmarc.example.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none; rua=mailto:a%2Bx%40example.net"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: d05_pct_escape_custom_data
@@ -375,7 +373,6 @@ tests:
       zone:
       - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net; x=100%"}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: d05_pct_escape_then_variable
@@ -419,7 +416,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"xy"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: d05_pct_lone_percent_rejected
@@ -439,7 +435,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: d05_pct_invalid_variable_name_rejected
@@ -757,8 +752,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open ("@" alone in TXT data)
-  # Spec issue: open ("@" alone in TXT data) ("@" in TXT data is literal)
+  # Spec issue: Domain-Connect/spec#256 ("@" in TXT data is literal)
   # Spec: Section 9.2, Section 9.3.2
   - id: param_at_in_data_txt_with_host
     description: '@ in TXT data is stored as a literal string — TXT content is opaque'
@@ -780,8 +774,7 @@ tests:
       zone:
       - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"@"'}
 
-  # QA: resolved per spec issue open ("@" alone in TXT data)
-  # Spec issue: open ("@" alone in TXT data) ("@" in TXT data is literal)
+  # Spec issue: Domain-Connect/spec#256 ("@" in TXT data is literal)
   # Spec: Section 9.2, Section 9.3.2
   - id: param_at_in_data_txt_without_host
     description: '@ in TXT data is stored as a literal string — TXT content is opaque'
@@ -1001,7 +994,6 @@ tests:
       zone:
       - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc%ab%cd%def"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: exception_variable_not_closed

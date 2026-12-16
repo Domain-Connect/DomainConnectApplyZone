@@ -482,8 +482,7 @@ tests:
       zone:
       - {name: www.example.com., type: REDIR301, rdata: 'https://example.net/'}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.4, RFC 2181 Section 10.1
   - id: d05_cname_keeps_existing_rrsig
     description: CNAME template record keeps an existing RRSIG at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
@@ -507,8 +506,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.4, RFC 2181 Section 10.1
   - id: d05_rrsig_keeps_existing_cname
     description: RRSIG template record keeps an existing CNAME at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
@@ -532,8 +530,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.4, RFC 2181 Section 10.1
   - id: d05_cname_keeps_existing_nsec
     description: CNAME template record keeps an existing NSEC at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
@@ -557,8 +554,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.4, RFC 2181 Section 10.1
   - id: d05_nsec_keeps_existing_cname
     description: NSEC template record keeps an existing CNAME at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
@@ -582,8 +578,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.4, RFC 2181 Section 10.1
   - id: d05_cname_keeps_existing_key
     description: CNAME template record keeps an existing KEY at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
@@ -607,8 +602,7 @@ tests:
       - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
       - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
 
-  # QA: resolved per spec issue open (CNAME and DNSSEC types)
-  # Spec issue: open (CNAME and DNSSEC types) (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
   # Spec: Section 10.4, RFC 2181 Section 10.1
   - id: d05_key_keeps_existing_cname
     description: KEY template record keeps an existing CNAME at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)

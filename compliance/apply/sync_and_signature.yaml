@@ -7,7 +7,6 @@ suite_type: apply
 description: "Synchronous apply: syncBlock, apply mode, syncPubKeyDomain and signature checks"
 tests:
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
   - id: template_apply_ignore_sig
     description: Apply template2 (signature required in sync mode) in async mode without a signature
@@ -29,7 +28,6 @@ tests:
       - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
       - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 10.2 (async flow from DC-SPEC, kept with tag async)
   - id: template_apply_case_insensitive
     description: Provider/domain/host comparison is case-insensitive
@@ -93,7 +91,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 6.1, Section 10.2 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_syncblock_mode_async
     description: syncBlock true, mode async -> applied
@@ -142,7 +139,6 @@ tests:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 6.1, Section 10.2 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_syncblock_false_mode_async
     description: syncBlock false, mode async -> applied
@@ -168,7 +164,6 @@ tests:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 6.1, Section 10.2 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_no_syncblock_mode_async
     description: No syncBlock, mode async -> applied
@@ -219,7 +214,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: corrected, signed query string has host=www, input host was "", host and expected name aligned to www
   # Spec: Section 8.3.4, Section 6.4
   - id: d05_at_sig_mode_sync_valid
     description: Template with syncPubKeyDomain, mode sync, valid sig/key -> applied
@@ -250,7 +244,6 @@ tests:
       zone:
       - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: corrected, signed query string has host=www, input host was "", host and expected name aligned to www
   # Spec: Section 8.3.4, Section 6.4
   - id: d05_at_sig_default_mode_valid
     description: Template with syncPubKeyDomain, mode omitted, valid sig/key -> applied
@@ -280,7 +273,6 @@ tests:
       zone:
       - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_sig_mode_async_missing
     description: Template with syncPubKeyDomain, mode async, no sig/key -> applied
@@ -311,7 +303,6 @@ tests:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_sig_mode_async_valid
     description: Template with syncPubKeyDomain, mode async, valid sig/key -> applied
@@ -343,7 +334,6 @@ tests:
       zone:
       - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_sig_mode_async_invalid
     description: Template with syncPubKeyDomain, mode async, invalid sig -> error
@@ -372,7 +362,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_sig_mode_async_only_sig
     description: Template with syncPubKeyDomain, mode async, sig without key -> error
@@ -401,7 +390,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_sig_mode_async_only_key
     description: Template with syncPubKeyDomain, mode async, key without sig -> error
@@ -436,7 +424,6 @@ tests:
   #     hostRequired, syncPubKeyDomain, signature.  Only when a signature is
   #     verified (not in async mode without sig/key).
   # ---------------------------------------------------------------------------
-  # QA: corrected, signed query string has host=www, input host was "", host and expected name aligned to www
   # Spec: Section 6.1, Section 8.3.4
   - id: d05_at_pubkey_domain_underscore_valid
     description: syncPubKeyDomain with a leading underscore label, valid sig/key -> applied
@@ -494,8 +481,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue open (Single-label and numeric-TLD domain names)
-  # Spec issue: open (Single-label and numeric-TLD domain names) (trailing dot rejected)
+  # Spec issue: Domain-Connect/spec#254 (trailing dot rejected)
   # Spec: Section 6.1, Section 8.3.4
   - id: d05_at_pubkey_domain_trailing_dot_sync
     description: syncPubKeyDomain with a trailing dot, mode sync, valid sig/key -> error
@@ -575,7 +561,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 6.1, Section 8.3.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_pubkey_domain_invalid_async_with_sig
     description: Invalid syncPubKeyDomain, mode async, sig/key passed (verified) -> error
@@ -604,7 +589,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per user decision (Q15)
   # Spec: Section 6.1, Section 8.3.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_pubkey_domain_invalid_async_no_sig
     description: Invalid syncPubKeyDomain, mode async, no sig/key (nothing verified) -> applied

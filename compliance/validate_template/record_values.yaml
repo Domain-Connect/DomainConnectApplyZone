@@ -24,7 +24,6 @@ tests:
 
   # the prefix is never substituted, so "%x%" is literal
   # text; dc-conflict-prefix allows "%" (printable ASCII).
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#246
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#246 ("%" in a non-substituted field is literal text)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_txt_conflict_prefix_variable
@@ -101,7 +100,6 @@ tests:
         - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: prefix, txtConflictMatchingPrefix: v=}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#246
   # Spec issue: Domain-Connect/spec#246 (grammar excludes space; suite allows it)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_txt_prefix_with_space
@@ -117,7 +115,6 @@ tests:
         - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=DKIM1; k=rsa; p=}
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#246
   # Spec issue: Domain-Connect/spec#246 (grammar excludes space; suite allows it)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_txt_prefix_trailing_space
@@ -346,7 +343,6 @@ tests:
         - {type: REDIR301, host: -bad, target: 'https://example.net/'}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_lit_host_wildcard
@@ -662,7 +658,6 @@ tests:
         - {type: SPFM, host: '@', spfRules: ~all}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
   # Spec: Section 6.2, Section 9.4
   - id: d05_vt_spf_rules_empty
@@ -678,7 +673,6 @@ tests:
         - {type: SPFM, host: '@', spfRules: ''}
     expect: {valid: false}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (redirect= rejected in spfRules)
   # Spec: Section 6.2, Section 9.4
   - id: d05_vt_spf_rules_redirect
@@ -736,7 +730,6 @@ tests:
         - {type: SPFM, host: '@', spfRules: 'include:a.example ip4:192.0.2.0/24 mx'}
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 6.2, Section 9.4
   - id: d05_vt_spf_rules_macro_escaped
@@ -767,7 +760,6 @@ tests:
     expect: {valid: true}
 
   # the prefix is checked only with mode Prefix
-  # QA: resolved per spec issue Domain-Connect/spec#245
   # Spec issue: Domain-Connect/spec#245 (prefix only checked with mode Prefix)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_txt_prefix_empty_mode_all
@@ -783,7 +775,6 @@ tests:
         - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: All, txtConflictMatchingPrefix: ''}
     expect: {valid: true}
 
-  # QA: resolved per spec issue Domain-Connect/spec#245
   # Spec issue: Domain-Connect/spec#245 (prefix only checked with mode Prefix)
   # Spec: Section 6.2, Section 3
   - id: d05_vt_txt_prefix_invalid_mode_absent

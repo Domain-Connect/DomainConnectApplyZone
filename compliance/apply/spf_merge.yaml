@@ -33,7 +33,6 @@ tests:
   # ---------------------------------------------------------------------------
   # variable-name grammar and %% escape
   # ---------------------------------------------------------------------------
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: d05_pct_escape_txt_spf_macro
@@ -56,7 +55,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 3, Section 9.2.2
   - id: d05_pct_escape_spfrules
@@ -193,7 +191,6 @@ tests:
   # an SPFM merge that yields exactly the existing SPF
   # record keeps that record; with tracking, the record becomes shared.
   # The SPF record is non-essential.
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 10.4.1.3
   - id: d05_identical_spfm_unchanged_kept
@@ -323,7 +320,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfrules_invalid_6
@@ -345,7 +341,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (terms compared as terms, not substrings)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_term_not_substring
@@ -371,7 +366,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:a.example.net -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (invalid existing term is unmergeable, error)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_existing_invalid_term_raises
@@ -394,7 +388,6 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 garbage!! -all"'}
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_uppercase_version_recognised
@@ -421,7 +414,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#240, Domain-Connect/spec#232
   # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_macro_merge
@@ -447,7 +439,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net mx -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_bare_version_recognised
@@ -474,7 +465,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_rebuilt_normalised
@@ -501,7 +491,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example MX +a -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (missing "all" or "all" not last is mergeable)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_existing_no_all_mergeable
@@ -527,7 +516,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (missing "all" or "all" not last is mergeable)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_existing_all_not_last_mergeable
@@ -553,7 +541,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example a -all mx"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_multiple_spf_records_raises
@@ -577,7 +564,6 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all"'}
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_existing_two_exp_raises
@@ -643,7 +629,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 foo=bar.example ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_exp_added
@@ -694,7 +679,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_exp_different_raises
@@ -717,7 +701,6 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=a.example -all"'}
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_partial_terms_present
@@ -791,7 +774,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfrules_empty_raises
@@ -813,7 +795,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfrules_whitespace_only_raises
@@ -836,7 +817,6 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfrules_empty_after_substitution_raises
@@ -859,7 +839,6 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_least_restrictive_loosens_existing
@@ -886,7 +865,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_least_restrictive_existing_kept
@@ -913,7 +891,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_least_restrictive_pass_wins
@@ -940,7 +917,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_least_restrictive_within_rules
@@ -1087,7 +1063,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (original terms of the record are stored and restored)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_pre_existing_base_in_sentinel
@@ -1143,7 +1118,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_two_records_one_host_existing
@@ -1171,7 +1145,6 @@ tests:
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example include:x.example -all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: d05_spfm_two_records_one_host_first_present
@@ -1281,7 +1254,6 @@ tests:
       - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
 
   # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: spfm_merge_existing
@@ -1313,7 +1285,6 @@ tests:
       - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example include:bar.example -all"'}
 
   # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: spfm_rule_already_present
@@ -1389,7 +1360,6 @@ tests:
       - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
 
   # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
-  # QA: resolved per spec issue Domain-Connect/spec#236
   # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
   # Spec: Section 9.4, Section 6.2
   - id: spfm_merge_keeps_existing_ttl
@@ -1417,7 +1387,6 @@ tests:
       - {name: foo.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:foo.example include:bar.example -all"'}
 
   # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.4, Section 6.2
   - id: spfm_underscore_host
@@ -1443,7 +1412,6 @@ tests:
       - {name: _underscore.foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
 
   # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.4, Section 6.2
   - id: spfm_underscore_middle_host
@@ -1488,7 +1456,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.4, Section 6.2
   - id: spfm_wildcard_bare_no_host
@@ -1513,7 +1480,6 @@ tests:
       zone:
       - {name: '*.foo.com.', type: TXT, ttl: 6000, rdata: '"v=spf1 include:example.com ~all"'}
 
-  # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
   # Spec: Section 9.4, Section 6.2
   - id: spfm_wildcard_bare_with_host
