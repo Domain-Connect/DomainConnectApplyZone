@@ -1,0 +1,115 @@
+# Legacy overrides (deprecated legacy API) of
+# ../../../compliance/apply/host_rendering.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/host_rendering.yaml
+tests:
+  d05_host_param_at_a:
+    reason: 'Legacy behaviour (#43, user decision: v2 only). "@" as the host parameter is the zone apex. Under draft-05 instead: rejected, the host parameter must be a domain-name or empty (Section 8.3.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+    augmentation: {exception: null}
+  d05_host_param_at_aaaa:
+    reason: 'Legacy behaviour (#43, user decision: v2 only). "@" as the host parameter is the zone apex. Under draft-05 instead: rejected, the host parameter must be a domain-name or empty (Section 8.3.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: AAAA, ttl: 400, rdata: '2001:db8::1'}
+    augmentation: {exception: null}
+  d05_host_param_at_apexcname:
+    reason: 'Legacy behaviour (#43, user decision: v2 only). "@" as the host parameter is the zone apex. Under draft-05 instead: rejected, the host parameter must be a domain-name or empty (Section 8.3.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: APEXCNAME, ttl: 400, rdata: target.example.net.}
+    augmentation: {exception: null}
+  d05_host_param_at_txt:
+    reason: 'Legacy behaviour (#43, user decision: v2 only). "@" as the host parameter is the zone apex. Under draft-05 instead: rejected, the host parameter must be a domain-name or empty (Section 8.3.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '"hello"'}
+    augmentation: {exception: null}
+  d05_host_param_at_mx:
+    reason: 'Legacy behaviour (#43, user decision: v2 only). "@" as the host parameter is the zone apex. Under draft-05 instead: rejected, the host parameter must be a domain-name or empty (Section 8.3.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.net.}
+    augmentation: {exception: null}
+  d05_host_param_at_srv:
+    reason: 'Legacy behaviour (#43, user decision: v2 only). "@" as the host parameter is the zone apex. Under draft-05 instead: rejected, the host parameter must be a domain-name or empty (Section 8.3.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 400, rdata: 10 10 5060 sip.example.net.}
+    augmentation: {exception: null}
+  d05_host_param_at_caa:
+    reason: 'Legacy behaviour (#43, user decision: v2 only). "@" as the host parameter is the zone apex. Under draft-05 instead: rejected, the host parameter must be a domain-name or empty (Section 8.3.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: CAA, ttl: 400, rdata: 0 issue "ca.example.net"}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_a:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_aaaa:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: '2001:db8::1'}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_cname:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: target.example.net.}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_txt:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"hello"'}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_mx:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 10 mail.example.net.}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_ns:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: NS, ttl: 400, rdata: ns1.example.net.}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_srv:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5060 sip.example.net.}
+    augmentation: {exception: null}
+  d05_var_at_alone_in_host_caa:
+    reason: 'Legacy behaviour (#53). A host/name variable whose value is "@" is the root of the applied host. Under draft-05 instead: rejected, the resolved host/name must be a domain-name or empty (Section 6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 400, rdata: 0 issue "ca.example.net"}
+    augmentation: {exception: null}

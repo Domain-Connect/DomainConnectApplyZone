@@ -219,6 +219,20 @@ _LITERAL_HOST_CHECK = lambda t: is_valid_record_name(t, wildcard=True, trailing_
 _LITERAL_NAME_CHECK = lambda t: is_valid_record_name(t, trailing_dot=True)
 
 
+def _check_at_from_variable(value, record_type, field, domain, host, params):
+    """
+    #53 (draft-05 Section 6.2, user decision; v2 only): a host/name whose
+    value after variable substitution is exactly "@" while the template value
+    is not the literal "@" (e.g. "%v%" with v="@") is not a domain-name and
+    raises InvalidData.  Only a literal "@" in the template means the root.
+    """
+    if value == '@' or not isinstance(value, str):
+        return
+    if resolve_variables(value, domain, host, params, None) == '@':
+        raise InvalidData('Invalid data for {} {}: "@" from a variable ({})'.format(
+            record_type, field, value))
+
+
 def _check_literal_name(template_record, field, record_type, is_valid):
     """
     #79 (Q6, Q13 a): a host/name, pointsTo or target written literally in the
@@ -1102,7 +1116,7 @@ def _process_records(template_records, zone_records, domain, host, params,
     """
     check_ttl_policy(ttl_policy)
     understood_extensions = check_understood_extensions(understood_extensions)
-    check_domain_and_host(domain, host)
+    check_domain_and_host(domain, host, strict)
 
     # "crit" must-understand markers on all template records, also inactive
     # ones (draft-05 Section 6.2.1, #63, D8); both compliance modes.  The caller's
@@ -1283,6 +1297,9 @@ def _process_records(template_records, zone_records, domain, host, params,
         # Deal with the host/name
         if template_record_type == 'SRV':
             _check_literal_name(template_record, 'name', 'SRV', _LITERAL_NAME_CHECK)
+            if strict:
+                _check_at_from_variable(template_record['name'], 'SRV', 'name',
+                                        domain, host, params)
             template_record['name'] = resolve_variables(
                 template_record['name'], domain, host, params, 'name')
 
@@ -1320,6 +1337,9 @@ def _process_records(template_records, zone_records, domain, host, params,
             _check_literal_name(template_record, 'host', template_record_type,
                                 _LITERAL_HOST_CHECK)
             orig_host = template_record['host']
+            if strict:
+                _check_at_from_variable(orig_host, template_record_type, 'host',
+                                        domain, host, params)
             template_record['host'] = resolve_variables(
                 template_record['host'], domain, host, params, 'host')
 

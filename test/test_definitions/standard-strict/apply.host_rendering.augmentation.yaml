@@ -754,3 +754,130 @@ tests:
   exception_wildcard_dot_at:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
+  d05_host_param_at_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_host_param_at_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_host_param_at_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_host_param_at_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_host_param_at_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_host_param_at_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_host_param_at_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_host_param_at_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_host_param_at_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_alone_in_host_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_after_label_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_alone_in_host_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+    skip_legacy: true
+  d05_var_at_embedded_after_label_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_var_at_embedded_before_label_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_pointsto_not_relative_to_host_cname: {}
+  d05_pointsto_not_relative_to_host_mx: {}
+  d05_pointsto_not_relative_to_host_ns: {}
+  d05_target_not_relative_to_host_srv: {}

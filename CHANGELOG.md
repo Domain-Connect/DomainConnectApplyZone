@@ -110,7 +110,12 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   - `spfRules` are validated as RFC 7208 terms, an existing SPF record that cannot be merged
     raises `InvalidData`, and multi-aware calls track which template added which SPF rule;
   - an SRV `protocol` without the leading `_` (`tcp`) is rejected (the existing API accepts it,
-    as in 4.7.2).
+    as in 4.7.2);
+  - `@` as the `host` argument raises `InvalidData` (draft-05 Section 8.3.2: the host is a
+    domain name or empty; #43). The existing API still treats it as the apex;
+  - a template host or name that is `@` only because of a variable value (`%v%` with `v=@`)
+    raises `InvalidData` (draft-05 Section 6.2; #53). Only a literal `@` in the template means
+    the root; send an empty value instead. The existing API still treats it as the root.
 - In both APIs:
   - `%%` in a template field is a literal `%` (4.7.2: `MissingParameter`);
   - internationalized domain names (IDNA2008 U-labels) in host, pointsTo and target; a U-label

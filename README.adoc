@@ -243,6 +243,11 @@ These rules apply only in v2:
   raises `InvalidData`.
 * A record identical to an existing one is kept, not deleted and re-added.
 * A new record that joins an existing RRset takes the RRset's lowest TTL.
+* `@` as the `host` argument raises `InvalidData`; pass None or `""` for the
+  apex.
+* A template host or name whose value after substitution is `@` only because
+  of a variable (e.g. `%v%` with `v=@`) raises `InvalidData`. Only `@`
+  written in the template means the root; pass an empty value instead.
 
 `domainconnectzone.v2.DomainConnectTemplates.get_variable_names()` and
 `get_records_variables()` raise `InvalidGroupId` in the same way. All other
@@ -378,7 +383,8 @@ all digits, no trailing dot, at most 253 octets in A-label form), otherwise
 
 |*Host*
 |string
-|This is the host or subdomain. It can be None, empty or `@`. Otherwise it
+|This is the host or subdomain. It can be None or empty (the deprecated API
+also accepts `@` for the apex; v2 raises `InvalidData` for it). Otherwise it
 must be a valid record name (see "Domain names" below), otherwise
 `InvalidData` is raised.
 
