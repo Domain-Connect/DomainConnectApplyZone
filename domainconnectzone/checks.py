@@ -235,7 +235,7 @@ def check_template_crit(template, understood_extensions=None):
         check_record_crit(records, understood_extensions)
 
 
-def check_domain_and_host(domain, host):
+def check_domain_and_host(domain, host, strict=False):
     """
     Validates the applied domain and host (draft-05 Section 3, Section 9; #79, decisions
     Q3 c / Q14 a; both APIs).  Both are lowercased first (Q2).
@@ -243,14 +243,16 @@ def check_domain_and_host(domain, host):
     - domain must be a domain-name (validate.is_valid_domain_name: IDNA2008
       labels, at least two labels, last label not all digits, no trailing dot,
       63/253 octets in A-label form).
-    - host may be None, empty or "@"; otherwise it must be a valid record name
-      (validate.is_valid_record_name, no wildcard, no trailing dot).
+    - host may be None or empty; otherwise it must be a valid record name
+      (validate.is_valid_record_name, no wildcard, no trailing dot).  "@" is
+      accepted (as the apex) only without *strict*: under draft-05 the host
+      parameter is a domain-name or empty (Section 8.3.2, #43).
 
     :raises: InvalidData if either value is invalid
     """
     if not isinstance(domain, str) or not is_valid_domain_name(domain.lower()):
         raise InvalidData('Invalid domain: {!r}'.format(domain))
-    if host is None or host == '' or host == '@':
+    if host is None or host == '' or (host == '@' and not strict):
         return
     if not isinstance(host, str) or not is_valid_record_name(host):
         raise InvalidData('Invalid host: {!r}'.format(host))

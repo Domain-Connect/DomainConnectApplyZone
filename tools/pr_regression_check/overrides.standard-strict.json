@@ -11871,5 +11871,630 @@
         ]
       }
     }
+  },
+  "1773": {
+    "sitenoar.app": {
+      "website": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "apex",
+              "ipv4": "192.0.2.10",
+              "ipv6": "2001:db8::10"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "1762": {
+    "mel.iq": {
+      "store-apex": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "1632": {
+    "resend.com": {
+      "mail-send-and-receive-mta": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "mta",
+                "outbound",
+                "inbound"
+              ],
+              "domainKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC7",
+              "mtaSpfDomain": "send",
+              "mtaSpfHost": "spf.forge.rmta.net",
+              "fallbackSpfDomain": "rsend",
+              "fallbackSpfHost": "fallbackspf.forge.rmta.net",
+              "inboundMXDomain": "@",
+              "region": "us-east-1",
+              "inboundMXPriority": "10",
+              "clickTrackingSubdomain": "links",
+              "clickTrackingCnameTarget": "abc123"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          }
+        ],
+        "welcome": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "welcome",
+              "group": [
+                "dkim",
+                "mta",
+                "outbound",
+                "inbound",
+                "click-tracking"
+              ],
+              "domainKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC7",
+              "mtaSpfDomain": "send",
+              "mtaSpfHost": "spf.forge.rmta.net",
+              "fallbackSpfDomain": "rsend",
+              "fallbackSpfHost": "fallbackspf.forge.rmta.net",
+              "inboundMXDomain": "@",
+              "region": "us-east-1",
+              "inboundMXPriority": "10",
+              "clickTrackingSubdomain": "links",
+              "clickTrackingCnameTarget": "abc123"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          }
+        ]
+      }
+    }
+  },
+  "1313": {
+    "simpleurl.tech": {
+      "branded-rootdomain": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "server_ip": "63.45.45.45"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "1293": {
+    "mailblastr.com": {
+      "mail-send-and-receive": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "domainKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv+JMcYu/bkns8FxcdnHlpo5qykR1zu0QS/aU1vrqM08hvA2R1fGwrsM25J+fEi8MjHF+wLlYNRRarDW9EJO9ApJrMV/w+qqrfHSDjPUCxJ+lfcGKchg9ODhEGKhG+rxJUEltb1j7dR1Z+RSG0coh7YEOI6cwBLfFCR8satFdK1J5J+Ksugju9p7ritKayY2P2MtIw0FrVDdyZD4rYWoutpnHCCbhggFvWdgy+CyPrYhBU9yDF95X4kqrqDEqkb5O1xwEsqnBeRnXUhGWeLYTihWaMljZJIvFfFeQnjTY1xhmX3a1afWM/KuvA8NoXRtt1Oc65X3siPobBAxyt6rRCQIDAQAB",
+              "mailfromhost": "send",
+              "region": "us-east-1",
+              "inboundMXDomain": "@"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "mail",
+              "domainKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv+JMcYu/bkns8FxcdnHlpo5qykR1zu0QS/aU1vrqM08hvA2R1fGwrsM25J+fEi8MjHF+wLlYNRRarDW9EJO9ApJrMV/w+qqrfHSDjPUCxJ+lfcGKchg9ODhEGKhG+rxJUEltb1j7dR1Z+RSG0coh7YEOI6cwBLfFCR8satFdK1J5J+Ksugju9p7ritKayY2P2MtIw0FrVDdyZD4rYWoutpnHCCbhggFvWdgy+CyPrYhBU9yDF95X4kqrqDEqkb5O1xwEsqnBeRnXUhGWeLYTihWaMljZJIvFfFeQnjTY1xhmX3a1afWM/KuvA8NoXRtt1Oc65X3siPobBAxyt6rRCQIDAQAB",
+              "mailfromhost": "send",
+              "region": "us-east-1",
+              "inboundMXDomain": "@"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          }
+        ]
+      }
+    }
+  },
+  "1283": {
+    "mailercloud.com": {
+      "email-auth": {
+        "": [
+          {
+            "params": {
+              "domain": "acme-test.com",
+              "host": "",
+              "track_host": "mc",
+              "cloudnskey": "k1",
+              "dkim_selector": "k1",
+              "dkim_suffix": "",
+              "img_host": "imgk1",
+              "img_value": "imgk1.mlrcloud.com",
+              "spf_host": "@",
+              "dmarc_suffix": "",
+              "dmarc_value": "v=DMARC1; p=none; rua=mailto:dmarc@mlrcloud.com; ruf=mailto:dmarc@mlrcloud.com;"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for SPFM host: \"@\" from a variable (%spf_host%)"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "acme-test.com",
+              "host": "mail",
+              "track_host": "mc",
+              "cloudnskey": "k1",
+              "dkim_selector": "k1",
+              "dkim_suffix": "",
+              "img_host": "imgk1",
+              "img_value": "imgk1.mlrcloud.com",
+              "spf_host": "@",
+              "dmarc_suffix": "",
+              "dmarc_value": "v=DMARC1; p=none; rua=mailto:dmarc@mlrcloud.com; ruf=mailto:dmarc@mlrcloud.com;"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for SPFM host: \"@\" from a variable (%spf_host%)"
+          }
+        ]
+      }
+    }
+  },
+  "1181": {
+    "specific.dev": {
+      "custom-domain-apex": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "apex-a",
+              "ip1": "3.120.143.194",
+              "ip2": "63.182.77.171",
+              "ip3": "18.195.83.134",
+              "target": "ingress.specific.dev"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          },
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "apex-cname",
+              "ip1": "3.120.143.194",
+              "ip2": "63.182.77.171",
+              "ip3": "18.195.83.134",
+              "target": "ingress.specific.dev"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "1084": {
+    "dub.co": {
+      "email": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "spf",
+                "dkim",
+                "dmarc"
+              ],
+              "spfTxtHost": "@",
+              "spfTxtValue": "include:amazonses.com",
+              "dkimSelector": "resend",
+              "dkimTxtValue": "v=DKIM1; k=rsa; p=MIIB...",
+              "dkim2Selector": "",
+              "dkim2TxtValue": ""
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for SPFM host: \"@\" from a variable (%spfTxtHost%)"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "mail",
+              "group": [
+                "spf",
+                "dkim",
+                "dmarc"
+              ],
+              "spfTxtHost": "@",
+              "spfTxtValue": "include:amazonses.com",
+              "dkimSelector": "resend",
+              "dkimTxtValue": "v=DKIM1; k=rsa; p=MIIB...",
+              "dkim2Selector": "",
+              "dkim2TxtValue": ""
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for SPFM host: \"@\" from a variable (%spfTxtHost%)"
+          }
+        ]
+      }
+    }
+  },
+  "1055": {
+    "xellux.com": {
+      "domain-verification": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "verification",
+              "verifytxt": "code",
+              "authhost": ""
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "1054": {
+    "resend.com": {
+      "sso": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "verificationToken": "rewq5b740rtpg8[snehgr5468wa"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "1053": {
+    "xellux.com": {
+      "domain-verification": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "verification",
+              "verifytxt": "code"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "1009": {
+    "streamnode.io": {
+      "website": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "apex",
+              "cname": "streamnode.link",
+              "ipv4": "192.168.0.1",
+              "apex-cname": "streamnode.link"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "970": {
+    "octara.xyz": {
+      "verification": {
+        "@": [
+          {
+            "params": {
+              "domain": "octara.xyz",
+              "host": "@",
+              "verificationToken": "octara-verification=TEST_TOKEN_123"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "969": {
+    "hivestatus.cloud": {
+      "domain-verification": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "verification",
+              "verifytxt": "code"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "953": {
+    "elest.io": {
+      "custom": {
+        "@": [
+          {
+            "params": {
+              "domain": "amitshukla.xyz",
+              "host": "@",
+              "ip": "159.195.105.228"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "937": {
+    "elest.io": {
+      "custom": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "group": "arecord",
+              "target": "",
+              "ip": "1.2.3.4"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "3329": {
+    "resend.com": {
+      "mail-send-and-receive-hybrid": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "outbound",
+                "mta",
+                "inbound",
+                "click-tracking"
+              ],
+              "domainKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC",
+              "spfDomain": "send",
+              "region": "us-east-1",
+              "mtaSpfDomain": "rsend",
+              "mtaSpfHost": "send.forge.rmta.net",
+              "inboundMXDomain": "@",
+              "inboundMXHost": "receive.forge.rmta.net",
+              "inboundMXPriority": "10",
+              "clickTrackingSubdomain": "links",
+              "clickTrackingCnameTarget": "cname"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          },
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "outbound",
+                "mta",
+                "inbound"
+              ],
+              "domainKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC",
+              "spfDomain": "send",
+              "region": "us-east-1",
+              "mtaSpfDomain": "rsend",
+              "mtaSpfHost": "send.forge.rmta.net",
+              "inboundMXDomain": "@",
+              "inboundMXHost": "receive.forge.rmta.net",
+              "inboundMXPriority": "10",
+              "clickTrackingSubdomain": "links",
+              "clickTrackingCnameTarget": "cname"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          }
+        ]
+      }
+    }
+  },
+  "2709": {
+    "gloteo.com": {
+      "project": {
+        "@": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "@",
+              "ip": "46.101.108.235"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#43): '@' as the host parameter, which must be a domain-name or empty (Section 8.3.2)",
+            "exception": "InvalidData",
+            "message": "Invalid host: '@'"
+          }
+        ]
+      }
+    }
+  },
+  "2224": {
+    "resend.com": {
+      "mail-send-and-receive-forge": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "mta",
+                "outbound",
+                "inbound",
+                "click-tracking"
+              ],
+              "domainKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC",
+              "mtaSpfDomain": "send",
+              "mtaSpfHost": "send.forge.rmta.net",
+              "fallbackSpfDomain": "rsend",
+              "fallbackSpfHost": "rsend.forge.rmta.net",
+              "inboundMXDomain": "@",
+              "inboundMXHost": "inbound-smtp.us-east-1.amazonaws.com",
+              "inboundMXPriority": "10",
+              "clickTrackingSubdomain": "links",
+              "clickTrackingCnameTarget": "links1"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          },
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "inbound"
+              ],
+              "domainKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC",
+              "mtaSpfDomain": "send",
+              "mtaSpfHost": "send.forge.rmta.net",
+              "fallbackSpfDomain": "rsend",
+              "fallbackSpfHost": "rsend.forge.rmta.net",
+              "inboundMXDomain": "@",
+              "inboundMXHost": "inbound-smtp.us-east-1.amazonaws.com",
+              "inboundMXPriority": "10",
+              "clickTrackingSubdomain": "links",
+              "clickTrackingCnameTarget": "links1"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          }
+        ],
+        "welcome": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "welcome",
+              "group": [
+                "dkim",
+                "mta",
+                "outbound",
+                "inbound"
+              ],
+              "domainKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC",
+              "mtaSpfDomain": "send",
+              "mtaSpfHost": "send.forge.rmta.net",
+              "fallbackSpfDomain": "rsend",
+              "fallbackSpfHost": "rsend.forge.rmta.net",
+              "inboundMXDomain": "@",
+              "inboundMXHost": "inbound-smtp.us-east-1.amazonaws.com",
+              "inboundMXPriority": "10",
+              "clickTrackingSubdomain": "links",
+              "clickTrackingCnameTarget": "links1"
+            },
+            "action": "expect_error",
+            "reason": "Intended draft-05 rejection (#53): host variable whose value is '@' (resolved host must be a domain-name or empty, Section 6.2)",
+            "exception": "InvalidData",
+            "message": "Invalid data for MX host: \"@\" from a variable (%inboundMXDomain%)"
+          }
+        ]
+      }
+    }
   }
 }
