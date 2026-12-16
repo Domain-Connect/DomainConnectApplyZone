@@ -424,8 +424,9 @@ class DomainConnectTemplates(object):
                                 'Forbidden variable in record {} field {}: {}'.format(
                                     rtype, field.upper(), r[field]))
 
-        #validate if all variables can be extracted
-        DomainConnectTemplates.get_variable_names(template)
+        #validate if all variables can be extracted (no group: the same in
+        # both APIs; the internal call does not emit the DeprecationWarning)
+        DomainConnectTemplates._get_variable_names(template, None, None, True)
 
     def update_template(self, template):
         """
@@ -471,37 +472,15 @@ class DomainConnectTemplates(object):
     @staticmethod
     def get_variable_names(template, variables=None, group=None):
         """
-        Deprecated (#130): the pre-draft-05 (legacy) behaviour of the 4.x
-        releases.  Use get_variable_names_v2 (draft-05).  Emits a
+        Deprecated (#130): the pre-draft-05 (legacy) behaviour, as in
+        4.7.2.  Use domainconnectzone.v2.DomainConnectTemplates.get_variable_names (draft-05).  Emits a
         DeprecationWarning.
 
-        As get_variable_names_v2, but without the InvalidGroupId check, and an
+        As domainconnectzone.v2.DomainConnectTemplates.get_variable_names, but without the InvalidGroupId check, and an
         empty-string group id is an id like any other.
         """
-        _warn_deprecated('get_variable_names', 'get_variable_names_v2')
+        _warn_deprecated('get_variable_names', 'domainconnectzone.v2.DomainConnectTemplates.get_variable_names')
         return DomainConnectTemplates._get_variable_names(template, variables, group, False)
-
-    @staticmethod
-    def get_variable_names_v2(template, variables=None, group=None):
-        """
-        Get a dictionary of variable names for a template (draft-05).
-
-        :param template: The template to extract variable names from.
-        :type template: dict
-        :param variables: A dictionary of variable values to override the extracted ones.
-        :type variables: dict or None
-            - If not provided, it defaults to an empty dictionary.
-        :param group: The groupId parameter: a list of group ids or a single
-            group id.  Only variables of active records are returned (records
-            without groupId are always active, draft-05 §10.3); see
-            get_records_variables_v2.
-        :type group: list, str or None
-            - If not provided, it defaults to None (all records).
-        :return: A dictionary of variable names for the template.
-        :rtype: dict
-        :raises: InvalidGroupId if group matches no record's groupId.
-        """
-        return DomainConnectTemplates._get_variable_names(template, variables, group, True)
 
     @staticmethod
     def _get_variable_names(template, variables, group, strict):

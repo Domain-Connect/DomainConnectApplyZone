@@ -1,9 +1,9 @@
 # coding=utf-8
 """
-Python API of issue #130: the draft-05-only v2 API (DomainConnectV2,
-process_records_v2, get_records_variables_v2, get_variable_names_v2,
-ApplyResult) and the deprecated legacy API (DomainConnect, process_records,
-get_records_variables, get_variable_names) with its 4.x signatures.
+Python API of issue #130: the draft-05-only v2 API in the module
+domainconnectzone.v2 (DomainConnect, process_records, get_records_variables,
+DomainConnectTemplates.get_variable_names, ApplyResult) and the deprecated
+legacy API of the package (the same names, as in 4.7.2).
 """
 import dataclasses
 import inspect
@@ -12,12 +12,17 @@ import warnings
 
 import domainconnectzone
 from domainconnectzone import (
-    ApplyResult, DomainConnect, DomainConnectTemplates, DomainConnectV2,
+    DomainConnect, DomainConnectTemplates,
     InvalidData, InvalidGroupId, InvalidTemplate, InvalidSignature,
-    process_records, process_records_v2)
+    process_records)
+from domainconnectzone import v2
+from domainconnectzone.v2 import ApplyResult
 from domainconnectzone.DomainConnectImpl import (
-    get_active_records, get_records_variables, get_records_variables_v2,
-    is_active_record)
+    get_active_records, get_records_variables, is_active_record)
+
+DomainConnectV2 = v2.DomainConnect
+process_records_v2 = v2.process_records
+get_records_variables_v2 = v2.get_records_variables
 
 DOMAIN = 'example.com'
 A_TEMPLATE = [{'type': 'A', 'host': 'www', 'pointsTo': '%ip%', 'ttl': 300}]
@@ -36,12 +41,62 @@ def _v2(zone, records=None, params=None, **kwargs):
                               params or {'ip': '192.0.2.1'}, **kwargs)
 
 
+class V2ModuleTests(unittest.TestCase):
+    """#130: the draft-05 API lives in domainconnectzone.v2 under the names of
+    the existing API; no DomainConnectV2 / *_v2 names."""
+
+    def test_names(self):
+        from domainconnectzone.v2 import (  # noqa: F401
+            DomainConnect as D, DomainConnectTemplates as T, process_records as P,
+            get_records_variables as G)
+        self.assertIsNot(D, domainconnectzone.DomainConnect)
+        self.assertIsNot(P, domainconnectzone.process_records)
+        self.assertIsNot(G, get_records_variables)
+        self.assertTrue(issubclass(T, DomainConnectTemplates))
+        self.assertEqual('DomainConnect', D.__name__)
+        self.assertEqual('process_records', P.__name__)
+        self.assertEqual('get_records_variables', G.__name__)
+        self.assertEqual('DomainConnectTemplates', T.__name__)
+        for obj in (D, T, P, G):
+            self.assertEqual('domainconnectzone.v2', obj.__module__, obj)
+
+    def test_no_v2_suffix_names(self):
+        from domainconnectzone import DomainConnectImpl, DomainConnectTemplates as DCT
+        for mod in (domainconnectzone, DomainConnectImpl, v2):
+            for name in ('DomainConnectV2', 'process_records_v2', 'get_records_variables_v2'):
+                self.assertFalse(hasattr(mod, name), (mod.__name__, name))
+        for cls in (DCT, v2.DomainConnectTemplates):
+            self.assertFalse(hasattr(cls, 'get_variable_names_v2'))
+        self.assertFalse(hasattr(domainconnectzone, 'ApplyResult'))
+
+    def test_package_keeps_the_472_names(self):
+        for name in ('DomainConnect', 'process_records', 'DomainConnectTemplates',
+                     'InvalidTemplate', 'HostRequired', 'InvalidSignature',
+                     'MissingParameter', 'InvalidData', 'resolve_variables',
+                     'verify_sig', 'generate_sig', 'get_publickey', 'qs2dict', 'qsfilter'):
+            self.assertTrue(hasattr(domainconnectzone, name), name)
+        self.assertIs(domainconnectzone.DomainConnect,
+                      domainconnectzone.DomainConnectImpl.DomainConnect)
+
+    def test_v2_templates_class_same_except_variable_names(self):
+        import tempfile
+        tdir = tempfile.mkdtemp()
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', DeprecationWarning)
+            t = v2.DomainConnectTemplates(tdir)
+            t.validate_template(_template(providerName='Example', serviceName='Service'))
+            v2.DomainConnectTemplates.get_variable_names(_template())
+            t.get_variable_names(_template())
+        with self.assertRaises(InvalidGroupId):
+            t.get_variable_names(_template(GROUPED), group=['nope'])
+
+
 class ApplyResultTests(unittest.TestCase):
 
     def test_dataclass_in_result_module(self):
         from domainconnectzone.result import ApplyResult as R
         self.assertIs(R, ApplyResult)
-        self.assertIs(domainconnectzone.ApplyResult, ApplyResult)
+        self.assertIs(v2.ApplyResult, ApplyResult)
         self.assertTrue(dataclasses.is_dataclass(ApplyResult))
         self.assertEqual(['created', 'deleted', 'changed', 'final'],
                          [f.name for f in dataclasses.fields(ApplyResult)])
@@ -208,7 +263,7 @@ class V2ApiTests(unittest.TestCase):
         with self.assertRaises(InvalidGroupId):
             get_records_variables_v2(GROUPED, group=['nope'])
         with self.assertRaises(InvalidGroupId):
-            DomainConnectTemplates.get_variable_names_v2(_template(GROUPED), group=['nope'])
+            v2.DomainConnectTemplates.get_variable_names(_template(GROUPED), group=['nope'])
 
     def test_v2_keeps_mode(self):
         dc = DomainConnectV2(template=_template(syncBlock=True))
@@ -231,7 +286,7 @@ class V2ApiTests(unittest.TestCase):
             dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'})
             _v2([])
             get_records_variables_v2(A_TEMPLATE)
-            DomainConnectTemplates.get_variable_names_v2(_template())
+            v2.DomainConnectTemplates.get_variable_names(_template())
 
     def test_v2_writes_dc2(self):
         result = _v2([], multi_aware=True, provider_id='example.org', service_id='svc',
@@ -289,7 +344,8 @@ class LegacyApiTests(unittest.TestCase):
                         if issubclass(w.category, DeprecationWarning)]
             self.assertEqual(1, len(messages), name)
             self.assertIn('deprecated', messages[0], name)
-            self.assertIn('V2' if name == 'DomainConnect' else name + '_v2', messages[0])
+            target = 'DomainConnectTemplates.' + name if name == 'get_variable_names' else name
+            self.assertIn('Use domainconnectzone.v2.' + target, messages[0], name)
 
     def test_apply_template_warns_only_in_constructor(self):
         with warnings.catch_warnings():

@@ -8,8 +8,8 @@ Used by all YAML harnesses (test_process_records.py, test_apply_template.py,
 The YAML suites live in two sets:
   test_definitions/standard-strict/  conformance with draft-ietf-dconn-domainconnect-05,
                                      reusable by any implementation; run with
-                                     the draft-05 v2 API (DomainConnectV2,
-                                     process_records_v2, issue #130).
+                                     the draft-05 v2 API (domainconnectzone.v2.DomainConnect,
+                                     process_records, issue #130).
   test_definitions/legacy/           cases whose expectation is this library's
                                      pre-draft-05 behaviour; run with the
                                      deprecated legacy API (DomainConnect,
@@ -44,9 +44,7 @@ SUITE_DIRS = {STRICT: STRICT_DIR, LEGACY: LEGACY_DIR}
 from domainconnectzone import (
     DomainConnect,
     DomainConnectTemplates,
-    DomainConnectV2,
     process_records,
-    process_records_v2,
     HostRequired,
     InvalidData,
     InvalidGroupId,
@@ -55,8 +53,8 @@ from domainconnectzone import (
     MissingParameter,
 )
 
-from domainconnectzone.DomainConnectImpl import (
-    get_records_variables, get_records_variables_v2)
+from domainconnectzone.DomainConnectImpl import get_records_variables
+from domainconnectzone import v2
 
 
 # ---------------------------------------------------------------------------
@@ -79,24 +77,24 @@ def _legacy_call(fn, *args, **kwargs):
 def api_process_records(mode, *args, **kwargs):
     """process_records of the API of *mode*; returns the 3-tuple."""
     if mode == STRICT:
-        return result_tuple(process_records_v2(*args, **kwargs))
+        return result_tuple(v2.process_records(*args, **kwargs))
     return _legacy_call(process_records, *args, **kwargs)
 
 
 def api_get_records_variables(mode, *args, **kwargs):
     if mode == STRICT:
-        return get_records_variables_v2(*args, **kwargs)
+        return v2.get_records_variables(*args, **kwargs)
     return _legacy_call(get_records_variables, *args, **kwargs)
 
 
 def api_get_variable_names(mode, *args, **kwargs):
     if mode == STRICT:
-        return DomainConnectTemplates.get_variable_names_v2(*args, **kwargs)
+        return v2.DomainConnectTemplates.get_variable_names(*args, **kwargs)
     return _legacy_call(DomainConnectTemplates.get_variable_names, *args, **kwargs)
 
 
-class _TupleV2(DomainConnectV2):
-    """DomainConnectV2 whose apply_template returns the 3-tuple (tests only)."""
+class _TupleV2(v2.DomainConnect):
+    """v2.DomainConnect whose apply_template returns the 3-tuple (tests only)."""
 
     def apply_template(self, *args, **kwargs):
         return result_tuple(super(_TupleV2, self).apply_template(*args, **kwargs))

@@ -80,7 +80,7 @@ def check_sync_pub_key_domain(template):
     (draft-05 §3, §6.1, issue #80): optional leading underscore labels, then an
     IDNA2008 domain name (see validate.is_valid_pubkey_domain).  A value that is
     not a string is invalid too.  Used by validate_template and by the
-    apply_template pre-flight whenever a signature is verified; both modes.
+    apply_template pre-flight whenever a signature is verified; both APIs.
 
     :raises: InvalidTemplate if syncPubKeyDomain is present and invalid.
     """
@@ -95,7 +95,7 @@ def check_sync_redirect_domain(template):
     Check the template's syncRedirectDomain, if present, against dc-host-list
     (draft-05 §3, §6.1, issue #80): IDNA2008 domain names separated by a comma
     with optional spaces (SP only); no empty element.  A value that is not a
-    string is invalid too.  Used by validate_template; both modes.
+    string is invalid too.  Used by validate_template; both APIs.
 
     :raises: InvalidTemplate if syncRedirectDomain is present and invalid.
     """
@@ -211,7 +211,7 @@ def check_template_crit(template, understood_extensions=None):
 def check_domain_and_host(domain, host):
     """
     Validates the applied domain and host (draft-05 §3, §9; #79, decisions
-    Q3 c / Q14 a; both compliance modes).  Both are lowercased first (Q2).
+    Q3 c / Q14 a; both APIs).  Both are lowercased first (Q2).
 
     - domain must be a domain-name (validate.is_valid_domain_name: IDNA2008
       labels, at least two labels, last label not all digits, no trailing dot,

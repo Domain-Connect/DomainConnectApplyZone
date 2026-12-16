@@ -19,8 +19,8 @@ import tempfile
 import unittest
 
 from domainconnectzone import *
+from domainconnectzone import v2
 from domainconnectzone.DomainConnectImpl import get_records_variables, process_records, \
-    process_records_v2, \
     tokenize_template_string, TOKEN_LITERAL, TOKEN_VARIABLE, \
     is_active_record, get_active_records, check_group_ids_match, _is_active_record
 try:
@@ -930,14 +930,14 @@ class CritTests(unittest.TestCase):
     # --- understood_extensions value ------------------------------------------
 
     def test_understood_extensions_default_none(self):
-        dc = DomainConnectV2(template=self._template())
+        dc = v2.DomainConnect(template=self._template())
         self.assertEqual(frozenset(), dc.understood_extensions)
 
     def test_understood_extensions_iterables_accepted(self):
         template = self._template(crit=['vnd.a'], **{'vnd.a': 1})
         for value in (['vnd.a'], ('vnd.a',), {'vnd.a'}, frozenset(['vnd.a']),
                       (n for n in ['vnd.a'])):
-            dc = DomainConnectV2(template=template, understood_extensions=value)
+            dc = v2.DomainConnect(template=template, understood_extensions=value)
             self.assertEqual(frozenset(['vnd.a']), dc.understood_extensions)
             result = dc.apply_template([], 'example.com', '', {})
             self.assertEqual(1, len(result.created))
@@ -945,7 +945,7 @@ class CritTests(unittest.TestCase):
     def test_understood_extensions_invalid_rejected(self):
         for value in ('vnd.a', b'vnd.a', 1, [1], ['vnd.a', None], [b'vnd.a']):
             with self.assertRaises(ValueError, msg=repr(value)):
-                DomainConnectV2(template=self._template(), understood_extensions=value)
+                v2.DomainConnect(template=self._template(), understood_extensions=value)
             with self.assertRaises(ValueError, msg=repr(value)):
                 self._process([dict(self._RECORDS[0])], 'standard-strict',
                               understood_extensions=value)
@@ -1285,7 +1285,7 @@ class NumericFieldTests(unittest.TestCase):
 
     def test_invalid_ttl_policy_process_records_without_records(self):
         with self.assertRaises(ValueError):
-            process_records_v2([], [], 'example.com', '', {}, [], ttl_policy={'min': -1})
+            v2.process_records([], [], 'example.com', '', {}, [], ttl_policy={'min': -1})
 
     def _template(self, ttl):
         return {'providerId': 'example.org', 'serviceId': 'svc',
@@ -1300,7 +1300,7 @@ class NumericFieldTests(unittest.TestCase):
             self.assertEqual(300, new[0]['ttl'], mode)
 
     def test_constructor_ttl_policy_default_none(self):
-        dc = DomainConnectV2(template=self._template(60))
+        dc = v2.DomainConnect(template=self._template(60))
         self.assertIsNone(dc.ttl_policy)
         result = dc.apply_template([], 'example.com', '', {})
         self.assertEqual(60, result.created[0]['ttl'])
@@ -1308,7 +1308,7 @@ class NumericFieldTests(unittest.TestCase):
     def test_constructor_rejects_invalid_ttl_policy(self):
         for policy in self._BAD_POLICIES:
             with self.assertRaises(ValueError, msg=repr(policy)):
-                DomainConnectV2(template=self._template(300), ttl_policy=policy)
+                v2.DomainConnect(template=self._template(300), ttl_policy=policy)
 
     def test_invalid_ttl_does_not_touch_zone(self):
         zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.9', 'ttl': 300}]

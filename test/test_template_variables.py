@@ -9,7 +9,7 @@ active records.  Built-in variables (domain, host, fqdn, @) are not listed.
 expect.variables is compared as a set.  expect.exception names an exception
 the call must raise instead (see harness_utils.EXCEPTION_MAP).
 
-Python binding: get_records_variables_v2(template_records, group) for the
+Python binding: domainconnectzone.v2.get_records_variables(template_records, group) for the
 standard-strict set, the deprecated get_records_variables for the legacy set
 (issue #130).
 """

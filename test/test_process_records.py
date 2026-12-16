@@ -17,7 +17,7 @@ import os
 import unittest
 import warnings
 
-from domainconnectzone import process_records, process_records_v2
+from domainconnectzone import process_records, v2
 
 
 try:
@@ -120,7 +120,7 @@ def _make_test(case, mode):
     expected_exception = EXCEPTION_MAP.get(exp.get("exception"))
     expected_records = exp.get("records")
 
-    call = process_records_v2 if mode == STRICT else _legacy_process_records
+    call = v2.process_records if mode == STRICT else _legacy_process_records
 
     def test_fn(self):
         kwargs = {

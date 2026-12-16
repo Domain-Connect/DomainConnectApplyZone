@@ -234,7 +234,7 @@ def _spf_is_modifier(term, name):
 
 
 def _spf_legacy_term_key(term):
-    """Comparison key in legacy mode: spf_term_key, or the exact text if the term does not parse."""
+    """Comparison key of the deprecated (legacy) API: spf_term_key, or the exact text if the term does not parse."""
     try:
         return spf_term_key(term)
     except InvalidData:
@@ -274,7 +274,7 @@ def merge_spf_terms(existing_terms, new_terms, strict=True):
     its first occurrence.  On a tie the earlier term stays.  Duplicates inside
     *existing_terms* are compared and replaced at their first occurrence only.
 
-    :param strict: True (standard-strict): every term must be valid syntax and
+    :param strict: True (v2 API): every term must be valid syntax and
         the mergeability checks below apply.  False (legacy): no checks; terms
         that do not parse are compared as exact strings.
 
@@ -339,9 +339,9 @@ def process_spfm_record(template_record, zone_records, strict=False):
     records, or will create a new spf TXT record.
 
     An existing SPF record is a TXT record at the host whose data is exactly
-    "v=spf1" or starts with "v=spf1 ", compared case-insensitively (both modes).
+    "v=spf1" or starts with "v=spf1 ", compared case-insensitively (both APIs).
 
-    standard-strict (draft-05 §6.2, §9.4, issue #78): spfRules are validated as
+    v2 API (draft-05 §6.2, §9.4, issue #78): spfRules are validated as
     RFC 7208 terms (parse_spf_rules) and merged on term level
     (merge_spf_terms); the merged record is rebuilt with build_spf_record.
     InvalidData is raised for invalid spfRules and for an existing SPF record
@@ -368,7 +368,7 @@ def process_spfm_record(template_record, zone_records, strict=False):
     :type strict: bool
 
     An SPF record flagged '_replace' (re-apply of the instance that wrote it,
-    #76, both modes) is the existing record: the rules are merged into its
+    #76, both APIs) is the existing record: the rules are merged into its
     data and a record is always returned, even if the data is unchanged; the
     '_replace' record itself is deleted by process_records.
 
@@ -377,7 +377,7 @@ def process_spfm_record(template_record, zone_records, strict=False):
         - keys: 'type', 'name', 'data', 'ttl' (if provided in the template_record)
 
     :raises: KeyError if a required key is missing from the provided template_record.
-             InvalidData (standard-strict) as described above.
+             InvalidData (v2 API) as described above.
     """
 
     host = template_record['host']
@@ -579,7 +579,7 @@ def _spf_absorb(record_terms, entries):
 
 def _spf_recompute(zone_records, new_records, removed, contributions,
                    owner, kept=None):
-    """Recompute SPF records (standard-strict, multi-aware; issue #77).
+    """Recompute SPF records (v2 API, multi-aware; issue #77).
 
     :param removed: predicate on an ownership entry: True for the entries
         removed in this call (re-apply, group re-apply and cascade); their
