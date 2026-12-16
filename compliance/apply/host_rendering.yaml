@@ -7,9 +7,6 @@ suite_type: apply
 description: "Host name rendering: relative, absolute, \"@\", empty, wildcard and underscore names"
 tests:
 
-  # ---------------------------------------------------------------------------
-  # TXT
-  # ---------------------------------------------------------------------------
   # QA: resolved per spec issue Domain-Connect/spec#244
   # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
   # Spec: Section 9.3.2, Section 3

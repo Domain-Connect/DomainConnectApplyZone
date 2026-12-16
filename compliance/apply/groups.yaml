@@ -31,9 +31,6 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # ---------------------------------------------------------------------------
-  # groupId parameter matching no template record
-  # ---------------------------------------------------------------------------
   # Spec: Section 10.3
   - id: d05_group_no_match_raises
     description: group_ids matching no record's groupId -> error, even though ungrouped records exist (Section 10.3)
