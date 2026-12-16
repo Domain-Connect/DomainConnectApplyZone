@@ -1319,3 +1319,52 @@ tests:
       multi_aware: false
       domain: foo.com
     expect: {exception: InvalidTemplate}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, user
+  # decision B: tests the provider's redirect records). Legacy behaviour
+  # (today's result, recorded at extraction, #121). Strict section: #74 RRset
+  # TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no
+  - id: d05_rrset_ttl_redir_rendered_with_template_a__tracking
+    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR302, host: '@', target: 'http://example.net'}
+      - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      compare_ownership: false
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, user
+  # decision B: tests the provider's redirect records). Legacy behaviour
+  # (today's result, recorded at extraction, #121). Strict section: #74 RRset
+  # TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no
+  - id: d05_rrset_ttl_redir_rendered_with_template_a__non_tracking
+    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR302, host: '@', target: 'http://example.net'}
+      - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      new_count: 3
+      delete_count: 0

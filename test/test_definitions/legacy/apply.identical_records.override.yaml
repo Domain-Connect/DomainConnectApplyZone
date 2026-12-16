@@ -286,30 +286,46 @@ tests:
         new_count: 2
         delete_count: 0
   duplicate_skip_txt:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121).'
+    reason: 'Known failure until #133: template TXT data is used raw (quotes included).'
     tracking:
       expect:
         zone:
         - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello World\""'}
-        - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+        - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+      augmentation: {new_count: 1, delete_count: 0}
     non-tracking:
-      augmentation: {new_count: 0, delete_count: 0}
+      expect:
+        zone:
+        - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello World\""'}
+        - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+      augmentation: {new_count: 1, delete_count: 0}
   duplicate_skip_txt_at_vs_empty:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121).'
+    reason: 'Known failure until #133: template TXT data is used raw (quotes included).'
     tracking:
       expect:
         zone:
         - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello World\""'}
-        - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+        - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+      augmentation: {new_count: 1, delete_count: 0}
     non-tracking:
-      augmentation: {new_count: 0, delete_count: 0}
+      expect:
+        zone:
+        - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello World\""'}
+        - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+      augmentation: {new_count: 1, delete_count: 0}
   duplicate_dont_skip_txt_case_diff:
-    reason: 'Legacy behaviour. Under draft-05 (#74) instead: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).'
-    expect:
-      zone:
-      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
-      - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello WORLD\""'}
+    reason: 'Known failure until #133: template TXT data is used raw (quotes included).'
+    tracking:
+      expect:
+        zone:
+        - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello WORLD\""'}
+        - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+      augmentation: {new_count: 1, delete_count: 0}
     non-tracking:
+      expect:
+        zone:
+        - {name: example.com., type: TXT, ttl: 600, rdata: '"\"Hello WORLD\""'}
+        - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
       augmentation: {new_count: 1, delete_count: 0}
   duplicate_skip_a:
     reason: 'Legacy behaviour. Under draft-05 (#75) instead: a byte-identical record is not a conflict and is not replaced (draft-05 §10.4.1.3).'

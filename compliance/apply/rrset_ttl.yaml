@@ -845,32 +845,6 @@ tests:
   # RRset; the records a provider adds to serve a redirect are grouped by their own
   # type and name like any other record.
   # ---------------------------------------------------------------------------
-  # QA: corrected, provider-added redirect A 127.0.0.1 removed from expected zone (README comparison rule)
-  # Spec: Section 10.2, Section 6.2
-  - id: d05_rrset_ttl_redir_rendered_with_template_a
-    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
-    kind: both
-    tags:
-    - redirect
-    input:
-      domain: example.com
-      host: ''
-      params: {}
-      template:
-        providerId: provider.example
-        providerName: Provider Example
-        serviceId: test
-        serviceName: Test
-        records:
-        - {type: REDIR302, host: '@', target: 'http://example.net'}
-        - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
-      zone: []
-    expect:
-      outcome: success
-      zone:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.9}
-      - {name: example.com., type: REDIR302, rdata: 'http://example.net'}
-
   # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
   - id: d05_rrset_ttl_redir_two_records_not_reconciled
     description: 'REDIR301: REDIR records have no TTL; expanded records at different names keep their own TTLs'

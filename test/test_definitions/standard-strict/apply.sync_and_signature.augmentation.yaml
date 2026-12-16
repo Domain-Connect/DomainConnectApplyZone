@@ -105,24 +105,24 @@ tests:
     non-tracking:
       ownership: []
       created:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       deleted: []
       changed: []
     tracking:
       created:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       deleted: []
       changed: []
   d05_at_sig_default_mode_valid:
     non-tracking:
       ownership: []
       created:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       deleted: []
       changed: []
     tracking:
       created:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       deleted: []
       changed: []
   d05_at_sig_mode_async_missing:
@@ -163,12 +163,12 @@ tests:
     non-tracking:
       ownership: []
       created:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       deleted: []
       changed: []
     tracking:
       created:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
       deleted: []
       changed: []
   d05_at_pubkey_domain_invalid_sync:

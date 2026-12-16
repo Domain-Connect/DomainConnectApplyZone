@@ -339,13 +339,13 @@ tests:
       created: []
       deleted: []
       changed:
-      - before: {name: _sip.__tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
         after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
     tracking:
       created: []
       deleted: []
       changed:
-      - before: {name: _sip.__tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+      - before: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
         after: {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
   srv_add:
     non-tracking:
