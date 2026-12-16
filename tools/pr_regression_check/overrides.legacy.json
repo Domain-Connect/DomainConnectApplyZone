@@ -1086,5 +1086,367 @@
         ]
       }
     }
+  },
+  "834": {
+    "maildesigner365.com": {
+      "domain-authentication": {
+        "equinux.com": [
+          {
+            "params": {
+              "domain": "equinux.com",
+              "host": "equinux.com",
+              "group": [
+                "dkim",
+                "spf",
+                "mailfrom",
+                "dmarc"
+              ],
+              "dkim_selector": "330794d0d0bf4a7e95c04000e0186fd4",
+              "dkim_value": "\"v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0c\" \"V1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB\"",
+              "mailfrom_host": "mailfrom"
+            },
+            "action": "override_expected",
+            "reason": "Intended change (#133, user decision Q3 a / Q7 a, both APIs): TXT data is presentation format (draft-05 Section 6.2), decoded after substitution; the quoted DKIM parameter now gives the decoded, joined text instead of the raw text with quotes.",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "330794d0d0bf4a7e95c04000e0186fd4._domainkey.equinux.com",
+                  "data": "v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0cV1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mailfrom.equinux.com",
+                  "data": "mail-transfer-reports.welovemails.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailfrom.equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.equinux.com",
+                  "data": "v=DMARC1; p=quarantine; sp=none; rua=mailto:mailauth-reports@welovemails.com",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "330794d0d0bf4a7e95c04000e0186fd4._domainkey.equinux.com",
+                  "data": "v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0cV1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mailfrom.equinux.com",
+                  "data": "mail-transfer-reports.welovemails.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailfrom.equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.equinux.com",
+                  "data": "v=DMARC1; p=quarantine; sp=none; rua=mailto:mailauth-reports@welovemails.com",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ],
+        "test.equinux.com": [
+          {
+            "params": {
+              "domain": "equinux.com",
+              "host": "test.equinux.com",
+              "group": [
+                "dkim",
+                "spf",
+                "mailfrom",
+                "dmarc"
+              ],
+              "dkim_selector": "330794d0d0bf4a7e95c04000e0186fd4",
+              "dkim_value": "\"v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0c\" \"V1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB\"",
+              "mailfrom_host": "mailfrom"
+            },
+            "action": "override_expected",
+            "reason": "Intended change (#133, user decision Q3 a / Q7 a, both APIs): TXT data is presentation format (draft-05 Section 6.2), decoded after substitution; the quoted DKIM parameter now gives the decoded, joined text instead of the raw text with quotes.",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "330794d0d0bf4a7e95c04000e0186fd4._domainkey.test.equinux.com",
+                  "data": "v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0cV1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "test.equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mailfrom.test.equinux.com",
+                  "data": "mail-transfer-reports.welovemails.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailfrom.test.equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.test.equinux.com",
+                  "data": "v=DMARC1; p=quarantine; sp=none; rua=mailto:mailauth-reports@welovemails.com",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "330794d0d0bf4a7e95c04000e0186fd4._domainkey.test.equinux.com",
+                  "data": "v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0cV1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "test.equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mailfrom.test.equinux.com",
+                  "data": "mail-transfer-reports.welovemails.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailfrom.test.equinux.com",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.test.equinux.com",
+                  "data": "v=DMARC1; p=quarantine; sp=none; rua=mailto:mailauth-reports@welovemails.com",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ],
+        "": [
+          {
+            "params": {
+              "domain": "equinux.com",
+              "host": "",
+              "group": [
+                "dkim",
+                "spf",
+                "mailfrom",
+                "dmarc"
+              ],
+              "dkim_selector": "330794d0d0bf4a7e95c04000e0186fd4",
+              "dkim_value": "\"v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0c\" \"V1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB\"",
+              "mailfrom_host": "mailfrom"
+            },
+            "action": "override_expected",
+            "reason": "Intended change (#133, user decision Q3 a / Q7 a, both APIs): TXT data is presentation format (draft-05 Section 6.2), decoded after substitution; the quoted DKIM parameter now gives the decoded, joined text instead of the raw text with quotes.",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "330794d0d0bf4a7e95c04000e0186fd4._domainkey",
+                  "data": "v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0cV1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mailfrom",
+                  "data": "mail-transfer-reports.welovemails.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailfrom",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=quarantine; sp=none; rua=mailto:mailauth-reports@welovemails.com",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "330794d0d0bf4a7e95c04000e0186fd4._domainkey",
+                  "data": "v=DKIM1; h=sha256; k=rsa; s=email; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzP5nG7dU9bw8o1PJy/+1FPQWOITvFr/bpKoK1JmtZ6cNrsYbrO/CGvTLdaq308p719gwFQlrT9ehQNtPvWRR793TgvSoby58t5eAod7RDGxngLTIjbJSLBOjrXsNEQpXu2PEu9DRH9DPL6YHlqxfhS4NWB0cV1PRfWTPWMH/7Gi8haPckn0WcwYnJzI1Fd28ytIATojqf2oNe5oqVod4BaxX0Z4pVw4GafMvif50QrvHmkW4HG8WAZ/DsCFY+yP3SM3QsqfYSdM1ue7syJocNh4qAE4Lr0WFg4EtXFtWroRvSTv6z4pxLedernoiufjUW9gimig1pz0qIc9KHLhypQIDAQAB",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mailfrom",
+                  "data": "mail-transfer-reports.welovemails.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailfrom",
+                  "data": "v=spf1 include:spf.welovemails.com ~all",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=quarantine; sp=none; rua=mailto:mailauth-reports@welovemails.com",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "3567": {
+    "netsends.com": {
+      "mail-client-records": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "dkimData": "\"v=DKIM1;k=rsa;p=VEVTVA==\"",
+              "mailTarget": "client.example.net"
+            },
+            "action": "override_expected",
+            "reason": "Intended change (#133, user decision Q3 a / Q7 a, both APIs): TXT data is presentation format (draft-05 Section 6.2), decoded after substitution; the quoted DKIM parameter now gives the decoded, joined text instead of the raw text with quotes.",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey",
+                  "data": "v=DKIM1;k=rsa;p=VEVTVA==",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "mail",
+                  "data": "client.example.net.",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey",
+                  "data": "v=DKIM1;k=rsa;p=VEVTVA==",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "mail",
+                  "data": "client.example.net.",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ],
+        "team": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "team",
+              "dkimData": "\"v=DKIM1;k=rsa;p=VEVTVA==\"",
+              "mailTarget": "client.example.net"
+            },
+            "action": "override_expected",
+            "reason": "Intended change (#133, user decision Q3 a / Q7 a, both APIs): TXT data is presentation format (draft-05 Section 6.2), decoded after substitution; the quoted DKIM parameter now gives the decoded, joined text instead of the raw text with quotes.",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey.team",
+                  "data": "v=DKIM1;k=rsa;p=VEVTVA==",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "mail.team",
+                  "data": "client.example.net.",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "dkim._domainkey.team",
+                  "data": "v=DKIM1;k=rsa;p=VEVTVA==",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "mail.team",
+                  "data": "client.example.net.",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 }

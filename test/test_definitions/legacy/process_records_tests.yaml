@@ -1368,3 +1368,21 @@ tests:
       - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
       new_count: 3
       delete_count: 0
+
+  # #133 (decision Q2.2 a, both APIs): a bare '"' inside unquoted TXT data
+  # stays a literal character (Templates PR 1014).
+  # Draft-05 counterpart: same id in ../standard-strict/process_records_tests.yaml.
+  - id: txt_data_unquoted_param_with_quote_literal
+    description: 'TXT: unquoted data with a parameter that contains " " keeps the quotes as literal characters'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: "@", data: "v=DKIM1; k=rsa; p=%key%", ttl: 300}
+      domain: example.com
+      host: ""
+      params: {key: 'AB" "CD'}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: 'v=DKIM1; k=rsa; p=AB" "CD', ttl: 300}

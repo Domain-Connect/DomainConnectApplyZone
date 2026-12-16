@@ -524,7 +524,8 @@ Calling this function can throw any of a number of exceptions.
 |This is raised when invalid data is passed into the template, or (v2) a zone record
 has an `id` that is not a string or not unique. Usually this is a
 parameter that results in malformed DNS data (e.g. a TTL, priority, weight or port
-that is not a valid number after substitution, invalid `spfRules`), an invalid
+that is not a valid number after substitution, invalid `spfRules`, TXT data that is
+not valid presentation format after substitution), an invalid
 domain or host, or a template whose records conflict with each other.
 
 |*InvalidGroupId*
@@ -535,7 +536,8 @@ changed. It is a subclass of `InvalidData`.
 |*InvalidTemplate*
 |This is raised when the template itself is invalid or must not be applied, e.g. a
 host/name, pointsTo or target written literally in the template (without a variable)
-that is not a valid name, an unsupported `templateSpecVersion`, a `crit` name that is
+that is not a valid name, TXT `data` written literally that is not valid
+presentation format (e.g. an unbalanced quote), an unsupported `templateSpecVersion`, a `crit` name that is
 not understood, a record `type` that is not an uppercase RR type mnemonic
 (`dc-record-type`, so `txt` is rejected; both APIs, every record of the template),
 `syncBlock` in mode `"sync"` (v2), an invalid `syncPubKeyDomain`, a `%`
@@ -554,6 +556,25 @@ letters, digits, `-` and `_` (draft-05 Section 3). `%%` is a literal `%`; any ot
 `%` raises `InvalidTemplate`. Parameter values are inserted as they are and are
 not scanned for variables again. `%domain%`, `%host%` and `%fqdn%` are always
 available.
+
+TXT `data` in a template is TXT-DATA in DNS presentation format (draft-05
+Section 6.2, both APIs). It is decoded after variable substitution, so a parameter
+value may bring its own quotes:
+
+* a value that starts with `"` (white space before it is ignored) is one or more
+  quoted character-strings separated by white space, joined into one text:
+  `"abc" "def"` gives `abcdef`. White space outside the quotes is ignored;
+* any other value is one character-string, taken whole, spaces included
+  (`Hello World`); a `"` inside it is a literal character;
+* in both forms `\X` gives the character X and `\DDD` the octet DDD (`\059` is
+  `;`, `\"` a quote); the octets are decoded as UTF-8;
+* `""` and an empty value give the empty text, `@` stays `@`.
+
+Malformed data (an unbalanced quote, text after a closing quote or between quoted
+strings, a backslash at the end, `\DDD` above 255 or with fewer than three digits,
+octets that are not UTF-8) raises `InvalidTemplate` when it is written literally in
+the template, and `InvalidData` when it comes from a parameter. The decoded text is
+used for identical records, `txtConflictMatchingPrefix` and SPF records.
 
 `ttl`, `priority`, `weight` and `port` must be a number after substitution:
 digits only, without a leading zero (`0` itself is valid). `priority`, `weight`
@@ -621,6 +642,10 @@ of www.bar.foo.com would contain "www.bar". A value of @ or None would indicate 
 |string
 |This is the data for the record. This exists for all types. When the data contains
 a domain/host a fully qualified domain name without a trailing dot must be used.
+For TXT it is the text of the record: its character-strings joined, without quotes
+and escapes (`v=spf1 include:example.net ~all`), in input and output records. The
+library does not split it; the DNS Provider splits text longer than 255 octets into
+several character-strings.
 
 |*ttl*
 |int
@@ -896,7 +921,8 @@ without a `template.schema`: required properties and fields, `dc-id`, display
 names and descriptions, `version`, supported `templateSpecVersion`, https
 `logoUrl`, booleans, property and field names, `crit`, record `type`,
 `essential`, `txtConflictMatchingMode`/`Prefix`, numeric literals, `@` usage,
-literal names, addresses, SRV protocol/service and `spfRules`, and variables
+literal names, addresses, SRV protocol/service, `spfRules` and TXT `data`
+(presentation format), and variables
 named like reserved apply parameters (e.g. `%state%`, `%key%`).
 
 `syncPubKeyDomain` must be a `dc-pubkey-domain` and `syncRedirectDomain` a
@@ -1129,6 +1155,11 @@ The template and argument checks used by `apply_template()` and
 +
 Each check returns nothing (or the validated value) and raises the exception
 described above.
+
+`domainconnectzone.txtutil`::
+`parse_txt_data(value)`: decodes TXT data in presentation format (draft-05
+Section 6.2) to its text, as described under "Variables"; raises `InvalidData` for
+malformed data.
 
 `domainconnectzone.spfutil`::
 SPF handling (RFC 7208). Public helpers:

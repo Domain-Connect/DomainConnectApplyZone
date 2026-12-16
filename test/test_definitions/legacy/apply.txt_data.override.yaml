@@ -1,0 +1,20 @@
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
+# ../../../compliance/apply/txt_data.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/txt_data.yaml
+tests:
+  d05_txt_data_quoted_identical_split:
+    reason: 'Legacy behaviour. Under draft-05 (#75) instead: an identical record is not added again; legacy skips it only in non-multi-aware calls (draft-05 Section 10.4.1.3).'
+    tracking:
+      expect:
+        zone:
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"ab" "c"'}
+        - {name: example.com., type: TXT, ttl: 300, rdata: '"abc"'}
+      augmentation: {new_count: 1, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}

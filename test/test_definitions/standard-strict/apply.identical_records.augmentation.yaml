@@ -474,8 +474,8 @@ tests:
       created: []
       deleted: []
       changed:
-      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
-        after: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+        after: {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
     skip_legacy: true
   duplicate_skip_txt_at_vs_empty:
     non-tracking: {ownership: [], created: [], deleted: [], changed: []}
@@ -483,19 +483,19 @@ tests:
       created: []
       deleted: []
       changed:
-      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
-        after: {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello World\""'}
+      - before: {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+        after: {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
     skip_legacy: true
   duplicate_dont_skip_txt_case_diff:
     non-tracking:
       ownership: []
       created:
-      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello WORLD\""'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello WORLD"'}
       deleted: []
       changed: []
     tracking:
       created:
-      - {name: example.com., type: TXT, ttl: 1800, rdata: '"\"Hello WORLD\""'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello WORLD"'}
       deleted: []
       changed: []
     skip_legacy: true
