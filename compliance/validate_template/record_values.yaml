@@ -798,3 +798,43 @@ tests:
         records:
         - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingPrefix: "v=\t"}
     expect: {valid: true}
+
+  # Spec: Section 6.2
+  - id: d05_vt_txt_data_unbalanced_quote
+    description: 'TXT: literal data with an unbalanced quote "abc -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '"abc', ttl: 300}
+    expect: {valid: false}
+  # Spec: Section 6.2
+  - id: d05_vt_txt_data_several_strings
+    description: 'TXT: literal data with several quoted strings "abc" "def" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '"abc" "def"', ttl: 300}
+    expect: {valid: true}
+  # Spec: Section 6.2
+  - id: d05_vt_txt_data_escapes
+    description: 'TXT: literal data with \" \\ and \DDD escapes -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '"a\"b\\c\059"', ttl: 300}
+    expect: {valid: true}

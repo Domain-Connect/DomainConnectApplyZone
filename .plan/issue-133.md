@@ -24,11 +24,11 @@ Related spec text:
 | # | Step | Status |
 |---|------|--------|
 | 1 | Analysis of the TXT data flow, template cache numbers | done |
-| 2 | Open questions to the user (below) | waiting for the user |
-| 3 | Tests first (compliance cases, augmentations, legacy overrides, known failures) | open |
-| 4 | Implementation | open |
-| 5 | Full test suite, regression check (both passes), overrides | open |
-| 6 | CLAUDE.md, docs, PR | open |
+| 2 | Open questions to the user (below) | done: all decided, recommendation each time |
+| 3 | Tests first (compliance cases, augmentations, legacy overrides, known failures) | done: red as expected (103 failing runs, all TXT presentation cases, the 3 #133 cases and test_txtutil) |
+| 4 | Implementation | done: `txtutil.parse_txt_data`, apply (both APIs) and validate_template |
+| 5 | Full test suite, regression check (both passes), overrides | done (see Round 1) |
+| 6 | CLAUDE.md, docs, PR | CLAUDE.md, README.adoc, compliance/README.md, CHANGELOG, Sphinx rst done; PR open |
 
 ## Analysis: how TXT data flows today
 
@@ -247,5 +247,49 @@ could be a project-specific case only if the user wants it recorded.
 - Section 10.4 Prefix: "value starts with" is not defined for multi-string TXT records
   (concatenation vs. first string vs. presentation form).
 
-## Decisions
-(none yet)
+## Decisions (user, all as recommended)
+- Q1 (a): TXT zone record `data` is decoded text (strings joined, no quotes, no escapes), on
+  input and output, both APIs. Template data is parsed into this form; the caller splits into
+  strings of at most 255 octets.
+- Q2.1 (a): escapes in the unquoted form are decoded as in RFC 1035.
+- Q2.2 (a): a bare `"` inside the unquoted form stays a literal character (PR 1014 unchanged).
+- Q2.3 (a): malformed quoted data is an error: `InvalidTemplate` when written literally in the
+  template, `InvalidData` when it comes from substitution (#79 pattern).
+- Q2.4 (a): `\DDD` octets are decoded as UTF-8; `InvalidData` if that fails.
+- Q2.5: white space outside the quotes is ignored in the quoted form, kept in the unquoted form.
+- Q2.6: `""` and an empty value both give the empty text.
+- Q2.7: `@` stays a literal `@`.
+- Q3 (a): parse after substitution; parameters are presentation-format fragments.
+- Q4 (a): no splitting and no length check.
+- Q5 (a): `txtConflictMatchingPrefix` is matched against the decoded text.
+- Q6 (a): SPF detection and the SPFM merge/rebuild work on the decoded joined text.
+- Q7 (a): both APIs. Remove the three legacy overrides and the KNOWN_FAILURES entries, update
+  the stale augmentations, record the 5 changed links (PRs 834, 3567) in both regression
+  overrides as a user-confirmed intended change. Any other regression difference: stop.
+- Q8 (a): validate_template / create_template / update_template reject malformed literal TXT
+  data with `InvalidTemplate`.
+- Q9 (a): custom types out of scope; their data stays opaque.
+- Q10: the compliance set is approved as listed; each case gets an augmentation entry. The
+  PR 1014 mid-value `" "` case is project-specific only.
+
+## Round 1: implementation notes
+- New module `domainconnectzone/txtutil.py`: `parse_txt_data(value)` (raises `InvalidData`).
+- `_process_records` (both APIs): TXT `data` is checked literally first
+  (`_check_literal_txt_data`, `InvalidTemplate`), then decoded after substitution
+  (`InvalidData`). `validate_template` checks literal TXT data (`check_record_syntax`).
+- Quoted form detection: the first non-white-space character is `"` (Q2.5: white space
+  outside the quotes is ignored), so ` "a"` is the quoted form, `a "b"` the unquoted form.
+- Escape errors (backslash at the end, `\D`/`\DD` without three digits, `\DDD` above 255)
+  are errors in the unquoted form too (it decodes escapes, Q2.1).
+- Legacy overrides of the three #133 cases could not simply be removed: legacy still differs
+  for other reasons. `duplicate_skip_txt` and `duplicate_skip_txt_at_vs_empty`: legacy
+  multi-aware never skips an identical record (#75), so the tracking run adds a second record;
+  `duplicate_dont_skip_txt_case_diff`: legacy keeps the new record's own TTL (#74). The
+  overrides now record that, with the matching reason. Likewise the new case
+  `d05_txt_data_quoted_identical_split` has `skip_legacy` and a legacy override (#75, tracking).
+- New compliance cases: `compliance/apply/txt_data.yaml` (13 cases, kind both) and 3
+  `validate_template` cases in `record_values.yaml`; project-specific
+  `txt_data_unquoted_param_with_quote_literal` (PR 1014) in strict and legacy
+  `process_records_tests.yaml`; unit tests `test/test_txtutil.py`.
+- Regression check: only the 5 expected links (PR 834: 3, PR 3567: 2) changed, in both passes;
+  recorded with `--add-to-override-result` in both override files.

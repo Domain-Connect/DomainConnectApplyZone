@@ -61,3 +61,6 @@ tests:
   d05_vt_spf_rules_variable_not_checked: {}
   d05_vt_txt_prefix_empty_mode_all: {}
   d05_vt_txt_prefix_invalid_mode_absent: {}
+  d05_vt_txt_data_unbalanced_quote: {}
+  d05_vt_txt_data_several_strings: {}
+  d05_vt_txt_data_escapes: {}

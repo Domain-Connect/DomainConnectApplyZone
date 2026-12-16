@@ -11,6 +11,7 @@ from domainconnectzone.checks import check_understood_extensions, check_template
     check_sync_redirect_domain, check_template_spec_version, CRIT_KEY
 from domainconnectzone.validate import _is_plain_int
 from domainconnectzone.spfutil import parse_spf_rules
+from domainconnectzone.txtutil import parse_txt_data
 from domainconnectzone.validate import is_valid_dc_id, is_valid_property_name, \
     is_valid_record_type, is_valid_assignable_text, is_valid_dc_version, is_valid_https_uri, \
     is_valid_conflict_prefix, is_reserved_variable_name, is_valid_srv_protocol, \
@@ -242,6 +243,15 @@ def check_record_syntax(index, record):
         text = literal('service')
         if text is not None and not is_valid_srv_service(text):
             fail('service', '{!r} is not a dc-srv-service'.format(record['service']))
+
+    # Literal TXT data (#133, Q8 a): presentation format (Section 6.2)
+    if rtype == 'TXT':
+        text = literal('data')
+        if text is not None:
+            try:
+                parse_txt_data(text)
+            except InvalidData as e:
+                fail('data', str(e))
 
     # Literal spfRules (#78 rules, X4)
     if rtype == 'SPFM':

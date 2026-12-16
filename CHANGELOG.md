@@ -24,6 +24,15 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - `apply_template` checks `syncPubKeyDomain` before a signature is verified and raises
   `InvalidTemplate` for an invalid one (4.7.2: `InvalidSignature` after the DNS lookup).
 - `domain` must be a valid domain name and `host` a valid record name (`InvalidData`).
+- TXT `data` in a template is DNS presentation format (draft-05 Section 6.2), decoded after
+  variable substitution into the text that zone records hold (character-strings joined, no
+  quotes, no escapes). `"Hello World"` gives the text `Hello World` (4.7.2: the text with the
+  quote characters), `"a" "b"` gives `ab`, `\059` gives `;`, and a parameter value such as a
+  quoted DKIM key `"v=DKIM1; ..." "..."` gives the joined key. Data without a leading quote is
+  one string, spaces included, as before; only a backslash in it is now an escape. Malformed
+  data (e.g. an unbalanced quote) raises `InvalidTemplate` (literal in the template; also in
+  `validate_template`) or `InvalidData` (from a parameter). The library does not split text
+  longer than 255 octets.
 - `ttl`, `priority`, `weight` and `port` must be plain numbers after substitution: no sign, no
   leading zero, priority/weight/port at most 65535 (`InvalidData`; 4.7.2 accepted e.g. `-1`,
   `0300` and `70000`).
@@ -112,7 +121,7 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   - multi-aware ownership metadata (`_dc`, `_dc2`) carries the `groupId` of the template record;
   - `is_active_record` / `get_active_records` in `DomainConnectImpl` (draft-05 group rule);
   - `understood_extensions` on `DomainConnectTemplates(...)` and `validate_template`;
-  - new modules `checks`, `spfutil`, `ownership`, `exceptions` and `result` with public helpers
+  - new modules `checks`, `spfutil`, `txtutil`, `ownership`, `exceptions` and `result` with public helpers
     and constants (import them from these modules);
   - `compliance/`: an implementation-agnostic draft-05 compliance suite that other
     implementations can run, split into topic files, each case annotated with the spec

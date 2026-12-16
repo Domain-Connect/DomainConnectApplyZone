@@ -20,9 +20,4 @@ with the deprecated legacy API (issues #90, #130) and must always pass.
 """
 
 KNOWN_FAILURES = {
-    # #133: template TXT data is presentation format (draft-05 Section 6.2);
-    # the library uses it raw, quotes included (QA correction, #130 round 4)
-    "duplicate_skip_txt": 133,
-    "duplicate_skip_txt_at_vs_empty": 133,
-    "duplicate_dont_skip_txt_case_diff": 133,
 }

@@ -99,6 +99,10 @@ pseudo-record to its own representation.
   `serviceId: test` and `serviceName: Test`. They are not real templates.
 - Template `pointsTo`/`target` values are taken as written. A value without a
   trailing dot is an absolute name.
+- Template TXT `data` is TXT-DATA in presentation format (draft-05 Section
+  6.2), after variable substitution: `"Hello World"` and `Hello World` are the
+  same single string, `"a" "b"` is the text `ab`. `apply/txt_data.yaml` tests
+  this.
 - `dns` lists TXT records as lists of character-strings. Names that are not
   listed do not exist (NXDOMAIN).
 

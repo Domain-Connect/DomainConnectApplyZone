@@ -542,3 +542,25 @@ tests:
       - {type: REDIR302, data: 'http://example.net', name: '@'}
       deleted: []
       changed: []
+
+  # #133 (decision Q2.2 a, both APIs): TXT data that does not start with a
+  # quote is one character-string; a bare '"' inside it (here brought in by a
+  # parameter, as in Templates PR 1014) stays a literal character. Project-
+  # specific: the regression case of a real template, not a compliance rule.
+  # Legacy counterpart: same id in ../legacy/process_records_tests.yaml.
+  - id: txt_data_unquoted_param_with_quote_literal
+    description: 'TXT: unquoted data with a parameter that contains " " keeps the quotes as literal characters'
+    input:
+      zone_records: []
+      template_records:
+      - {type: TXT, host: '@', data: 'v=DKIM1; k=rsa; p=%key%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {key: 'AB" "CD'}
+    expect:
+      records:
+      - {type: TXT, name: '@', data: 'v=DKIM1; k=rsa; p=AB" "CD', ttl: 300}
+      created:
+      - {type: TXT, name: '@', data: 'v=DKIM1; k=rsa; p=AB" "CD', ttl: 300}
+      deleted: []
+      changed: []

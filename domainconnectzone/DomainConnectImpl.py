@@ -12,6 +12,7 @@ from domainconnectzone.checks import APPLY_MODE_SYNC, check_template_spec_versio
     check_understood_extensions, check_record_crit, check_template_crit, \
     check_domain_and_host, check_ttl_policy, check_record_types
 from domainconnectzone.result import ApplyResult
+from domainconnectzone.txtutil import parse_txt_data
 from domainconnectzone.exceptions import InvalidTemplate, HostRequired, \
     InvalidSignature, MissingParameter, InvalidData, InvalidGroupId
 from domainconnectzone.ownership import _normalise_record, \
@@ -231,6 +232,22 @@ def _check_literal_name(template_record, field, record_type, is_valid):
     if not is_valid(text):
         raise InvalidTemplate('Invalid {} {} in template: {!r}'.format(
             record_type, field, template_record[field]))
+
+
+def _check_literal_txt_data(template_record):
+    """
+    #133 (Q2.3 a, #79 pattern): TXT data written literally in the template
+    (no variable) that is not valid presentation format raises
+    InvalidTemplate; data with a variable is checked after substitution
+    (InvalidData).
+    """
+    text = _literal_field_text(template_record.get('data'), 'data')
+    if text is None:
+        return
+    try:
+        parse_txt_data(text)
+    except InvalidData as e:
+        raise InvalidTemplate('Invalid TXT data in template: {}'.format(e))
 
 
 def resolve_variables(input_, domain, host, params, recordKey):
@@ -1413,8 +1430,12 @@ def _process_records(template_records, zone_records, domain, host, params,
 
         # Handle variables in a TXT and SPFM record
         if template_record_type == 'TXT':
-            template_record['data'] = resolve_variables(
-                template_record['data'], domain, host, params, 'data')
+            # #133 (Q2.3, Q3 a): TXT data is presentation format, decoded
+            # after substitution; a literal value that is malformed is a
+            # template error, checked before substitution
+            _check_literal_txt_data(template_record)
+            template_record['data'] = parse_txt_data(resolve_variables(
+                template_record['data'], domain, host, params, 'data'))
 
         if template_record_type == 'SPFM':
             template_record['spfRules'] = resolve_variables(

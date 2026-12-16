@@ -131,6 +131,12 @@ Template and argument checks (``domainconnectzone.checks``)
              APPLY_MODE_SYNC, APPLY_MODE_ASYNC, APPLY_MODES,
              SUPPORTED_TEMPLATE_SPEC_VERSIONS
 
+TXT data (``domainconnectzone.txtutil``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. automodule:: domainconnectzone.txtutil
+   :members: parse_txt_data
+
 SPF helpers (``domainconnectzone.spfutil``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
