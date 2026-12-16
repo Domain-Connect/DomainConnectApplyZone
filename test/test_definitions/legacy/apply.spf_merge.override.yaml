@@ -26,56 +26,56 @@ tests:
     non-tracking:
       augmentation: {new_count: 0, delete_count: 0}
   d05_spfrules_invalid_1:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 v=spf1 include:a.example.net ~all"'}
     augmentation: {exception: null}
   d05_spfrules_invalid_2:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all ~all"'}
     augmentation: {exception: null}
   d05_spfrules_invalid_3:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 all ~all"'}
     augmentation: {exception: null}
   d05_spfrules_invalid_4:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 garbage!! ~all"'}
     augmentation: {exception: null}
   d05_spfrules_invalid_5:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include: ~all"'}
     augmentation: {exception: null}
   d05_spfrules_invalid_6:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{x}.example.net ~all"'}
     augmentation: {exception: null}
   d05_spfm_existing_invalid_term_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example garbage!! -all"'}
     augmentation: {exception: null}
   d05_spfm_multiple_spf_records_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
@@ -83,14 +83,14 @@ tests:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all"'}
     augmentation: {exception: null}
   d05_spfm_existing_two_exp_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx exp=a.example exp=b.example -all"'}
     augmentation: {exception: null}
   d05_spfrules_version_modifier_rejected:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
@@ -103,7 +103,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 0, delete_count: 0}
   d05_spfm_exp_different_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
@@ -116,21 +116,21 @@ tests:
     non-tracking:
       augmentation: {new_count: 0, delete_count: 0}
   d05_spfrules_empty_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
     augmentation: {exception: null}
   d05_spfrules_whitespace_only_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
       - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
     augmentation: {exception: null}
   d05_spfrules_empty_after_substitution_raises:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
@@ -143,7 +143,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 0, delete_count: 0}
   d05_spfrules_invalid_after_substitution:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (Section 6.2, Section 9.4)'
     expect:
       outcome: success
       zone:
@@ -183,7 +183,7 @@ tests:
         new_count: 1
         delete_count: 1
   spfm_merge_new:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example
@@ -200,7 +200,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 1, delete_count: 0}
   spfm_merge_existing:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example
@@ -221,7 +221,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 1, delete_count: 1}
   spfm_rule_already_present:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example
@@ -238,7 +238,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 0, delete_count: 0}
   spfm_new_uses_template_ttl:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example
@@ -253,7 +253,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 1, delete_count: 0}
   spfm_new_defaults_ttl_6000:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example
@@ -268,7 +268,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 1, delete_count: 0}
   spfm_merge_keeps_existing_ttl:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example
@@ -285,7 +285,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 1, delete_count: 1}
   spfm_underscore_host:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example
@@ -300,7 +300,7 @@ tests:
     non-tracking:
       augmentation: {new_count: 1, delete_count: 0}
   spfm_underscore_middle_host:
-    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).'
     input:
       template:
         providerId: provider.example

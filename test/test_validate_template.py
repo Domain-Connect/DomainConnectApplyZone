@@ -2,7 +2,7 @@
 """
 YAML-driven harness for validate_template suites.
 
-Syntax validation of a template definition (draft-05 §3, §6), without any
+Syntax validation of a template definition (draft-05 Section 3, Section 6), without any
 external JSON schema.
 
 expect.valid: true  -> the template is accepted

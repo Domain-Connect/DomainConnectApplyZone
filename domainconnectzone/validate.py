@@ -90,11 +90,11 @@ def is_custom_record_type(type_str):
 
 
 # ---------------------------------------------------------------------------
-# Domain names (draft-05 §3, #80): domain-name, dc-underscore-label,
+# Domain names (draft-05 Section 3, #80): domain-name, dc-underscore-label,
 # dc-pubkey-domain (syncPubKeyDomain) and dc-host-list (syncRedirectDomain).
 # ---------------------------------------------------------------------------
 
-# dc-underscore-label (draft-05 §3, RFC 8552): "_" followed by letters, digits
+# dc-underscore-label (draft-05 Section 3, RFC 8552): "_" followed by letters, digits
 # or hyphens, at most 63 octets in total.  Shared with sigutil (key label, #83).
 UNDERSCORE_LABEL_RE = re.compile(r'_[A-Za-z0-9-]{1,62}\Z')
 
@@ -108,7 +108,7 @@ _MAX_NAME_OCTETS = 253
 
 def is_valid_underscore_label(label):
     """
-    Returns True if label is a dc-underscore-label (draft-05 §3, RFC 8552):
+    Returns True if label is a dc-underscore-label (draft-05 Section 3, RFC 8552):
     "_" followed by one or more letters, digits or hyphens, at most 63 octets.
     """
     return isinstance(label, str) and bool(UNDERSCORE_LABEL_RE.match(label))
@@ -153,7 +153,7 @@ def _domain_name_alabels(name):
 def is_valid_domain_name(name):
     """
     Returns True if name is a domain-name as accepted by this library
-    (draft-05 §3, RFC 5890 Internationalized Domain Name; #80):
+    (draft-05 Section 3, RFC 5890 Internationalized Domain Name; #80):
 
     - labels are NR-LDH labels, A-labels or U-labels, validated per IDNA2008
       (strict, no UTS46 mapping); no underscore;
@@ -173,7 +173,7 @@ def is_valid_domain_name(name):
 
 def is_valid_pubkey_domain(name):
     """
-    Returns True if name is a dc-pubkey-domain (draft-05 §3), the value of
+    Returns True if name is a dc-pubkey-domain (draft-05 Section 3), the value of
     syncPubKeyDomain: zero or more leading dc-underscore-labels followed by a
     domain-name (see is_valid_domain_name).  The underscore labels count
     towards the 253-octet limit (A-label form).
@@ -194,7 +194,7 @@ def is_valid_pubkey_domain(name):
 
 def is_valid_host_list(value):
     """
-    Returns True if value is a dc-host-list (draft-05 §3), the value of
+    Returns True if value is a dc-host-list (draft-05 Section 3), the value of
     syncRedirectDomain: domain-name *( *SP "," *SP domain-name ).  Only spaces
     (0x20) may surround a comma; no leading or trailing whitespace and no empty
     element, so "" is not a valid list.
@@ -205,13 +205,13 @@ def is_valid_host_list(value):
 
 
 # ---------------------------------------------------------------------------
-# SRV protocol / service (draft-05 §3, §6.2, issue #70)
+# SRV protocol / service (draft-05 Section 3, Section 6.2, issue #70)
 # ---------------------------------------------------------------------------
 
 # dc-srv-protocol = "_tcp" / "_udp" / "_sctp" / "_dccp" (case-insensitive).
 SRV_PROTOCOLS = ('tcp', 'udp', 'sctp', 'dccp')
 
-# RFC 6335 §5.1 service name: 1-15 letters, digits and hyphens, at least one
+# RFC 6335 Section 5.1 service name: 1-15 letters, digits and hyphens, at least one
 # letter, no hyphen at either end and no two hyphens in a row.
 _SRV_SERVICE_NAME_RE = re.compile(
     r'(?=[A-Za-z0-9-]{1,15}\Z)(?=[0-9-]*[A-Za-z])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\Z')
@@ -219,7 +219,7 @@ _SRV_SERVICE_NAME_RE = re.compile(
 
 def is_valid_srv_protocol(value, allow_no_underscore=False):
     """
-    Returns True if value is a dc-srv-protocol (draft-05 §3): "_tcp", "_udp",
+    Returns True if value is a dc-srv-protocol (draft-05 Section 3): "_tcp", "_udp",
     "_sctp" or "_dccp", case-insensitive.  With allow_no_underscore (legacy
     leniency, #70 Q1) the same names without the leading "_" are accepted too.
     """
@@ -235,7 +235,7 @@ def is_valid_srv_protocol(value, allow_no_underscore=False):
 
 def is_valid_srv_service(value):
     """
-    Returns True if value is a dc-srv-service (draft-05 §3, a
+    Returns True if value is a dc-srv-service (draft-05 Section 3, a
     dc-underscore-label) whose part after "_" is an RFC 6335 service name
     (#70 Q3): 1-15 letters, digits or hyphens, at least one letter, no
     leading, trailing or double hyphen.  Case-insensitive.
@@ -245,7 +245,7 @@ def is_valid_srv_service(value):
 
 
 # ---------------------------------------------------------------------------
-# Record names (draft-05 §3, #79, decision D6): host/name, pointsTo, target.
+# Record names (draft-05 Section 3, #79, decision D6): host/name, pointsTo, target.
 # ---------------------------------------------------------------------------
 
 # A label that contains "_" keeps the rule used before #79: letters, digits,
@@ -339,7 +339,7 @@ def _same_name(a, b):
 
 
 # ---------------------------------------------------------------------------
-# Template definition syntax (draft-05 §3, §6.1, §6.2, §9.1.2; issue #81).
+# Template definition syntax (draft-05 Section 3, Section 6.1, Section 6.2, Section 9.1.2; issue #81).
 # Used by DomainConnectTemplates.validate_template.
 # ---------------------------------------------------------------------------
 
@@ -361,8 +361,8 @@ _CLASS_N_RE = re.compile(r'CLASS[0-9]+\Z')
 # including space (%x20-7E); "%" is a literal character (never substituted).
 _CONFLICT_PREFIX_RE = re.compile(r'[\x20-\x7e]+\Z')
 
-#: dc-predefined-param (draft-05 §3): apply parameter names a template
-#: variable must not be named after (§9.1.2), except the built-in variables
+#: dc-predefined-param (draft-05 Section 3): apply parameter names a template
+#: variable must not be named after (Section 9.1.2), except the built-in variables
 #: "domain" and "host".  Compared case-insensitively (#81, Q2).
 DC_PREDEFINED_PARAMS = frozenset([
     'providerId', 'serviceId', 'domain', 'host', 'redirect_uri', 'state',
@@ -375,7 +375,7 @@ _BUILTIN_VARIABLE_NAMES = ('domain', 'host', 'fqdn')
 
 def is_valid_dc_id(value):
     """
-    Returns True if value is a dc-id (draft-05 §3): a string of 1-63 letters,
+    Returns True if value is a dc-id (draft-05 Section 3): a string of 1-63 letters,
     digits, "-", "_" or ".".
     """
     return isinstance(value, str) and bool(_DC_ID_RE.match(value))
@@ -384,7 +384,7 @@ def is_valid_dc_id(value):
 def is_valid_property_name(name):
     """
     Returns True if name is a dc-template-property / dc-record-field
-    (draft-05 §3, §6.1.1, §6.2.1): letters and digits only, or "vnd." followed
+    (draft-05 Section 3, Section 6.1.1, Section 6.2.1): letters and digits only, or "vnd." followed
     by dot-separated labels of letters.
     """
     return isinstance(name, str) and bool(_PROPERTY_NAME_RE.match(name))
@@ -392,7 +392,7 @@ def is_valid_property_name(name):
 
 def is_valid_record_type(value):
     """
-    Returns True if value is a dc-record-type (draft-05 §3): an uppercase RR
+    Returns True if value is a dc-record-type (draft-05 Section 3): an uppercase RR
     TYPE mnemonic ("A", or [A-Z][A-Z0-9-]*[A-Z0-9]) that is not "CLASS"<n>, or
     the RFC 3597 form "TYPE"<n>.  Case-sensitive.
     """
@@ -405,7 +405,7 @@ def is_valid_record_type(value):
 
 def _is_unicode_assignable(char):
     """
-    Unicode Assignable code point (RFC 9839 §4.3): not a surrogate, not a
+    Unicode Assignable code point (RFC 9839 Section 4.3): not a surrogate, not a
     noncharacter, not a C0 control other than TAB, LF and CR, not DEL and
     not a C1 control.
     """
@@ -424,7 +424,7 @@ def _is_unicode_assignable(char):
 def is_valid_assignable_text(value, min_length, max_length):
     """
     Returns True if value is a string of min_length..max_length Unicode
-    Assignable code points (draft-05 §3 dc-display-name: 1-255,
+    Assignable code points (draft-05 Section 3 dc-display-name: 1-255,
     dc-description-text: 0-2048).  Lengths count code points.
     """
     return (isinstance(value, str) and min_length <= len(value) <= max_length
@@ -433,7 +433,7 @@ def is_valid_assignable_text(value, min_length, max_length):
 
 def is_valid_dc_version(value):
     """
-    Returns True if value is a dc-version (draft-05 §3): a JSON integer >= 1
+    Returns True if value is a dc-version (draft-05 Section 3): a JSON integer >= 1
     (not a boolean, float or string).
     """
     return isinstance(value, int) and not isinstance(value, bool) and value >= 1
@@ -441,8 +441,8 @@ def is_valid_dc_version(value):
 
 def is_valid_https_uri(value):
     """
-    Returns True if value is a valid URI with scheme "https" (draft-05 §6.1
-    logoUrl).  The scheme is case-insensitive (RFC 3986 §3.1).
+    Returns True if value is a valid URI with scheme "https" (draft-05 Section 6.1
+    logoUrl).  The scheme is case-insensitive (RFC 3986 Section 3.1).
     """
     return (isinstance(value, str) and value[:8].lower() == 'https://'
             and validators.url(value) is True)
@@ -459,7 +459,7 @@ def is_valid_conflict_prefix(value):
 def is_reserved_variable_name(name):
     """
     Returns True if a template variable name collides with a reserved apply
-    parameter name (draft-05 §9.1.2; dc-predefined-param, compared
+    parameter name (draft-05 Section 9.1.2; dc-predefined-param, compared
     case-insensitively, #81 Q2).  The built-in variables "domain", "host" and
     "fqdn" (exact case) are not reserved.  Names beginning with "dc." or
     "vnd." cannot occur: a variable-name has no ".".

@@ -73,7 +73,7 @@ _TEMPLATE_RECORD_KEYS = {
 
 def _check_template_record_keys(rec, context):
     """
-    Like check_keys, but also allow vendor fields ("vnd." prefix, §6.2.1) and
+    Like check_keys, but also allow vendor fields ("vnd." prefix, Section 6.2.1) and
     fields the record itself lists in "crit" (deliberately unknown fields).
     """
     crit = rec.get("crit") if isinstance(rec.get("crit"), list) else []

@@ -1,7 +1,7 @@
 # coding=utf-8
 """
 Unit tests for the SPF term parser and term-level merge helpers (issue #78,
-draft-05 §6.2, RFC 7208 §5 / §7).
+draft-05 Section 6.2, RFC 7208 Section 5 / Section 7).
 
 Syntax check is the "lighter" one (decision Q2 in #78): known mechanism or
 modifier name, non-empty argument where one is required, valid macro syntax.
@@ -57,7 +57,7 @@ class TestParseSpfTerm(unittest.TestCase):
         '+redirect=a.example', '-foo=bar', '1foo=bar', 'fo!o=bar', '=bar',
         'exists:%{x}.example', 'exists:%{i.example', 'exists:%i.example',
         'exists:%', 'exists:a%', 'exists:%{}', 'exists:%{i/x}.example',
-        # c, r, t only in exp= (RFC 7208 §7.2)
+        # c, r, t only in exp= (RFC 7208 Section 7.2)
         'exists:%{c}.example', 'include:%{r}.example', 'a:%{t}.example',
         'v=spf1', 'V=SPF1', 'v=spf2', 'v=x',
         'include:a\x7f.example', 'include:aü.example',

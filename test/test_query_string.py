@@ -2,7 +2,7 @@
 """
 YAML-driven harness for query_string suites.
 
-Query-string handling of the asynchronous flow (draft-05 §8.3.2, §8.3.4):
+Query-string handling of the asynchronous flow (draft-05 Section 8.3.2, Section 8.3.4):
 "parse" turns a raw query string into parameter name/value pairs, "filter"
 removes parameters from the raw string without re-encoding (the signing input).
 

@@ -104,7 +104,7 @@ tests:
       - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
     augmentation: {exception: null}
   d05_multi_group_entry_has_groupid:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)'
     tracking:
       augmentation:
         ownership:
@@ -119,14 +119,14 @@ tests:
         new_count: 2
         delete_count: 0
   d05_multi_group_empty_id_applies_all_types:
-    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)'
     tracking:
       expect: {zone: []}
     non-tracking:
       expect: {zone: []}
       augmentation: {new_count: 0, delete_count: 0}
   redir301_with_groupid_filtered_out:
-    reason: 'Legacy behaviour. Under draft-05 (#66) instead: a groupId parameter matching no record is an error (draft-05 §10.3).'
+    reason: 'Legacy behaviour. Under draft-05 (#66) instead: a groupId parameter matching no record is an error (draft-05 Section 10.3).'
     expect:
       outcome: success
       zone:
@@ -136,7 +136,7 @@ tests:
       non-tracking: {new_count: 0, delete_count: 0, ownership: [], exception: null}
       tracking: {exception: null}
   group_apply_none_matching:
-    reason: 'Legacy behaviour. Under draft-05 (#66) instead: a groupId parameter matching no record is an error (draft-05 §10.3).'
+    reason: 'Legacy behaviour. Under draft-05 (#66) instead: a groupId parameter matching no record is an error (draft-05 Section 10.3).'
     expect:
       outcome: success
       zone:

@@ -955,7 +955,7 @@ tests:
       records:
         - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: cname_over_existing_caa
     description: 'CNAME template record deletes an existing CAA at the same owner name'
@@ -973,7 +973,7 @@ tests:
       records:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: existing_cname_under_caa
     description: 'CAA template record deletes an existing CNAME at the same owner name'
@@ -991,7 +991,7 @@ tests:
       records:
         - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: existing_cname_under_spfm
     description: 'SPFM template record deletes an existing CNAME at the same owner name'
@@ -1009,7 +1009,7 @@ tests:
       records:
         - {type: TXT, name: www, data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: cname_over_existing_srv
     description: 'CNAME template record at _sip._tcp deletes an existing SRV whose full owner name is _sip._tcp'
@@ -1027,7 +1027,7 @@ tests:
       records:
         - {type: CNAME, name: _sip._tcp, data: target.example.net, ttl: 300}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: existing_cname_under_srv
     description: 'SRV template record deletes an existing CNAME at the same owner name'
@@ -1045,7 +1045,7 @@ tests:
       records:
         - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: cname_keeps_existing_rrsig
     description: 'CNAME template record keeps an existing RRSIG at the same owner name'
@@ -1064,7 +1064,7 @@ tests:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300}
         - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: self_cname_srv_name_ok
     description: 'A template with CNAME www and SRV _sip/_tcp/www is accepted (different owner names)'
@@ -1083,7 +1083,7 @@ tests:
         - {type: CNAME, name: www, data: target.example.net, ttl: 300}
         - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: self_cname_srv_owner_conflict
     description: 'A template with CNAME _sip._tcp and SRV _sip/_tcp/@ (same owner name) raises InvalidData'
@@ -1098,7 +1098,7 @@ tests:
     expect:
       exception: InvalidData
 
-  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 §10.4, RFC 2181 §10.1).
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
   # Same expectation as the standard-strict case with the d05_ prefix.
   - id: cname_deleted_by_caa_cascades
     description: 'Multi-aware: a CAA deletes a CNAME owned with essential Always by another template, which cascades'

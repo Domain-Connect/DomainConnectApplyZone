@@ -3,7 +3,7 @@
 YAML-driven harness for public_key suites.
 
 Assembling the public key from the TXT records published at
-{key}.{syncPubKeyDomain} (draft-05 §6.4).  Each record is given as a list of
+{key}.{syncPubKeyDomain} (draft-05 Section 6.4).  Each record is given as a list of
 character-strings, as a DNS answer delivers them.
 
 expect.key is the assembled key material (base64, without PEM armour), or

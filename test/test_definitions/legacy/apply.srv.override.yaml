@@ -9,7 +9,7 @@ suite_type: legacy_override
 compliance: apply/srv.yaml
 tests:
   d05_srv_protocol_without_underscore_rejected:
-    reason: 'Legacy behaviour. Under draft-05 (#70) instead: the SRV protocol must start with "_" (dc-srv-protocol, draft-05 §6.2).'
+    reason: 'Legacy behaviour. Under draft-05 (#70) instead: the SRV protocol must start with "_" (dc-srv-protocol, draft-05 Section 6.2).'
     expect:
       outcome: success
       zone:

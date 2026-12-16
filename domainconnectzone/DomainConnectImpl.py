@@ -82,7 +82,7 @@ An instance is identified by (id, providerId, serviceId, host). Removing an
 instance removes its entry from every record; a record is deleted when its
 last entry is gone.
 
-A template record identical to an existing record (draft-05 §10.4.1.3, issue
+A template record identical to an existing record (draft-05 Section 10.4.1.3, issue
 #75) is not a conflict: the existing record is kept and shared, and the new
 instance's entry is appended to its '_dc2'. A pre-existing record without
 owner that becomes shared gets the sentinel entry {"preExisting": true} first.
@@ -107,7 +107,7 @@ The '_dc' of an SPF record written by SPFM has essential "OnApply" (#77).
 
 import re as _re
 
-#: draft-05 §3: variable-name = 1*( ALPHA / DIGIT / "-" / "_" )
+#: draft-05 Section 3: variable-name = 1*( ALPHA / DIGIT / "-" / "_" )
 _VARIABLE_NAME_RE = _re.compile(r'[A-Za-z0-9_-]+')
 
 #: Token kinds returned by :func:`tokenize_template_string`.
@@ -118,7 +118,7 @@ TOKEN_VARIABLE = 'variable'
 def tokenize_template_string(value, field=None):
     """
     Splits a template string field into literal text and variables
-    (draft-05 §3 ``named-variable``, decision D2 in issue #69).
+    (draft-05 Section 3 ``named-variable``, decision D2 in issue #69).
 
     The value is scanned left to right:
 
@@ -214,7 +214,7 @@ def _literal_field_text(value, field):
 
 # Literal checks (#79): a host may hold a leftmost wildcard; a host/name
 # written with a trailing "." is absolute, and pointsTo/target may end with
-# one "." (draft-05 §6.2).
+# one "." (draft-05 Section 6.2).
 _LITERAL_HOST_CHECK = lambda t: is_valid_record_name(t, wildcard=True, trailing_dot=True)
 _LITERAL_NAME_CHECK = lambda t: is_valid_record_name(t, trailing_dot=True)
 
@@ -305,7 +305,7 @@ def resolve_variables(input_, domain, host, params, recordKey):
     """
 
     # Substitute the variables token by token. Parameter values are inserted
-    # as is and never scanned again (draft-05 §9.2.2, issues #68, #69).
+    # as is and never scanned again (draft-05 Section 9.2.2, issues #68, #69).
     resolved = []
     for kind, text in tokenize_template_string(input_, recordKey):
         if kind == TOKEN_LITERAL:
@@ -397,21 +397,21 @@ def resolve_variables(input_, domain, host, params, recordKey):
 
     return input_
 
-#: draft-05 §3 dc-ttl-value / dc-uint16-value, as decided in #72 (Q3): ASCII
+#: draft-05 Section 3 dc-ttl-value / dc-uint16-value, as decided in #72 (Q3): ASCII
 #: digits only, no leading zero (a single "0" is valid).
 _NUMBER_RE = _re.compile(r'(?:0|[1-9][0-9]*)\Z')
 
-#: Largest value of a uint16 field (priority, weight, port; draft-05 §6.2).
+#: Largest value of a uint16 field (priority, weight, port; draft-05 Section 6.2).
 UINT16_MAX = 65535
 
-#: Largest TTL (RFC 2181 §8); a larger valid TTL is clamped to it (#72, Q6).
+#: Largest TTL (RFC 2181 Section 8); a larger valid TTL is clamped to it (#72, Q6).
 TTL_MAX = 2147483647
 
 
 def resolve_numeric_field(value, field, domain, host, params, maximum=None):
     """
     Resolve a numeric template field (ttl, priority, weight, port) and return
-    it as an int (draft-05 §3/§6.2, #72; both APIs).
+    it as an int (draft-05 Section 3/Section 6.2, #72; both APIs).
 
     The template value is a JSON integer (not a boolean), a string of digits,
     or a string that is exactly one ``%variable%``.  A variable's value is a
@@ -457,7 +457,7 @@ def resolve_numeric_field(value, field, domain, host, params, maximum=None):
 
 def apply_ttl_policy(ttl, ttl_policy):
     """
-    Move a valid TTL to the nearest value allowed by *ttl_policy* (§6.2 "best
+    Move a valid TTL to the nearest value allowed by *ttl_policy* (Section 6.2 "best
     effort", D3, #72).  A range clamps to min/max; a raster takes the nearest
     value, the lower one on a tie.  Without a policy the TTL is returned as is.
     """
@@ -473,15 +473,15 @@ def apply_ttl_policy(ttl, ttl_policy):
 
 
 # ---------------------------------------------------------------------------
-# Owner names and CNAME exclusivity (issue #73, draft-05 §10.4, RFC 2181
-# §10.1).  Conflict rules compare DNS owner names: for SRV the owner name is
+# Owner names and CNAME exclusivity (issue #73, draft-05 Section 10.4, RFC 2181
+# Section 10.1).  Conflict rules compare DNS owner names: for SRV the owner name is
 # _service._proto[.name] (the zone format keeps service and protocol apart
 # from 'name').  All owner-name comparisons go through _name_key, so that a
 # normalised key (e.g. IDN U-label vs A-label, #79) is plugged in in one place.
 # ---------------------------------------------------------------------------
 
-# Types that may share an owner name with a CNAME (RFC 2181 §10.1, RFC 4035
-# §2.5): DNSSEC signatures (RRSIG), NSEC and KEY.  Exempt in both directions
+# Types that may share an owner name with a CNAME (RFC 2181 Section 10.1, RFC 4035
+# Section 2.5): DNSSEC signatures (RRSIG), NSEC and KEY.  Exempt in both directions
 # (#73, decision Q7).
 CNAME_COEXIST_TYPES = frozenset(['RRSIG', 'NSEC', 'KEY'])
 
@@ -517,7 +517,7 @@ def _is_at_or_below(owner, ancestor):
 def _delete_cname_conflicts(new_record, zone_records):
     """Flag the zone records that conflict with *new_record* as a CNAME.
 
-    draft-05 §10.4 (#73, both APIs): a CNAME conflicts with every other
+    draft-05 Section 10.4 (#73, both APIs): a CNAME conflicts with every other
     record at the same owner name, and every record conflicts with an
     existing CNAME at its owner name.  RRSIG, NSEC and KEY coexist with a
     CNAME (Q7).  APEXCNAME and REDIR301/REDIR302 keep their own rules (Q3).
@@ -901,7 +901,7 @@ def check_conflict_with_self(new_record, new_records):
 
 
 # ---------------------------------------------------------------------------
-# RRset TTL reconciliation (issue #74, draft-05 §10.2 step 8.b.i, decision D4;
+# RRset TTL reconciliation (issue #74, draft-05 Section 10.2 step 8.b.i, decision D4;
 # standard-strict only)
 # ---------------------------------------------------------------------------
 
@@ -1002,7 +1002,7 @@ def _delete_ns_above(name, zone_records):
 
 
 # ---------------------------------------------------------------------------
-# Group filtering (draft-05 §10.3, issue #66; shared with #67 and #82).
+# Group filtering (draft-05 Section 10.3, issue #66; shared with #67 and #82).
 #
 # A template record is "active" for a set of group ids when no group ids are
 # given, when it carries no groupId (ungrouped records are always applied), or
@@ -1025,7 +1025,7 @@ def _effective_group_ids(group_ids, strict=True):
 def is_active_record(template_record, group_ids):
     """
     Return True if *template_record* is applied for *group_ids* (draft-05
-    §10.3).
+    Section 10.3).
 
     An empty-string id counts as "not supplied" (#67, option b), so ['']
     applies all records, like no groupId parameter, and ['', 'g1'] behaves
@@ -1062,7 +1062,7 @@ def get_active_records(template_records, group_ids):
 
 def check_group_ids_match(template_records, group_ids):
     """
-    draft-05 §10.3: if *group_ids* is non-empty, at least one template record
+    draft-05 Section 10.3: if *group_ids* is non-empty, at least one template record
     must carry a groupId that is one of *group_ids*.  Unknown extra ids are
     ignored when another id matches.  Empty-string ids count as not supplied
     (an empty groupId query parameter), so [''] passes.  Draft-05 only (the
@@ -1105,7 +1105,7 @@ def _process_records(template_records, zone_records, domain, host, params,
     check_domain_and_host(domain, host)
 
     # "crit" must-understand markers on all template records, also inactive
-    # ones (draft-05 §6.2.1, #63, D8); both compliance modes.  The caller's
+    # ones (draft-05 Section 6.2.1, #63, D8); both compliance modes.  The caller's
     # redirect_records are not template records and are not checked.
     check_record_crit(template_records, understood_extensions)
 
@@ -1113,7 +1113,7 @@ def _process_records(template_records, zone_records, domain, host, params,
     # (draft-05 Section 3, Section 6.2; QA Q14, #130); both APIs
     check_record_types(template_records)
 
-    # standard-strict (draft-05 §10.3, #66): a groupId parameter that matches
+    # standard-strict (draft-05 Section 10.3, #66): a groupId parameter that matches
     # no template record is an error; nothing is changed.  legacy applies the
     # ungrouped records only.
     if strict:
@@ -1163,7 +1163,7 @@ def _process_records(template_records, zone_records, domain, host, params,
     original_dc2 = [copy.deepcopy(zr.get('_dc2')) for zr in zone_records] \
         if strict else None
 
-    # #67 (draft-05 §10.3.1): with a groupId parameter a re-apply is
+    # #67 (draft-05 Section 10.3.1): with a groupId parameter a re-apply is
     # additive: only the entries (records) of the instance for the supplied
     # groups and those without groupId are removed; other groups stay.
     reapply_groups = _effective_group_ids(group_ids, strict)
@@ -1388,7 +1388,7 @@ def _process_records(template_records, zone_records, domain, host, params,
             template_record['target'] = resolve_variables(
                 template_record['target'], domain, host, params, 'target')
 
-            # "." means "service not available" (draft-05 §6.2, RFC 2782)
+            # "." means "service not available" (draft-05 Section 6.2, RFC 2782)
             if (template_record['target'] != '.' and
                     not is_valid_pointsTo_host(template_record['target'])):
                 raise InvalidData('Invalid data for SRV target: ' +
@@ -1410,7 +1410,7 @@ def _process_records(template_records, zone_records, domain, host, params,
         if template_record_type == 'SPFM' and 'ttl' not in template_record:
             template_record['ttl'] = SPFM_DEFAULT_TTL
         if 'ttl' in template_record:
-            # draft-05 §6.2 (#72): dc-ttl-value; above TTL_MAX is clamped, then
+            # draft-05 Section 6.2 (#72): dc-ttl-value; above TTL_MAX is clamped, then
             # the optional TTL policy moves it to the nearest allowed value
             ttl = resolve_numeric_field(template_record['ttl'], 'ttl',
                                         domain, host, params)
@@ -1539,7 +1539,7 @@ def _process_records(template_records, zone_records, domain, host, params,
             if template_record_type != 'NS':
                 _delete_ns_above(_owner_name(new_record), zone_records)
 
-            # #73 (draft-05 §10.4, both modes): CNAME exclusivity at the
+            # #73 (draft-05 Section 10.4, both modes): CNAME exclusivity at the
             # owner name (SPFM: done above for its host)
             if template_record_type != 'SPFM':
                 _delete_cname_conflicts(new_record, zone_records)
@@ -1587,7 +1587,7 @@ def _process_records(template_records, zone_records, domain, host, params,
                 spfm_seen[domain_name_key(template_record['host'])]['record'] = \
                     new_record
 
-    # standard-strict (#75, §10.4.1.3): an identical record is not a conflict;
+    # standard-strict (#75, Section 10.4.1.3): an identical record is not a conflict;
     # it is kept (and shared, multi-aware) instead of deleted and re-added.
     if strict:
         new_records = _share_identical_records(new_records, zone_records,
@@ -1645,7 +1645,7 @@ def _process_records(template_records, zone_records, domain, host, params,
                         
                         zone_record2['_delete'] = 1
 
-    # standard-strict (#74, draft-05 §10.2 step 8.b.i, D4): a new record that
+    # standard-strict (#74, draft-05 Section 10.2 step 8.b.i, D4): a new record that
     # joins a surviving RRset adopts its (lowest) TTL; a new-only RRset gets
     # the lowest of its TTLs.  Existing records are never changed.
     if strict:
@@ -1998,7 +1998,7 @@ class _DomainConnectBase(object):
         It will return if it succeeds.
 
         :param qs: The query string exactly as received, without sig= or
-            key=. It must not be decoded or re-encoded (draft-05 §8.3.4 step
+            key=. It must not be decoded or re-encoded (draft-05 Section 8.3.4 step
             6); use qsutil.qsfilter(qs, ['sig', 'key']) to obtain it, not a
             string rebuilt from qs2dict.
         :type qs: str
@@ -2006,7 +2006,7 @@ class _DomainConnectBase(object):
         :param sig: The signature to be verified. Accepted raw (percent-
             encoded, as in the query string), percent-decoded, or
             form-decoded ('+' turned into a space); this is unambiguous
-            because base64 has neither '%' nor a space (draft-05 §8.3.4
+            because base64 has neither '%' nor a space (draft-05 Section 8.3.4
             step 7). A malformed escape or a non-base64 character fails
             verification.
         :type sig: str
@@ -2028,7 +2028,7 @@ class _DomainConnectBase(object):
         if not qs or not sig or not key:
             raise InvalidSignature('Missing data for signature verification')
 
-        # key must be a single dc-key-label (draft-05 §3, #83)
+        # key must be a single dc-key-label (draft-05 Section 3, #83)
         if not is_valid_key_label(key):
             raise InvalidSignature('Invalid key: ' + repr(key))
 
