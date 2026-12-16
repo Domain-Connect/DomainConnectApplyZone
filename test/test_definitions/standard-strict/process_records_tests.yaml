@@ -116,7 +116,8 @@ description: "Domain Connect process_records compliance tests"
 #                            MissingParameter  – required %VARIABLE% not supplied
 #                            HostRequired      – template needs a host but none
 #                                               was provided
-#                            TypeError         – unrecognised record type string
+#                            (an unrecognised record type string raises
+#                             InvalidTemplate, QA Q14, #130)
 #
 # =============================================================================
 # ZONE RECORD STRUCTURE
@@ -370,3 +371,119 @@ tests:
       - {type: REDIR301, data: 'http://example.net', name: '@'}
       deleted: []
       changed: []
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_numeric_tld_rejected__tracking
+    description: domain whose last label is all digits -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: 192.0.2.1
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_numeric_tld_rejected__non_tracking
+    description: domain whose last label is all digits -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: false
+      domain: 192.0.2.1
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_single_label_rejected__tracking
+    description: single-label domain -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: sub
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_single_label_rejected__non_tracking
+    description: single-label domain -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: false
+      domain: sub
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q17, depends on the provider's redirect records).
+  - id: d05_ttl_redir_records_negative__tracking
+    description: 'REDIR301: a negative TTL in the redirect records -> error'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: -5}
+      domain: example.com
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q17, depends on the provider's redirect records).
+  - id: d05_ttl_redir_records_negative__non_tracking
+    description: 'REDIR301: a negative TTL in the redirect records -> error'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: -5}
+      domain: example.com
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, QA Q17,
+  # depends on the provider's redirect records).
+  - id: exception_redir301_missing_redirect_records__tracking
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: '', ttl: 600}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: foo.com
+    expect: {exception: InvalidTemplate}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, QA Q17,
+  # depends on the provider's redirect records).
+  - id: exception_redir301_missing_redirect_records__non_tracking
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: '', ttl: 600}
+      host: ''
+      multi_aware: false
+      domain: foo.com
+    expect: {exception: InvalidTemplate}

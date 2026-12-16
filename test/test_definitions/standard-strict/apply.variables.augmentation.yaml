@@ -1,0 +1,331 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/variables.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/variables.yaml
+binding: process_records
+tests:
+  d05_resubst_host_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_host_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_txt_data:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%b%-x"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%b%-x"'}
+      deleted: []
+      changed: []
+  d05_resubst_custom_data:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "%b%-x"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "%b%-x"}
+      deleted: []
+      changed: []
+  d05_resubst_builtin_domain:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%domain%.example.com"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%domain%.example.com"'}
+      deleted: []
+      changed: []
+  d05_resubst_pointsto_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_pointsto_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_pointsto_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_pointsto_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_resubst_srv_target:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_pct_escape_txt_uri:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _dmarc.example.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none; rua=mailto:a%2Bx%40example.net"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _dmarc.example.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none; rua=mailto:a%2Bx%40example.net"'}
+      deleted: []
+      changed: []
+  d05_pct_escape_custom_data:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net; x=100%"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net; x=100%"}
+      deleted: []
+      changed: []
+  d05_pct_escape_then_variable:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%x"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%x"'}
+      deleted: []
+      changed: []
+  d05_pct_adjacent_variables:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"xy"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"xy"'}
+      deleted: []
+      changed: []
+  d05_pct_lone_percent_rejected:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_invalid_variable_name_rejected:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_param_value_kept:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"100%%"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"100%%"'}
+      deleted: []
+      changed: []
+  d05_pct_variable_name_dash_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x"'}
+      deleted: []
+      changed: []
+  d05_pct_escape_in_host_a:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_host_aaaa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_host_cname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_host_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_pct_escape_in_host_txt:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_host_mx:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_host_ns:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_host_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_host_caa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_pointsto_cname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_pointsto_apexcname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_pointsto_mx:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_pointsto_ns:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_pct_escape_in_srv_target:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  param_at_in_data_txt_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+      deleted: []
+      changed: []
+  param_at_in_data_txt_without_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+      deleted: []
+      changed: []
+  param_empty_data_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '""'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '""'}
+      deleted: []
+      changed: []
+  param_at_in_data_custom_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_data_custom_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_data_custom:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_fqdn_in_data:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbar.foo.comdef"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbar.foo.comdef"'}
+      deleted: []
+      changed: []
+  param_host_in_data:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbardef"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbardef"'}
+      deleted: []
+      changed: []
+  param_domain_in_data:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcfoo.comdef"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcfoo.comdef"'}
+      deleted: []
+      changed: []
+  param_random_variable:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_missing_variable:
+    non-tracking: {exception: MissingParameter}
+    tracking: {exception: MissingParameter}
+  param_percent_in_value:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc%ab%cd%def"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc%ab%cd%def"'}
+      deleted: []
+      changed: []
+  exception_variable_not_closed:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  txt_data_two_adjacent_vars:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"helloworld"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"helloworld"'}
+      deleted: []
+      changed: []

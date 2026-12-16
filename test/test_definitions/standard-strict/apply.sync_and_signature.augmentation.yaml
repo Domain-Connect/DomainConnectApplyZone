@@ -1,0 +1,204 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/sync_and_signature.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/sync_and_signature.yaml
+binding: apply_template
+tests:
+  template_apply_ignore_sig:
+    inputs: {ignore_signature: true, mode: sync}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+  template_apply_case_insensitive:
+    inputs: {provider_id: eXampleservice.domaincOnnect.org, service_id: template2, ignore_signature: true, mode: sync}
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.fOo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.fOo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.fOo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.fOo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.fOo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.fOo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+  d05_at_syncblock_mode_default:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+    skip_legacy: true
+  d05_at_syncblock_mode_sync:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+    skip_legacy: true
+  d05_at_syncblock_mode_async:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_syncblock_false_mode_sync:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_syncblock_false_mode_async:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_no_syncblock_mode_async:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_sig_mode_sync_missing:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_sig_mode_sync_valid:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_sig_default_mode_valid:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_sig_mode_async_missing:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    skip_legacy: true
+  d05_at_sig_mode_async_valid:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_sig_mode_async_invalid:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_sig_mode_async_only_sig:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_sig_mode_async_only_key:
+    non-tracking: {exception: InvalidSignature}
+    tracking: {exception: InvalidSignature}
+  d05_at_pubkey_domain_underscore_valid:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_at_pubkey_domain_invalid_sync:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_trailing_dot_sync:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_sync_no_sig:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_default_mode:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_async_with_sig:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_async_no_sig:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    skip_legacy: true
+  d05_at_pubkey_domain_invalid_host_required_first:
+    non-tracking: {exception: HostRequired}
+    tracking: {exception: HostRequired}

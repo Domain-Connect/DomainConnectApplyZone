@@ -1,0 +1,724 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/idn_host_names.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/idn_host_names.yaml
+binding: process_records
+tests:
+  d05_idn_ulabel_host_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+  d05_idn_alabel_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_rejected:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_upper_ulabel_host_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_a:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_a:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_a:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_a:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_a:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_aaaa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_aaaa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_aaaa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_aaaa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_aaaa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_cname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_cname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_cname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_cname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_cname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_txt:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_txt:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_txt:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_txt:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_txt:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_mx:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_mx:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_mx:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_mx:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_mx:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_ns:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_ns:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_ns:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_ns:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_ns:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._x.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._x.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_caa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_caa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_caa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_caa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+  d05_idn_name_too_long_host_literal_caa:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_underscore_label_ulabel_host_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _x.bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _x.bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+  d05_idn_upper_ulabel_host_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+  d05_idn_invalid_ulabel_host_literal_apexcname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_invalid_ulabel_host_variable_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_idn_invalid_alabel_host_literal_apexcname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_reserved_label_host_literal_apexcname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_too_long_host_literal_apexcname:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_idn_label_63_octets_host_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.}
+      deleted: []
+      changed: []
+  d05_idn_underscore_label_ulabel_host_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: _x.bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: _x.bücher.example.}
+      deleted: []
+      changed: []
+  d05_idn_ulabel_host_variable_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+      deleted: []
+      changed: []

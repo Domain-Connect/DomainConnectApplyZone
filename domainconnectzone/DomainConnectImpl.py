@@ -10,7 +10,7 @@ from domainconnectzone.validate import _name_key, _same_name, _is_plain_int
 from domainconnectzone.checks import APPLY_MODE_SYNC, check_template_spec_version, \
     check_apply_mode, check_sync_block, check_sync_pub_key_domain, \
     check_understood_extensions, check_record_crit, check_template_crit, \
-    check_domain_and_host, check_ttl_policy
+    check_domain_and_host, check_ttl_policy, check_record_types
 from domainconnectzone.result import ApplyResult
 from domainconnectzone.exceptions import InvalidTemplate, HostRequired, \
     InvalidSignature, MissingParameter, InvalidData, InvalidGroupId
@@ -1091,6 +1091,10 @@ def _process_records(template_records, zone_records, domain, host, params,
     # ones (draft-05 §6.2.1, #63, D8); both compliance modes.  The caller's
     # redirect_records are not template records and are not checked.
     check_record_crit(template_records, understood_extensions)
+
+    # every record type must be a dc-record-type, also on inactive records
+    # (draft-05 Section 3, Section 6.2; QA Q14, #130); both APIs
+    check_record_types(template_records)
 
     # standard-strict (draft-05 §10.3, #66): a groupId parameter that matches
     # no template record is an error; nothing is changed.  legacy applies the

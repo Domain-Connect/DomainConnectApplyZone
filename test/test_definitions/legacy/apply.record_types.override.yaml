@@ -1,0 +1,38 @@
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
+# ../../../compliance/apply/record_types.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/record_types.yaml
+tests:
+  txt_matching_mode_none:
+    reason: 'Legacy behaviour. Under draft-05 (#74) instead: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).'
+    expect:
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      - {name: foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
+  txt_matching_mode_prefix:
+    reason: 'Legacy behaviour. Under draft-05 (#74) instead: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).'
+    expect:
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 2}
+  custom_caa_no_conflict_delete:
+    reason: 'Legacy behaviour. Under draft-05 (#74) instead: a new record joining a surviving RRset adopts its TTL (draft-05 §10.2 step 8.b.i, decision D4).'
+    expect:
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "new.com"}
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+      - {name: other.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}

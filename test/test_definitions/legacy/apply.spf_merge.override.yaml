@@ -1,0 +1,316 @@
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
+# ../../../compliance/apply/spf_merge.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/spf_merge.yaml
+tests:
+  d05_existing_cname_under_spfm_multi_aware:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #73 Q5/Q10: owner names are compared case-insensitively (Templates PR 1531).'
+    tracking:
+      augmentation:
+        ownership:
+        - name: www.example.com.
+          type: TXT
+          rdata: '"v=spf1 include:spf.example.net ~all"'
+          _dc: {id: '2', providerId: example.org, serviceId: svc, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 1
+  d05_identical_spfm_unchanged_kept:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfrules_invalid_1:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 v=spf1 include:a.example.net ~all"'}
+    augmentation: {exception: null}
+  d05_spfrules_invalid_2:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all ~all"'}
+    augmentation: {exception: null}
+  d05_spfrules_invalid_3:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 all ~all"'}
+    augmentation: {exception: null}
+  d05_spfrules_invalid_4:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 garbage!! ~all"'}
+    augmentation: {exception: null}
+  d05_spfrules_invalid_5:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include: ~all"'}
+    augmentation: {exception: null}
+  d05_spfrules_invalid_6:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{x}.example.net ~all"'}
+    augmentation: {exception: null}
+  d05_spfm_existing_invalid_term_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example garbage!! -all"'}
+    augmentation: {exception: null}
+  d05_spfm_multiple_spf_records_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all"'}
+    augmentation: {exception: null}
+  d05_spfm_existing_two_exp_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx exp=a.example exp=b.example -all"'}
+    augmentation: {exception: null}
+  d05_spfrules_version_modifier_rejected:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example V=SPF1 ~all"'}
+    augmentation: {exception: null}
+  d05_spfm_exp_same_unchanged:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfm_exp_different_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exp=b.example mx exp=a.example -all"'}
+    augmentation: {exception: null}
+  d05_spfm_normalised_duplicate_unchanged:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfrules_empty_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+    augmentation: {exception: null}
+  d05_spfrules_whitespace_only_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    augmentation: {exception: null}
+  d05_spfrules_empty_after_substitution_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    augmentation: {exception: null}
+  d05_spfm_least_restrictive_existing_kept:
+    reason: 'Legacy behaviour (today''s result, #130). Under draft-05 (#77 Q5(2)) instead: the SPF record whose rules are already present gets the new instance as an owner, an ownership-only change (changed); the deprecated API returns no new and no deleted record.'
+    tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_spfrules_invalid_after_substitution:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #78 spfRules validation and term-level merge (§6.2, §9.4)'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all ~all"'}
+    augmentation: {exception: null}
+  d05_spfm_dc2_entry_has_spf_terms:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
+    tracking:
+      augmentation:
+        ownership:
+        - name: example.com.
+          type: TXT
+          rdata: '"v=spf1 include:a.example ~all"'
+          _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 0
+  d05_spfm_template_essential_always_ignored:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
+    tracking:
+      augmentation:
+        ownership:
+        - name: example.com.
+          type: TXT
+          rdata: '"v=spf1 include:a.example ~all"'
+          _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 0
+  d05_spfm_pre_existing_base_in_sentinel:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 SPF provenance and non-essential SPF record (SPFM section, D5)'
+    tracking:
+      augmentation:
+        ownership:
+        - name: example.com.
+          type: TXT
+          rdata: '"v=spf1 include:a.example mx -all"'
+          _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+        new_count: 1
+        delete_count: 1
+  spfm_merge_new:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: foo}
+    expect:
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+      - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 foo ~all"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
+  spfm_merge_existing:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: foo}
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 bar -all"'}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+    expect:
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 foo bar -all"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 1}
+  spfm_rule_already_present:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: foo}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 foo -all"'}
+    expect:
+      zone:
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 foo -all"'}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  spfm_new_uses_template_ttl:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: foo, ttl: 300}
+    expect:
+      zone:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 foo ~all"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
+  spfm_new_defaults_ttl_6000:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: foo}
+    expect:
+      zone:
+      - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 foo ~all"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
+  spfm_merge_keeps_existing_ttl:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: foo, ttl: 300}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"v=spf1 bar -all"'}
+    expect:
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"v=spf1 foo bar -all"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 1}
+  spfm_underscore_host:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: _underscore, spfRules: foo}
+    expect:
+      zone:
+      - {name: _underscore.foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 foo ~all"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}
+  spfm_underscore_middle_host:
+    reason: 'Legacy behaviour. Under draft-05 (#78) instead: ''foo''/''bar'' are not RFC 7208 terms; spfRules are validated before merging (draft-05 §6.2).'
+    input:
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: mail_sub, spfRules: foo}
+    expect:
+      zone:
+      - {name: mail_sub.foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 foo ~all"'}
+    non-tracking:
+      augmentation: {new_count: 1, delete_count: 0}

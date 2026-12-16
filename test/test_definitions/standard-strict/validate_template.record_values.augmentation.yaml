@@ -1,0 +1,63 @@
+# Strict augmentation (issue #121) of ../../../compliance/validate_template/record_values.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: validate_template/record_values.yaml
+tests:
+  d05_vt_txt_prefix_mode_without_prefix: {}
+  d05_vt_txt_conflict_prefix_variable: {}
+  d05_vt_txt_conflict_matching_mode_invalid: {}
+  d05_vt_txt_mode_none: {}
+  d05_vt_txt_mode_all: {}
+  d05_vt_txt_mode_lowercase: {}
+  d05_vt_txt_prefix_with_space: {}
+  d05_vt_txt_prefix_trailing_space: {}
+  d05_vt_txt_prefix_percent: {}
+  d05_vt_txt_prefix_empty: {}
+  d05_vt_txt_prefix_non_ascii: {}
+  d05_vt_txt_prefix_tab: {}
+  d05_vt_txt_prefix_not_string: {}
+  d05_vt_txt_mode_on_cname_ignored: {}
+  d05_vt_lit_host_invalid_a: {}
+  d05_vt_lit_host_invalid_aaaa: {}
+  d05_vt_lit_host_invalid_cname: {}
+  d05_vt_lit_host_invalid_txt: {}
+  d05_vt_lit_host_invalid_mx: {}
+  d05_vt_lit_host_invalid_ns: {}
+  d05_vt_lit_host_invalid_caa: {}
+  d05_vt_lit_host_invalid_spfm: {}
+  d05_vt_lit_host_invalid_redir301: {}
+  d05_vt_lit_host_wildcard: {}
+  d05_vt_lit_host_absolute: {}
+  d05_vt_lit_host_with_variable_not_checked: {}
+  d05_vt_lit_points_to_invalid_cname: {}
+  d05_vt_lit_points_to_invalid_mx: {}
+  d05_vt_lit_points_to_invalid_ns: {}
+  d05_vt_lit_points_to_invalid_apexcname: {}
+  d05_vt_lit_a_points_to_invalid: {}
+  d05_vt_lit_a_points_to_ipv6: {}
+  d05_vt_lit_aaaa_points_to_ipv4: {}
+  d05_vt_lit_a_points_to_variable: {}
+  d05_vt_lit_srv_target_dot: {}
+  d05_vt_lit_srv_target_invalid: {}
+  d05_vt_lit_srv_name_invalid: {}
+  d05_vt_srv_protocol_no_underscore: {}
+  d05_vt_srv_protocol_tls: {}
+  d05_vt_srv_protocol_uppercase: {}
+  d05_vt_srv_protocol_variable: {}
+  d05_vt_srv_service_no_underscore: {}
+  d05_vt_srv_service_host_name: {}
+  d05_vt_srv_service_variable: {}
+  d05_vt_spf_rules_all: {}
+  d05_vt_spf_rules_empty: {}
+  d05_vt_spf_rules_redirect: {}
+  d05_vt_spf_rules_version: {}
+  d05_vt_spf_rules_unknown_mechanism: {}
+  d05_vt_spf_rules_several: {}
+  d05_vt_spf_rules_macro_escaped: {}
+  d05_vt_spf_rules_variable_not_checked: {}
+  d05_vt_txt_prefix_empty_mode_all: {}
+  d05_vt_txt_prefix_invalid_mode_absent: {}

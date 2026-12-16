@@ -1,0 +1,66 @@
+# Strict augmentation (issue #121) of ../../../compliance/validate_template/sync_domains.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: validate_template/sync_domains.yaml
+tests:
+  d05_vt_sync_redirect_domain_list: {}
+  d05_vt_sync_redirect_domain_list_spaces: {}
+  d05_vt_pubkey_domain_underscore_label: {}
+  d05_vt_pubkey_domain_alabel_tld: {}
+  d05_vt_redirect_domain_ulabel: {}
+  d05_vt_pubkey_domain_two_underscore_labels: {}
+  d05_vt_pubkey_domain_underscore_label_hyphen: {}
+  d05_vt_pubkey_domain_ulabel: {}
+  d05_vt_pubkey_domain_uppercase_ascii: {}
+  d05_vt_pubkey_domain_numeric_label: {}
+  d05_vt_redirect_domain_alabel: {}
+  d05_vt_redirect_domain_mixed_list: {}
+  d05_vt_redirect_domain_several_spaces: {}
+  d05_vt_redirect_domain_label_63: {}
+  d05_vt_redirect_domain_253_octets: {}
+  d05_vt_redirect_domain_ulabel_alabel_63: {}
+  d05_vt_redirect_domain_ulabel_name_253: {}
+  d05_vt_pubkey_domain_inner_underscore_label: {}
+  d05_vt_pubkey_domain_bare_underscore: {}
+  d05_vt_pubkey_domain_underscore_inside_label: {}
+  d05_vt_pubkey_domain_underscore_label_64: {}
+  d05_vt_pubkey_domain_underscore_only: {}
+  d05_vt_pubkey_domain_254_octets: {}
+  d05_vt_pubkey_domain_trailing_dot: {}
+  d05_vt_pubkey_domain_empty: {}
+  d05_vt_pubkey_domain_leading_space: {}
+  d05_vt_pubkey_domain_trailing_space: {}
+  d05_vt_pubkey_domain_variable: {}
+  d05_vt_pubkey_domain_list: {}
+  d05_vt_pubkey_domain_ulabel_uppercase: {}
+  d05_vt_pubkey_domain_number: {}
+  d05_vt_redirect_domain_underscore_label: {}
+  d05_vt_redirect_domain_underscore_inside: {}
+  d05_vt_redirect_domain_ulabel_uppercase: {}
+  d05_vt_redirect_domain_ulabel_disallowed: {}
+  d05_vt_redirect_domain_invalid_alabel: {}
+  d05_vt_redirect_domain_hyphens_3_4: {}
+  d05_vt_redirect_domain_leading_hyphen: {}
+  d05_vt_redirect_domain_trailing_hyphen: {}
+  d05_vt_redirect_domain_empty_label: {}
+  d05_vt_redirect_domain_leading_dot: {}
+  d05_vt_redirect_domain_trailing_dot: {}
+  d05_vt_redirect_domain_label_64: {}
+  d05_vt_redirect_domain_254_octets: {}
+  d05_vt_redirect_domain_ulabel_alabel_64: {}
+  d05_vt_redirect_domain_ulabel_name_254: {}
+  d05_vt_redirect_domain_space_in_name: {}
+  d05_vt_redirect_domain_empty: {}
+  d05_vt_redirect_domain_empty_element: {}
+  d05_vt_redirect_domain_trailing_comma: {}
+  d05_vt_redirect_domain_leading_comma: {}
+  d05_vt_redirect_domain_leading_space: {}
+  d05_vt_redirect_domain_trailing_space: {}
+  d05_vt_redirect_domain_tab_around_comma: {}
+  d05_vt_redirect_domain_space_separated: {}
+  d05_vt_redirect_domain_semicolon: {}
+  d05_vt_redirect_domain_list_value: {}

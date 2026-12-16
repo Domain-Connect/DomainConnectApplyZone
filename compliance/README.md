@@ -23,6 +23,10 @@ internally, or how it stores which template wrote which record.
 | `templates/` | | Template files referenced by cases (`template_ref`), named `<providerId>.<serviceId>.json`. A case never defines a template with the ids of one of these files |
 | `schema/compliance-suite.schema.json` | | JSON schema of all suite files |
 
+Within a folder, each file holds the cases of one topic (for example
+`apply/cname_and_ns.yaml` or `validate_template/numeric_fields.yaml`). The file
+`description` names the topic.
+
 Every suite file has the top-level keys `version` (`"1.0"`), `suite_type`,
 `description` and `tests`, a list of cases. Each case has an `id` that is
 unique across the whole suite, and may have a `description`.
@@ -203,7 +207,7 @@ first. `contains` passes when every listed record matches an actual record.
 ## Kinds
 
 - `tracking`: written for a provider that records which template instance
-  wrote which record and uses that on later applies (draft-05 §10).
+  wrote which record and uses that on later applies (draft-05 Section 10).
 - `non-tracking`: written for a provider that keeps no such state.
 - `both`: both kinds of provider must give the same outcome and final zone.
 
@@ -219,6 +223,8 @@ Run all `both` cases, plus the cases whose kind matches your provider.
 | `spfm` | SPFM template records (SPF merge) |
 | `signature` | signature inputs (`query_string`, `dns`) or a template with `syncPubKeyDomain` |
 | `multi-instance` | a `multiInstance` template |
+| `should` | behaviour the draft only RECOMMENDS or says SHOULD (for example the text of a merged SPF record); a provider may differ and still conform |
+| `async` | `mode: async`; draft-05 defines only the synchronous flow, the asynchronous flow comes from DC-SPEC |
 
 Skip the tags your provider does not support.
 

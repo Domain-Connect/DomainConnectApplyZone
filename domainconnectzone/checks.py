@@ -8,7 +8,7 @@ understood_extensions, domain and host).
 from domainconnectzone.exceptions import InvalidTemplate, InvalidData
 from domainconnectzone.validate import is_valid_pubkey_domain, \
     is_valid_host_list, is_valid_domain_name, is_valid_record_name, \
-    _is_plain_int
+    is_valid_record_type, _is_plain_int
 
 
 # Template specification versions (draft-05 §6.1 "templateSpecVersion") this
@@ -74,33 +74,60 @@ def check_sync_block(template, mode):
                               'in the synchronous flow (mode={!r})'.format(mode))
 
 
+def _lowered(value):
+    """value.lower() for a str; anything else unchanged (and so invalid)."""
+    return value.lower() if isinstance(value, str) else value
+
+
 def check_sync_pub_key_domain(template):
     """
     Check the template's syncPubKeyDomain, if present, against dc-pubkey-domain
     (draft-05 §3, §6.1, issue #80): optional leading underscore labels, then an
-    IDNA2008 domain name (see validate.is_valid_pubkey_domain).  A value that is
-    not a string is invalid too.  Used by validate_template and by the
-    apply_template pre-flight whenever a signature is verified; both APIs.
+    IDNA2008 domain name (see validate.is_valid_pubkey_domain).  The value is
+    lowercased before the check, as host and domain are at apply time (#79),
+    so an uppercase U-label such as 'Bücher' is accepted (QA Q11, #130).  A
+    value that is not a string is invalid too.  Used by validate_template and
+    by the apply_template pre-flight whenever a signature is verified; both
+    APIs.
 
     :raises: InvalidTemplate if syncPubKeyDomain is present and invalid.
     """
     if 'syncPubKeyDomain' in template and \
-            not is_valid_pubkey_domain(template['syncPubKeyDomain']):
+            not is_valid_pubkey_domain(_lowered(template['syncPubKeyDomain'])):
         raise InvalidTemplate('syncPubKeyDomain is not a valid dc-pubkey-domain: '
                               '{!r}'.format(template['syncPubKeyDomain']))
+
+
+def check_record_types(template_records):
+    """
+    Check that every template record's "type" is a dc-record-type (draft-05
+    Section 3, Section 6.2; QA Q14, #130): an uppercase RR type mnemonic,
+    case-sensitive, so "txt" is rejected; "TYPE"<n> is allowed, "CLASS"<n>
+    is not.  All records are checked, also those inactive by group
+    filtering, like "crit".  Used by the apply engine (both APIs).
+
+    :raises: InvalidTemplate if a record's type is missing or invalid.
+    """
+    for index, record in enumerate(template_records):
+        rtype = record.get('type') if isinstance(record, dict) else None
+        if not is_valid_record_type(rtype):
+            raise InvalidTemplate('Template record {}: type is not a dc-record-type: '
+                                  '{!r}'.format(index, rtype))
 
 
 def check_sync_redirect_domain(template):
     """
     Check the template's syncRedirectDomain, if present, against dc-host-list
     (draft-05 §3, §6.1, issue #80): IDNA2008 domain names separated by a comma
-    with optional spaces (SP only); no empty element.  A value that is not a
-    string is invalid too.  Used by validate_template; both APIs.
+    with optional spaces (SP only); no empty element.  The value is lowercased
+    before the check (uppercase U-labels accepted, QA Q11, #130).  A value
+    that is not a string is invalid too.  Used by validate_template; both
+    APIs.
 
     :raises: InvalidTemplate if syncRedirectDomain is present and invalid.
     """
     if 'syncRedirectDomain' in template and \
-            not is_valid_host_list(template['syncRedirectDomain']):
+            not is_valid_host_list(_lowered(template['syncRedirectDomain'])):
         raise InvalidTemplate('syncRedirectDomain is not a valid dc-host-list: '
                               '{!r}'.format(template['syncRedirectDomain']))
 

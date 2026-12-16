@@ -141,7 +141,9 @@
           "redirect",
           "spfm",
           "signature",
-          "multi-instance"
+          "multi-instance",
+          "should",
+          "async"
         ]
       },
       "uniqueItems": true

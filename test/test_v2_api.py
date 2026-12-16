@@ -393,7 +393,7 @@ def _sig_fixture():
     import os
     import yaml
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'compliance',
-                        'verify_signature', 'draft05_verify_signature_tests.yaml')
+                        'verify_signature', 'signature.yaml')
     with open(path) as handle:
         suite = yaml.safe_load(handle)
     case = [c for c in suite['tests'] if c['id'] == 'd05_sig_valid'][0]['input']
