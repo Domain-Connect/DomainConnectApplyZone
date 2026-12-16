@@ -46,10 +46,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
 import warnings  # noqa: E402
 
-from domainconnectzone import DomainConnect, DomainConnectV2  # noqa: E402
+from domainconnectzone import DomainConnect  # noqa: E402
+from domainconnectzone import v2  # noqa: E402
 
 # The two passes (issue #130): "legacy" replays with the deprecated
-# DomainConnect (pre-draft-05), "standard-strict" with DomainConnectV2
+# DomainConnect (pre-draft-05), "standard-strict" with domainconnectzone.v2.DomainConnect
 # (draft-05).  The names stay those of the former compliance_mode values, so
 # the overrides files and --compliance-mode keep working.
 COMPLIANCE_LEGACY = "legacy"
@@ -438,7 +439,7 @@ def replay_payload(payload, compliance_mode=COMPLIANCE_LEGACY):
     """
     Re-run apply_template using the template/inputs embedded in the payload:
     "legacy" with the deprecated DomainConnect, "standard-strict" with
-    DomainConnectV2 (issue #130).
+    domainconnectzone.v2.DomainConnect (issue #130).
     Returns (actual_result_tuple, error) - error is an exception if raised.
     The v2 result is turned into the recorded 3-tuple form: each change counts
     as a delete plus a create, and deleted records get '_delete': 1 like the
@@ -454,7 +455,7 @@ def replay_payload(payload, compliance_mode=COMPLIANCE_LEGACY):
     strict = compliance_mode == COMPLIANCE_STANDARD_STRICT
     try:
         if strict:
-            dc = DomainConnectV2(template=template, redir_template_records=redir)
+            dc = v2.DomainConnect(template=template, redir_template_records=redir)
             kwargs = {
                 # The online editor applies templates regardless of flow;
                 # replay syncBlock templates in the async flow so the default

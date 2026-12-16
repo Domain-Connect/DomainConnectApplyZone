@@ -1,0 +1,19 @@
+version: "1.0"
+suite_type: public_key
+description: "Public key assembly (project-specific)"
+
+# Cases moved out of compliance/ (#130, QA): behaviour the spec does not
+# determine; this library's choice.
+
+tests:
+
+  # Moved from compliance/public_key/draft05_public_key_tests.yaml (#130, QA).
+  # QA: unsure, see report (Q21)
+  # Spec: Section 6.4, Section 8.3.4 (not determined: handling of non-conforming key records not specified)
+  - id: d05_pubkey_unsupported_algorithm
+    description: Unsupported algorithm -> no key
+    input:
+      txt_records:
+      - - p=0,a=ES256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+      - - p=1,a=ES256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+    expect: {key: null}

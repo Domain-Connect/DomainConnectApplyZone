@@ -1,0 +1,158 @@
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
+# ../../../compliance/apply/idn_comparison.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/idn_comparison.yaml
+tests:
+  d05_idn_ulabel_identical_to_alabel:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 IDN U-labels are accepted and kept in the given form (D6)'
+    tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+        - {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_idn_ulabel_identical_to_alabel_a:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    non-tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_identical_to_alabel_aaaa:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    non-tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_identical_to_alabel_cname:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_identical_to_alabel_mx:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_identical_to_alabel_ns:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_identical_to_alabel_srv:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_identical_to_alabel_caa:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+        - {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_idn_ulabel_data_identical_to_alabel_cname:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_data_identical_to_alabel_apexcname:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+        - {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+    non-tracking:
+      augmentation: {new_count: 0, delete_count: 0}
+  d05_idn_ulabel_data_identical_to_alabel_mx:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: MX, ttl: 300, rdata: 10 bücher.example.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_data_identical_to_alabel_ns:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: NS, ttl: 300, rdata: bücher.example.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_ulabel_data_identical_to_alabel_srv:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 bücher.example.}
+      augmentation: {new_count: 1, delete_count: 1}
+  d05_idn_alabel_data_identical_to_ulabel_cname:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #79 decisions: per-label rule (Q1 a: NR-LDH, valid xn-- A-label or IDNA2008'
+    tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+    non-tracking:
+      expect:
+        zone:
+        - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+      augmentation: {new_count: 1, delete_count: 1}

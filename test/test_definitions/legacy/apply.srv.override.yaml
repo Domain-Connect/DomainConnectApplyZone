@@ -1,0 +1,19 @@
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
+# ../../../compliance/apply/srv.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/srv.yaml
+tests:
+  d05_srv_protocol_without_underscore_rejected:
+    reason: 'Legacy behaviour. Under draft-05 (#70) instead: the SRV protocol must start with "_" (dc-srv-protocol, draft-05 §6.2).'
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    augmentation:
+      non-tracking: {new_count: 1, delete_count: 0, ownership: [], exception: null}
+      tracking: {exception: null}

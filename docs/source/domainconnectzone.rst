@@ -9,27 +9,67 @@ the full description.
 
 .. important::
 
-   Since 5.0.0 there are two APIs and no mode switch. The v2 API
-   (:class:`~domainconnectzone.DomainConnectV2`,
-   :func:`~domainconnectzone.process_records_v2`,
-   :func:`~domainconnectzone.DomainConnectImpl.get_records_variables_v2`,
-   ``DomainConnectTemplates.get_variable_names_v2``) follows draft-05 and
-   returns an :class:`~domainconnectzone.ApplyResult`. The 4.x API
-   (:class:`~domainconnectzone.DomainConnect`,
-   :func:`~domainconnectzone.process_records`,
-   :func:`~domainconnectzone.DomainConnectImpl.get_records_variables`,
-   ``DomainConnectTemplates.get_variable_names``) keeps the pre-draft-05
-   (legacy) behaviour and is deprecated: it emits a ``DeprecationWarning``.
+   5.0.0 adds a new API for draft-05 in the module
+   :mod:`domainconnectzone.v2`, under the same names as before:
+   :class:`~domainconnectzone.v2.DomainConnect`,
+   :func:`~domainconnectzone.v2.process_records`,
+   :func:`~domainconnectzone.v2.get_records_variables`,
+   :class:`~domainconnectzone.v2.DomainConnectTemplates` (draft-05
+   ``get_variable_names``) and :class:`~domainconnectzone.v2.ApplyResult`.
+   Its ``apply_template`` and ``verify_sig`` take the received query string
+   (``query_string``, with ``sig`` and ``key``). The existing API of the
+   package (:class:`domainconnectzone.DomainConnect`,
+   :func:`domainconnectzone.process_records`,
+   :func:`domainconnectzone.DomainConnectImpl.get_records_variables`,
+   ``domainconnectzone.DomainConnectTemplates.get_variable_names``) keeps its
+   pre-draft-05 (legacy) behaviour and the 4.7.2 signatures, and is
+   deprecated: it emits a ``DeprecationWarning``. Some changes of 5.0.0
+   apply to both APIs; see ``CHANGELOG.md``. Step by step instructions
+   are in "Migrating from 4.7.2 to 5.0.0" in ``README.adoc``.
 
-Classes
+Usage::
+
+   from domainconnectzone.v2 import DomainConnect, process_records, \
+       get_records_variables, DomainConnectTemplates
+
+Draft-05 API (``domainconnectzone.v2``)
 ------------------------------------------
 
-.. autoclass:: domainconnectzone.DomainConnectV2
+.. py:module:: domainconnectzone.v2
+
+.. autoclass:: domainconnectzone.v2.DomainConnect
    :members:
    :inherited-members:
    :undoc-members:
 
-.. autoclass:: domainconnectzone.ApplyResult
+.. autoclass:: domainconnectzone.v2.ApplyResult
+
+.. autoclass:: domainconnectzone.v2.DomainConnectTemplates
+   :members: get_variable_names
+   :show-inheritance:
+
+   The other methods are those of
+   :class:`domainconnectzone.DomainConnectTemplates`.
+
+.. autofunction:: domainconnectzone.v2.process_records
+.. autofunction:: domainconnectzone.v2.get_records_variables
+
+Package classes and functions
+------------------------------------------
+
+.. py:currentmodule:: domainconnectzone
+
+.. autoclass:: domainconnectzone.DomainConnectTemplates
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autofunction:: domainconnectzone.resolve_variables
+.. autofunction:: domainconnectzone.DomainConnectImpl.is_active_record
+.. autofunction:: domainconnectzone.DomainConnectImpl.get_active_records
+
+Deprecated API (legacy, pre-draft-05)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autoclass:: domainconnectzone.DomainConnect
    :members:
@@ -37,33 +77,17 @@ Classes
    :undoc-members:
 
    .. deprecated:: 5.0.0
-      Use :class:`DomainConnectV2` (draft-05).
-
-.. autoclass:: domainconnectzone.DomainConnectTemplates
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-Functions
-------------------------------------------
-.. autofunction:: domainconnectzone.process_records_v2
-.. autofunction:: domainconnectzone.DomainConnectImpl.get_records_variables_v2
-.. autofunction:: domainconnectzone.resolve_variables
-.. autofunction:: domainconnectzone.DomainConnectImpl.is_active_record
-.. autofunction:: domainconnectzone.DomainConnectImpl.get_active_records
-
-Deprecated functions (legacy, pre-draft-05)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      Use :class:`domainconnectzone.v2.DomainConnect` (draft-05).
 
 .. autofunction:: domainconnectzone.process_records
 
    .. deprecated:: 5.0.0
-      Use :func:`process_records_v2` (draft-05).
+      Use :func:`domainconnectzone.v2.process_records` (draft-05).
 
 .. autofunction:: domainconnectzone.DomainConnectImpl.get_records_variables
 
    .. deprecated:: 5.0.0
-      Use :func:`get_records_variables_v2` (draft-05).
+      Use :func:`domainconnectzone.v2.get_records_variables` (draft-05).
 
 Exceptions
 ------------------------------------------

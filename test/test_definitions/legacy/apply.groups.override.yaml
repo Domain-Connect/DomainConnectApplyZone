@@ -1,0 +1,146 @@
+# Legacy overrides (deprecated legacy API, issues #121, #130) of
+# ../../../compliance/apply/groups.yaml.
+# One entry per compliance case whose augmentation has skip_legacy: true; it
+# overrides only the fields that differ from the strict case.
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: legacy_override
+compliance: apply/groups.yaml
+tests:
+  d05_at_group_no_match_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    augmentation: {exception: null}
+  d05_group_no_match_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_grouped_records_raises:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_a:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_aaaa:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_cname:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_apexcname:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_txt:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_mx:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_ns:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_srv:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_group_no_match_raises_caa:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #66 groupId parameter matching no template record'
+    expect:
+      outcome: success
+      zone:
+      - {name: other.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    augmentation: {exception: null}
+  d05_multi_group_entry_has_groupid:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
+    tracking:
+      augmentation:
+        ownership:
+        - name: example.com.
+          type: A
+          rdata: 192.0.2.1
+          _dc: {id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
+        - name: example.com.
+          type: TXT
+          rdata: '"hello"'
+          _dc: {id: '7', providerId: example.org, serviceId: groups, host: '', essential: Always}
+        new_count: 2
+        delete_count: 0
+  d05_multi_group_empty_id_applies_all_types:
+    reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #67 multi-aware re-apply with groupId is additive (§10.3.1)'
+    tracking:
+      expect: {zone: []}
+    non-tracking:
+      expect: {zone: []}
+      augmentation: {new_count: 0, delete_count: 0}
+  redir301_with_groupid_filtered_out:
+    reason: 'Legacy behaviour. Under draft-05 (#66) instead: a groupId parameter matching no record is an error (draft-05 §10.3).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    augmentation:
+      non-tracking: {new_count: 0, delete_count: 0, ownership: [], exception: null}
+      tracking: {exception: null}
+  group_apply_none_matching:
+    reason: 'Legacy behaviour. Under draft-05 (#66) instead: a groupId parameter matching no record is an error (draft-05 §10.3).'
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+    augmentation:
+      non-tracking: {new_count: 0, delete_count: 0, ownership: [], exception: null}
+      tracking: {exception: null}

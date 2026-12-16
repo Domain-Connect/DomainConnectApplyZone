@@ -1,6 +1,6 @@
 """
-The result of a draft-05 apply (issue #130): DomainConnectV2.apply_template
-and process_records_v2 return an ApplyResult.
+The result of a draft-05 apply (issue #130): domainconnectzone.v2.DomainConnect.apply_template
+and domainconnectzone.v2.process_records return an ApplyResult.
 """
 import dataclasses
 from typing import List, Tuple

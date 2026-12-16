@@ -207,7 +207,7 @@ class TestDomainConnectTemplates(unittest.TestCase):
                  ("keys._dck.example.com", "", "localhost", 5, None, ["keys.example.com"],
                   {"a": 1}, True)] + \
                 [("syncRedirectDomain", v) for v in
-                 ("example.org,", "", "_x.example.org", "Bücher.de", 5, None,
+                 ("example.org,", "", "_x.example.org", 5, None,
                   ["example.org"], False)]
         for field, value in cases:
             invalid_template = dict(self.template_base)
@@ -220,7 +220,10 @@ class TestDomainConnectTemplates(unittest.TestCase):
         for field, value in (("syncPubKeyDomain", "_dck.example.com"),
                              ("syncPubKeyDomain", "example.xn--p1ai"),
                              ("syncRedirectDomain", "bücher.de"),
-                             ("syncRedirectDomain", "bücher.de , xn--bcher-kva.de")):
+                             ("syncRedirectDomain", "bücher.de , xn--bcher-kva.de"),
+                             # QA Q11 (#130): lowercased before the check, as at apply time
+                             ("syncRedirectDomain", "Bücher.de"),
+                             ("syncPubKeyDomain", "_dck.Bücher.de")):
             valid_template = dict(self.template_base)
             valid_template[field] = value
             self._dct.validate_template(valid_template)  # must not raise

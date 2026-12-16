@@ -17,7 +17,7 @@ done:
 
 Every link is replayed twice (issue #130): a `legacy` pass with the
 deprecated `DomainConnect` and a `standard-strict` pass with
-`DomainConnectV2` (see [Compliance modes](#compliance-modes)). The exit code is non-zero if either
+`domainconnectzone.v2.DomainConnect` (see [Compliance modes](#compliance-modes)). The exit code is non-zero if either
 pass fails.
 
 A new failure means the change altered externally-observed behavior for a
@@ -117,10 +117,10 @@ DNS data and which records are new/deleted/final are compared.
 
 ## Compliance modes
 
-The pass names are those of the former `compliance_mode` values (#90). Since
-#130 there is no mode switch: the `legacy` pass replays with the deprecated
+The pass names are those of the former `compliance_mode` values (#90, never
+released). The `legacy` pass replays with the deprecated
 `DomainConnect` (pre-draft-05 behaviour, no `mode` argument, no `syncBlock`
-check) and the `standard-strict` pass with `DomainConnectV2` (draft-05; its
+check) and the `standard-strict` pass with `domainconnectzone.v2.DomainConnect` (draft-05; its
 `ApplyResult` is compared as the 3-tuple, each change counting as a delete plus
 a create, with `_delete: 1` on the deleted records). The tool runs both
 passes, legacy first; `--compliance-mode legacy|standard-strict`

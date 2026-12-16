@@ -23,7 +23,7 @@ This directory contains the test suite for the `domainconnectzone` library.
 | `harness_utils.py` | Shared helpers for the YAML harnesses |
 | `known_failures.py` | `KNOWN_FAILURES`: standard-strict case id → GitHub issue that makes it pass |
 | `test_DomainConnect.py` | Python-specific API tests (constructor, signatures, …) |
-| `test_v2_api.py` | The v2 API (`DomainConnectV2`, `process_records_v2`, `ApplyResult`, record ids, pairing) and the deprecated legacy API (#130) |
+| `test_v2_api.py` | The v2 API (`domainconnectzone.v2`: `DomainConnect`, `process_records`, `ApplyResult`, record ids, pairing, signatures from `query_string`) and the deprecated legacy API (#130) |
 | `test_DomainConnectTemplates.py` | Tests for template enumeration / validation |
 | `test_sigutil.py` | Tests for the signature utility module |
 | `test_qsutils.py` | Tests for the query-string utility module |
@@ -56,7 +56,7 @@ public-key assembly, signature verification and input validation.
 
 | Set | Folder | Run with | Expected failures |
 |-----|--------|----------|-------------------|
-| standard-strict | `test_definitions/standard-strict/` | the v2 API (`DomainConnectV2`, `process_records_v2`, ...) | Cases listed in `known_failures.py`, until their issue is implemented |
+| standard-strict | `test_definitions/standard-strict/` | the v2 API (`domainconnectzone.v2`) | Cases listed in `known_failures.py`, until their issue is implemented |
 | legacy | `test_definitions/legacy/` | the deprecated legacy API (`DomainConnect`, `process_records`, ...) | None: every case must pass |
 
 Some cases describe behaviour that draft-05 changes, for example SRV service
@@ -133,9 +133,8 @@ the header of each `standard-strict/draft05_*_tests.yaml` file.
     provider_id: exampleservice.domainconnect.org
     service_id: template1
     ignore_signature: false
-    qs: null                          # query string for sig verification
-    sig: null                         # base64 signature
-    key: null                         # DNS key sub-domain
+    query_string: null                # received query string incl. sig and key
+                                      # (split by qsutil for the legacy run)
     multi_aware: false
     unique_id: null
 
@@ -237,8 +236,12 @@ compliance rules plus TTL and ownership, #130). Then it compares with the compli
 
 **Augmentation** (`test/test_definitions/standard-strict/*.augmentation.yaml`)
 holds one entry per compliance case, keyed by the case id (`<id>: {}` if
-there is nothing to add). The file names its compliance file (`compliance:`)
-and the library entry point (`binding: process_records | apply_template`).
+there is nothing to add). There is one augmentation file per compliance file,
+named `<dir>.<base>.augmentation.yaml` after `compliance/<dir>/<base>.yaml`
+(legacy overrides: `<dir>.<base>.override.yaml`; checked by
+`test_compliance_meta.py`). The file names its compliance file (`compliance:`)
+and the library entry point (`binding: process_records | apply_template`); an
+entry whose entry point differs has its own `binding`.
 An entry can hold:
 
 | Key | Meaning |
@@ -255,7 +258,7 @@ An entry can hold:
 | `tracking`, `non-tracking` | parts that apply to one run of a `both` case only |
 | `skip_legacy` | the legacy run uses the legacy override of this id |
 
-Cases with `template_ref` to a vendored file are applied with `DomainConnectV2(providerId,
+Cases with `template_ref` to a vendored file are applied with `domainconnectzone.v2.DomainConnect(providerId,
 serviceId, compliance/templates)` (legacy: `DomainConnect`), so the library's file lookup is tested; the
 project-specific tests load the same files from there.
 
@@ -273,8 +276,10 @@ has a `reason` and changes only the fields that differ: `input`, `expect` and
 `augmentation`. These are merged per key, and `null` removes a key. A
 `tracking` / `non-tracking` section applies to that run only. A sequence
 override replaces `input.steps` / `augmentation.steps` as a whole.
-`validate_template`, `verify_signature` and `public_key` have no legacy run,
-because those library functions have only one behaviour.
+`validate_template` and `public_key` have no legacy run, because those library
+functions have only one behaviour. A `verify_signature` case runs both APIs in
+one test: the v2 `verify_sig(query_string)` and the deprecated
+`verify_sig(qs, sig, key)` with the query string split by `qsutil`.
 
 Meta tests (`test/test_compliance_meta.py`) check the schema, unique ids, one
 augmentation per compliance case without orphans, that `skip_legacy` is
@@ -311,6 +316,18 @@ format: `standard-strict/process_records_sequence_tests.yaml` /
 `standard-strict/process_records_tests.yaml`, with their legacy overrides in
 the legacy files of the same names. A case of kind `both` became two cases,
 `<id>__tracking` and `<id>__non_tracking`.
+
+Round 4 of #130 brought in the QA-reviewed compliance suite, split into topic
+files (each case annotated with `# Spec:` / `# QA:` comments). It deleted three
+cases and moved nine to the project-specific suites with their original
+expectations: the apply cases `d05_idn_domain_param_single_label_rejected`,
+`d05_idn_domain_param_numeric_tld_rejected`, `d05_ttl_redir_records_negative`,
+`exception_redir301_missing_redirect_records` and
+`d05_rrset_ttl_redir_rendered_with_template_a` to
+`standard-strict/process_records_tests.yaml` (legacy twins in
+`legacy/process_records_tests.yaml`); three `validate_template` cases to
+`standard-strict/draft05_validate_template_tests.yaml`; and
+`d05_pubkey_unsupported_algorithm` to `standard-strict/draft05_public_key_tests.yaml`.
 
 ---
 

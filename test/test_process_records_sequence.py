@@ -19,7 +19,7 @@ Python binding: process_records.
 import copy
 import unittest
 
-from domainconnectzone import process_records_v2
+from domainconnectzone import v2
 
 
 try:
@@ -121,7 +121,7 @@ def _make_test(case, mode):
                     self.assertEqual(zone, before, msg)
                 zone = before
                 continue
-            outcome = process_records_v2(*args, **kwargs) if mode == STRICT \
+            outcome = v2.process_records(*args, **kwargs) if mode == STRICT \
                 else api_process_records(mode, *args, **kwargs)
             private = exp.get("compare_ownership", False)
             check_changes(self, exp, outcome, mode, msg, private=private, canon=_spf_canon)

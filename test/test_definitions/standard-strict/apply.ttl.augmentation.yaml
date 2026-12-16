@@ -1,0 +1,611 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/ttl.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/ttl.yaml
+binding: process_records
+tests:
+  d05_at_ttl_invalid:
+    binding: apply_template
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_numeric_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_negative_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_no_policy_unchanged:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 1, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 1, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_leading_zero_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_leading_zero_spfm:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_zero_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_zero_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 0, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 0, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+  d05_ttl_zero_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_zero_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 0, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_zero_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  d05_ttl_zero_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 0, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 0, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_zero_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 0, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 0, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_zero_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 0, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 0, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_zero_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 0, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 0, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+  d05_ttl_zero_spfm:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: AAAA, ttl: 2147483647, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: AAAA, ttl: 2147483647, rdata: '2001:db8::1'}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 2147483647, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 2147483647, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 2147483647, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: NS, ttl: 2147483647, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: NS, ttl: 2147483647, rdata: ns1.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 2147483647, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 2147483647, rdata: 10 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: CAA, ttl: 2147483647, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: CAA, ttl: 2147483647, rdata: 0 issue "ca.example.net"}
+      deleted: []
+      changed: []
+  d05_ttl_above_max_clamped_spfm:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted: []
+      changed: []
+  d05_ttl_variable_leading_zero_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_apexcname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_zero_spfm:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_max_unchanged:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_variable_above_max_clamped:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_variable_zero:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_string_digits:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_literal_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_float:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_literal_bool:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_int_param:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted: []
+      changed: []
+  d05_ttl_variable_bool_param:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_variable_float_param:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_ttl_negative_spfm:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  ttl_as_string_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+  ttl_as_variable_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: A, ttl: 600, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: A, ttl: 600, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+  ttl_as_string_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  ttl_as_variable_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  ttl_as_string_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  ttl_as_variable_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  ttl_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  ttl_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  ttl_const_suffix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}

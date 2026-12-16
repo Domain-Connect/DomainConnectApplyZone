@@ -3,119 +3,126 @@
 ## 5.0.0
 
 Sync with [draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/draft-ietf-dconn-domainconnect/)
-("draft-05"), with a new API for it. **The draft-05 behaviour is the new v2 API
-(`DomainConnectV2`, `process_records_v2`, ...). The 4.x API (`DomainConnect`, `process_records`,
-...) keeps the behaviour of 4.x and is deprecated.** There is no mode switch: choose the behaviour
-by choosing the API.
+("draft-05"). **5.0.0 adds the draft-05 API in the new module `domainconnectzone.v2`, under the
+names you know: `DomainConnect`, `process_records`, `get_records_variables` and
+`DomainConnectTemplates` (with `get_variable_names`). The API of the package
+(`domainconnectzone.DomainConnect`, `process_records`, ...) keeps its 4.7.2 signatures and
+pre-draft-05 behaviour and is deprecated.** To move to draft-05, change the imports to
+`from domainconnectzone.v2 import ...`, read the returned `ApplyResult` instead of the 3-tuple, and
+pass the received query string as `query_string` instead of `qs`, `sig` and `key`. Some changes
+apply to the existing API too; they are listed under "Breaking changes". Step by step instructions
+are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 
-### Changed
+### Breaking changes (existing API, compared with 4.7.2)
 
-#### Breaking changes
-
-- **New draft-05 API, returning an `ApplyResult`** (#130): `DomainConnectV2(...)` with
-  `apply_template(...)`, `process_records_v2(...)`, `get_records_variables_v2(...)` and
-  `DomainConnectTemplates.get_variable_names_v2(...)`. `apply_template` / `process_records_v2`
-  return the dataclass `ApplyResult` (`domainconnectzone.result`) with `created`, `deleted`,
-  `changed` (a list of `(before, after)` tuples) and `final` instead of the 3-tuple.
-  - A deleted record and an added record are one change when the pairing is unambiguous: same
-    owner name and type, and the same client `id`, or the same content apart from ownership,
-    or the only deleted and the only added record of that name and type. A record whose only
-    change is its ownership (`_dc2`) is a change. `after` gets the `id` of `before`.
-  - Input zone records may carry an optional client `id` (a str, unique in the zone; else
-    `InvalidData`). It is kept on deleted, changed and final records and is not part of the
-    record's content.
-  - Output records carry no `_delete` / `_replace` flags.
-- **The 4.x API is legacy and deprecated**: `DomainConnect(...)`, `DomainConnect.apply_template`,
-  `process_records`, `get_records_variables` and `DomainConnectTemplates.get_variable_names` have
-  their 4.x signatures (plus `template=`) and behaviour and emit a `DeprecationWarning`
-  (`DomainConnect` in its constructor). They take no `compliance_mode`, `ttl_policy`,
-  `understood_extensions` or `mode`; `apply_template` has no `syncBlock` check and requires a
-  valid signature for a template with `syncPubKeyDomain` unless `ignore_signature` is set, as
-  in 4.x.
-- `is_active_record` / `get_active_records` follow draft-05 (an empty-string group id counts as
-  not supplied).
-
-Only in the v2 API (the deprecated API keeps the 4.x behaviour):
-
-- A `group_ids` value that matches no template record's `groupId` raises `InvalidGroupId`
-  (legacy applies only the ungrouped records). An empty-string group id counts as not supplied.
-- Ownership metadata of multi-aware calls is the list `_dc2` (one entry per template instance;
-  a `_dc` read from the zone is converted). Re-apply and the essential cascade work per instance.
-  A record whose `_dc2` changes is returned as deleted and added, even if its DNS data is the same.
-- A template record identical to an existing record is never a conflict: the existing record
-  (with its TTL) is kept and, multi-aware, shared by both templates.
-- One TTL per RRset: a new record joining an existing RRset takes the lowest TTL of its existing
-  records (e.g. a new SPF record takes the TTL of the other TXT records at its host).
-- `spfRules` are validated (RFC 7208 terms; `all`, `redirect=` and `v=` are rejected), an existing
-  SPF record that cannot be merged raises `InvalidData`, and multi-aware calls track which
-  template added which SPF rule, so removing or re-applying a template removes its rules.
-- An SRV `protocol` without the leading `_` (`tcp`) is rejected.
-
-In both APIs:
-
-- `validate_template` (and so `create_template` / `update_template`) is stricter: it checks the
-  draft-05 syntax rules in code, also without a `template.schema`. 2 of 3641 template versions
-  from the Domain Connect Templates repository history fail it.
-- `validate_template` raises `InvalidTemplate` (was `InvalidData`) for an invalid `providerId` /
-  `serviceId` and for an invalid `syncPubKeyDomain` / `syncRedirectDomain`.
-- New dependency `idna>=3.0`.
-- Module layout: new modules `checks`, `spfutil`, `ownership`, `exceptions` and `result`. Their
-  helpers and constants (e.g. `APPLY_MODE_*`, the `check_*` functions, the SPF helpers) are
-  not re-exported from `DomainConnectImpl`: import them from the new modules. All public names
-  of 4.7.2 can still be imported from `DomainConnectImpl` and the package; the private helpers
-  `_CORE_TYPES`, `_NORMALISE_CASE_PRESERVE`, `_is_int_field` and `_INT_FIELD_RE` are gone.
-- The unused `apply_redir` argument was removed from `DomainConnect(...)`.
-- `DomainConnectV2.apply_template` has a `mode` keyword, default `"sync"`: a template with
-  `syncBlock: true` raises `InvalidTemplate` unless `mode="async"` is passed (v2 only).
-- `apply_template` raises `InvalidTemplate` for an unsupported `templateSpecVersion` (only `1`
-  is supported) and for a `crit` name that is not understood, and checks `syncPubKeyDomain`
-  before a signature is verified.
-- Stricter input checks at apply time:
-  - `domain` and `host` must be valid names (`InvalidData`);
-  - a `%` in a template field that is not `%%` or a `%variable%` raises `InvalidTemplate`;
-    parameter values are no longer scanned for variables again;
-  - `ttl`, `priority`, `weight` and `port` must be plain numbers after substitution (no leading
-    zero; priority/weight/port at most 65535), else `InvalidData`;
-  - SRV `protocol` must be `_tcp`, `_udp`, `_sctp` or `_dccp` (`_tls` is rejected) and `service`
-    an `_` plus an RFC 6335 service name.
-- Conflict rules: a CNAME deletes every other record at its name and every other record deletes
-  a CNAME at its name (incl. custom types, SRV, NS; RRSIG, NSEC and KEY may coexist); an SRV
-  record replaces only SRV records with the same service, protocol and name.
-- SPFM: rules are merged term by term; the same mechanism with different qualifiers is kept once
-  with the least restrictive one; several SPFM records at one host give one SPF record; the SPF
-  record's ownership entry is always `essential: OnApply`, so changing it never removes a template.
+- The unused `apply_redir` argument of `DomainConnect(...)` was removed.
+- `apply_template` raises `InvalidTemplate` for a `templateSpecVersion` other than `1`, and for a
+  `crit` name (template or record) that is present and not a draft-05 name.
+- A template record `type` must be an uppercase RR type mnemonic (`dc-record-type`); otherwise
+  `InvalidTemplate` is raised before anything changes, for every record of the template (4.7.2
+  uppercased a lowercase type such as `txt`, and raised `TypeError` for e.g. `!INVALID`).
+- `apply_template` checks `syncPubKeyDomain` before a signature is verified and raises
+  `InvalidTemplate` for an invalid one (4.7.2: `InvalidSignature` after the DNS lookup).
+- `domain` must be a valid domain name and `host` a valid record name (`InvalidData`).
+- `ttl`, `priority`, `weight` and `port` must be plain numbers after substitution: no sign, no
+  leading zero, priority/weight/port at most 65535 (`InvalidData`; 4.7.2 accepted e.g. `-1`,
+  `0300` and `70000`).
+- SRV: `protocol` `_tls` and a `service` without the leading `_` are rejected. `service` must be
+  `_` plus an RFC 6335 service name.
+- Conflict rules:
+  - a CNAME deletes every other record at its name, and every other record deletes a CNAME at its
+    name, custom types included (RRSIG, NSEC and KEY may coexist). 4.7.2 left e.g. a CAA record
+    next to a CNAME;
+  - an SRV record replaces only SRV records with the same service, protocol and name (4.7.2 also
+    deleted SRV records of other services at that name).
+- SPFM:
+  - the same mechanism with different qualifiers is kept once, with the least restrictive one;
+  - several SPFM records at one host give one SPF record (4.7.2: two);
+  - the ownership entry of the SPF record is always `essential: OnApply`, so changing or
+    deleting it never removes a template.
+- A multi-aware re-apply with `group_ids` replaces the previous records of these groups (and the
+  ungrouped ones) and keeps the instance id. 4.7.2 kept the old records and added new ones with
+  a new id.
 - `qs2dict` percent-decodes names and values (`+` stays a plus) and raises `InvalidData` for a
   malformed escape. Callers that decoded its result themselves must stop doing so.
-- `get_records_variables` / `get_variable_names` with a group also return the variables of
-  records without `groupId`, accept a list of groups and no longer print.
-- A multi-aware re-apply with group ids replaces only the records of these groups (and the
-  ungrouped ones) and keeps the instance id. In v2, with several previous instances of the
-  template on the host, the apply is a new instance and all of them are removed entirely.
+- `get_records_variables` / `DomainConnectTemplates.get_variable_names` with a group also return
+  the variables of records without `groupId`, accept a list of groups and no longer print.
+- `validate_template` (and so `create_template` / `update_template`) is stricter: it checks the
+  draft-05 syntax rules in code, also without a `template.schema`. 2 of 3641 template versions
+  from the Domain Connect Templates repository history fail it. It raises `InvalidTemplate` for
+  every error (4.7.2: `InvalidData` for an invalid `providerId` or `syncPubKeyDomain`, `KeyError`
+  for some missing fields).
+- New dependency `idna>=3.0`.
+- Private helpers removed from `DomainConnectImpl`: `_CORE_TYPES`, `_NORMALISE_CASE_PRESERVE`,
+  `_is_int_field`. All public names of 4.7.2 can still be imported from `DomainConnectImpl` and
+  the package.
 
-#### Other changes
+### Deprecated
 
-- Multi-aware ownership metadata (`_dc`, and `_dc2` in v2) carries the `groupId` of the
-  template record, if it has one.
-- Names are compared case-insensitively, and a U-label equals its A-label (`bücher` =
-  `xn--bcher-kva`), in all conflict rules. Output keeps the form given.
-- README.adoc and the Sphinx docs describe the v2 API, the deprecated legacy API, the checks
-  before applying, the modules and the compliance suite.
+- `domainconnectzone.DomainConnect` (and its `apply_template`), `process_records`,
+  `DomainConnectImpl.get_records_variables` and `DomainConnectTemplates.get_variable_names` emit
+  a `DeprecationWarning` (`DomainConnect` in its constructor) that names the replacement in
+  `domainconnectzone.v2`. They will be removed in a later major release.
 
 ### Added
 
-- `DomainConnectV2`, `process_records_v2`, `get_records_variables_v2`,
-  `DomainConnectTemplates.get_variable_names_v2` and `ApplyResult` (see above).
-- `DomainConnectV2.apply_template(mode="sync"|"async")`; in `"async"` a signature is optional but
-  verified if `sig` or `key` is passed.
-- `ttl_policy` (range or raster) on `DomainConnectV2` and `process_records_v2`.
-- `understood_extensions` for `crit` on `DomainConnectV2`, `process_records_v2`,
-  `DomainConnectTemplates` and `validate_template`.
-- `InvalidGroupId` (subclass of `InvalidData`), see above.
-- Internationalized domain names (IDNA2008 U-labels) in host, pointsTo and target.
-- SRV target `.` ("service not available").
-- `compliance/`: an implementation-agnostic draft-05 compliance suite that other implementations
-  can run.
-- Modules `checks` and `spfutil` with public helpers; README sections on them.
+- Module `domainconnectzone.v2`, the draft-05 API (#130):
+  - `DomainConnect(provider_id, service_id, template_path, template, redir_template_records,
+    ttl_policy, understood_extensions)`;
+  - `DomainConnect.apply_template(zone_records, domain, host, params, group_ids, query_string,
+    ignore_signature, multi_aware, unique_id, mode)` and `process_records(...)` return an
+    `ApplyResult` with `created`, `deleted`, `changed` (a list of `(before, after)` tuples) and
+    `final`. A deleted and an added record are one change when the pairing is unambiguous (same
+    owner name and type, and the same client `id`, or the same content apart from ownership, or
+    the only deleted and added record of that name and type); a record whose only change is its
+    ownership is a change, and `after` gets the `id` of `before`. Output records carry no
+    `_delete` / `_replace` flags;
+  - input zone records may carry an optional client `id` (a str, unique in the zone, else
+    `InvalidData`), kept on deleted, changed and final records;
+  - `apply_template` and `verify_sig` take `query_string`, the query string exactly as received
+    (with `sig` and `key`), and split it: the signed data is the rest, not reordered, decoded or
+    re-encoded. `sig` or `key` given more than once raises `InvalidSignature`;
+  - `apply_template(mode="sync"|"async")`: in `"sync"` a template with `syncBlock: true` raises
+    `InvalidTemplate`; in `"async"` a signature is optional, but verified if the query string
+    carries `sig` or `key`;
+  - `ttl_policy` (range or raster) and `understood_extensions` (extension names for `crit`) on
+    `DomainConnect` and `process_records`;
+  - `get_records_variables` and `DomainConnectTemplates.get_variable_names` follow draft-05;
+  - `group_ids` that match no template record raise `InvalidGroupId` (new subclass of
+    `InvalidData`); an empty-string group id counts as not supplied;
+  - multi-aware ownership metadata is the list `_dc2`, one entry per template instance (a `_dc`
+    read from the zone is converted); re-apply and the essential cascade work per instance. With
+    several previous instances of a template on the host, a group re-apply is a new instance and
+    removes all of them;
+  - a template record identical to an existing record is never a conflict: the existing record
+    (with its TTL) is kept and, multi-aware, shared;
+  - one TTL per RRset: a new record joining an existing RRset takes the lowest TTL of its existing
+    records;
+  - `spfRules` are validated as RFC 7208 terms, an existing SPF record that cannot be merged
+    raises `InvalidData`, and multi-aware calls track which template added which SPF rule;
+  - an SRV `protocol` without the leading `_` (`tcp`) is rejected (the existing API accepts it,
+    as in 4.7.2).
+- In both APIs:
+  - `%%` in a template field is a literal `%` (4.7.2: `MissingParameter`);
+  - internationalized domain names (IDNA2008 U-labels) in host, pointsTo and target; a U-label
+    equals its A-label in all conflict rules (`bücher` = `xn--bcher-kva`); output keeps the form
+    given. Names are lowercased before the check, also `syncPubKeyDomain` and
+    `syncRedirectDomain` in `validate_template` (`Bücher.de` is accepted);
+  - SRV target `.` ("service not available");
+  - multi-aware ownership metadata (`_dc`, `_dc2`) carries the `groupId` of the template record;
+  - `is_active_record` / `get_active_records` in `DomainConnectImpl` (draft-05 group rule);
+  - `understood_extensions` on `DomainConnectTemplates(...)` and `validate_template`;
+  - new modules `checks`, `spfutil`, `ownership`, `exceptions` and `result` with public helpers
+    and constants (import them from these modules);
+  - `compliance/`: an implementation-agnostic draft-05 compliance suite that other
+    implementations can run, split into topic files, each case annotated with the spec
+    sections it checks.
+
+### Changed
+
+- A TTL above 2147483647 is reduced to 2147483647.
+- README.adoc and the Sphinx docs describe the v2 API, the deprecated API, the checks before
+  applying, the modules and the compliance suite.
 
 ### Fixed
 
@@ -124,9 +131,10 @@ In both APIs:
   single DNS label.
 - `sig` is accepted percent-encoded, percent-decoded or form-decoded.
 - `qs2dict` / `qsfilter`: a value containing `=` no longer fails.
-- Legacy multi-aware re-apply of an SPFM template no longer loses the SPF record.
-- A TTL above 2147483647 is reduced to 2147483647; invalid numbers raise `InvalidData` instead
-  of `ValueError`.
+- A substituted value that is not a number in `ttl`, `priority`, `weight` or `port` raises
+  `InvalidData` instead of `ValueError`.
+- Multi-aware re-apply of an SPFM template no longer loses the SPF record.
+- `validate_template` no longer fails with `KeyError` on a record missing a required field.
 - README: template file names are `<providerId>.<serviceId>.json`.
 
 ## 4.0.0

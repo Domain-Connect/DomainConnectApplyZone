@@ -1,0 +1,756 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/host_rendering.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/host_rendering.yaml
+binding: process_records
+tests:
+  txt_underscore_first:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _bar.sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _bar.sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+  txt_underscore_middle:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+  txt_underscore_both:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+  param_host_set_to_domain_only:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: foo.example.com., type: CNAME, ttl: 600, rdata: foo.bar.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: foo.example.com., type: CNAME, ttl: 600, rdata: foo.bar.com.}
+      deleted: []
+      changed: []
+  param_long_domain_fully_qualified:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.bar.x.y.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.bar.x.y.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_host_domain_without_dot:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_host_domain_with_dot:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_fqdn_without_dot:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_fqdn_with_dot:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_at_in_host_with_host_param:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_at_in_pointsto_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: bar.foo.com.}
+      deleted: []
+      changed: []
+  param_at_in_host_without_host_param:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_at_in_pointsto_without_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: foo.com.}
+      deleted: []
+      changed: []
+  param_at_in_pointsto_mx_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 10 bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 10 bar.foo.com.}
+      deleted: []
+      changed: []
+  param_at_in_pointsto_mx_without_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 foo.com.}
+      deleted: []
+      changed: []
+  param_at_in_pointsto_a_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_a_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_aaaa_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_aaaa_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_ns_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_pointsto_ns_without_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_pointsto_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_empty_target_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_at_in_target_srv_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _foo._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 bar.foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _foo._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 bar.foo.com.}
+      deleted: []
+      changed: []
+  param_at_in_target_srv_without_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _foo._tcp.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 foo.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _foo._tcp.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 foo.com.}
+      deleted: []
+      changed: []
+  exception_cname_host_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_cname_trailing_dot_in_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_trailing_dot_in_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_host_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_aaaa_trailing_dot_in_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_aaaa_host_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_srv_host_too_long:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_srv_host_trailing_dot:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_name_absolute_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_name_absolute_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_name_absolute_scope_root_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_name_absolute_fqdn_var_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_name_absolute_apex_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_name_absolute_domain_root_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_name_absolute_other_host_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip._tcp.baz.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip._tcp.baz.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  exception_srv_name_absolute_outside_domain_with_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_srv_name_absolute_outside_domain_no_host:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_srv_name_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_wildcard_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_aaaa_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_txt_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_mx_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_ns_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_caa_host_absolute_domain_suffix_not_label_boundary:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  a_underscore_leading_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+  a_underscore_middle_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: tinkermail_verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: tinkermail_verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+  aaaa_underscore_leading_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  aaaa_underscore_middle_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: tinkermail_verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: tinkermail_verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  mx_underscore_leading_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+      deleted: []
+      changed: []
+  mx_underscore_middle_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub_domain.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub_domain.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+      deleted: []
+      changed: []
+  cname_underscore_leading_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  cname_underscore_middle_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: tinkermail_verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: tinkermail_verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  ns_underscore_leading_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sub.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sub.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+  ns_underscore_middle_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub_zone.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub_zone.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+  txt_underscore_middle_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: tinkermail_verify.foo.com., type: TXT, ttl: 300, rdata: '"somevalue"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: tinkermail_verify.foo.com., type: TXT, ttl: 300, rdata: '"somevalue"'}
+      deleted: []
+      changed: []
+  srv_underscore_middle_name:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _foo._udp._sip_old.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _foo._udp._sip_old.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+      deleted: []
+      changed: []
+  exception_txt_host_with_space:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  cname_wildcard_bare_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  cname_wildcard_bare_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  cname_wildcard_with_sub_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  cname_wildcard_with_sub_and_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.sub.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.sub.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  a_wildcard_bare_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+  a_wildcard_bare_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.bar.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.bar.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+  cname_wildcard_variable_pointsto:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: myserver.hav.sh.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: myserver.hav.sh.}
+      deleted: []
+      changed: []
+  cname_wildcard_fqdn_equals_domain:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  cname_wildcard_fqdn_subdomain:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  aaaa_wildcard_bare_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  aaaa_wildcard_bare_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.bar.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.bar.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  txt_wildcard_bare_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+      deleted: []
+      changed: []
+  txt_wildcard_bare_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.bar.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.bar.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+      deleted: []
+      changed: []
+  mx_wildcard_bare_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  mx_wildcard_bare_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.bar.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.bar.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  ns_wildcard_bare_no_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+  ns_wildcard_bare_with_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: '*.bar.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: '*.bar.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+      deleted: []
+      changed: []
+  exception_wildcard_not_leftmost:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_wildcard_middle_label:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_wildcard_dot_star:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_wildcard_dot_at:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}

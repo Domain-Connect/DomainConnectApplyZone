@@ -12,10 +12,14 @@ Encoding contract (decision D7, issue #84):
   that ``DomainConnect.verify_sig`` expects as ``qs``.
 * Both split a parameter on the first ``=`` only, and both compare the
   *decoded* parameter name with ``filter_items``.
+* ``_split_signed_query_string`` splits a full received query string into
+  the signing input (``qsfilter(qs, ['sig', 'key'])``), the raw ``sig`` value
+  and the decoded ``key`` value; ``domainconnectzone.v2.DomainConnect`` uses
+  it (issue #130).
 """
 import re
 
-from domainconnectzone.DomainConnectImpl import InvalidData
+from domainconnectzone.exceptions import InvalidData, InvalidSignature
 
 _MALFORMED_ESCAPE = re.compile(r'%(?![0-9A-Fa-f]{2})')
 _ESCAPE = re.compile(r'%([0-9A-Fa-f]{2})')
@@ -113,3 +117,40 @@ def qsfilter(qs, filter_items=[]):
             result.append(param)
 
     return '&'.join(result)
+
+
+_SIGNATURE_PARAMS = ('sig', 'key')
+
+
+def _split_signed_query_string(query_string):
+    """
+    Split a full received query string into (signed, sig, key).
+
+    *signed* is the query string minus the sig and key parameters, exactly
+    as received (qsfilter: draft-05 Section 8.3.4 step 6). *sig* is the raw
+    value of the sig parameter (verify_sig accepts it raw or decoded); *key*
+    is the percent-decoded value of the key parameter. Parameter names are
+    compared after percent-decoding, as in qsfilter. A missing parameter
+    gives None; None or '' as query_string gives ('', None, None).
+
+    :raises: InvalidSignature: If sig or key appears more than once, or the
+        key value has a malformed escape.
+    :raises: InvalidData: If a parameter name has a malformed escape.
+    """
+    found = {}
+    for param in (query_string or '').split('&'):
+        if '=' not in param:
+            continue
+        name, value = param.split('=', 1)
+        name = _percent_decode(name)
+        if name in _SIGNATURE_PARAMS:
+            if name in found:
+                raise InvalidSignature('Parameter {} appears more than once'.format(name))
+            found[name] = value
+    key = found.get('key')
+    if key is not None:
+        try:
+            key = _percent_decode(key)
+        except InvalidData:
+            raise InvalidSignature('Invalid key: ' + repr(key))
+    return qsfilter(query_string or '', list(_SIGNATURE_PARAMS)), found.get('sig'), key
