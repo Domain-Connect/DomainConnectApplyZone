@@ -277,3 +277,10 @@ Spec issue: [Domain-Connect/spec#248](https://github.com/Domain-Connect/spec/iss
 
 - The spec doesn't say what to do with a key record without p=, unknown keys, or an algorithm other than RS256.
 - We ignore malformed records and unknown keys, and support RS256 only.
+
+
+## TXT data in presentation format (#133)
+
+- 6.2 lets the quotes of a single string be dropped even with spaces, which RFC 1035 doesn't. Escapes and a bare " in that form aren't covered. We decode escapes and keep a bare " literal.
+- dc-prop-value says parameters are presentation format, but not how they combine with the template's quoting. We parse after substitution.
+- Nobody is named for splitting text over 255 octets, and "starts with" for Prefix isn't defined for multi-string records. We leave splitting to the provider and match on the joined text.
