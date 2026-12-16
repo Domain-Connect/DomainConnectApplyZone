@@ -175,7 +175,7 @@ Spec issue: [Domain-Connect/spec#244](https://github.com/Domain-Connect/spec/iss
 
 Spec issue: [Domain-Connect/spec#245](https://github.com/Domain-Connect/spec/issues/245)
 
-- Table 1 lists both as required for TXT, but §6.2 gives the mode a default of None.
+- Table 1 lists both as required for TXT, but Section 6.2 gives the mode a default of None.
 - Taken literally, 358 real templates fail on the mode and 1350 on the prefix.
 - Proposal: mode optional (default None), prefix required only with mode Prefix. That's what we do (#81).
 
@@ -192,8 +192,8 @@ Spec issue: [Domain-Connect/spec#246](https://github.com/Domain-Connect/spec/iss
 
 Spec issue: [Domain-Connect/spec#247](https://github.com/Domain-Connect/spec/issues/247)
 
-- §6.2 says data MUST NOT be present on A/AAAA/CNAME/MX/NS/SRV/SPFM records.
-- §6.2.1 says fields not defined for a type are ignored.
+- Section 6.2 says data MUST NOT be present on A/AAAA/CNAME/MX/NS/SRV/SPFM records.
+- Section 6.2.1 says fields not defined for a type are ignored.
 - Pick one. We ignore it (#81).
 
 ## Are variable names case-sensitive?
