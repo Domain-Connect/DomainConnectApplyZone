@@ -23,7 +23,7 @@ This directory contains the test suite for the `domainconnectzone` library.
 | `harness_utils.py` | Shared helpers for the YAML harnesses |
 | `known_failures.py` | `KNOWN_FAILURES`: standard-strict case id → GitHub issue that makes it pass |
 | `test_DomainConnect.py` | Python-specific API tests (constructor, signatures, …) |
-| `test_v2_api.py` | The v2 API (`DomainConnectV2`, `process_records_v2`, `ApplyResult`, record ids, pairing) and the deprecated legacy API (#130) |
+| `test_v2_api.py` | The v2 API (`domainconnectzone.v2`: `DomainConnect`, `process_records`, `ApplyResult`, record ids, pairing, signatures from `query_string`) and the deprecated legacy API (#130) |
 | `test_DomainConnectTemplates.py` | Tests for template enumeration / validation |
 | `test_sigutil.py` | Tests for the signature utility module |
 | `test_qsutils.py` | Tests for the query-string utility module |
@@ -56,7 +56,7 @@ public-key assembly, signature verification and input validation.
 
 | Set | Folder | Run with | Expected failures |
 |-----|--------|----------|-------------------|
-| standard-strict | `test_definitions/standard-strict/` | the v2 API (`DomainConnectV2`, `process_records_v2`, ...) | Cases listed in `known_failures.py`, until their issue is implemented |
+| standard-strict | `test_definitions/standard-strict/` | the v2 API (`domainconnectzone.v2`) | Cases listed in `known_failures.py`, until their issue is implemented |
 | legacy | `test_definitions/legacy/` | the deprecated legacy API (`DomainConnect`, `process_records`, ...) | None: every case must pass |
 
 Some cases describe behaviour that draft-05 changes, for example SRV service
@@ -133,9 +133,8 @@ the header of each `standard-strict/draft05_*_tests.yaml` file.
     provider_id: exampleservice.domainconnect.org
     service_id: template1
     ignore_signature: false
-    qs: null                          # query string for sig verification
-    sig: null                         # base64 signature
-    key: null                         # DNS key sub-domain
+    query_string: null                # received query string incl. sig and key
+                                      # (split by qsutil for the legacy run)
     multi_aware: false
     unique_id: null
 
@@ -255,7 +254,7 @@ An entry can hold:
 | `tracking`, `non-tracking` | parts that apply to one run of a `both` case only |
 | `skip_legacy` | the legacy run uses the legacy override of this id |
 
-Cases with `template_ref` to a vendored file are applied with `DomainConnectV2(providerId,
+Cases with `template_ref` to a vendored file are applied with `domainconnectzone.v2.DomainConnect(providerId,
 serviceId, compliance/templates)` (legacy: `DomainConnect`), so the library's file lookup is tested; the
 project-specific tests load the same files from there.
 

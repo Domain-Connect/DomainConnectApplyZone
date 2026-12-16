@@ -65,9 +65,7 @@ pseudo-record to its own representation.
     params: {IP: 192.0.2.1}     # optional variable values
     group_ids: [g1]             # optional groupId parameter
     mode: sync                  # optional: sync (default) or async
-    qs: "..."                   # optional: signed query string
-    sig: "..."                  # optional: signature
-    key: _dck1                  # optional: key (host prefix of the public key)
+    query_string: "a=1&sig=...&key=_dck1"  # optional: the received query string, sig and key included
     dns:                        # optional: TXT answers for the public key lookup
       _dck1.example.net: [["p=1,a=RS256,d=MIIB..."]]
     template:                   # the template, inline ...
@@ -128,7 +126,7 @@ pseudo-record to its own representation.
 
 The steps are applied one after the other to the same zone. A step has the
 same input fields as an `apply` case (`host`, `params`, `group_ids`, `mode`,
-`qs`, `sig`, `key`, `dns`), except `domain` and `zone`, which are given once
+`query_string`, `dns`), except `domain` and `zone`, which are given once
 for the whole sequence. Re-applying a template that is not `multiInstance` on
 the same host replaces the earlier instance. A `multiInstance` template adds
 another instance.
@@ -191,10 +189,13 @@ first. `contains` passes when every listed record matches an actual record.
 
 - `validate_template`: `input.template` is a template. `expect.valid: true`
   means the template must be accepted. `false` means it must be rejected.
-- `verify_signature`: the inputs are `sync_pub_key_domain`, `dns` (as above),
-  `qs`, `sig` and `key`. The public key is published at
-  `{key}.{sync_pub_key_domain}`. `expect.valid: true` means the signature over
-  `qs` must verify. `false` means verification must fail.
+- `verify_signature`: the inputs are `sync_pub_key_domain`, `dns` (as above)
+  and `query_string`, the query string as received with `sig` and `key`. The
+  implementation takes `sig` and `key` out itself; the signed data is the rest
+  of the query string, not reordered, decoded or re-encoded (draft-05 Section
+  8.3.4). The public key is published at `{key}.{sync_pub_key_domain}`.
+  `expect.valid: true` means the signature must verify. `false` means
+  verification must fail.
 - `public_key`: `input.txt_records` are the TXT records at the key name, each a
   list of character-strings. `expect.key` is the assembled key material
   (base64 without PEM armour), or `null` when the records give no usable key.
@@ -216,7 +217,7 @@ Run all `both` cases, plus the cases whose kind matches your provider.
 | `apexcname` | the APEXCNAME pseudo-type |
 | `redirect` | REDIR301/REDIR302 pseudo-types |
 | `spfm` | SPFM template records (SPF merge) |
-| `signature` | signature inputs (`qs`, `sig`, `key`, `dns`) or a template with `syncPubKeyDomain` |
+| `signature` | signature inputs (`query_string`, `dns`) or a template with `syncPubKeyDomain` |
 | `multi-instance` | a `multiInstance` template |
 
 Skip the tags your provider does not support.

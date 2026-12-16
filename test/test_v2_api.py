@@ -20,9 +20,6 @@ from domainconnectzone.v2 import ApplyResult
 from domainconnectzone.DomainConnectImpl import (
     get_active_records, get_records_variables, is_active_record)
 
-DomainConnectV2 = v2.DomainConnect
-process_records_v2 = v2.process_records
-get_records_variables_v2 = v2.get_records_variables
 
 DOMAIN = 'example.com'
 A_TEMPLATE = [{'type': 'A', 'host': 'www', 'pointsTo': '%ip%', 'ttl': 300}]
@@ -37,7 +34,7 @@ def _template(records=None, **extra):
 
 
 def _v2(zone, records=None, params=None, **kwargs):
-    return process_records_v2(records or A_TEMPLATE, zone, DOMAIN, '',
+    return v2.process_records(records or A_TEMPLATE, zone, DOMAIN, '',
                               params or {'ip': '192.0.2.1'}, **kwargs)
 
 
@@ -110,7 +107,7 @@ class ApplyResultTests(unittest.TestCase):
         self.assertEqual(result.created, result.final)
 
     def test_apply_template_v2_returns_apply_result(self):
-        result = DomainConnectV2(template=_template()).apply_template(
+        result = v2.DomainConnect(template=_template()).apply_template(
             [], DOMAIN, '', {'ip': '192.0.2.1'})
         self.assertIsInstance(result, ApplyResult)
         self.assertEqual(1, len(result.created))
@@ -246,36 +243,36 @@ class RecordIdTests(unittest.TestCase):
 class V2ApiTests(unittest.TestCase):
 
     def test_v2_signatures(self):
-        params = list(inspect.signature(DomainConnectV2.__init__).parameters)
+        params = list(inspect.signature(v2.DomainConnect.__init__).parameters)
         self.assertEqual(['self', 'provider_id', 'service_id', 'template_path', 'template',
                           'redir_template_records', 'ttl_policy', 'understood_extensions'],
                          params)
-        params = list(inspect.signature(DomainConnectV2.apply_template).parameters)
+        params = list(inspect.signature(v2.DomainConnect.apply_template).parameters)
         self.assertEqual(['self', 'zone_records', 'domain', 'host', 'params', 'group_ids',
                           'query_string', 'ignore_signature', 'multi_aware',
                           'unique_id', 'mode'], params)
         self.assertEqual(['self', 'query_string', 'ignore_signature'],
-                         list(inspect.signature(DomainConnectV2.verify_sig).parameters))
-        self.assertNotIn('compliance_mode', inspect.signature(process_records_v2).parameters)
+                         list(inspect.signature(v2.DomainConnect.verify_sig).parameters))
+        self.assertNotIn('compliance_mode', inspect.signature(v2.process_records).parameters)
 
     def test_v2_is_draft05(self):
         # #66: a group id matching no record raises InvalidGroupId
         with self.assertRaises(InvalidGroupId):
-            process_records_v2(GROUPED, [], DOMAIN, '', {'ip': '192.0.2.1'}, ['nope'])
+            v2.process_records(GROUPED, [], DOMAIN, '', {'ip': '192.0.2.1'}, ['nope'])
         with self.assertRaises(InvalidGroupId):
-            get_records_variables_v2(GROUPED, group=['nope'])
+            v2.get_records_variables(GROUPED, group=['nope'])
         with self.assertRaises(InvalidGroupId):
             v2.DomainConnectTemplates.get_variable_names(_template(GROUPED), group=['nope'])
 
     def test_v2_keeps_mode(self):
-        dc = DomainConnectV2(template=_template(syncBlock=True))
+        dc = v2.DomainConnect(template=_template(syncBlock=True))
         with self.assertRaises(InvalidTemplate):
             dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'})
         result = dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'}, mode='async')
         self.assertEqual(1, len(result.created))
 
     def test_v2_ttl_policy_and_extensions(self):
-        dc = DomainConnectV2(template=_template(), ttl_policy={'min': 600},
+        dc = v2.DomainConnect(template=_template(), ttl_policy={'min': 600},
                              understood_extensions=['vnd.example.foo'])
         result = dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'})
         self.assertEqual(600, result.created[0]['ttl'])
@@ -284,10 +281,10 @@ class V2ApiTests(unittest.TestCase):
     def test_v2_emits_no_deprecation_warning(self):
         with warnings.catch_warnings():
             warnings.simplefilter('error', DeprecationWarning)
-            dc = DomainConnectV2(template=_template())
+            dc = v2.DomainConnect(template=_template())
             dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'})
             _v2([])
-            get_records_variables_v2(A_TEMPLATE)
+            v2.get_records_variables(A_TEMPLATE)
             v2.DomainConnectTemplates.get_variable_names(_template())
 
     def test_v2_writes_dc2(self):
@@ -424,7 +421,7 @@ class QueryStringSignatureTests(unittest.TestCase):
     """v2 apply_template / verify_sig take the full received query string."""
 
     def _dc(self, **extra):
-        return DomainConnectV2(template=_template(SIG_RECORDS, syncPubKeyDomain='keys.example.net',
+        return v2.DomainConnect(template=_template(SIG_RECORDS, syncPubKeyDomain='keys.example.net',
                                                   **extra))
 
     def _apply(self, query_string, **kwargs):
