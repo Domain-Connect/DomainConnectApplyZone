@@ -10,7 +10,8 @@ names you know: `DomainConnect`, `process_records`, `get_records_variables` and
 pre-draft-05 behaviour and is deprecated.** To move to draft-05, change the imports to
 `from domainconnectzone.v2 import ...`, read the returned `ApplyResult` instead of the 3-tuple, and
 pass the received query string as `query_string` instead of `qs`, `sig` and `key`. Some changes
-apply to the existing API too; they are listed under "Breaking changes".
+apply to the existing API too; they are listed under "Breaking changes". Step by step instructions
+are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 
 ### Breaking changes (existing API, compared with 4.7.2)
 

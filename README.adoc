@@ -93,8 +93,8 @@ These behaviours differ between the two APIs:
 * ownership metadata is the list `_dc2` (v2) or the single dict `_dc`
   (legacy), see "Records" below;
 * a template record identical to an existing record is never a conflict
-  (v2, draft-05 §10.4.1.3); legacy skips it only in some cases;
-* every RRset gets one TTL (v2, draft-05 §10.2): a new record joining an
+  (v2, draft-05 Section 10.4.1.3); legacy skips it only in some cases;
+* every RRset gets one TTL (v2, draft-05 Section 10.2): a new record joining an
   existing RRset takes the lowest TTL of its existing records;
 * `spfRules` are validated, an existing SPF record that cannot be merged raises
   `InvalidData`, and in multi-aware calls the SPF record keeps track of which
@@ -114,6 +114,139 @@ All other draft-05 rules (for example `crit` with the draft-05 names,
 CNAME exclusivity, SRV protocol/service values, signature and `syncPubKeyDomain`
 checks and query-string decoding) apply to both APIs. See `CHANGELOG.md` for the
 full list of changes.
+
+== Migrating from 4.7.2 to 5.0.0
+
+There are two ways to upgrade: keep the deprecated API for now (step 1 only),
+or move to `domainconnectzone.v2` (steps 1 and 2). The deprecated API will be
+removed in a later major release.
+
+=== Step 1: changes needed with either API
+
+* *Dependency*: install the new requirement `idna>=3.0` (pulled in by `pip`).
+* *`apply_redir`*: remove the argument from `DomainConnect(...)` calls. It was
+  never used.
+* *`qs2dict`*: it now percent-decodes names and values (`+` stays a plus) and
+  raises `InvalidData` for a malformed escape. Remove your own decoding of its
+  result.
+* *Errors*: expect `InvalidTemplate` from `apply_template()` for an unsupported
+  `templateSpecVersion`, an unknown `crit` name, or an invalid
+  `syncPubKeyDomain`. In 4.7.2 an invalid `syncPubKeyDomain` raised
+  `InvalidSignature`. Expect `InvalidData` for an invalid `domain` or `host`,
+  and for `ttl`, `priority`, `weight` or `port` values that are not plain
+  numbers in range.
+* *`validate_template()`* (and `create_template()` / `update_template()`)
+  raises only `InvalidTemplate`. Catch that instead of `InvalidData` or
+  `KeyError`. It checks the draft-05 syntax rules, so some templates that
+  passed before now fail.
+* *Private helpers*: `_CORE_TYPES`, `_NORMALISE_CASE_PRESERVE` and
+  `_is_int_field` are gone from `DomainConnectImpl`.
+
+The results also change in some cases, with no code change on your side: CNAME
+exclusivity also covers custom types, SRV conflicts only apply within the same
+service, SPF qualifiers are merged, and group re-apply behaves differently. See
+"Breaking changes" in `CHANGELOG.md`.
+
+If you stay on the deprecated API, you can silence its `DeprecationWarning`:
+
+[source,python]
+----
+import warnings
+warnings.filterwarnings('ignore', category=DeprecationWarning,
+                        message='.*pre-draft-05 \\(legacy\\)')
+----
+
+=== Step 2: move to `domainconnectzone.v2`
+
+==== Imports
+
+[source,python]
+----
+# 4.7.2
+from domainconnectzone import DomainConnect, process_records, DomainConnectTemplates
+# 5.0.0
+from domainconnectzone.v2 import DomainConnect, process_records, DomainConnectTemplates, ApplyResult
+----
+
+The exceptions (`InvalidTemplate`, `InvalidData`, ...) are still imported from
+`domainconnectzone`.
+
+==== Constructor
+
+`DomainConnect(...)` takes the same arguments, plus two optional ones:
+`ttl_policy` and `understood_extensions` (see "Constructor parameters").
+
+==== apply_template(): signature input
+
+Pass the query string exactly as received, including `sig` and `key`, as
+`query_string`. Do not split it yourself:
+
+[source,python]
+----
+# 4.7.2
+dc.apply_template(zone, domain, host, params, qs=qs_without_sig_and_key, sig=sig, key=key)
+# 5.0.0
+dc.apply_template(zone, domain, host, params, query_string=request_query_string)
+----
+
+`verify_sig(qs, sig, key)` is now `verify_sig(query_string)` in the same way.
+
+==== apply_template(): mode
+
+`apply_template()` has a new `mode` argument. Its default `"sync"` is the
+synchronous flow: a template with `syncPubKeyDomain` needs a valid signature,
+and a template with `syncBlock: true` raises `InvalidTemplate`. For the
+asynchronous (OAuth) flow pass `mode="async"`: no signature is needed, and
+`syncBlock` is ignored. In 4.7.2 the asynchronous flow had to pass
+`ignore_signature=True` for a template with `syncPubKeyDomain`; in v2 that
+argument only remains for skipping verification on purpose.
+
+==== Result
+
+`apply_template()` and `process_records()` return an `ApplyResult` instead of
+the tuple `(new_records, deleted_records, final_records)`. Apply `deleted` and
+`created` to your zone, and replace each `before` of `changed` with its
+`after`. Use `final` if you store the whole zone. To get the 4.7.2 lists back
+during the move:
+
+[source,python]
+----
+result = dc.apply_template(zone, domain, host, params, query_string=qs)
+new_records = result.created + [after for _, after in result.changed]
+deleted_records = result.deleted + [before for before, _ in result.changed]
+final_records = result.final
+----
+
+Returned records no longer carry the `_delete` / `_replace` flags. A record
+whose only change is its ownership metadata is reported in `changed`.
+
+To match records more easily, give your zone records an `id` (for example
+your database key, a string unique in the zone). `deleted`, `before`, `after`
+and the untouched records in `final` keep it, and created records have none
+(see "Records").
+
+==== Ownership metadata
+
+With `multi_aware=True` the ownership metadata is the list `_dc2` (one entry
+per template instance) instead of the dict `_dc`. Records you stored with
+`_dc` are read as they are, so no data migration is needed. Store the `_dc2`
+of the returned records from then on. If a record has both, `_dc2` wins.
+
+==== Behaviour to check
+
+These rules apply only in v2:
+
+* `group_ids` that match no template record raise `InvalidGroupId` (a subclass
+  of `InvalidData`). An empty-string group id counts as not supplied.
+* An SRV `protocol` must have its `_` (`_tcp`). `tcp` is rejected.
+* `spfRules` are validated. An existing SPF record that cannot be merged
+  raises `InvalidData`.
+* A record identical to an existing one is kept, not deleted and re-added.
+* A new record that joins an existing RRset takes the RRset's lowest TTL.
+
+`domainconnectzone.v2.DomainConnectTemplates.get_variable_names()` and
+`get_records_variables()` raise `InvalidGroupId` in the same way. All other
+methods are unchanged.
 
 == Usage
 
@@ -200,7 +333,7 @@ Without this parameter, applying a template with a REDIR301/REDIR302 record rais
 ===== crit
 
 A template, or a template record, may list names in `crit` ("must
-understand", draft-05 §6.1.1, §6.2.1). If a listed name is present and not
+understand", draft-05 Section 6.1.1, Section 6.2.1). If a listed name is present and not
 understood, the template is not applied and `InvalidTemplate` is raised. The
 library understands every template property and record field defined in
 draft-05, including the properties the DNS Provider handles itself
@@ -253,13 +386,13 @@ must be a valid record name (see "Domain names" below), otherwise
 |[string,]
 |(optional) This is a list of groups to apply. If None or empty, the entire template will be applied.
 Otherwise the records whose `groupId` is in the list are applied, and records without
-`groupId` are always applied (draft-05 §10.3). Unknown ids are ignored as long as one id
+`groupId` are always applied (draft-05 Section 10.3). Unknown ids are ignored as long as one id
 matches. In v2 an id list that matches no record's `groupId` raises
 `InvalidGroupId` before anything is changed, and empty-string ids count as not supplied
 (`['']` applies the whole template). In the legacy API a non-matching list applies only the
 records without `groupId`. In a multi-aware re-apply (template not `multiInstance`) with
 group ids, only the previous records of these groups and the records without `groupId`
-are replaced; records of other groups stay (draft-05 §10.3.1).
+are replaced; records of other groups stay (draft-05 Section 10.3.1).
 
 |*Query String (query_string)*
 |string
@@ -306,7 +439,7 @@ verifies the signature of a template with `syncPubKeyDomain` unless
 
 . `mode` is valid (`ValueError`);
 . `templateSpecVersion`, if present, is supported: only the JSON integer `1`
-  (`InvalidTemplate`, draft-05 §6.1.1);
+  (`InvalidTemplate`, draft-05 Section 6.1.1);
 . `crit` of the template and of all its records (`InvalidTemplate`);
 . `syncBlock` in mode `"sync"` (`InvalidTemplate`);
 . `hostRequired`: a host is given (`HostRequired`);
@@ -396,7 +529,7 @@ domain or host, or a template whose records conflict with each other.
 
 |*InvalidGroupId*
 |(v2 only) This is raised when `group_ids` is given and none of its
-ids matches the `groupId` of a template record (draft-05 §10.3). Nothing is
+ids matches the `groupId` of a template record (draft-05 Section 10.3). Nothing is
 changed. It is a subclass of `InvalidData`.
 
 |*InvalidTemplate*
@@ -415,7 +548,7 @@ for an invalid `ttl_policy` or `understood_extensions`.
 ===== Variables
 
 Variables in template fields are written `%name%`, where the name consists of
-letters, digits, `-` and `_` (draft-05 §3). `%%` is a literal `%`; any other
+letters, digits, `-` and `_` (draft-05 Section 3). `%%` is a literal `%`; any other
 `%` raises `InvalidTemplate`. Parameter values are inserted as they are and are
 not scanned for variables again. `%domain%`, `%host%` and `%fqdn%` are always
 available.
@@ -428,7 +561,7 @@ Otherwise `InvalidData` is raised.
 ===== Domain names (IDN)
 
 Host/name (after variable substitution), CNAME/APEXCNAME/MX/NS `pointsTo` and
-SRV `target` accept internationalized domain names (draft-05 §3): every label
+SRV `target` accept internationalized domain names (draft-05 Section 3): every label
 is an LDH label, a valid A-label (`xn--...`) or a U-label valid under IDNA2008
 (`bücher`). The value is lowercased first (`Bücher` is accepted as `bücher`);
 no other mapping is applied. A label that contains `_` (`_dmarc`,
@@ -611,7 +744,7 @@ If the signature fails, an InvalidSignature exception is raised.
 without the leading `?`, including `sig` and `key`. The library takes `sig` and
 `key` out (parameter names are compared after percent-decoding, so `si%67` is
 `sig`) and verifies the signature over the rest, which is not reordered, decoded
-or re-encoded (draft-05 §8.3.4 step 6). A missing or empty `sig` or `key`, or
+or re-encoded (draft-05 Section 8.3.4 step 6). A missing or empty `sig` or `key`, or
 `sig` or `key` given more than once, raises `InvalidSignature`; a malformed
 `%` escape in a parameter name raises `InvalidData`. The `key` value is
 percent-decoded.
@@ -621,7 +754,7 @@ parts separately, as in 4.7.2: `qs` must be the query string exactly as received
 minus `sig` and `key` (use `qsfilter(qs, ['sig', 'key'])`; do not rebuild it from
 the output of `qs2dict`).
 
-The `sig` value may be in any of three forms (draft-05 §8.3.4 step 7):
+The `sig` value may be in any of three forms (draft-05 Section 8.3.4 step 7):
 
 * raw, as it appears in the query string (percent-encoded, e.g. `...%2B...%3D%3D`),
 * percent-decoded (plain base64), or
@@ -632,14 +765,14 @@ normalisation the value is base64-decoded strictly; a malformed `%` escape or a
 character outside the base64 alphabet makes verification fail with
 `InvalidSignature`.
 
-`key` must be a single `dc-key-label` (draft-05 §3): either an LDH label
+`key` must be a single `dc-key-label` (draft-05 Section 3): either an LDH label
 (letters, digits and hyphens, 1-63 octets, no hyphen at either end; `xn--`
 labels included) or an underscore label (`_` followed only by letters, digits
 or hyphens, at most 63 octets in total, so `_dck_1` is invalid). Any other key,
 e.g. one containing a dot, raises `InvalidSignature` before any DNS lookup.
 
 The public key is read from the TXT records at `<key>.<syncPubKeyDomain>`
-(draft-05 §6.4). Before the lookup, `apply_template` checks that
+(draft-05 Section 6.4). Before the lookup, `apply_template` checks that
 `syncPubKeyDomain` is a valid `dc-pubkey-domain` and raises `InvalidTemplate`
 otherwise (only when a signature is verified, i.e. not with
 `ignore_signature=True`). The character-strings of each record are concatenated, and
@@ -756,7 +889,7 @@ first error, naming the record index and field. An invalid `providerId`/`service
 raises `InvalidTemplate` too (before 5.0.0 it raised `InvalidData`). If
 `understood_extensions` is given (not None), it replaces the set given to the
 constructor for this call.
-The draft-05 syntax rules (§3, §6.1, §6.2, §9.1.2) are checked in code, also
+The draft-05 syntax rules (Section 3, Section 6.1, Section 6.2, Section 9.1.2) are checked in code, also
 without a `template.schema`: required properties and fields, `dc-id`, display
 names and descriptions, `version`, supported `templateSpecVersion`, https
 `logoUrl`, booleans, property and field names, `crit`, record `type`,
@@ -765,7 +898,7 @@ literal names, addresses, SRV protocol/service and `spfRules`, and variables
 named like reserved apply parameters (e.g. `%state%`, `%key%`).
 
 `syncPubKeyDomain` must be a `dc-pubkey-domain` and `syncRedirectDomain` a
-`dc-host-list` (draft-05 §3); otherwise, or if the value is not a string,
+`dc-host-list` (draft-05 Section 3); otherwise, or if the value is not a string,
 `InvalidTemplate` is raised. A domain name may use A-labels (`xn--...`) or
 U-labels (validated per IDNA2008, without mapping, so `Bücher.de` is rejected);
 it needs at least two labels, its last label must not be all digits, it must not
@@ -1041,7 +1174,7 @@ APIs (v2 and legacy) as part of its unit tests.
 
 Several helper functions are included for dealing with query strings.
 
-Encoding contract (draft-05 §8.3.2, §8.3.4):
+Encoding contract (draft-05 Section 8.3.2, Section 8.3.4):
 
 * `qs2dict` percent-decodes parameter names and values per RFC 3986 (UTF-8).
   `+` is *not* a space: it stays a literal plus, so a space has to be sent as `%20`.
@@ -1086,7 +1219,7 @@ percent-decode the result of `qs2dict` themselves (e.g. with
 This is similar to the above but returns the results as a string. The kept
 parameters are not decoded or re-encoded, so with `filter_items=['sig', 'key']`
 the result is the signing input (the received query string minus `sig` and
-`key`, draft-05 §8.3.4) that the deprecated `verify_sig()` expects as `qs`; the v2
+`key`, draft-05 Section 8.3.4) that the deprecated `verify_sig()` expects as `qs`; the v2
 `verify_sig()` and `apply_template()` do this split themselves.
 
 [source,python]
