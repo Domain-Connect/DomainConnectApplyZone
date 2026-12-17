@@ -1,0 +1,2553 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Host name rendering: relative, absolute, \"@\", empty, wildcard and underscore names"
+tests:
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: txt_underscore_first
+    description: TXT record with leading underscore in host is added
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: _bar.sub, data: abcnew, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _bar.sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: txt_underscore_middle
+    description: TXT record with underscore in middle of host is added
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: bar._sub, data: abcnew, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: txt_underscore_both
+    description: TXT record with underscore in both parts of host is added
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: _bar._sub, data: abcnew, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _bar._sub.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  # ---------------------------------------------------------------------------
+  # Variable / Parameter resolution
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_host_set_to_domain_only
+    description: Host set to domain.  resolves to apex (@)
+    kind: both
+    input:
+      domain: example.com
+      host: foo
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%domain%.', pointsTo: 127.0.0.1, ttl: 600}
+        - {type: CNAME, host: '@', pointsTo: foo.bar.com, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: foo.example.com., type: CNAME, ttl: 600, rdata: foo.bar.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_long_domain_fully_qualified
+    description: Fully-qualified long host is trimmed to relative name
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo.bar.x.y.foo.com., pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.bar.x.y.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_host_domain_without_dot
+    description: '%host%.%domain% without trailing dot is treated as literal (appended to host)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%host%.%domain%', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_host_domain_with_dot
+    description: '%host%.%domain%. with trailing dot resolves to host'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%host%.%domain%.', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_fqdn_without_dot
+    description: '%fqdn% without trailing dot is treated as literal'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%fqdn%', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com.bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_fqdn_with_dot
+    description: '%fqdn%. with trailing dot resolves to host'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%fqdn%.', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_host_with_host_param
+    description: '@ in template host resolves to the host parameter'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_with_host
+    description: '@ in template pointsTo resolves to fqdn when host is set'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: bar.foo.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_host_without_host_param
+    description: '@ in template host resolves to apex when no host parameter given'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_without_host
+    description: '@ in template pointsTo resolves to domain when no host parameter given'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: bar, pointsTo: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: foo.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_mx_with_host
+    description: '@ in MX pointsTo resolves to fqdn when host is set'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: '@', priority: 10, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 10 bar.foo.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_mx_without_host
+    description: '@ in MX pointsTo resolves to domain when no host parameter given'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: '@', priority: 10, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 foo.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_a_with_host
+    description: '@ in A pointsTo is rejected — fqdn is not a valid IPv4'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_a_without_host
+    description: '@ in A pointsTo is rejected — fqdn is not a valid IPv4'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_aaaa_with_host
+    description: '@ in AAAA pointsTo is rejected — fqdn is not a valid IPv6'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_aaaa_without_host
+    description: '@ in AAAA pointsTo is rejected — fqdn is not a valid IPv6'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_ns_with_host
+    description: '@ in NS pointsTo is rejected — circular delegation'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_pointsto_ns_without_host
+    description: '@ in NS pointsTo is rejected — circular delegation'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_pointsto_a
+    description: Empty pointsTo in A is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_pointsto_aaaa
+    description: Empty pointsTo in AAAA is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_pointsto_cname
+    description: Empty pointsTo in CNAME is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: sub, pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_pointsto_mx
+    description: Empty pointsTo in MX is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: '', priority: 10, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_pointsto_ns
+    description: Empty pointsTo in NS is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_target_srv
+    description: Empty target in SRV is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: '', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_target_srv_with_host
+    description: '@ in SRV target resolves to fqdn when host is set'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: '@', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 bar.foo.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_target_srv_without_host
+    description: '@ in SRV name and target with no host resolve to apex / domain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: '@', protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 80, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._tcp.foo.com., type: SRV, ttl: 400, rdata: 10 10 80 foo.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_cname_host_too_long
+    description: 'CNAME with host exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, pointsTo: bar.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: exception_cname_trailing_dot_in_host
+    description: CNAME with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo., pointsTo: bar.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 10.2
+  - id: exception_a_trailing_dot_in_host
+    description: A record with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo., pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_a_host_too_long
+    description: 'A record with host exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 10.2
+  - id: exception_aaaa_trailing_dot_in_host
+    description: AAAA record with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: foo., pointsTo: '::1', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_aaaa_host_too_long
+    description: 'AAAA record with host exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, pointsTo: '::1', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_srv_host_too_long
+    description: SRV record with host exceeding max DNS name length is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: 1223456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_srv_host_trailing_dot
+    description: SRV record with trailing dot in host is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: foo., target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_absolute_no_host
+    description: SRV name with trailing dot is absolute and used as-is (no host)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_absolute_with_host
+    description: SRV name with trailing dot is absolute and used as-is, not qualified with host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.bar.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_absolute_scope_root_with_host
+    description: SRV name equal to absolute host.domain. resolves to the root of the applied scope
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: bar.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_absolute_fqdn_var_with_host
+    description: SRV name '_sip._tcp.%fqdn%.' with trailing dot is absolute and resolves under host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.%fqdn%., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_absolute_apex_with_host
+    description: SRV absolute name at the zone apex is placed relative to apex even when host is set
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_absolute_domain_root_with_host
+    description: SRV absolute name equal to domain. resolves to apex (@) even when host is set
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_absolute_other_host_with_host
+    description: SRV absolute name under another host of the domain is placed there even when host is set
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.baz.foo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.baz.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_srv_name_absolute_outside_domain_with_host
+    description: SRV absolute name outside the domain is rejected (host set)
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.other.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_srv_name_absolute_outside_domain_no_host
+    description: SRV absolute name outside the domain is rejected (no host)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.other.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_srv_name_absolute_domain_suffix_not_label_boundary
+    description: SRV absolute name ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.notfoo.com., target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 10.2
+  - id: exception_a_host_absolute_domain_suffix_not_label_boundary
+    description: A absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: www.notfoo.com., pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 3
+  - id: exception_a_wildcard_host_absolute_domain_suffix_not_label_boundary
+    description: A wildcard absolute host ending in the domain string but not on a label boundary (*.www.notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.www.notfoo.com.', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 10.2
+  - id: exception_aaaa_host_absolute_domain_suffix_not_label_boundary
+    description: AAAA absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: www.notfoo.com., pointsTo: '::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: exception_cname_host_absolute_domain_suffix_not_label_boundary
+    description: CNAME absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www.notfoo.com., pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 10.2
+  - id: exception_txt_host_absolute_domain_suffix_not_label_boundary
+    description: TXT absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: www.notfoo.com., data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: exception_mx_host_absolute_domain_suffix_not_label_boundary
+    description: MX absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: www.notfoo.com., pointsTo: mx.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: exception_ns_host_absolute_domain_suffix_not_label_boundary
+    description: NS absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub.notfoo.com., pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_caa_host_absolute_domain_suffix_not_label_boundary
+    description: CAA (custom) absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: www.notfoo.com., data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Underscore in host — all core record types
+  # ---------------------------------------------------------------------------
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: a_underscore_leading_host
+    description: A record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: _verify, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: a_underscore_middle_host
+    description: A record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: tinkermail_verify, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: aaaa_underscore_leading_host
+    description: AAAA record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: _verify, pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: aaaa_underscore_middle_host
+    description: AAAA record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: tinkermail_verify, pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: mx_underscore_leading_host
+    description: MX record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: _mail, pointsTo: mx.example.com, ttl: 300, priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: mx_underscore_middle_host
+    description: MX record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: sub_domain, pointsTo: mx.example.com, ttl: 300, priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub_domain.foo.com., type: MX, ttl: 300, rdata: 10 mx.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_underscore_leading_host
+    description: CNAME record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: _verify, pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_underscore_middle_host
+    description: CNAME record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: tinkermail_verify, pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: ns_underscore_leading_host
+    description: NS record with leading underscore in host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: _sub, pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sub.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: ns_underscore_middle_host
+    description: NS record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub_zone, pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub_zone.foo.com., type: NS, ttl: 300, rdata: ns.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: txt_underscore_middle_host
+    description: TXT record with underscore in the middle of host is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: tinkermail_verify, data: somevalue, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: tinkermail_verify.foo.com., type: TXT, ttl: 300, rdata: '"somevalue"'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: srv_underscore_middle_name
+    description: SRV record with underscore in the middle of name is allowed
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip_old, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp._sip_old.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_txt_host_with_space
+    description: 'TXT with a host containing a space is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: with space, data: foo}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Wildcard host support
+  # ---------------------------------------------------------------------------
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_wildcard_bare_no_host
+    description: CNAME with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_wildcard_bare_with_host
+    description: CNAME with bare '*' host applied under a sub-host becomes '*.sub'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_wildcard_with_sub_no_host
+    description: CNAME with '*.sub' host at apex adds '*.sub' record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.sub', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_wildcard_with_sub_and_host
+    description: CNAME with '*.sub' host applied under 'bar' becomes '*.sub.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.sub', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.sub.bar.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: a_wildcard_bare_no_host
+    description: A record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: a_wildcard_bare_with_host
+    description: A record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_wildcard_variable_pointsto
+    description: CNAME wildcard host with variable in pointsTo resolves correctly
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {prefix: myserver}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*', pointsTo: '%prefix%.hav.sh', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: myserver.hav.sh.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_wildcard_fqdn_equals_domain
+    description: Wildcard FQDN host '*.foo.com.' resolves to '*' at apex (line 212-213)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.foo.com.', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: cname_wildcard_fqdn_subdomain
+    description: Wildcard FQDN host '*.sub.foo.com.' trims domain suffix to '*.sub' (line 214-215)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.sub.foo.com.', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.sub.foo.com.', type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: aaaa_wildcard_bare_no_host
+    description: AAAA record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '*', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: aaaa_wildcard_bare_with_host
+    description: AAAA record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '*', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: txt_wildcard_bare_no_host
+    description: TXT record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '*', data: 'v=spf1 include:example.com ~all', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: txt_wildcard_bare_with_host
+    description: TXT record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '*', data: 'v=spf1 include:example.com ~all', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:example.com ~all"'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: mx_wildcard_bare_no_host
+    description: MX record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '*', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: mx_wildcard_bare_with_host
+    description: MX record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '*', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: ns_wildcard_bare_no_host
+    description: NS record with bare '*' host at apex adds wildcard record
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '*', pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: ns_wildcard_bare_with_host
+    description: NS record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '*', pointsTo: ns.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: NS, ttl: 300, rdata: ns.example.com.}
+
+  # Spec: Section 9.3.2, Section 3
+  - id: exception_wildcard_not_leftmost
+    description: 'Wildcard ''*'' in non-leftmost position is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo.*, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 3
+  - id: exception_wildcard_middle_label
+    description: 'Wildcard in a middle label like ''_bar.*.foo'' is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: _bar.*.foo, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 3
+  - id: exception_wildcard_dot_star
+    description: 'Host ''*.*'' (two wildcards / wildcard label) is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.*', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.3.2, Section 3
+  - id: exception_wildcard_dot_at
+    description: 'Host ''*.@'' is syntactically invalid and is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.@', pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_a
+    description: 'A: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_aaaa
+    description: 'AAAA: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_cname
+    description: 'CNAME: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_apexcname
+    description: 'APEXCNAME: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_txt
+    description: 'TXT: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_mx
+    description: 'MX: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.net, priority: 10, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_ns
+    description: 'NS: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_srv
+    description: 'SRV: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 10, port: 5060, target: sip.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.2, Section 3
+  - id: d05_host_param_at_caa
+    description: 'CAA: "@" as the host parameter is rejected (not a domain name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: '@'
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_a
+    description: 'A: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%v%', pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_a
+    description: 'A: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: sub.%v%, pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_a
+    description: 'A: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%v%.sub', pointsTo: 127.0.0.1, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_aaaa
+    description: 'AAAA: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%v%', pointsTo: '2001:db8::1', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_aaaa
+    description: 'AAAA: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: sub.%v%, pointsTo: '2001:db8::1', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_aaaa
+    description: 'AAAA: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%v%.sub', pointsTo: '2001:db8::1', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_cname
+    description: 'CNAME: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%v%', pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_cname
+    description: 'CNAME: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: sub.%v%, pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_cname
+    description: 'CNAME: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%v%.sub', pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_apexcname
+    description: 'APEXCNAME: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '%v%', pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_apexcname
+    description: 'APEXCNAME: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: sub.%v%, pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_apexcname
+    description: 'APEXCNAME: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '%v%.sub', pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_txt
+    description: 'TXT: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%v%', data: hello, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_txt
+    description: 'TXT: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub.%v%, data: hello, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_txt
+    description: 'TXT: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%v%.sub', data: hello, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_mx
+    description: 'MX: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%v%', pointsTo: mail.example.net, priority: 10, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_mx
+    description: 'MX: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: sub.%v%, pointsTo: mail.example.net, priority: 10, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_mx
+    description: 'MX: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%v%.sub', pointsTo: mail.example.net, priority: 10, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_ns
+    description: 'NS: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%v%', pointsTo: ns1.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_ns
+    description: 'NS: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub.%v%, pointsTo: ns1.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_ns
+    description: 'NS: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%v%.sub', pointsTo: ns1.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_srv
+    description: 'SRV: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%v%', service: _sip, protocol: _tcp, priority: 10, weight: 10, port: 5060, target: sip.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_srv
+    description: 'SRV: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: sub.%v%, service: _sip, protocol: _tcp, priority: 10, weight: 10, port: 5060, target: sip.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_srv
+    description: 'SRV: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%v%.sub', service: _sip, protocol: _tcp, priority: 10, weight: 10, port: 5060, target: sip.example.net, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
+  # Spec: Section 6.2, Section 9.3.2
+  - id: d05_var_at_alone_in_host_caa
+    description: 'CAA: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%v%', data: 0 issue "ca.example.net", ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_after_label_caa
+    description: 'CAA: "@" from a variable value inside a host/name (sub.%v%) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: sub.%v%, data: 0 issue "ca.example.net", ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_var_at_embedded_before_label_caa
+    description: 'CAA: "@" from a variable value inside a host/name (%v%.sub) is rejected'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v: '@'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%v%.sub', data: 0 issue "ca.example.net", ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2
+  - id: d05_pointsto_not_relative_to_host_cname
+    description: 'CNAME: pointsTo without a trailing dot is fully qualified, not relative to the host parameter'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.bar.foo.com., type: CNAME, ttl: 400, rdata: target.example.net.}
+
+  # Spec: Section 6.2
+  - id: d05_pointsto_not_relative_to_host_mx
+    description: 'MX: pointsTo without a trailing dot is fully qualified, not relative to the host parameter'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.net, priority: 10, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 10 mail.example.net.}
+
+  # Spec: Section 6.2
+  - id: d05_pointsto_not_relative_to_host_ns
+    description: 'NS: pointsTo without a trailing dot is fully qualified, not relative to the host parameter'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.bar.foo.com., type: NS, ttl: 400, rdata: ns1.example.net.}
+
+  # Spec: Section 6.2
+  - id: d05_target_not_relative_to_host_srv
+    description: 'SRV: target without a trailing dot is fully qualified, not relative to the host parameter'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 10, port: 5060, target: sip.example.net, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5060 sip.example.net.}

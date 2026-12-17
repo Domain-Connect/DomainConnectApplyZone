@@ -1,0 +1,409 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "APEXCNAME and REDIR301/REDIR302 pseudo-types (reserved, behaviour from DC-SPEC)"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # Redirect template tests
+  # ---------------------------------------------------------------------------
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC)
+  - id: template_apply_redirect
+    description: Apply redirect template to empty zone
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {IP: 127.0.0.1, RANDOMTEXT: foobar}
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: templateredir}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: www.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: foo.com., type: REDIR301, rdata: 'http://www.foo.com'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC)
+  - id: template_apply_redirect_subdomain_conflict
+    description: Apply redirect template under subdomain with existing conflicting records
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: bar
+      params: {IP: 127.0.0.1, RANDOMTEXT: 'shm:foobar'}
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: templateredir}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 1.1.1.1}
+      - {name: bar.foo.com., type: REDIR302, rdata: 'http://other.com'}
+      - {name: www.bar.foo.com., type: TXT, ttl: 600, rdata: '"shm:barfoo"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: www.bar.foo.com., type: TXT, ttl: 1800, rdata: '"shm:foobar"'}
+      - {name: bar.foo.com., type: REDIR301, rdata: 'http://www.bar.foo.com'}
+
+  # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_existing_redirect_raises
+    description: An existing SPF record with redirect= cannot be merged -> error, nothing is dropped silently
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 redirect=_spf.example.net"'}
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (redirect= rejected in spfRules)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_redirect_rejected
+    description: spfRules containing a redirect= modifier -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: redirect=_spf.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # APEXCNAME
+  # ---------------------------------------------------------------------------
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: apexcname_basic
+    description: APEXCNAME creates a record at the apex (@) with no host field
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, pointsTo: target.example.com, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: APEXCNAME, ttl: 600, rdata: target.example.com.}
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: apexcname_host_at
+    description: APEXCNAME with explicit host '@' is accepted
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.com, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: APEXCNAME, ttl: 600, rdata: target.example.com.}
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: apexcname_host_non_apex_rejected
+    description: APEXCNAME with host other than '@' is rejected
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: sub, pointsTo: target.example.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: exception_apexcname_host_absolute_domain_suffix_not_label_boundary
+    description: APEXCNAME absolute host ending in the domain string but not on a label boundary (notfoo.com.) is rejected
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: notfoo.com., pointsTo: target.example.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: apexcname_delete_conflicts
+    description: APEXCNAME deletes conflicting records at @ (A, AAAA, CNAME, MX, TXT)
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, pointsTo: target.example.com, ttl: 600}
+      zone:
+      - {name: foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      - {name: foo.com., type: CNAME, ttl: 300, rdata: old.example.com.}
+      - {name: foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      - {name: foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: APEXCNAME, ttl: 600, rdata: target.example.com.}
+      - {name: foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: apexcname_no_delete_other_hosts
+    description: APEXCNAME only deletes records at @, not at other hosts
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, pointsTo: target.example.com, ttl: 600}
+      zone:
+      - {name: foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: sub.foo.com., type: A, ttl: 300, rdata: 5.6.7.8}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: APEXCNAME, ttl: 600, rdata: target.example.com.}
+      - {name: sub.foo.com., type: A, ttl: 300, rdata: 5.6.7.8}
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: apexcname_conflict_itself
+    description: Two APEXCNAME records in same template are rejected
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, pointsTo: target1.example.com, ttl: 600}
+        - {type: APEXCNAME, pointsTo: target2.example.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 12.2, Section 10.4 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: apexcname_variable_substitution
+    description: APEXCNAME supports %variable% substitution in pointsTo
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: foo.com
+      host: ''
+      params: {target: target.example.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, pointsTo: '%target%', ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: APEXCNAME, ttl: 600, rdata: target.example.com.}
+
+  # ---------------------------------------------------------------------------
+  # REDIR
+  # ---------------------------------------------------------------------------
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC)
+  - id: redir301_basic
+    description: REDIR301 replaces A/AAAA/CNAME at host and adds redirect record
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: bar
+      params: {target: example.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: 'http://%target%'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: REDIR301, rdata: 'http://example.com'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC)
+  - id: redir301_double
+    description: Two REDIR301 records at different hosts both get redirect records
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {target: example.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: www, target: 'http://%target%'}
+        - {type: REDIR301, host: '@', target: 'http://www.%fqdn%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: REDIR301, rdata: 'http://www.foo.com'}
+      - {name: www.foo.com., type: REDIR301, rdata: 'http://example.com'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC)
+  - id: redir302_basic
+    description: REDIR302 replaces A/AAAA/CNAME at host and adds redirect record
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: 'http://example.com'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: REDIR302, rdata: 'http://example.com'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC)
+  - id: exception_redir301_empty_target
+    description: REDIR301 with empty target is rejected
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: '', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC)
+  - id: exception_redir302_invalid_target
+    description: REDIR302 with an invalid URL target is rejected
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: 'http://ijfjiör@@@a:43244434::', ttl: 600}
+      zone: []
+    expect: {outcome: error}

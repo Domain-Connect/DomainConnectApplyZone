@@ -1,6 +1,11 @@
 import json
 import unittest
-from domainconnectzone import DomainConnectTemplates, InvalidData, InvalidTemplate
+from domainconnectzone import DomainConnectTemplates, InvalidGroupId, InvalidTemplate
+
+try:
+    from .harness_utils import LEGACY, STRICT, api_get_variable_names
+except ImportError:
+    from harness_utils import LEGACY, STRICT, api_get_variable_names  # type: ignore[no-redef]
 
 import sys
 if sys.version_info >= (3, 3):
@@ -50,7 +55,7 @@ class TestDomainConnectTemplates(unittest.TestCase):
                     {"type": "A", "groupId": "1", "host": "@", "pointsTo": "127.0.0.1", "ttl": 300},
                     {"type": "TXT", "groupId": "1", "host": "@", "data": "foo", "ttl": 300},
                     {"type": "SPFM", "groupId": "1", "host": "@", "spfRules": "include:foo.com", "ttl": 300},
-                    {'type': 'SRV', 'name': '_abc', 'target': '127.0.0.1', 'protocol': 'UDP', 'service': 'foo.com',
+                    {'type': 'SRV', 'name': '_abc', 'target': '127.0.0.1', 'protocol': '_udp', 'service': '_foo',
                      'priority': 10, 'weight': 10, 'port': 5, 'ttl': 400},
                     {'type': 'REDIR301', 'host': 'bar', 'target': 'http://www.bar.foo.com'},
                 ]
@@ -182,7 +187,8 @@ class TestDomainConnectTemplates(unittest.TestCase):
         invalid_template = self.template_base.copy()
         invalid_template["providerId"] = "invalid provider!"
         invalid_template["serviceId"] = "invalid service!"
-        with self.assertRaises(InvalidData):
+        # InvalidTemplate since #81 (user decision Q10)
+        with self.assertRaises(InvalidTemplate):
             self._dct.validate_template(invalid_template)
 
     def test_invalid_domain_names(self):
@@ -190,8 +196,37 @@ class TestDomainConnectTemplates(unittest.TestCase):
         invalid_template = self.template_base.copy()
         invalid_template["syncPubKeyDomain"] = "invalid-domain..com"
         invalid_template["syncRedirectDomain"] = "another-invalid-domain..com"
-        with self.assertRaises(InvalidData):
+        # InvalidTemplate since #80 (user decision Q4)
+        with self.assertRaises(InvalidTemplate):
             self._dct.validate_template(invalid_template)
+
+    def test_sync_domains_invalid_raise_invalid_template(self):
+        # #80 (user decision Q4): every invalid syncPubKeyDomain /
+        # syncRedirectDomain value raises InvalidTemplate, also non-strings
+        cases = [("syncPubKeyDomain", v) for v in
+                 ("keys._dck.example.com", "", "localhost", 5, None, ["keys.example.com"],
+                  {"a": 1}, True)] + \
+                [("syncRedirectDomain", v) for v in
+                 ("example.org,", "", "_x.example.org", 5, None,
+                  ["example.org"], False)]
+        for field, value in cases:
+            invalid_template = dict(self.template_base)
+            invalid_template[field] = value
+            with self.assertRaises(InvalidTemplate, msg="{} {!r}".format(field, value)):
+                self._dct.validate_template(invalid_template)
+
+    def test_sync_domains_valid(self):
+        # #80: dc-pubkey-domain and dc-host-list values that must be accepted
+        for field, value in (("syncPubKeyDomain", "_dck.example.com"),
+                             ("syncPubKeyDomain", "example.xn--p1ai"),
+                             ("syncRedirectDomain", "bücher.de"),
+                             ("syncRedirectDomain", "bücher.de , xn--bcher-kva.de"),
+                             # QA Q11 (#130): lowercased before the check, as at apply time
+                             ("syncRedirectDomain", "Bücher.de"),
+                             ("syncPubKeyDomain", "_dck.Bücher.de")):
+            valid_template = dict(self.template_base)
+            valid_template[field] = value
+            self._dct.validate_template(valid_template)  # must not raise
 
     def test_forbidden_variable_in_records(self):
         # Test forbidden variable presence in records
@@ -228,7 +263,8 @@ class TestDomainConnectTemplates(unittest.TestCase):
         # Test forbidden characters presence in syncRedirectDomain
         invalid_template = self.template_base.copy()
         invalid_template["syncRedirectDomain"] = "foo.&pl"
-        with self.assertRaises(InvalidData):
+        # InvalidTemplate since #80 (user decision Q4)
+        with self.assertRaises(InvalidTemplate):
             self._dct.validate_template(invalid_template)
 
     def test_schema_validation_error(self):
@@ -250,6 +286,45 @@ class TestDomainConnectTemplates(unittest.TestCase):
         ]
         self._dct.validate_template(template)  # must not raise
 
+    def test_syntax_checks_run_with_schema(self):
+        # #81 (Q12): the code checks always run, also when a template.schema
+        # is present and the template passes it
+        import copy
+        template = copy.deepcopy(self.template_base)
+        template["records"][0]["essential"] = "No"
+        with self.assertRaises(InvalidTemplate):
+            self._dct.validate_template(template)
+
+    def test_schema_error_reported_first(self):
+        # #81 (Q12): the schema is validated before the new code checks
+        import copy
+        template = copy.deepcopy(self.template_base)
+        template["records"][0]["essential"] = "No"
+        template["providerName"] = 5  # schema: providerName is a string
+        with self.assertRaises(InvalidTemplate) as cm:
+            self._dct.validate_template(template)
+        self.assertIn("5 is not of type 'string'", str(cm.exception))
+
+    def test_error_names_record_index_and_field(self):
+        # #81 (Q11): validation stops at the first error; the message names
+        # the record index and the field
+        import copy
+        template = copy.deepcopy(self.template_base)
+        template["records"][2]["essential"] = "No"
+        template["records"][3]["port"] = 70000
+        with self.assertRaises(InvalidTemplate) as cm:
+            self._dct.validate_template(template)
+        self.assertIn("record 2", str(cm.exception))
+        self.assertIn("essential", str(cm.exception))
+        self.assertNotIn("port", str(cm.exception))
+
+    def test_missing_provider_id_raises_invalid_template(self):
+        # #81 (Q1, Q10): a missing providerId is InvalidTemplate, not KeyError
+        template = dict(self.template_base)
+        del template["providerId"]
+        with self.assertRaises(InvalidTemplate):
+            self._dct.validate_template(template)
+
 
 class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
 
@@ -266,10 +341,13 @@ class TestDomainConnectTemplatesVariableNames(unittest.TestCase):
         result = DomainConnectTemplates.get_variable_names(self.template)
         self.assertEqual(result, {"domain": '', "host": '', "group": '', "d": None, "h": None})
 
+    # Records without groupId are always active (draft-05 Section 10.3), in both
+    # compliance modes (#82, a bug fix).  Standard-strict:
+    # TestGetVariableNamesDraft05.
     def test_get_variable_names_with_group(self):
         # Test with group
-        result = DomainConnectTemplates.get_variable_names(self.template, group="a")
-        self.assertEqual(result, {"d": None})
+        result = api_get_variable_names(LEGACY, self.template, group="a")
+        self.assertEqual(result, {"d": None, "h": None})
 
     def test_get_variable_names_with_variables(self):
         # Test with provided variables
@@ -434,7 +512,9 @@ class TestDomainConnectTemplatesUpdate(unittest.TestCase):
     }))
     def test_update_template_not_found(self, mock_open, mock_listdir, mock_access, mock_isdir):
         dct = DomainConnectTemplates('/valid/path')
-        template = {"providerId": "provider3", "serviceId": "service3", "records": []}
+        # providerName/serviceName: required since #81 (Q1)
+        template = {"providerId": "provider3", "providerName": "Provider 3", "serviceId": "service3",
+                    "serviceName": "Service 3", "records": []}
 
         with self.assertRaises(InvalidTemplate) as context:
             dct.update_template(template)
@@ -483,11 +563,132 @@ class TestDomainConnectTemplatesCreate(unittest.TestCase):
         {"providerId": "provider1", "serviceId": "service1", "records": []}
     ))
     def test_create_template_already_exists(self, mock_open, mock_access, mock_listdir):
-        template = {"providerId": "provider1", "serviceId": "service1", "records": [], "description": "foo"}
+        # providerName/serviceName: required since #81 (Q1)
+        template = {"providerId": "provider1", "providerName": "Provider 1", "serviceId": "service1",
+                    "serviceName": "Service 1", "records": [], "description": "foo"}
 
         with self.assertRaises(InvalidTemplate) as context:
             self._dct.create_template(template)
         self.assertEqual(str(context.exception), "Template provider1 / service1 already exists.")
+
+
+
+class TestDomainConnectTemplatesCrit(unittest.TestCase):
+    """
+    "crit" in validate_template / create_template / update_template (#63, D8,
+    Q8): the constructor takes understood_extensions (stored as a frozenset);
+    a non-None validate_template argument replaces it for that call.
+    """
+
+    def setUp(self):
+        import tempfile
+        self._dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self._dir, ignore_errors=True)
+
+    @staticmethod
+    def _template(service_id='svc', **extra):
+        template = {'providerId': 'example.org', 'providerName': 'Example',
+                    'serviceId': service_id, 'serviceName': 'Service', 'version': 1,
+                    'records': [{'type': 'A', 'host': '@', 'pointsTo': '192.0.2.1', 'ttl': 300}]}
+        template.update(extra)
+        return template
+
+    def _crit_template(self, name='vnd.example.foo', service_id='svc'):
+        return self._template(service_id=service_id, crit=[name], **{name: 1})
+
+    def _crit_record_template(self, name='vnd.example.foo'):
+        template = self._template()
+        template['records'][0].update({'crit': [name], name: 'x'})
+        return template
+
+    def test_default_no_extensions(self):
+        dct = DomainConnectTemplates(self._dir)
+        self.assertEqual(frozenset(), dct.understood_extensions)
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template())
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_record_template())
+
+    def test_constructor_extensions_used(self):
+        dct = DomainConnectTemplates(self._dir, understood_extensions=['vnd.example.foo'])
+        self.assertEqual(frozenset(['vnd.example.foo']), dct.understood_extensions)
+        dct.validate_template(self._crit_template())
+        dct.validate_template(self._crit_record_template())
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template('vnd.example.bar'))
+
+    def test_argument_replaces_constructor_extensions(self):
+        dct = DomainConnectTemplates(self._dir, understood_extensions=['vnd.example.foo'])
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template(),
+                                  understood_extensions=['vnd.example.bar'])
+        dct.validate_template(self._crit_template('vnd.example.bar'),
+                              understood_extensions=['vnd.example.bar'])
+        with self.assertRaises(InvalidTemplate):
+            dct.validate_template(self._crit_template(), understood_extensions=[])
+        # None keeps the constructor's set
+        dct.validate_template(self._crit_template(), understood_extensions=None)
+
+    def test_create_and_update_use_constructor_extensions(self):
+        plain = DomainConnectTemplates(self._dir)
+        with self.assertRaises(InvalidTemplate):
+            plain.create_template(self._crit_template())
+        dct = DomainConnectTemplates(self._dir, understood_extensions=('vnd.example.foo',))
+        dct.create_template(self._crit_template())
+        updated = self._crit_template()
+        updated['serviceName'] = 'Updated'
+        dct.update_template(updated)
+        with self.assertRaises(InvalidTemplate):
+            plain.update_template(updated)
+
+    def test_invalid_extensions_rejected(self):
+        for value in ('vnd.a', 1, [1], ['vnd.a', None]):
+            with self.assertRaises(ValueError, msg=repr(value)):
+                DomainConnectTemplates(self._dir, understood_extensions=value)
+            dct = DomainConnectTemplates(self._dir)
+            with self.assertRaises(ValueError, msg=repr(value)):
+                dct.validate_template(self._template(), understood_extensions=value)
+
+
+class TestGetVariableNamesDraft05(unittest.TestCase):
+    """
+    draft-05 Section 10.3 for DomainConnectTemplates.get_variable_names (#82).
+    The same rule for get_records_variables is tested in
+    test_definitions/standard-strict/draft05_template_variables_tests.yaml.
+    """
+
+    _GROUPED = {
+        "records": [
+            {"type": "A", "host": "@", "pointsTo": "%h%", "ttl": 300},
+            {"groupId": "a", "type": "CNAME", "host": "foo", "pointsTo": "%d%", "ttl": 300},
+            {"groupId": "b", "type": "TXT", "host": "@", "data": "%t%", "ttl": 300},
+            {"groupId": "c", "type": "TXT", "host": "@", "data": "%u%", "ttl": 300},
+        ]
+    }
+
+    def test_get_variable_names_group_includes_ungrouped(self):
+        result = api_get_variable_names(STRICT, self._GROUPED, group="a")
+        self.assertIn("h", result)
+        self.assertIn("d", result)
+        self.assertNotIn("t", result)
+
+    def test_get_variable_names_group_list(self):
+        result = DomainConnectTemplates.get_variable_names(self._GROUPED, group=["a", "b"])
+        self.assertIn("h", result)
+        self.assertIn("d", result)
+        self.assertIn("t", result)
+        self.assertNotIn("u", result)
+
+    def test_get_variable_names_group_no_match_raises_strict(self):
+        with self.assertRaises(InvalidGroupId):
+            api_get_variable_names(STRICT, self._GROUPED, group="nope")
+
+    def test_get_variable_names_group_no_match_legacy(self):
+        result = api_get_variable_names(LEGACY, self._GROUPED, group="nope")
+        self.assertEqual(result, {"h": None})
 
 
 if __name__ == '__main__':

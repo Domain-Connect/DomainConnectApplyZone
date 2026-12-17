@@ -1,0 +1,1992 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Internationalized domain names in host/name: which U-labels, A-labels and names are accepted"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # IDN U-labels are accepted and kept in the given form
+  # ---------------------------------------------------------------------------
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_a
+    description: 'A: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: bücher, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_aaaa
+    description: 'AAAA: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: bücher, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_cname
+    description: 'CNAME: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: bücher, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_ulabel_host_apexcname
+    description: 'APEXCNAME: U-label pointsTo is accepted and output as given'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: bücher.example, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_txt
+    description: 'TXT: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: bücher, data: hello, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_mx
+    description: 'MX: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: bücher, pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_ns
+    description: 'NS: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: bücher, pointsTo: ns1.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_srv
+    description: 'SRV: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: bücher, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_caa
+    description: 'CAA: U-label host/name is accepted and output as given'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: bücher, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_alabel_host
+    description: A-label host is accepted and output as given
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: xn--bcher-kva, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_rejected
+    description: A literal label that is not valid under IDNA2008 (U+2603) is rejected
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: ☃, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Per-label rule: NR-LDH, valid xn-- A-label or IDNA2008
+  # U-label; labels with "_" keep the old rule; 63/253 octets in A-label form;
+  # no whole-name extras), lowercased first, literal -> error,
+  # runtime value -> error, domain checked with the full
+  # domain-name rule, names compared in normalised form.
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_a
+    description: 'A: U-label host with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: Bücher, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_a
+    description: 'A: invalid U-label (U+2603) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: ☃, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_a
+    description: 'A: invalid U-label from a variable in host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%sub%', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_a
+    description: 'A: invalid A-label xn--zz in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: xn--zz, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_a
+    description: 'A: label with -- in positions 3-4 (not xn--) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: ab--cd, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_a
+    description: 'A: U-label of 64 octets in A-label form in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_a
+    description: 'A: U-label of 63 octets in A-label form in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_a
+    description: 'A: host of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_a
+    description: 'A: underscore label next to a U-label in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: _x.bücher, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _x.bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_a
+    description: 'A: U-label from a variable in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%sub%', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_aaaa
+    description: 'AAAA: U-label host with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: Bücher, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_aaaa
+    description: 'AAAA: invalid U-label (U+2603) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: ☃, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_aaaa
+    description: 'AAAA: invalid U-label from a variable in host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%sub%', pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_aaaa
+    description: 'AAAA: invalid A-label xn--zz in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: xn--zz, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_aaaa
+    description: 'AAAA: label with -- in positions 3-4 (not xn--) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: ab--cd, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_aaaa
+    description: 'AAAA: U-label of 64 octets in A-label form in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_aaaa
+    description: 'AAAA: U-label of 63 octets in A-label form in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_aaaa
+    description: 'AAAA: host of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_aaaa
+    description: 'AAAA: underscore label next to a U-label in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: _x.bücher, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _x.bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_aaaa
+    description: 'AAAA: U-label from a variable in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%sub%', pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_cname
+    description: 'CNAME: U-label host with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: Bücher, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_cname
+    description: 'CNAME: invalid U-label (U+2603) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: ☃, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_cname
+    description: 'CNAME: invalid U-label from a variable in host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%sub%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_cname
+    description: 'CNAME: invalid A-label xn--zz in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: xn--zz, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_cname
+    description: 'CNAME: label with -- in positions 3-4 (not xn--) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: ab--cd, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_cname
+    description: 'CNAME: U-label of 64 octets in A-label form in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_cname
+    description: 'CNAME: U-label of 63 octets in A-label form in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_cname
+    description: 'CNAME: host of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_cname
+    description: 'CNAME: underscore label next to a U-label in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: _x.bücher, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _x.bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_cname
+    description: 'CNAME: U-label from a variable in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%sub%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_txt
+    description: 'TXT: U-label host with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: Bücher, data: hello, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_txt
+    description: 'TXT: invalid U-label (U+2603) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: ☃, data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_txt
+    description: 'TXT: invalid U-label from a variable in host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%sub%', data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_txt
+    description: 'TXT: invalid A-label xn--zz in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: xn--zz, data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_txt
+    description: 'TXT: label with -- in positions 3-4 (not xn--) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: ab--cd, data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_txt
+    description: 'TXT: U-label of 64 octets in A-label form in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_txt
+    description: 'TXT: U-label of 63 octets in A-label form in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, data: hello, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_txt
+    description: 'TXT: host of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_txt
+    description: 'TXT: underscore label next to a U-label in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: _x.bücher, data: hello, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _x.bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_txt
+    description: 'TXT: U-label from a variable in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%sub%', data: hello, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_mx
+    description: 'MX: U-label host with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: Bücher, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_mx
+    description: 'MX: invalid U-label (U+2603) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: ☃, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_mx
+    description: 'MX: invalid U-label from a variable in host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%sub%', pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_mx
+    description: 'MX: invalid A-label xn--zz in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: xn--zz, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_mx
+    description: 'MX: label with -- in positions 3-4 (not xn--) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: ab--cd, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_mx
+    description: 'MX: U-label of 64 octets in A-label form in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_mx
+    description: 'MX: U-label of 63 octets in A-label form in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_mx
+    description: 'MX: host of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_mx
+    description: 'MX: underscore label next to a U-label in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: _x.bücher, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _x.bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_mx
+    description: 'MX: U-label from a variable in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%sub%', pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_ns
+    description: 'NS: U-label host with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: Bücher, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_ns
+    description: 'NS: invalid U-label (U+2603) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: ☃, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_ns
+    description: 'NS: invalid U-label from a variable in host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_ns
+    description: 'NS: invalid A-label xn--zz in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: xn--zz, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_ns
+    description: 'NS: label with -- in positions 3-4 (not xn--) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: ab--cd, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_ns
+    description: 'NS: U-label of 64 octets in A-label form in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_ns
+    description: 'NS: U-label of 63 octets in A-label form in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_ns
+    description: 'NS: host of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_ns
+    description: 'NS: underscore label next to a U-label in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: _x.bücher, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _x.bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_ns
+    description: 'NS: U-label from a variable in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_srv
+    description: 'SRV: U-label name with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: Bücher, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_srv
+    description: 'SRV: invalid U-label (U+2603) in a literal name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: ☃, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_srv
+    description: 'SRV: invalid U-label from a variable in name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%sub%', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_srv
+    description: 'SRV: invalid A-label xn--zz in a literal name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: xn--zz, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_srv
+    description: 'SRV: label with -- in positions 3-4 (not xn--) in a literal name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: ab--cd, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_srv
+    description: 'SRV: U-label of 64 octets in A-label form in a literal name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_srv
+    description: 'SRV: U-label of 63 octets in A-label form in name is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_srv
+    description: 'SRV: name of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_srv
+    description: 'SRV: underscore label next to a U-label in name is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _x.bücher, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._x.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_srv
+    description: 'SRV: U-label from a variable in name is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%sub%', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_upper_ulabel_host_caa
+    description: 'CAA: U-label host with an uppercase letter is lowercased and accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: Bücher, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_literal_caa
+    description: 'CAA: invalid U-label (U+2603) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: ☃, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_ulabel_host_variable_caa
+    description: 'CAA: invalid U-label from a variable in host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: ☃}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%sub%', data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_invalid_alabel_host_literal_caa
+    description: 'CAA: invalid A-label xn--zz in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: xn--zz, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_reserved_label_host_literal_caa
+    description: 'CAA: label with -- in positions 3-4 (not xn--) in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: ab--cd, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_too_long_host_literal_caa
+    description: 'CAA: U-label of 64 octets in A-label form in a literal host -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_label_63_octets_host_caa
+    description: 'CAA: U-label of 63 octets in A-label form in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_name_too_long_host_literal_caa
+    description: 'CAA: host of 255 octets in A-label form (227 characters) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_underscore_label_ulabel_host_caa
+    description: 'CAA: underscore label next to a U-label in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: _x.bücher, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _x.bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_host_variable_caa
+    description: 'CAA: U-label from a variable in host is accepted'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {sub: bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%sub%', data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_upper_ulabel_host_apexcname
+    description: 'APEXCNAME: U-label pointsTo with an uppercase letter is lowercased and accepted'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: Bücher.example, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_invalid_ulabel_host_literal_apexcname
+    description: 'APEXCNAME: invalid U-label (U+2603) in a literal pointsTo -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: ☃.example, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_invalid_ulabel_host_variable_apexcname
+    description: 'APEXCNAME: invalid U-label from a variable in pointsTo -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {target: ☃.example}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: '%target%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_invalid_alabel_host_literal_apexcname
+    description: 'APEXCNAME: invalid A-label xn--zz in a literal pointsTo -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: xn--zz.example, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_reserved_label_host_literal_apexcname
+    description: 'APEXCNAME: label with -- in positions 3-4 (not xn--) in a literal pointsTo -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: ab--cd.example, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_label_too_long_host_literal_apexcname
+    description: 'APEXCNAME: U-label of 64 octets in A-label form in a literal pointsTo -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_label_63_octets_host_apexcname
+    description: 'APEXCNAME: U-label of 63 octets in A-label form in pointsTo is accepted'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_underscore_label_ulabel_host_apexcname
+    description: 'APEXCNAME: underscore label next to a U-label in pointsTo is accepted'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: _x.bücher.example, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: _x.bücher.example.}
+
+  # Spec: Section 3, Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_ulabel_host_variable_apexcname
+    description: 'APEXCNAME: U-label from a variable in pointsTo is accepted'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {target: bücher.example}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: '%target%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: bücher.example.}

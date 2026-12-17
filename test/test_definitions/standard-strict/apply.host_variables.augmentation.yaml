@@ -1,0 +1,697 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/host_variables.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/host_variables.yaml
+binding: process_records
+tests:
+  param_var_in_host_a_empty_resolves_to_apex:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_var_in_host_a_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_var_in_host_a_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_var_in_host_a_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _dkim.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _dkim.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_a_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_a_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_a_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_a_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _dkim.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _dkim.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted: []
+      changed: []
+  param_var_in_host_aaaa_empty_resolves_to_apex:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  param_var_in_host_aaaa_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  param_var_in_host_aaaa_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  param_var_in_host_aaaa_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _v6host.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _v6host.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_aaaa_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_aaaa_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_aaaa_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_aaaa_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _v6host.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _v6host.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+      deleted: []
+      changed: []
+  param_var_in_host_cname_empty_apex_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_in_host_cname_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_cname_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_cname_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _alias.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _alias.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_cname_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_cname_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_cname_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_cname_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _alias.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _alias.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_txt_empty_resolves_to_apex:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+  param_var_in_host_txt_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+  param_var_in_host_txt_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+  param_var_in_host_txt_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _dmarc.foo.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _dmarc.foo.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none"'}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_txt_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_txt_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_txt_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_txt_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _dmarc.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _dmarc.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+      deleted: []
+      changed: []
+  param_var_in_host_mx_empty_resolves_to_apex:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_mx_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_mx_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_mx_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_mx_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_mx_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_mx_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_mx_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _mail.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _mail.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_ns_empty_resolves_to_apex:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_ns_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_ns_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_ns_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _ns.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _ns.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_ns_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_ns_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_ns_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_ns_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _ns.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _ns.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_srv_empty_resolves_to_apex:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_srv_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_srv_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_srv_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._xmpp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._xmpp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_srv_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_srv_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_srv_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._sip.sub._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._sip.sub._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_srv_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp._xmpp._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp._xmpp._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  param_var_in_host_caa_empty_resolves_to_apex:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+  param_var_in_host_caa_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+  param_var_in_host_caa_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+  param_var_in_host_caa_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _pki.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _pki.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_caa_empty_raises:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  param_var_prefix_in_host_caa_simple:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_caa_dotted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: child.sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: child.sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+  param_var_prefix_in_host_caa_underscore:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _pki.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _pki.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []

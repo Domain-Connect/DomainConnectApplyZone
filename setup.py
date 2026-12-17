@@ -51,13 +51,14 @@ class CleanCommand(Command):
 
 setup(
     name='domainconnectzone',
-    version='4.7.2',
+    version='5.0.0',
     description=DESCRIPTION,
     author='domainconnect.org',
     url='https://github.com/Domain-Connect/domainconnectzone',
     long_description=LONG_DESCRIPTION,
     packages=find_packages(exclude=["test", "test.*"]),
     install_requires=[
+        'idna>=3.0',
         'ipy>=1.1',
     ],
     extras_require={

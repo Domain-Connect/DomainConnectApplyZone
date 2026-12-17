@@ -1,0 +1,884 @@
+# Domain Connect compliance suite (validate_template).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: validate_template
+description: "syncPubKeyDomain and syncRedirectDomain"
+tests:
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_sync_redirect_domain_list
+    description: syncRedirectDomain with two domain names
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        syncRedirectDomain: example.org,example.net
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_sync_redirect_domain_list_spaces
+    description: syncRedirectDomain list with spaces around the comma
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        syncRedirectDomain: example.org , example.net
+    expect: {valid: true}
+
+  # ---------------------------------------------------------------------------
+  # syncPubKeyDomain / syncRedirectDomain
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_underscore_label
+    description: syncPubKeyDomain with a leading underscore label
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        syncPubKeyDomain: _dck.example.com
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_alabel_tld
+    description: syncPubKeyDomain with an A-label TLD
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        syncPubKeyDomain: example.xn--p1ai
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_ulabel
+    description: syncRedirectDomain with a U-label
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        syncRedirectDomain: bücher.de
+    expect: {valid: true}
+
+  # dc-pubkey-domain / dc-host-list in detail:
+  # domain-name is an IDNA2008 name (A-labels, U-labels, NR-LDH labels; no
+  # UTS46 mapping), at least two labels, last label not all digits, no trailing
+  # dot, labels 1-63 and the name at most 253 octets in A-label form.
+  # syncPubKeyDomain may start with dc-underscore-label labels (counted in the
+  # 253). dc-host-list allows only SP around commas, no empty element and no
+  # leading/trailing whitespace.
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_two_underscore_labels
+    description: syncPubKeyDomain with two leading underscore labels
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _a._dck.example.com
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_underscore_label_hyphen
+    description: syncPubKeyDomain underscore label with a hyphen
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _dc-key.example.com
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_ulabel
+    description: syncPubKeyDomain with a U-label
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: schlüssel.example.de
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_uppercase_ascii
+    description: syncPubKeyDomain with ASCII uppercase letters
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: Keys.Example.COM
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_numeric_label
+    description: syncPubKeyDomain with an all-digit label that is not the TLD
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: 123.example.com
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_alabel
+    description: syncRedirectDomain with an A-label
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: xn--bcher-kva.de
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_mixed_list
+    description: syncRedirectDomain list with a U-label and an A-label TLD
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: bücher.de, example.xn--p1ai
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_several_spaces
+    description: syncRedirectDomain list with several spaces around the comma (*SP)
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: example.org  ,  example.net
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_label_63
+    description: syncRedirectDomain with a 63-octet label
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_253_octets
+    description: syncRedirectDomain name of 253 octets
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_ulabel_alabel_63
+    description: syncRedirectDomain U-label whose A-label form is 63 octets
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaü.example.com
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_ulabel_name_253
+    description: syncRedirectDomain name with a U-label, 253 octets in A-label form
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddü
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_inner_underscore_label
+    description: syncPubKeyDomain underscore label not at the start -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: keys._dck.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_bare_underscore
+    description: syncPubKeyDomain label '_' alone -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_underscore_inside_label
+    description: syncPubKeyDomain underscore label with a second underscore -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _a_b.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_underscore_label_64
+    description: syncPubKeyDomain underscore label of 64 octets -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_underscore_only
+    description: syncPubKeyDomain made of underscore labels only -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _dck._keys
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_254_octets
+    description: syncPubKeyDomain of 254 octets including underscore labels -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _k.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#254 (trailing dot rejected)
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_trailing_dot
+    description: syncPubKeyDomain with a trailing dot -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: keys.example.com.
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_empty
+    description: syncPubKeyDomain empty -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: ''
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_leading_space
+    description: syncPubKeyDomain with a leading space -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: ' keys.example.com'
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_trailing_space
+    description: syncPubKeyDomain with a trailing space -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: 'keys.example.com '
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_variable
+    description: syncPubKeyDomain with a variable -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: '%keys%.example.com'
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_list
+    description: syncPubKeyDomain is a single name, not a list -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: keys.example.com,keys.example.net
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_ulabel_uppercase
+    description: syncPubKeyDomain U-label with an uppercase letter (accepted, lowercased first) -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: Schlüssel.example.de
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_pubkey_domain_number
+    description: syncPubKeyDomain that is not a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: 5
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_underscore_label
+    description: syncRedirectDomain with an underscore label -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: _dck.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_underscore_inside
+    description: syncRedirectDomain with an underscore inside a label -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: my_app.example.com
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#244 (uppercase in U-labels accepted, lowercased first)
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_ulabel_uppercase
+    description: syncRedirectDomain U-label with an uppercase letter (accepted, lowercased first) -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: Bücher.de
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_ulabel_disallowed
+    description: syncRedirectDomain U-label with a code point disallowed by IDNA2008 -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: ☃.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_invalid_alabel
+    description: syncRedirectDomain with an invalid A-label -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: xn--zz.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_hyphens_3_4
+    description: syncRedirectDomain label with '--' in positions 3-4 that is not an A-label -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: ab--c.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_leading_hyphen
+    description: syncRedirectDomain label with a leading hyphen -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: -a.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_trailing_hyphen
+    description: syncRedirectDomain label with a trailing hyphen -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: a-.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_empty_label
+    description: syncRedirectDomain with an empty label -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: example..com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_leading_dot
+    description: syncRedirectDomain with a leading dot -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: .example.com
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#254 (trailing dot rejected)
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_trailing_dot
+    description: syncRedirectDomain with a trailing dot -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: example.com.
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_label_64
+    description: syncRedirectDomain with a 64-octet label -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_254_octets
+    description: syncRedirectDomain name of 254 octets -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_ulabel_alabel_64
+    description: syncRedirectDomain U-label whose A-label form exceeds 63 octets -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaü.example.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_ulabel_name_254
+    description: syncRedirectDomain name with a U-label, 254 octets in A-label form -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddü
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_space_in_name
+    description: syncRedirectDomain with a space inside a name -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: exa mple.com
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_empty
+    description: syncRedirectDomain empty -> rejected (dc-host-list needs one name)
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: ''
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_empty_element
+    description: syncRedirectDomain with an empty list element -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: example.org,,example.net
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_trailing_comma
+    description: syncRedirectDomain with a trailing comma -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: example.org,
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_leading_comma
+    description: syncRedirectDomain with a leading comma -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: ',example.org'
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_leading_space
+    description: syncRedirectDomain with a leading space -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: ' example.org'
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_trailing_space
+    description: syncRedirectDomain with a trailing space -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: 'example.org '
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_tab_around_comma
+    description: syncRedirectDomain with a tab around the comma (only SP allowed) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: "example.org\t,example.net"
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_space_separated
+    description: syncRedirectDomain names separated by a space only -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: example.org example.net
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_semicolon
+    description: syncRedirectDomain names separated by a semicolon -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: example.org;example.net
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_redirect_domain_list_value
+    description: syncRedirectDomain that is a JSON array, not a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain:
+        - example.org
+    expect: {valid: false}

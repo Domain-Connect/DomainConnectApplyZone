@@ -1,0 +1,624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Domain Connect compliance suite file",
+  "description": "One YAML file of the implementation-agnostic Domain Connect compliance suite. See compliance/README.md.",
+  "type": "object",
+  "required": [
+    "version",
+    "suite_type",
+    "tests"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "suite_type": {
+      "enum": [
+        "apply",
+        "apply_sequence",
+        "validate_template",
+        "verify_signature",
+        "public_key"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "suite_type": {
+            "const": "apply"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tests": {
+            "items": {
+              "$ref": "#/$defs/applyCase"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "suite_type": {
+            "const": "apply_sequence"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tests": {
+            "items": {
+              "$ref": "#/$defs/sequenceCase"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "suite_type": {
+            "const": "validate_template"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tests": {
+            "items": {
+              "$ref": "#/$defs/validateTemplateCase"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "suite_type": {
+            "const": "verify_signature"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tests": {
+            "items": {
+              "$ref": "#/$defs/verifySignatureCase"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "suite_type": {
+            "const": "public_key"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tests": {
+            "items": {
+              "$ref": "#/$defs/publicKeyCase"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]+$"
+    },
+    "kind": {
+      "enum": [
+        "tracking",
+        "non-tracking",
+        "both"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "apexcname",
+          "redirect",
+          "spfm",
+          "signature",
+          "multi-instance",
+          "should",
+          "async"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "record": {
+      "description": "A DNS record: owner FQDN with trailing dot, RDATA in presentation format. APEXCNAME, REDIR301 and REDIR302 are pseudo-types.",
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "rdata"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ttl": {
+          "type": "integer"
+        },
+        "rdata": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "zone": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "dns": {
+      "description": "TXT answers: owner name -> list of TXT records, each a list of character-strings. Other names do not exist.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "template": {
+      "description": "An inline Domain Connect template (JSON).",
+      "type": "object",
+      "required": [
+        "providerId",
+        "serviceId",
+        "records"
+      ],
+      "properties": {
+        "records": {
+          "type": "array"
+        }
+      }
+    },
+    "applyParams": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "group_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mode": {
+          "enum": [
+            "sync",
+            "async"
+          ]
+        },
+        "query_string": {
+          "type": "string",
+          "description": "The query string of the apply request exactly as received (without the leading '?'), including the sig and key parameters. The signed data is this string minus sig and key, not reordered, decoded or re-encoded (draft-05 Section 8.3.4)."
+        },
+        "dns": {
+          "$ref": "#/$defs/dns"
+        }
+      }
+    },
+    "applyExpect": {
+      "type": "object",
+      "required": [
+        "outcome"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "success",
+            "error"
+          ]
+        },
+        "zone": {
+          "$ref": "#/$defs/zone"
+        },
+        "contains": {
+          "$ref": "#/$defs/zone"
+        },
+        "spf_terms": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "zone"
+              ]
+            },
+            {
+              "required": [
+                "contains"
+              ]
+            },
+            {
+              "required": [
+                "spf_terms"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "applyCase": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "input"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "input": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/applyParams"
+            },
+            {
+              "$ref": "#/$defs/templateChoice"
+            }
+          ],
+          "required": [
+            "domain",
+            "zone"
+          ],
+          "properties": {
+            "domain": {
+              "type": "string"
+            },
+            "template": {
+              "$ref": "#/$defs/template"
+            },
+            "zone": {
+              "$ref": "#/$defs/zone"
+            },
+            "host": true,
+            "params": true,
+            "group_ids": true,
+            "mode": true,
+            "query_string": true,
+            "dns": true,
+            "template_ref": {
+              "$ref": "#/$defs/templateRef"
+            }
+          },
+          "additionalProperties": false
+        },
+        "expect": {
+          "$ref": "#/$defs/applyExpect"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sequenceCase": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "input"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "domain",
+            "zone",
+            "steps"
+          ],
+          "properties": {
+            "domain": {
+              "type": "string"
+            },
+            "zone": {
+              "$ref": "#/$defs/zone"
+            },
+            "templates": {
+              "description": "The inline templates of the case, one per template (providerId + serviceId, compared case-insensitively, at most once per case and never the ids of a vendored file). Steps name them with template_ref; a step cannot define a template.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/template"
+              }
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/applyParams"
+                  }
+                ],
+                "properties": {
+                  "expect": {
+                    "$ref": "#/$defs/applyExpect"
+                  },
+                  "host": true,
+                  "params": true,
+                  "group_ids": true,
+                  "mode": true,
+                  "query_string": true,
+                  "dns": true,
+                  "template_ref": {
+                    "$ref": "#/$defs/templateRef",
+                    "description": "The template of the step: the template of input.templates with these ids, else the vendored file compliance/templates/<providerId>.<serviceId>.json."
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "template_ref"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "validateTemplateCase": {
+      "type": "object",
+      "required": [
+        "id",
+        "input",
+        "expect"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "template"
+          ],
+          "properties": {
+            "template": true
+          },
+          "additionalProperties": false
+        },
+        "expect": {
+          "type": "object",
+          "required": [
+            "valid"
+          ],
+          "properties": {
+            "valid": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "verifySignatureCase": {
+      "type": "object",
+      "required": [
+        "id",
+        "input",
+        "expect"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "sync_pub_key_domain",
+            "query_string"
+          ],
+          "properties": {
+            "sync_pub_key_domain": {
+              "type": "string"
+            },
+            "dns": {
+              "$ref": "#/$defs/dns"
+            },
+            "query_string": {
+              "type": "string",
+              "description": "The query string of the apply request exactly as received (without the leading '?'), including the sig and key parameters. The signed data is this string minus sig and key, not reordered, decoded or re-encoded (draft-05 Section 8.3.4)."
+            }
+          },
+          "additionalProperties": false
+        },
+        "expect": {
+          "type": "object",
+          "required": [
+            "valid"
+          ],
+          "properties": {
+            "valid": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "publicKeyCase": {
+      "type": "object",
+      "required": [
+        "id",
+        "input",
+        "expect"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "txt_records"
+          ],
+          "properties": {
+            "txt_records": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "expect": {
+          "type": "object",
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "templateRef": {
+      "description": "Reference to a template by its ids, exactly as written in the template: a vendored file compliance/templates/<providerId>.<serviceId>.json or, in a sequence step, a template of the case's input.templates.",
+      "type": "object",
+      "required": [
+        "providerId",
+        "serviceId"
+      ],
+      "properties": {
+        "providerId": {
+          "type": "string"
+        },
+        "serviceId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "templateChoice": {
+      "description": "Exactly one of template (inline) and template_ref (vendored file).",
+      "oneOf": [
+        {
+          "required": [
+            "template"
+          ],
+          "not": {
+            "required": [
+              "template_ref"
+            ]
+          }
+        },
+        {
+          "required": [
+            "template_ref"
+          ],
+          "not": {
+            "required": [
+              "template"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

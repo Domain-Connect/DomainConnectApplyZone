@@ -1,0 +1,1158 @@
+# Domain Connect compliance suite (validate_template).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: validate_template
+description: "Record type names, required fields and field value types"
+tests:
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_class_n
+    description: Record type of the reserved form CLASS<n> -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        - {type: CLASS1, host: '@', data: x, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_trailing_dash
+    description: Record type ending in '-' -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        - {type: FOO-, host: '@', data: x, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_required_field_missing_a_points_to
+    description: A record without pointsTo -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_required_field_missing_txt_data
+    description: TXT record without data -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_record_not_an_object
+    description: A record that is not an object -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - A
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # record fields, per record type (Section 6.2, Section 6.2.1)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_a
+    description: 'A: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_a
+    description: 'A: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_pointsto_a
+    description: 'A: required field pointsTo missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_a
+    description: 'A: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_aaaa
+    description: 'AAAA: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_aaaa
+    description: 'AAAA: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_pointsto_aaaa
+    description: 'AAAA: required field pointsTo missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_aaaa
+    description: 'AAAA: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_cname
+    description: 'CNAME: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_cname
+    description: 'CNAME: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, pointsTo: target.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_pointsto_cname
+    description: 'CNAME: required field pointsTo missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_cname
+    description: 'CNAME: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_valid_apexcname
+    description: 'APEXCNAME: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_missing_pointsto_apexcname
+    description: 'APEXCNAME: required field pointsTo missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_missing_ttl_apexcname
+    description: 'APEXCNAME: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_txt
+    description: 'TXT: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_txt
+    description: 'TXT: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, data: hello, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_data_txt
+    description: 'TXT: required field data missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_txt
+    description: 'TXT: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_mx
+    description: 'MX: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_mx
+    description: 'MX: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, pointsTo: mx.example.net, priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_pointsto_mx
+    description: 'MX: required field pointsTo missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_mx
+    description: 'MX: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_priority_mx
+    description: 'MX: required field priority missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_ns
+    description: 'NS: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_ns
+    description: 'NS: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_pointsto_ns
+    description: 'NS: required field pointsTo missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_ns
+    description: 'NS: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_srv
+    description: 'SRV: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_name_srv
+    description: 'SRV: required field name missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_target_srv
+    description: 'SRV: required field target missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_srv
+    description: 'SRV: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_priority_srv
+    description: 'SRV: required field priority missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_protocol_srv
+    description: 'SRV: required field protocol missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_service_srv
+    description: 'SRV: required field service missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_weight_srv
+    description: 'SRV: required field weight missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_port_srv
+    description: 'SRV: required field port missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_caa
+    description: 'CAA: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_caa
+    description: 'CAA: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_data_caa
+    description: 'CAA: required field data missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_ttl_caa
+    description: 'CAA: required field ttl missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net"}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_valid_spfm
+    description: 'SPFM: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_host_spfm
+    description: 'SPFM: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, spfRules: 'include:spf.example.net'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_missing_spfrules_spfm
+    description: 'SPFM: required field spfRules missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_valid_redir301
+    description: 'REDIR301: a valid record -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_missing_host_redir301
+    description: 'REDIR301: required field host missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, target: 'https://example.net/'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_missing_target_redir301
+    description: 'REDIR301: required field target missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_apexcname_without_host
+    description: 'APEXCNAME: host omitted -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, pointsTo: target.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_spfm_with_ttl
+    description: 'SPFM: with ttl -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_txt_without_mode
+    description: 'TXT: txtConflictMatchingMode omitted -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (REDIR302 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_missing_target_redir302
+    description: 'REDIR302: target missing -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR302, host: www}
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # record type (dc-record-type)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_missing
+    description: Record without type -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_not_string
+    description: Record type that is not a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: 1, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_lowercase
+    description: Record type in lowercase -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: a, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_mixed_case_custom
+    description: Custom record type in mixed case -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: Caa, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_single_letter
+    description: Single-letter record type other than A -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: X, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_leading_digit
+    description: Record type starting with a digit -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: 1X, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_rfc3597
+    description: Record type TYPE65 (RFC 3597) -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TYPE65, host: '@', data: \# 0, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_with_hyphen
+    description: Record type with an inner hyphen -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NSAP-PTR, host: '@', data: x, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_type_class_n_large
+    description: Record type CLASS255 -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CLASS255, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # string-typed fields
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_a_host_not_string
+    description: 'A: host that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: 5, pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_aaaa_pointsto_not_string
+    description: 'AAAA: pointsTo that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: 5, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_cname_pointsto_not_string
+    description: 'CNAME: pointsTo that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: 5, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_apexcname_pointsto_not_string
+    description: 'APEXCNAME: pointsTo that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: 5, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_txt_data_not_string
+    description: 'TXT: data that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: 5, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_mx_pointsto_not_string
+    description: 'MX: pointsTo that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: 5, priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_ns_host_not_string
+    description: 'NS: host that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: 5, pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_srv_name_not_string
+    description: 'SRV: name that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: 5, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_srv_target_not_string
+    description: 'SRV: target that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: 5, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_srv_protocol_not_string
+    description: 'SRV: protocol that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: 5, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_srv_service_not_string
+    description: 'SRV: service that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: 5, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_caa_data_not_string
+    description: 'CAA: data that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 5, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_spfm_spfrules_not_string
+    description: 'SPFM: spfRules that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 5}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_redir301_target_not_string
+    description: 'REDIR301: target that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 5}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_txt_mode_not_string
+    description: 'TXT: txtConflictMatchingMode that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_str_srv_host_not_string_ignored
+    description: 'SRV: a host field (not defined for SRV) that is not a string -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, host: 5}
+    expect: {valid: true}

@@ -1,0 +1,937 @@
+# Domain Connect compliance suite (apply_sequence).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply_sequence
+description: "Several applies on one zone: re-apply, groups, shared records, SPF provenance"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # a groupId parameter matching no record changes nothing
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.3
+  - id: d05_seq_group_no_match_zone_unchanged
+    description: The failed apply leaves the zone unchanged
+    kind: both
+    input:
+      domain: example.com
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+      templates:
+      - providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      steps:
+      - template_ref: {providerId: provider.example, serviceId: test}
+        group_ids:
+        - nope
+        expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # re-applying an SPFM template keeps the SPF record
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_seq_spfm_reapply_same_rules
+    description: Re-apply with the same rules
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: p.example
+        providerName: Provider Example
+        serviceId: s
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      steps:
+      - template_ref: {providerId: p.example, serviceId: s}
+        expect:
+          outcome: success
+          spf_terms: {example.com.: ['include:a.example', ~all]}
+      - template_ref: {providerId: p.example, serviceId: s}
+        expect:
+          outcome: success
+          spf_terms: {example.com.: ['include:a.example', ~all]}
+
+  # ---------------------------------------------------------------------------
+  # the merged SPF record is non-essential and tracks rules per instance (Section 9.4)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_seq_spfm_second_template_keeps_first
+    description: A second SPFM template merging into the SPF record keeps the first template
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p2.example, serviceId: s2}
+        expect:
+          outcome: success
+          contains:
+          - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_seq_spfm_remove_drops_only_own_rules
+    description: Removing one instance (its essential A conflicts with a CNAME) drops only its own rules
+    kind: tracking
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p2.example, serviceId: s2}
+        expect:
+          outcome: success
+          contains:
+          - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          spf_terms: {example.com.: ['include:a.example', 'include:b.example', ~all]}
+      - template_ref: {providerId: p3.example, serviceId: s3}
+        expect:
+          outcome: success
+          spf_terms: {example.com.: ['include:b.example', ~all]}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_seq_spfm_pre_existing_rules_kept
+    description: Rules of a pre-existing SPF record survive removal of the contributing template
+    kind: tracking
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p3.example, serviceId: s3}
+        expect:
+          outcome: success
+          spf_terms: {example.com.: [mx, -all]}
+
+  # ---------------------------------------------------------------------------
+  # shared records survive removal of one owner (Section 10.4.1.3, Section 10.5)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.1, Section 10.4
+  - id: d05_seq_shared_record_remove_one_owner
+    description: An identical record applied by two templates is shared; removing one owner keeps it
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: two=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: two=}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p2.example, serviceId: s2}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"one=1"'}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"two=1"'}
+      - template_ref: {providerId: p3.example, serviceId: s3}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"one=new"'}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"two=1"'}
+
+  # Spec: Section 10.1, Section 10.4
+  - id: d05_seq_unowned_record_survives
+    description: A pre-existing record without owner that became shared survives removal of its last template owner
+    kind: both
+    input:
+      domain: example.com
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p3.example, serviceId: s3}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"one=new"'}
+
+  # Spec: Section 10.1, Section 10.4
+  - id: d05_seq_owned_record_removed_with_owner
+    description: A record owned by one template only is removed with that template
+    kind: tracking
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: one=1, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one=}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+      - template_ref: {providerId: p3.example, serviceId: s3}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"one=new"'}
+
+  # ---------------------------------------------------------------------------
+  # tracking re-apply with groupId is additive (Section 10.3.1)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.3, Section 10.3.1 (ownership data not observable in compliance form)
+  - id: d05_multi_group_reapply_new_instance_uses_unique_id
+    description: 'Group apply without an existing instance of the template creates a new instance'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: other
+        serviceName: Test
+        records:
+        - {type: TXT, host: k, data: other, ttl: 300, essential: Always, groupId: g}
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: groups
+        serviceName: Test
+        records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: other}
+        host: ''
+        group_ids:
+        - g
+      - template_ref: {providerId: example.org, serviceId: groups}
+        host: ''
+        params: {}
+        group_ids:
+        - g
+        expect:
+          outcome: success
+          zone:
+          - {name: k.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+          - {name: g.example.com., type: TXT, ttl: 300, rdata: '"new"'}
+
+  # Spec: Section 10.4.1.2
+  - id: d05_cname_deleted_by_caa_cascades
+    description: 'Tracking: a CAA deletes a CNAME owned with essential Always by another instance, which cascades (its other record is deleted too)'
+    kind: tracking
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: other
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: hello, ttl: 300, essential: Always}
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: svc
+        serviceName: Test
+        records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: other}
+        host: ''
+      - template_ref: {providerId: example.org, serviceId: svc}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # A record whose only change is a new owner counts as surviving
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_shared_record_counts
+    description: 'Tracking: a record shared with the new instance (only its owners change) keeps its TTL; a sibling adopts it'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 3600, essential: Always}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: second, ttl: 300, txtConflictMatchingMode: None}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+        host: ''
+      - template_ref: {providerId: p2.example, serviceId: s2}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+          - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
+
+  # ---------------------------------------------------------------------------
+  # byte-identical records are not a conflict (Section 10.4.1.3)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_a
+    description: 'A: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_aaaa
+    description: 'AAAA: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_cname
+    description: 'CNAME: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_identical_shared_multi_aware_apexcname
+    description: 'APEXCNAME: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_txt
+    description: 'TXT: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_mx
+    description: 'MX: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_ns
+    description: 'NS: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_srv
+    description: 'SRV: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: sip.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_shared_multi_aware_caa
+    description: 'CAA: tracking, a byte-identical record owned by another template is shared; that template is not removed'
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"one-token"'}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_cascade_drops_dc2
+    description: Cascade removes the owning instance from a shared pre-existing record; the record stays, unowned again
+    kind: both
+    input:
+      domain: example.com
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: two-token, ttl: 300, txtConflictMatchingMode: All}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          - {name: other.example.com., type: TXT, ttl: 300, rdata: '"two-token"'}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_record_conflict
+    description: A shared pre-existing record that conflicts is deleted; only the owning template instance cascades (the pre-existing part is not essential)
+    kind: tracking
+    input:
+      domain: example.com
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"unowned"'}
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: other, data: one-token, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+          - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"unowned"'}
+
+  # ---------------------------------------------------------------------------
+  # Ownership per template instance; the cascade removes exactly the owning instances
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4.1.2 (ownership data not observable in compliance form)
+  - id: d05_dc2_remove_one_owner_keeps_shared_record
+    description: Removing one owner of a shared record (cascade) keeps the record with the remaining owner
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
+      - providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+      - providerId: example.com.test
+        providerName: Provider Example
+        serviceId: three
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.net, serviceId: two}
+        host: ''
+      - template_ref: {providerId: example.com.test, serviceId: three}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
+
+  # Spec: Section 10.4.1.2 (ownership data not observable in compliance form)
+  - id: d05_dc2_cascade_only_essential_always
+    description: The cascade removes an instance only through entries with essential Always
+    kind: both
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: example.org
+        providerName: Provider Example
+        serviceId: one
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: OnApply}
+      - providerId: example.com.test
+        providerName: Provider Example
+        serviceId: three
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+      steps:
+      - template_ref: {providerId: example.org, serviceId: one}
+        host: ''
+      - template_ref: {providerId: example.com.test, serviceId: three}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"one-token=new"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge, no essential cascade)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_non_spf_owner_carried_over
+    description: 'SPFM, tracking: an SPF record owned by a TXT template keeps that owner; its terms become the base'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      zone: []
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: v=spf1 mx -all, ttl: 300, essential: Always}
+      - providerId: p2.example
+        providerName: Provider Example
+        serviceId: s2
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+        host: ''
+      - template_ref: {providerId: p2.example, serviceId: s2}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example mx -all"'}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_cascade_base_survives
+    description: 'SPFM, tracking: removing the only contributing instance keeps the base terms; the record is unowned again'
+    kind: tracking
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+        host: ''
+      - template_ref: {providerId: p3.example, serviceId: s3}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: www.example.com., type: CNAME, ttl: 300, rdata: t.example.net.}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_qualifier_restored_on_removal
+    description: 'SPFM, tracking: a base qualifier loosened by an instance is restored when the instance is removed'
+    kind: tracking
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 -include:x.example -all"'}
+      templates:
+      - providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:x.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+      - providerId: p3.example
+        providerName: Provider Example
+        serviceId: s3
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      steps:
+      - template_ref: {providerId: p1.example, serviceId: s1}
+        host: ''
+      - template_ref: {providerId: p3.example, serviceId: s3}
+        host: ''
+        params: {}
+        expect:
+          outcome: success
+          zone:
+          - {name: www.example.com., type: CNAME, ttl: 300, rdata: t.example.net.}
+          - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 -include:x.example -all"'}
