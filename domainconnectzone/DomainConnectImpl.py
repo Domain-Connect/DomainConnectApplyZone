@@ -1133,8 +1133,11 @@ def _process_records(template_records, zone_records, domain, host, params,
     if strict:
         check_group_ids_match(template_records, group_ids)
 
+    # Work on deep copies: the engine resolves the template records in place,
+    # the caller's template_records must stay unchanged (#138).  redirect_records
+    # are copied below for each REDIR record.
     # first resolve REDIR301/REDIR302 records to their corresponding equivalents
-    template_records_org = list(template_records)
+    template_records_org = copy.deepcopy(list(template_records))
     template_records = []
     redirects = []
     for template_record in template_records_org:
