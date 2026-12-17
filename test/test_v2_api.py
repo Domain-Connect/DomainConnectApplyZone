@@ -417,6 +417,49 @@ SIG_ENC = SIG.replace('/', '%2F').replace('+', '%2B').replace('=', '%3D')
 SIG_RECORDS = [{'type': 'A', 'host': '@', 'pointsTo': '%IP%', 'ttl': 300}]
 
 
+class InputNotModifiedTests(unittest.TestCase):
+    """#138: process_records leaves its template_records and redirect_records
+    arguments unchanged, in both APIs (also tracking)."""
+
+    TEMPLATE = [
+        {'type': 'A', 'host': 'foo', 'pointsTo': '%ip%', 'ttl': 300},
+        {'type': 'CNAME', 'host': 'www', 'pointsTo': 'target.example.net', 'ttl': '300'},
+        {'type': 'SRV', 'name': '@', 'service': '_SIP', 'protocol': '_TCP', 'priority': '1',
+         'weight': 1, 'port': 5060, 'target': 'sip.example.net', 'ttl': 300},
+        {'type': 'TXT', 'host': '@', 'data': '"a" "b"', 'ttl': 300},
+        {'type': 'SPFM', 'host': '@', 'spfRules': 'include:spf.example.net'},
+        {'type': 'CAA', 'host': 'caa', 'data': '0 issue "ca.example.net"', 'ttl': 300},
+        {'type': 'REDIR301', 'host': 'go', 'target': 'https://example.net/'},
+    ]
+    REDIRECT = [{'type': 'A', 'pointsTo': '192.0.2.80', 'ttl': 300}]
+
+    def _check(self, fn):
+        import copy
+        for multi_aware in (False, True):
+            with self.subTest(multi_aware=multi_aware):
+                template = copy.deepcopy(self.TEMPLATE)
+                redirect = copy.deepcopy(self.REDIRECT)
+                fn(template, [], DOMAIN, 'bar', {'ip': '192.0.2.1'}, None,
+                   multi_aware=multi_aware, redirect_records=redirect)
+                self.assertEqual(self.TEMPLATE, template)
+                self.assertEqual(self.REDIRECT, redirect)
+
+    def test_v2_process_records(self):
+        self._check(v2.process_records)
+
+    def test_legacy_process_records(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', DeprecationWarning)
+            self._check(process_records)
+
+    def test_repeated_call_same_result(self):
+        template = [dict(r) for r in self.TEMPLATE[:1]]
+        first = v2.process_records(template, [], DOMAIN, 'bar', {'ip': '192.0.2.1'})
+        second = v2.process_records(template, [], DOMAIN, 'bar', {'ip': '192.0.2.1'})
+        self.assertEqual(first.created, second.created)
+        self.assertEqual('foo.bar', second.created[0]['name'])
+
+
 class QueryStringSignatureTests(unittest.TestCase):
     """v2 apply_template / verify_sig take the full received query string."""
 
