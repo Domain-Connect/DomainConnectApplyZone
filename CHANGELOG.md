@@ -145,6 +145,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   single DNS label.
 - `sig` is accepted percent-encoded, percent-decoded or form-decoded.
 - `qs2dict` / `qsfilter`: a value containing `=` no longer fails.
+- `process_records` (both APIs) no longer modifies the `template_records` list passed in; calling
+  it twice with the same list gave hosts such as `foo.bar.bar` (#138).
 - A substituted value that is not a number in `ttl`, `priority`, `weight` or `port` raises
   `InvalidData` instead of `ValueError`.
 - Multi-aware re-apply of an SPFM template no longer loses the SPF record.
