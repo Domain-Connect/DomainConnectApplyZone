@@ -310,7 +310,7 @@ Spec issue: [Domain-Connect/spec#256](https://github.com/Domain-Connect/spec/iss
 
 ## "@" as a variable value in host/name (#53)
 
-Not posted
+Spec issue: [Domain-Connect/spec#257](https://github.com/Domain-Connect/spec/issues/257)
 
 - 6.2 says host/name after substitution MUST be a domain-name or empty, but 9.3.2 says a rendered "@" is the root. A variable whose value is "@" (e.g. %inboundMXDomain%=@) hits both.
 - Real templates rely on it (Resend, dub.co, mailercloud test links pass "@").

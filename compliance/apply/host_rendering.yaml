@@ -1973,7 +1973,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_a
     description: 'A: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2028,7 +2028,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_aaaa
     description: 'AAAA: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2083,7 +2083,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_cname
     description: 'CNAME: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2138,7 +2138,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_apexcname
     description: 'APEXCNAME: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2193,7 +2193,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_txt
     description: 'TXT: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2248,7 +2248,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_mx
     description: 'MX: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2303,7 +2303,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_ns
     description: 'NS: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2358,7 +2358,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_srv
     description: 'SRV: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
@@ -2413,7 +2413,7 @@ tests:
       zone: []
     expect: {outcome: error}
 
-  # Spec issue: Section 6.2 (resolved host/name is a domain-name or empty) vs Section 9.3.2 (rendered "@" is the root); suite follows Section 6.2
+  # Spec issue: Domain-Connect/spec#257 ("@" from a variable value rejected, Section 6.2 over Section 9.3.2)
   # Spec: Section 6.2, Section 9.3.2
   - id: d05_var_at_alone_in_host_caa
     description: 'CAA: a host/name variable whose value is "@" is rejected (only a literal "@" means the root)'
