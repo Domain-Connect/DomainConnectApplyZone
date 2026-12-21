@@ -1,0 +1,1388 @@
+version: "1.0"
+suite_type: process_records
+description: "Legacy behaviour (compliance_mode legacy): Domain Connect process_records compliance tests"
+
+# =============================================================================
+# LEGACY SET: not part of the standard-strict conformance suite
+# =============================================================================
+# These cases describe the behaviour of this library before it was aligned with
+# draft-ietf-dconn-domainconnect-05.  Their expectations contradict draft-05.
+# They are run with compliance_mode "legacy" (issue #90) and must keep passing
+# there.  Other implementations should use ../standard-strict/ instead.
+#
+# Each case has a counterpart with the same id in
+# ../standard-strict/process_records_tests.yaml, aligned with draft-05.
+# The format is that of ../standard-strict/process_records_tests.yaml.
+# Legacy differences: multi-aware records carry a single-owner "_dc" mapping
+# (id, providerId, serviceId, host, essential) instead of the "_dc2" list.
+# =============================================================================
+
+tests:
+
+  # Bug fix in both modes (#78, decision Q1): "already present" is matched on
+  # whole terms, not as a substring.
+  - id: spfm_term_not_substring
+    description: "SPFM adds include:a.example although include:a.example.net exists (whole-term match)"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example.net -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example include:a.example.net -all", ttl: 300}
+
+  # Term-level merge in both modes (#78, decisions Q1/Q11): every spfRules
+  # term is already present -> no change.
+  - id: spfm_multi_term_rule_already_present
+    description: "SPFM does nothing when every spfRules term is already present"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 bar mx foo -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo bar"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 bar mx foo -all", ttl: 300}
+
+  # Bug fix in both modes (#78, decisions Q1/Q7): SPF detection is
+  # case-insensitive.
+  - id: spfm_uppercase_version_recognised
+    description: "SPFM recognises an existing 'V=SPF1' record and merges into it"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "V=SPF1 mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example mx -all", ttl: 300}
+
+  # Bug fix in both modes (#78, decision Q7): a bare 'v=spf1' is an SPF record.
+  - id: spfm_bare_version_recognised
+    description: "SPFM recognises an existing bare 'v=spf1' record and merges into it"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example", ttl: 300}
+
+  # Term-level merge in both modes (#78, decision Q11): only the missing terms
+  # are added; the record is rebuilt as v=spf1 + new terms + existing terms.
+  - id: spfm_partial_terms_present
+    description: "SPFM adds only the spfRules terms that are missing"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 foo -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo bar"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 bar foo -all", ttl: 300}
+
+  # #78, decision Q11 (a2): terms that parse compare normalised.
+  - id: spfm_normalised_duplicate_unchanged
+    description: "SPFM treats +Include:A.Example as present for include:a.example"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 +Include:A.Example -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 +Include:A.Example -all", ttl: 300}
+
+  # #78, decision Q11 (a2): terms that do not parse compare as exact strings.
+  - id: spfm_unparsable_term_exact_match
+    description: "SPFM compares terms that are not RFC 7208 syntax as exact strings"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 Foo -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 foo Foo -all", ttl: 300}
+
+  # #78, decision Q11 (b2): the merged record is rebuilt (version lower-cased, single spaces).
+  - id: spfm_rebuilt_normalised
+    description: "SPFM rebuilds the merged record with v=spf1 and single spaces"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "V=SPF1  MX   +a  -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example MX +a -all", ttl: 300}
+
+  # #78, decision Q11 (c1): repeated spfRules terms are added once; a new
+  # record is built from the de-duplicated terms with single spaces.
+  - id: spfm_new_record_terms_deduplicated
+    description: "SPFM lists repeated spfRules terms once in a new SPF record"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "foo  foo bar", ttl: 300}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 foo bar ~all", ttl: 300}
+
+  # Legacy behaviour (#78): an empty spfRules is not rejected (strict: InvalidData, Q10);
+  # the new record is built with single spaces (Q11 c1).
+  - id: spfm_empty_rules_new_record
+    description: "SPFM with empty spfRules creates v=spf1 ~all"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "", ttl: 300}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~all", ttl: 300}
+
+  # Legacy behaviour (#78): an existing record with redirect= is merged, not rejected
+  # (strict: InvalidData, d05_spfm_existing_redirect_raises).
+  - id: spfm_existing_redirect_merged
+    description: "SPFM merges into an existing SPF record with redirect="
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 redirect=_spf.example.net", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "include:a.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 include:a.example redirect=_spf.example.net", ttl: 300}
+
+  # #78, decision Q14 (both modes): the same rule with a less restrictive qualifier
+  # replaces the existing term in place.
+  - id: spfm_least_restrictive_loosens_existing
+    description: "SPFM replaces -include:x with the less restrictive ~include:x in place"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 -include:x.example mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "~include:x.example"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~include:x.example mx -all", ttl: 300}
+
+  # #78, decision Q14 (d): 'all' is left out of the least-restrictive rule (legacy
+  # accepts 'all' in spfRules; standard-strict rejects it).
+  - id: spfm_least_restrictive_all_excluded
+    description: "SPFM does not apply the least-restrictive rule to all terms"
+    input:
+      zone_records:
+        - {type: TXT, name: "@", data: "v=spf1 mx -all", ttl: 300}
+      template_records:
+        - {type: SPFM, host: "@", spfRules: "~all"}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: "@", data: "v=spf1 ~all mx -all", ttl: 300}
+
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries the _dc2 ownership list (decision D5).
+  # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
+  - id: multi_different_template_cascade_delete
+    description: "Applying a different template cascades to delete all records from old template"
+    input:
+      zone_records:
+        - type: A
+          name: "@"
+          data: "127.0.0.1"
+          ttl: 400
+          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+        - type: CNAME
+          name: www
+          data: "@"
+          ttl: 500
+          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+      template_records:
+        - {type: A, host: "@", pointsTo: "127.0.0.2", ttl: 500}
+      domain: foo.com
+      host: ""
+      params: {}
+      multi_aware: true
+      multi_instance: false
+      provider_id: e.d.org
+      service_id: t2
+      unique_id: def
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - type: A
+          name: "@"
+          data: "127.0.0.2"
+          ttl: 500
+          _dc: {id: def, providerId: e.d.org, serviceId: t2, host: "", essential: Always}
+
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries the _dc2 ownership list (decision D5).
+  # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
+  - id: multi_essential_blocks_delete
+    description: "Record with essential=Always is not deleted when a different template is applied"
+    input:
+      zone_records:
+        - type: A
+          name: "@"
+          data: "127.0.0.1"
+          ttl: 400
+          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: OnApply}
+        - type: CNAME
+          name: www
+          data: "@"
+          ttl: 500
+          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+      template_records:
+        - {type: A, host: "@", pointsTo: "127.0.0.2", ttl: 500, essential: OnApply}
+      domain: foo.com
+      host: ""
+      params: {}
+      multi_aware: true
+      multi_instance: false
+      provider_id: e.d.org
+      service_id: t2
+      unique_id: def
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - type: A
+          name: "@"
+          data: "127.0.0.2"
+          ttl: 500
+          _dc: {id: def, providerId: e.d.org, serviceId: t2, host: "", essential: OnApply}
+        - type: CNAME
+          name: www
+          data: "@"
+          ttl: 500
+          _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: "", essential: Always}
+
+  # Not a legacy difference: SRV target '.' is accepted in both compliance modes (#71).
+  # Same expectation as d05_srv_target_dot / d05_srv_target_dot_variable in
+  # ../standard-strict/draft05_process_records_tests.yaml.
+  - id: srv_target_dot
+    description: "SRV target '.' (service not available) is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: ., ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: srv_target_dot_variable
+    description: "SRV target that resolves to '.' after variable substitution is accepted"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%target%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {target: .}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: ., protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  # Legacy behaviour. Under draft-05 (#87) instead: a legacy _dc is read as a one-entry _dc2 list and output as _dc2 (decision D5).
+  # Standard-strict counterpart: same id in ../standard-strict/process_records_tests.yaml.
+  - id: duplicate_skip_txt_dc
+    description: "TXT: identical record already in zone is not added again (no conflict rule, existing has _dc)"
+    input:
+      zone_records:
+        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc: {record_id: '74688294'}}
+      template_records:
+        - {type: TXT, host: "@", data: '%RANDOMTEXT%', ttl: 600}
+      domain: example.com
+      host: ""
+      params: { RANDOMTEXT: 'Hello World'}
+    expect:
+      new_count: 0
+      delete_count: 0
+      records:
+        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc: {record_id: '74688294'}}
+
+  # #77 (decision Q4/4a): the SPF record written by SPFM is non-essential in
+  # legacy as well, so replacing it never cascades to the contributing template.
+  - id: spfm_multi_aware_dc_essential_onapply
+    description: "SPFM multi-aware (legacy): the SPF record's _dc has essential OnApply, even if the SPFM record says Always"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', essential: Always}
+      domain: example.com
+      host: ""
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 6000, _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_a
+    description: 'A: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: A, name: 'k', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: A, name: 'g', data: 192.0.2.2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: A, host: 'k', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+        - {type: A, host: 'g', pointsTo: 192.0.2.3, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: A, name: 'k', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: A, name: 'g', data: 192.0.2.3, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_aaaa
+    description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: AAAA, name: 'k', data: '2001:db8::1', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: AAAA, name: 'g', data: '2001:db8::2', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: AAAA, host: 'k', pointsTo: '2001:db8::1', ttl: 300, groupId: keep}
+        - {type: AAAA, host: 'g', pointsTo: '2001:db8::3', ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: AAAA, name: 'k', data: '2001:db8::1', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: AAAA, name: 'g', data: '2001:db8::3', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_cname
+    description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: CNAME, name: 'k', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: CNAME, name: 'g', data: old.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: CNAME, host: 'k', pointsTo: keep.example.net, ttl: 300, groupId: keep}
+        - {type: CNAME, host: 'g', pointsTo: new.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: CNAME, name: 'k', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: CNAME, name: 'g', data: new.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_apexcname
+    description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the TXT record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: APEXCNAME, name: '@', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: 'g', data: old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, groupId: keep}
+        - {type: TXT, host: 'g', data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: APEXCNAME, name: '@', data: keep.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: 'g', data: new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_txt
+    description: 'TXT: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: TXT, name: 'k', data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: 'g', data: old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: TXT, host: 'k', data: keep, ttl: 300, txtConflictMatchingMode: None, groupId: keep}
+        - {type: TXT, host: 'g', data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: TXT, name: 'k', data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: 'g', data: new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_mx
+    description: 'MX: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: MX, name: 'k', data: mx1.example.net, priority: 10, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: MX, name: 'g', data: mx2.example.net, priority: 10, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: MX, host: 'k', pointsTo: mx1.example.net, priority: 10, ttl: 300, groupId: keep}
+        - {type: MX, host: 'g', pointsTo: mx3.example.net, priority: 10, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: MX, name: 'k', data: mx1.example.net, priority: 10, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: MX, name: 'g', data: mx3.example.net, priority: 10, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_ns
+    description: 'NS: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: NS, name: 'k', data: ns1.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: NS, name: 'g', data: ns2.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: NS, host: 'k', pointsTo: ns1.example.net, ttl: 300, groupId: keep}
+        - {type: NS, host: 'g', pointsTo: ns3.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: NS, name: 'k', data: ns1.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: NS, name: 'g', data: ns3.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_srv
+    description: 'SRV: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: SRV, name: 'k', data: keep.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: SRV, name: 'g', data: old.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: SRV, name: 'k', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: keep.example.net, ttl: 300, groupId: keep}
+        - {type: SRV, name: 'g', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: new.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: SRV, name: 'k', data: keep.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: SRV, name: 'g', data: new.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q2(b)): the legacy group re-apply is additive as well; the
+  # new _dc keeps the id of the existing instance (user decision 2026-12-13).
+  - id: multi_group_reapply_caa
+    description: 'CAA: re-apply with group_ids [g] keeps the record of group keep (with its ownership), replaces the record of group g and the ungrouped record; the new _dc carries groupId and keeps the instance id'
+    input:
+      zone_records:
+        - {type: CAA, name: 'k', data: '0 issue "keep.example.net"', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: CAA, name: 'g', data: '0 issue "old.example.net"', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+      template_records:
+        - {type: CAA, host: 'k', data: '0 issue "keep.example.net"', ttl: 300, groupId: keep}
+        - {type: CAA, host: 'g', data: '0 issue "new.example.net"', ttl: 300, groupId: g}
+        - {type: TXT, host: 'u', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 2
+      delete_count: 2
+      records:
+        - {type: CAA, name: 'k', data: '0 issue "keep.example.net"', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: CAA, name: 'g', data: '0 issue "new.example.net"', ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: 'u', data: plain=new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}}
+
+  # #67 (decision Q6(b)): on a legacy group re-apply a deleted record of the template does not cascade into the template.
+  - id: multi_group_reapply_conflict_no_cascade_into_template
+    description: 'Legacy group re-apply: a new record of group g deletes a conflicting essential record of group keep of the same template; the other keep record stays'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 (decision Q2(b)): a replaced record that is also deleted by a conflict does not cascade into the kept groups.
+  - id: multi_group_reapply_replaced_conflict_no_cascade
+    description: 'Legacy group re-apply: the old record of group g, also deleted by the conflict with its new version, does not cascade into group keep'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: A, name: '@', data: 192.0.2.2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision 2026-12-13): as in standard-strict (Q4 a), a
+  # group apply without an existing instance of the template uses unique_id.
+  - id: multi_group_reapply_new_instance_uses_unique_id
+    description: 'Legacy group apply without an existing instance of the template on the host: the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: other, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: s, data: sub, ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: groups, host: 'sub', essential: Always, groupId: g}}
+      template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: other, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always, groupId: g}}
+        - {type: TXT, name: s, data: sub, ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: groups, host: 'sub', essential: Always, groupId: g}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision 2026-12-13): the id is taken from any record of
+  # the template on the host, also from a record of a group that is not re-applied.
+  - id: multi_group_reapply_id_from_kept_group
+    description: 'Legacy group apply of a new group g: the only existing record of the template (group keep) stays, the new _dc takes its id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up: only a group re-apply keeps the id; a full re-apply (no
+  # group_ids) still writes unique_id, in both modes.
+  - id: multi_full_reapply_uses_unique_id
+    description: 'Legacy re-apply without group_ids replaces all records of the template; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: g, data: old, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+      template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision Q1 a, as in standard-strict): several different
+  # ids among the template's records on the host -> unique_id.
+  - id: multi_group_reapply_several_ids_uses_unique_id
+    description: 'Legacy group re-apply: the template records on the host carry ids 1 and 2; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: old, ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision Q2 a): a missing id counts as None; None only
+  # -> unique_id.
+  - id: multi_group_reapply_previous_without_id_uses_unique_id
+    description: 'Legacy group re-apply: the only template record on the host has no id; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #67 follow-up (user decision Q2 a): id null plus a real id counts as several
+  # ids -> unique_id.
+  - id: multi_group_reapply_null_and_real_id_uses_unique_id
+    description: 'Legacy group re-apply: template records on the host with id null and id 1; the new _dc gets unique_id'
+    input:
+      zone_records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: null, providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: k2, data: keep2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+      template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids: [g]
+      multi_aware: true
+      provider_id: example.org
+      service_id: groups
+      unique_id: '9'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: k, data: keep, ttl: 300, _dc: {id: null, providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: k2, data: keep2, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}}
+        - {type: TXT, name: g, data: new, ttl: 300, _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}}
+
+  # #76 (decisions Q3a, Q4a, Q5a): a plain bug fix, also in legacy: several
+  # SPFM records at one host in one call give ONE SPF record; rules joined in
+  # template order and merged once; existing TTL kept, else the first SPFM's
+  # TTL; multi-aware, the _dc is that of the first SPFM (with its groupId).
+  - id: legacy_spfm_two_records_one_host_new
+    description: "Two SPFM records at one host, no SPF record yet -> one new record, first TTL (legacy)"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example ~all, ttl: 300}
+
+  - id: legacy_spfm_two_records_one_host_existing
+    description: "Two SPFM records at one host merge once into the existing SPF record (legacy)"
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:x.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 900}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example include:x.example -all, ttl: 300}
+
+  - id: legacy_spfm_two_records_one_host_first_present
+    description: "The first SPFM's rules are already present, the second adds a rule -> one merged record (legacy)"
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      domain: example.com
+      host: ""
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example -all, ttl: 300}
+
+  - id: legacy_spfm_two_records_one_host_multi_aware_groups
+    description: "Multi-aware (legacy): one SPF record; its _dc is the first SPFM's, with its groupId"
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300, groupId: g1}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600, groupId: g2}
+      domain: example.com
+      host: ""
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '1'
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example include:b.example ~all, ttl: 300, _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, groupId: g1}}
+
+  # #76 (decision Q1a): re-apply (legacy multi-aware) keeps the SPF record; the
+  # record of the previous instance (flagged _replace) is the existing record.
+  - id: legacy_spfm_reapply_new_owner
+    description: "Re-apply with the same rules (legacy): the SPF record is kept, owned by the new instance"
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc: {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ""
+      params: {}
+      multi_aware: true
+      provider_id: p1.example
+      service_id: s1
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_over_existing_caa
+    description: 'CNAME template record deletes an existing CAA at the same owner name'
+    input:
+      zone_records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: existing_cname_under_caa
+    description: 'CAA template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: existing_cname_under_spfm
+    description: 'SPFM template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: TXT, name: www, data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_over_existing_srv
+    description: 'CNAME template record at _sip._tcp deletes an existing SRV whose full owner name is _sip._tcp'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: CNAME, name: _sip._tcp, data: target.example.net, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: existing_cname_under_srv
+    description: 'SRV template record deletes an existing CNAME at the same owner name'
+    input:
+      zone_records:
+        - {type: CNAME, name: _sip._tcp, data: target.example.net, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 1
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_keeps_existing_rrsig
+    description: 'CNAME template record keeps an existing RRSIG at the same owner name'
+    input:
+      zone_records:
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: RRSIG, name: www, data: 'A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd', ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: self_cname_srv_name_ok
+    description: 'A template with CNAME www and SRV _sip/_tcp/www is accepted (different owner names)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 2
+      delete_count: 0
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+        - {type: SRV, name: 'www', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: self_cname_srv_owner_conflict
+    description: 'A template with CNAME _sip._tcp and SRV _sip/_tcp/@ (same owner name) raises InvalidData'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      exception: InvalidData
+
+  # Bug fix in both modes (#73): CNAME exclusivity (draft-05 Section 10.4, RFC 2181 Section 10.1).
+  # Same expectation as the standard-strict case with the d05_ prefix.
+  - id: cname_deleted_by_caa_cascades
+    description: 'Multi-aware: a CAA deletes a CNAME owned with essential Always by another template, which cascades'
+    input:
+      zone_records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}}
+        - {type: TXT, name: other, data: hello, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: other, host: '', essential: Always}}
+      template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.org
+      service_id: svc
+      unique_id: '2'
+    expect:
+      new_count: 1
+      delete_count: 2
+      records:
+        - {type: CAA, name: www, data: 0 issue "ca.example.net", ttl: 300, _dc: {id: '2', providerId: example.org, serviceId: svc, host: '', essential: Always}}
+
+  # Bug fix in both modes (#73, decision Q9): an SRV conflicts only with SRV records at
+  # the same full owner name (service + protocol + name).
+  - id: srv_keeps_other_service
+    description: 'SRV template record _sip/_tcp/@ keeps an existing SRV _xmpp/tcp/@ (different owner name)'
+    input:
+      zone_records:
+        - {type: SRV, name: '@', data: other.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: SRV, name: '@', data: other.example.net, protocol: tcp, service: _xmpp, priority: 10, weight: 20, port: 5060, ttl: 300}
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  # Bug fix in both modes (#73, decisions Q5/Q10): owner names are compared
+  # case-insensitively in the template-internal conflict check (Templates PR 1531).
+  - id: self_cname_owner_case_diff_conflict
+    description: 'Two CNAMEs of one template whose owner names differ only in case (%k1%=EXAMPLE, %k2%=example) conflict: InvalidData (DNS names are case-insensitive)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: '%k1%._domainkey', pointsTo: '%k1%.dkim.example.net', ttl: 300}
+        - {type: CNAME, host: '%k2%._domainkey', pointsTo: '%k2%.dkim.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {k1: EXAMPLE, k2: example}
+    expect:
+      exception: InvalidData
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130). Legacy
+  # behaviour (today's result, recorded at extraction, #121). Strict section:
+  # #74 RRset TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no
+  - id: d05_rrset_ttl_redir_rendered_joins_existing__tracking
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
+    input:
+      zone_records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      - {type: A, name: '@', data: 127.0.0.2, ttl: 600}
+      compare_ownership: false
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130). Legacy
+  # behaviour (today's result, recorded at extraction, #121). Strict section:
+  # #74 RRset TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no
+  - id: d05_rrset_ttl_redir_rendered_joins_existing__non_tracking
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
+    input:
+      zone_records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      - {type: A, name: '@', data: 127.0.0.2, ttl: 600}
+      new_count: 3
+      delete_count: 1
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_numeric_tld_rejected__tracking
+    description: domain whose last label is all digits -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: 192.0.2.1
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_numeric_tld_rejected__non_tracking
+    description: domain whose last label is all digits -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: false
+      domain: 192.0.2.1
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_single_label_rejected__tracking
+    description: single-label domain -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: sub
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_single_label_rejected__non_tracking
+    description: single-label domain -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: false
+      domain: sub
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q17, depends on the provider's redirect records).
+  - id: d05_ttl_redir_records_negative__tracking
+    description: 'REDIR301: a negative TTL in the redirect records -> error'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: -5}
+      domain: example.com
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q17, depends on the provider's redirect records).
+  - id: d05_ttl_redir_records_negative__non_tracking
+    description: 'REDIR301: a negative TTL in the redirect records -> error'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: -5}
+      domain: example.com
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, QA Q17,
+  # depends on the provider's redirect records).
+  - id: exception_redir301_missing_redirect_records__tracking
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: '', ttl: 600}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: foo.com
+    expect: {exception: InvalidTemplate}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, QA Q17,
+  # depends on the provider's redirect records).
+  - id: exception_redir301_missing_redirect_records__non_tracking
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: '', ttl: 600}
+      host: ''
+      multi_aware: false
+      domain: foo.com
+    expect: {exception: InvalidTemplate}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, user
+  # decision B: tests the provider's redirect records). Legacy behaviour
+  # (today's result, recorded at extraction, #121). Strict section: #74 RRset
+  # TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no
+  - id: d05_rrset_ttl_redir_rendered_with_template_a__tracking
+    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR302, host: '@', target: 'http://example.net'}
+      - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      compare_ownership: false
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, user
+  # decision B: tests the provider's redirect records). Legacy behaviour
+  # (today's result, recorded at extraction, #121). Strict section: #74 RRset
+  # TTL (D4, Q4): a REDIR301/REDIR302 record has no TTL and forms no
+  - id: d05_rrset_ttl_redir_rendered_with_template_a__non_tracking
+    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR302, host: '@', target: 'http://example.net'}
+      - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: A, name: '@', data: 127.0.0.1, ttl: 600}
+      new_count: 3
+      delete_count: 0
+
+  # #133 (decision Q2.2 a, both APIs): a bare '"' inside unquoted TXT data
+  # stays a literal character (Templates PR 1014).
+  # Draft-05 counterpart: same id in ../standard-strict/process_records_tests.yaml.
+  - id: txt_data_unquoted_param_with_quote_literal
+    description: 'TXT: unquoted data with a parameter that contains " " keeps the quotes as literal characters'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: "@", data: "v=DKIM1; k=rsa; p=%key%", ttl: 300}
+      domain: example.com
+      host: ""
+      params: {key: 'AB" "CD'}
+    expect:
+      new_count: 1
+      delete_count: 0
+      records:
+        - {type: TXT, name: "@", data: 'v=DKIM1; k=rsa; p=AB" "CD', ttl: 300}

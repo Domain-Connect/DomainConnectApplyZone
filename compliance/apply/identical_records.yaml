@@ -1,0 +1,933 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Identical records and shared ownership"
+tests:
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_a
+    description: 'A: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_aaaa
+    description: 'AAAA: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      zone:
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_cname
+    description: 'CNAME: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 3600, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 3600, rdata: target.example.net.}
+
+  # Spec: Section 10.4.1.3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_identical_different_ttl_apexcname
+    description: 'APEXCNAME: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_txt
+    description: 'TXT: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_mx
+    description: 'MX: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone:
+      - {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_ns
+    description: 'NS: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_srv
+    description: 'SRV: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_different_ttl_caa
+    description: 'CAA: an identical record with a different TTL is not a conflict; the existing record is kept'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+
+  # ---------------------------------------------------------------------------
+  # Pre-existing record without owner that becomes shared: it counts as
+  # part of the existing configuration, which is never
+  # removed by re-apply or cascade; when its last template owner is removed,
+  # the record stays, unowned again.
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_a
+    description: 'A: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_aaaa
+    description: 'AAAA: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_cname
+    description: 'CNAME: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4.1.3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC) (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_apexcname
+    description: 'APEXCNAME: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_txt
+    description: 'TXT: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_mx
+    description: 'MX: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_ns
+    description: 'NS: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_srv
+    description: 'SRV: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4.1.3 (ownership data not observable in compliance form)
+  - id: d05_identical_unowned_sentinel_caa
+    description: 'CAA: tracking, an identical pre-existing record without owner is shared and still counts as pre-existing'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.net
+        providerName: Provider Example
+        serviceId: two
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # ---------------------------------------------------------------------------
+  # a zone record identical to ANY resolved record of the
+  # template is kept, even if another record of the same template would
+  # conflict with it ("regardless of the conflict-detection rules", Section 10.4.1.3).
+  # CNAME/APEXCNAME: two records at one host conflict with each other -> error.
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_a
+    description: 'A: a zone record identical to one template record is kept although another template record would conflict with it'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_aaaa
+    description: 'AAAA: a zone record identical to one template record is kept although another template record would conflict with it'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::2', ttl: 300}
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_txt
+    description: 'TXT: a zone record identical to one template record is kept although another template record would conflict with it'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one, ttl: 300, txtConflictMatchingMode: All}
+        - {type: TXT, host: '@', data: two, ttl: 300, txtConflictMatchingMode: All}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_mx
+    description: 'MX: a zone record identical to one template record is kept although another template record would conflict with it'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx1.example.net, priority: 10, ttl: 300}
+        - {type: MX, host: '@', pointsTo: mx2.example.net, priority: 20, ttl: 300}
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 20 mx2.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 20 mx2.example.net.}
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx1.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_ns
+    description: 'NS: a zone record identical to one template record is kept although another template record would conflict with it'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+        - {type: NS, host: sub, pointsTo: ns2.example.net, ttl: 300}
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns2.example.net.}
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_srv
+    description: 'SRV: a zone record identical to one template record is kept although another template record would conflict with it'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip1.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 20, weight: 20, port: 5060, target: sip2.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 20 20 5060 sip2.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 20 20 5060 sip2.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip1.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_caa
+    description: 'CAA: a zone record identical to one template record is kept although another template record would conflict with it'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca1.example.net", ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "ca2.example.net", ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca2.example.net"}
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca1.example.net"}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_kept_despite_sibling_conflict_cname
+    description: 'CNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: one.example.net, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: two.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: two.example.net.}
+    expect: {outcome: error}
+
+  # Spec: Section 10.4.1.3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_identical_kept_despite_sibling_conflict_apexcname
+    description: 'APEXCNAME: two template records at one host conflict with each other, even if one is identical to a zone record -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: one.example.net, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: two.example.net, ttl: 300}
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: two.example.net.}
+    expect: {outcome: error}
+
+  # Spec: Section 10.4.1.2 (ownership data not observable in compliance form)
+  - id: d05_dc2_output
+    description: Tracking apply (ownership is kept per template instance)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: x.example
+        providerName: Provider Example
+        serviceId: multi
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: hello, ttl: 300, essential: OnApply}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 10.4.1.2
+  - id: ns_cascade_delete_multiple
+    description: NS record cascades to delete all A records under host, but not sibling hosts
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: def, ttl: 300}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 500, rdata: abc}
+      - {name: www.bar.foo.com., type: A, ttl: 500, rdata: abc}
+      - {name: xbar.foo.com., type: A, ttl: 500, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: NS, ttl: 300, rdata: def.}
+      - {name: xbar.foo.com., type: A, ttl: 500, rdata: abc}
+
+  # ---------------------------------------------------------------------------
+  # Duplicate record skip tests — identical record already in zone
+  # ---------------------------------------------------------------------------
+
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_txt
+    description: 'TXT: identical record already in zone is not added again (no conflict rule)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"Hello World"', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_txt_at_vs_empty
+    description: 'TXT: identical record already in zone is not added again (no conflict rule, host @ vs. empty)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '', data: '"Hello World"', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_dont_skip_txt_case_diff
+    description: 'TXT: Record with case difference in content is added.'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"Hello WORLD"', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello World"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"Hello WORLD"'}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_a
+    description: 'A: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_aaaa
+    description: 'AAAA: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_cname
+    description: 'CNAME: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: example.com., ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: example.com.}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_mx
+    description: 'MX: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com., ttl: 300, priority: 10}
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # draft-05: a byte-identical record is not a conflict (draft-05 Section 10.4.1.3); SRV fields in draft-05 form (Section 6.2).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_srv
+    description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: sip.example.com., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: _tcp, service: _sip}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # draft-05: a byte-identical record is not a conflict (draft-05 Section 10.4.1.3); SRV fields in draft-05 form (Section 6.2).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_srv_case_diff
+    description: 'SRV: an identical record already in the zone is not a conflict; it is kept and not re-added (case difference)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: SIP.EXAMPLE.COM., ttl: 300, priority: 10, weight: 20, port: 5060, protocol: _TCP, service: _SIP}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # draft-05: a byte-identical record is not a conflict and is not replaced (draft-05 Section 10.4.1.3).
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_ns
+    description: 'NS: an identical record already in the zone is not a conflict; it is kept and not re-added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.com., ttl: 300}
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec: Section 10.4.1.3
+  - id: duplicate_skip_caa
+    description: 'CAA (custom): identical record already in zone is not added again'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}

@@ -1,0 +1,2263 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "MX priority and SRV priority, weight and port values"
+tests:
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_negative
+    description: MX priority -1 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: -1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_65535
+    description: MX priority 65535 is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 65535, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 65535 mx.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_65536
+    description: MX priority 65536 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 65536, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_non_numeric
+    description: MX priority variable with a non-numeric value -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {p: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%p%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_65536
+    description: MX priority variable 65536 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {p: '65536'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%p%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_negative
+    description: SRV priority -1 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: -1, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_65535
+    description: SRV priority 65535 is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 65535, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 65535 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_65536
+    description: SRV priority 65536 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 65536, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_non_numeric
+    description: SRV priority variable with a non-numeric value -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_99999
+    description: SRV priority variable 99999 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '99999'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_negative
+    description: SRV weight -1 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: -1, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_65535
+    description: SRV weight 65535 is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 65535, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 65535 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_65536
+    description: SRV weight 65536 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 65536, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_non_numeric
+    description: SRV weight variable with a non-numeric value -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_99999
+    description: SRV weight variable 99999 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '99999'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_negative
+    description: SRV port -1 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: -1, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_65535
+    description: SRV port 65535 is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 65535, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 65535 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_65536
+    description: SRV port 65536 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 65536, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_non_numeric
+    description: SRV port variable with a non-numeric value -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_99999
+    description: SRV port variable 99999 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '99999'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_leading_zero
+    description: MX priority '010' (leading zero) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '010', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_leading_zero
+    description: MX priority variable '010' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '010'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_zero
+    description: MX priority 0 is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 0, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 0 mx.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_plus
+    description: MX priority literal '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '+300', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_plus
+    description: MX priority variable value '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_leading_space
+    description: MX priority literal ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: ' 300', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_leading_space
+    description: MX priority variable value ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_trailing_space
+    description: MX priority literal '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '300 ', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_trailing_space
+    description: MX priority variable value '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_underscore
+    description: MX priority literal '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '1_000', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_underscore
+    description: MX priority variable value '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_non_ascii_digits
+    description: MX priority literal '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: ٣٠٠, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_non_ascii_digits
+    description: MX priority variable value '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ٣٠٠}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_empty
+    description: MX priority literal '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_empty
+    description: MX priority variable value '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_decimal
+    description: MX priority literal '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '300.0', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_decimal
+    description: MX priority variable value '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_hex
+    description: MX priority literal '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '0x1f', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_hex
+    description: MX priority variable value '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_float
+    description: MX priority JSON float 10.0 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10.0, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_literal_bool
+    description: MX priority JSON boolean true -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: true, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_mx_priority_variable_int_param
+    description: MX priority variable with an integer parameter value 10 is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: 10}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%v%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_leading_zero
+    description: SRV priority '010' (leading zero) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '010', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_leading_zero
+    description: SRV priority variable '010' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '010'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_zero
+    description: SRV priority 0 is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 0, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 0 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_plus
+    description: SRV priority literal '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '+300', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_plus
+    description: SRV priority variable value '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_leading_space
+    description: SRV priority literal ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: ' 300', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_leading_space
+    description: SRV priority variable value ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_trailing_space
+    description: SRV priority literal '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '300 ', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_trailing_space
+    description: SRV priority variable value '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_underscore
+    description: SRV priority literal '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '1_000', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_underscore
+    description: SRV priority variable value '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_non_ascii_digits
+    description: SRV priority literal '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: ٣٠٠, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_non_ascii_digits
+    description: SRV priority variable value '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ٣٠٠}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_empty
+    description: SRV priority literal '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_empty
+    description: SRV priority variable value '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_decimal
+    description: SRV priority literal '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '300.0', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_decimal
+    description: SRV priority variable value '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_hex
+    description: SRV priority literal '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '0x1f', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_variable_hex
+    description: SRV priority variable value '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%v%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_float
+    description: SRV priority JSON float -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10.0, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_priority_literal_bool
+    description: SRV priority JSON boolean -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: true, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_leading_zero
+    description: SRV weight '00020' (leading zero) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '00020', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_leading_zero
+    description: SRV weight variable '00020' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '00020'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_zero
+    description: SRV weight 0 is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 0, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 0 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_plus
+    description: SRV weight literal '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '+300', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_plus
+    description: SRV weight variable value '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_leading_space
+    description: SRV weight literal ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: ' 300', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_leading_space
+    description: SRV weight variable value ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_trailing_space
+    description: SRV weight literal '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '300 ', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_trailing_space
+    description: SRV weight variable value '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_underscore
+    description: SRV weight literal '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '1_000', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_underscore
+    description: SRV weight variable value '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_non_ascii_digits
+    description: SRV weight literal '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: ٣٠٠, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_non_ascii_digits
+    description: SRV weight variable value '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ٣٠٠}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_empty
+    description: SRV weight literal '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_empty
+    description: SRV weight variable value '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_decimal
+    description: SRV weight literal '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '300.0', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_decimal
+    description: SRV weight variable value '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_hex
+    description: SRV weight literal '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '0x1f', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_variable_hex
+    description: SRV weight variable value '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: '%v%', port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_float
+    description: SRV weight JSON float -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 10.0, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_weight_literal_bool
+    description: SRV weight JSON boolean -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: true, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_leading_zero
+    description: SRV port '00080' (leading zero) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 00080, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_leading_zero
+    description: SRV port variable '00080' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: 00080}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_zero
+    description: SRV port 0 is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 0, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 0 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_plus
+    description: SRV port literal '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '+300', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_plus
+    description: SRV port variable value '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '+300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_leading_space
+    description: SRV port literal ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: ' 300', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_leading_space
+    description: SRV port variable value ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ' 300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_trailing_space
+    description: SRV port literal '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '300 ', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_trailing_space
+    description: SRV port variable value '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300 '}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_underscore
+    description: SRV port literal '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '1_000', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_underscore
+    description: SRV port variable value '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '1_000'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_non_ascii_digits
+    description: SRV port literal '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: ٣٠٠, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_non_ascii_digits
+    description: SRV port variable value '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ٣٠٠}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_empty
+    description: SRV port literal '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_empty
+    description: SRV port variable value '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_decimal
+    description: SRV port literal '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '300.0', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_decimal
+    description: SRV port variable value '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '300.0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_hex
+    description: SRV port literal '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '0x1f', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_variable_hex
+    description: SRV port variable value '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '0x1f'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '%v%', target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_float
+    description: SRV port JSON float -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 10.0, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_port_literal_bool
+    description: SRV port JSON boolean -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: true, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: mx_priority_as_string
+    description: MX record with priority supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '20'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 20 mail.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: mx_priority_as_variable
+    description: MX record with priority supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {prio: '30'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '%prio%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 30 mail.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_priority_as_string
+    description: SRV record with priority supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '10', weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_priority_as_variable
+    description: SRV record with priority supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {prio: '10'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '%prio%', weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_weight_as_string
+    description: SRV record with weight supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '20', port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_weight_as_variable
+    description: SRV record with weight supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {w: '20'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '%w%', port: 5060, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_port_as_string
+    description: SRV record with port supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '5060', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_port_as_variable
+    description: SRV record with port supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {port: '5060'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '%port%', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: mx_priority_two_vars_invalid
+    description: MX priority with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '1', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '%a%%b%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: mx_priority_const_prefix_invalid
+    description: MX priority with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: 1%v%}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: mx_priority_const_suffix_invalid
+    description: MX priority with a constant suffix after a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: 400, priority: '%v%0'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_priority_two_vars_invalid
+    description: SRV priority with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '1', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: '%a%%b%', weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_priority_const_prefix_invalid
+    description: SRV priority with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 1%v%, weight: 20, port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_weight_two_vars_invalid
+    description: SRV weight with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '2', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '%a%%b%', port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_weight_const_suffix_invalid
+    description: SRV weight with a constant suffix after a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '2'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: '%v%0', port: 5060, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_port_two_vars_invalid
+    description: SRV port with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '50', b: '60'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: '%a%%b%', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_port_const_prefix_invalid
+    description: SRV port with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 1%v%, ttl: 400}
+      zone: []
+    expect: {outcome: error}

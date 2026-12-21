@@ -1,0 +1,167 @@
+version: "1.0"
+suite_type: template_variables
+description: "Legacy behaviour (compliance_mode legacy): variables of a template"
+
+# =============================================================================
+# LEGACY SET: not part of the standard-strict conformance suite
+# =============================================================================
+# Run with compliance_mode "legacy" (issue #90).  The format is that of
+# ../standard-strict/draft05_template_variables_tests.yaml.
+#
+# Ungrouped records are active whatever the groupId (Section 10.3, #82, a bug fix in
+# both modes), so the per-RR-type cases have the same expectation as in the
+# standard-strict set.  Legacy differences (pre-draft-05 behaviour of the
+# groupId parameter, as in process_records): no check that a groupId matches a
+# record, and an empty-string groupId is an id like any other.
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #82 an ungrouped record of every RR type stays active with a groupId (Section 10.3)
+  # ---------------------------------------------------------------------------
+  - id: d05_vars_group_ungrouped_a
+    description: Ungrouped A record stays active with groupId g1
+    input:
+      template_records:
+        - {type: A, host: '@', pointsTo: '%x%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_aaaa
+    description: Ungrouped AAAA record stays active with groupId g1
+    input:
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '%x%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_cname
+    description: Ungrouped CNAME record stays active with groupId g1
+    input:
+      template_records:
+        - {type: CNAME, host: www, pointsTo: '%x%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_apexcname
+    description: Ungrouped APEXCNAME record stays active with groupId g1
+    input:
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: '%x%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_txt
+    description: Ungrouped TXT record stays active with groupId g1
+    input:
+      template_records:
+        - {type: TXT, host: '@', data: '%x%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_mx
+    description: Ungrouped MX record stays active with groupId g1
+    input:
+      template_records:
+        - {type: MX, host: '@', pointsTo: '%x%', priority: 10, ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_ns
+    description: Ungrouped NS record stays active with groupId g1
+    input:
+      template_records:
+        - {type: NS, host: sub, pointsTo: '%x%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_srv
+    description: Ungrouped SRV record stays active with groupId g1
+    input:
+      template_records:
+        - {type: SRV, name: '@', target: '%x%', protocol: _tcp, service: _sip, priority: 10, weight: 10, port: 5060, ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_caa
+    description: Ungrouped CAA record stays active with groupId g1
+    input:
+      template_records:
+        - {type: CAA, host: '%x%', data: '0 issue "ca.example"', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_spfm
+    description: Ungrouped SPFM record stays active with groupId g1
+    input:
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:%x%'}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+  - id: d05_vars_group_ungrouped_redir301
+    description: Ungrouped REDIR301 record stays active with groupId g1
+    input:
+      template_records:
+        - {type: REDIR301, host: www, target: '%x%'}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: [g1]
+    expect:
+      variables: [x, v1]
+
+  - id: d05_vars_group_list
+    description: groupId is a list of groups
+    input:
+      template_records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+        - {type: TXT, host: '@', data: '%v3%', ttl: 300, groupId: g3}
+      group_ids: [g1, g2]
+    expect:
+      variables: [ip, v1, v2]
+
+  # Legacy behaviour. Under draft-05 (#66, #82) instead: InvalidData (the groupId matches no record).
+  - id: d05_vars_group_no_match_raises
+    description: A groupId that matches no record leaves the ungrouped records only
+    input:
+      template_records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+      group_ids: [nope]
+    expect:
+      variables: [ip]
+
+  # Legacy behaviour. Under draft-05 (#67, #82) instead: an empty groupId counts as not supplied, all records are active.
+  - id: d05_vars_group_empty_string_is_not_supplied
+    description: An empty groupId is an id, so only the ungrouped records are active
+    input:
+      template_records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+        - {type: TXT, host: '@', data: '%v1%', ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: '%v2%', ttl: 300, groupId: g2}
+      group_ids: ['']
+    expect:
+      variables: [ip]

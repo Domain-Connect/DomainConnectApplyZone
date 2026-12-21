@@ -2,9 +2,26 @@ import json
 import os
 import copy
 import uuid
+import warnings
 
-from domainconnectzone.sigutil import get_publickey, verify_sig
+from domainconnectzone.sigutil import get_publickey, verify_sig, is_valid_key_label
 from domainconnectzone.validate import *
+from domainconnectzone.validate import _name_key, _same_name, _is_plain_int
+from domainconnectzone.checks import APPLY_MODE_SYNC, check_template_spec_version, \
+    check_apply_mode, check_sync_block, check_sync_pub_key_domain, \
+    check_understood_extensions, check_record_crit, check_template_crit, \
+    check_domain_and_host, check_ttl_policy, check_record_types
+from domainconnectzone.result import ApplyResult
+from domainconnectzone.txtutil import parse_txt_data
+from domainconnectzone.exceptions import InvalidTemplate, HostRequired, \
+    InvalidSignature, MissingParameter, InvalidData, InvalidGroupId
+from domainconnectzone.ownership import _normalise_record, \
+    _RECORD_COMPARE_SKIP, _dc2_is_sentinel, _convert_dc_to_dc2, \
+    _dc2_instance_key, _dc2_remove_instances, _dc2_remove_entries, \
+    _find_identical_zone_record, _share_identical_records
+from domainconnectzone.spfutil import SPFM_DEFAULT_TTL, spf_term_key, \
+    parse_spf_rules, process_spfm_record, _is_spf_txt, _spf_tracked, \
+    _spf_recompute
 
 try:
     raw_input = raw_input
@@ -45,40 +62,206 @@ TXT: name, data, ttl (int)
 MX: name, data, ttl(int), priority (int)
 SRV: name, data, ttl(int), protocol, service, priority (int), weight (int), port (int)
 
-Zone records passed into the interface have an optional field called '_dc'.
-If present and not null, this contains information about the template that originally 
-set the record. This is useful for DNS Providers that want to remember template state
-with records.
+Zone records passed into the interface have optional ownership metadata.
+If present, this contains information about the template instance(s) that set
+the record. This is useful for DNS Providers that want to remember template
+state with records.
 
-_dc is a dictionary and contains:
+v2 API (draft-05, decision D5, issue #87):
+'_dc2' is a list of ownership entries, one per template instance that owns the
+record. A legacy '_dc' dict is accepted as input and read as a one-entry list;
+output uses '_dc2' only. Each entry contains:
 
-id: A unique id identifying the specific template applied
+id: A unique id identifying the specific template instance
 providerId: The original service providerId of the template
 serviceId: The original serviceId of the template
 host: The original host used when applying the template
 essential: The record was written as an essential record from the template (Always or OnApply)
+
+An instance is identified by (id, providerId, serviceId, host). Removing an
+instance removes its entry from every record; a record is deleted when its
+last entry is gone.
+
+A template record identical to an existing record (draft-05 Section 10.4.1.3, issue
+#75) is not a conflict: the existing record is kept and shared, and the new
+instance's entry is appended to its '_dc2'. A pre-existing record without
+owner that becomes shared gets the sentinel entry {"preExisting": true} first.
+The sentinel is not an instance; it is never removed, and when it is the only
+entry left, '_dc2' is dropped and the record is unowned again.
+
+Whenever a record's '_dc2' changes (issue #77), even with unchanged DNS data,
+the record as received is returned in deleted_records and the updated record
+in new_records, so the caller's stored ownership stays current.
+
+SPF records (issue #77): each instance contributing SPFM rules has its own
+entry with essential "OnApply" (the SPF record is non-essential) and
+'spfTerms', the list of its terms. Terms not contributed by an instance
+(pre-existing, or added by hand) are the base, stored in the sentinel's
+'spfTerms'. The SPF record is recomputed from base and contributions whenever
+an SPFM record is applied at its host or a contributing instance is removed.
+
+Deprecated legacy API: '_dc' is a single dictionary with the fields above.
+The '_dc' of an SPF record written by SPFM has essential "OnApply" (#77).
 """
 
-# These are the exceptions raised by various calls to this library
 
-class InvalidTemplate(Exception):
-    pass
+import re as _re
 
+#: draft-05 Section 3: variable-name = 1*( ALPHA / DIGIT / "-" / "_" )
+_VARIABLE_NAME_RE = _re.compile(r'[A-Za-z0-9_-]+')
 
-class HostRequired(Exception):
-    pass
-
-
-class InvalidSignature(Exception):
-    pass
+#: Token kinds returned by :func:`tokenize_template_string`.
+TOKEN_LITERAL = 'literal'
+TOKEN_VARIABLE = 'variable'
 
 
-class MissingParameter(Exception):
-    pass
+def tokenize_template_string(value, field=None):
+    """
+    Splits a template string field into literal text and variables
+    (draft-05 Section 3 ``named-variable``, decision D2 in issue #69).
+
+    The value is scanned left to right:
+
+    - ``%%`` is a literal ``%``
+    - ``%variable-name%`` is a variable, where
+      ``variable-name = 1*( ALPHA / DIGIT / "-" / "_" )``
+    - any other ``%`` raises InvalidTemplate
+
+    Only template text is tokenized. Parameter values substituted for the
+    variables must not be passed through this function again.
+
+    :param value: The template field value
+    :type value: str
+    :param field: Name of the field, used in the error message only
+    :type field: str
+
+    :return: List of ``(kind, text)`` tuples. ``kind`` is TOKEN_LITERAL
+        (``text`` is the unescaped literal text, never empty, and two literal
+        tokens never follow each other) or TOKEN_VARIABLE (``text`` is the
+        variable name without the ``%`` delimiters).
+    :rtype: list(tuple(str, str))
+
+    :raises: InvalidTemplate if a ``%`` is neither ``%%`` nor part of a
+        ``%variable-name%``
+    """
+    tokens = []
+    literal = []
+    i = 0
+    n = len(value)
+    while i < n:
+        j = value.find('%', i)
+        if j == -1:
+            literal.append(value[i:])
+            break
+        literal.append(value[i:j])
+        if value.startswith('%%', j):
+            literal.append('%')
+            i = j + 2
+            continue
+        m = _VARIABLE_NAME_RE.match(value, j + 1)
+        if m is None or not value.startswith('%', m.end()):
+            raise InvalidTemplate(
+                "Invalid '%' at position {} in {}: {} "
+                "(use %% for a literal %, %variable-name% for a variable)".format(
+                    j, field if field is not None else 'template field', value))
+        text = ''.join(literal)
+        if text:
+            tokens.append((TOKEN_LITERAL, text))
+        literal = []
+        tokens.append((TOKEN_VARIABLE, m.group(0)))
+        i = m.end() + 1
+    text = ''.join(literal)
+    if text:
+        tokens.append((TOKEN_LITERAL, text))
+    return tokens
 
 
-class InvalidData(Exception):
-    pass
+def _resolve_srv_field(template_record, field, is_valid, domain, host, params):
+    """
+    Resolves and validates the SRV protocol or service field (#70, both
+    APIs).  A value written literally in the template (no
+    variable) that fails is_valid raises InvalidTemplate; a value that came
+    from a variable is checked after substitution and raises InvalidData.
+
+    :return: the resolved value
+    """
+    orig = template_record[field]
+    has_variable = isinstance(orig, str) and any(
+        kind == TOKEN_VARIABLE for kind, _ in tokenize_template_string(orig, field))
+    if not has_variable:
+        if not is_valid(orig):
+            raise InvalidTemplate('Invalid SRV {} in template: {!r}'.format(field, orig))
+        return orig
+    value = resolve_variables(orig, domain, host, params, field)
+    if not is_valid(value):
+        raise InvalidData('Invalid data for SRV {}: {} (from {})'.format(field, value, orig))
+    return value
+
+
+def _literal_field_text(value, field):
+    """
+    Returns the text of a template field written literally (no variable),
+    with %% unescaped; None if the field contains a variable or is not a
+    string.  Raises InvalidTemplate for a stray % (tokenizer).
+    """
+    if not isinstance(value, str):
+        return None
+    tokens = tokenize_template_string(value, field)
+    if any(kind == TOKEN_VARIABLE for kind, _ in tokens):
+        return None
+    return ''.join(text for _, text in tokens)
+
+
+# Literal checks (#79): a host may hold a leftmost wildcard; a host/name
+# written with a trailing "." is absolute, and pointsTo/target may end with
+# one "." (draft-05 Section 6.2).
+_LITERAL_HOST_CHECK = lambda t: is_valid_record_name(t, wildcard=True, trailing_dot=True)
+_LITERAL_NAME_CHECK = lambda t: is_valid_record_name(t, trailing_dot=True)
+
+
+def _check_at_from_variable(value, record_type, field, domain, host, params):
+    """
+    #53 (draft-05 Section 6.2, user decision; v2 only): a host/name whose
+    value after variable substitution is exactly "@" while the template value
+    is not the literal "@" (e.g. "%v%" with v="@") is not a domain-name and
+    raises InvalidData.  Only a literal "@" in the template means the root.
+    """
+    if value == '@' or not isinstance(value, str):
+        return
+    if resolve_variables(value, domain, host, params, None) == '@':
+        raise InvalidData('Invalid data for {} {}: "@" from a variable ({})'.format(
+            record_type, field, value))
+
+
+def _check_literal_name(template_record, field, record_type, is_valid):
+    """
+    #79 (Q6, Q13 a): a host/name, pointsTo or target written literally in the
+    template is checked before substitution; an invalid one raises
+    InvalidTemplate.  Empty and "@" depend on the applied host/domain and are
+    checked after substitution only (InvalidData), like fields with a variable.
+    """
+    text = _literal_field_text(template_record.get(field), field)
+    if text is None or text == '' or text == '@':
+        return
+    if not is_valid(text):
+        raise InvalidTemplate('Invalid {} {} in template: {!r}'.format(
+            record_type, field, template_record[field]))
+
+
+def _check_literal_txt_data(template_record):
+    """
+    #133 (Q2.3 a, #79 pattern): TXT data written literally in the template
+    (no variable) that is not valid presentation format raises
+    InvalidTemplate; data with a variable is checked after substitution
+    (InvalidData).
+    """
+    text = _literal_field_text(template_record.get('data'), 'data')
+    if text is None:
+        return
+    try:
+        parse_txt_data(text)
+    except InvalidData as e:
+        raise InvalidTemplate('Invalid TXT data in template: {}'.format(e))
 
 
 def resolve_variables(input_, domain, host, params, recordKey):
@@ -98,6 +281,11 @@ def resolve_variables(input_, domain, host, params, recordKey):
     %fqdn% ([host.]domain)
     @ (equal to fqdn)
     key/value from the parameters
+
+    The input is tokenized by tokenize_template_string(): %% is a literal %,
+    %variable-name% is a variable and any other % raises InvalidTemplate.
+    Parameter values are inserted as is; they are not scanned for variables
+    or %% again.
 
     All variables in the template and the input are case insensitive.
 
@@ -126,24 +314,20 @@ def resolve_variables(input_, domain, host, params, recordKey):
     :return: The value of the field after variable substitution and host/name resolution
     :rtype: str
 
-    :raises: InvalidTemplate if there is an unpaired variable delimiter in the input string
+    :raises: InvalidTemplate if a % in the input string is neither %% nor part of a %variable-name%
     :raises: MissingParameter if a required parameter is missing
     """
 
-    ci = 0
-    originalinput = input_
-    while input_.find('%', ci) != -1:
-
-        # Find the next variable to process
-        start = input_.find('%', ci) + 1
-        end = input_.find('%', start)
-        if -1 == end:
-            raise InvalidTemplate("Unpaired variable delimiter in {}: {}".format(recordKey, originalinput))
-
-        # Grab the variable name
-        name = input_[start:end]
+    # Substitute the variables token by token. Parameter values are inserted
+    # as is and never scanned again (draft-05 Section 9.2.2, issues #68, #69).
+    resolved = []
+    for kind, text in tokenize_template_string(input_, recordKey):
+        if kind == TOKEN_LITERAL:
+            resolved.append(text)
+            continue
 
         # Calculate the value
+        name = text
         value = None
         if name == 'fqdn':
             if host:
@@ -160,12 +344,8 @@ def resolve_variables(input_, domain, host, params, recordKey):
         if value is None:
             raise MissingParameter("No value for parameter '" + name + "'")
 
-        # Place the value into the input string
-        input_ = input_.replace('%' + name + '%', value)
-
-        # Advance past this, as the value might have had a %.
-        # start is the index after the opening %, so the token starts at start-1.
-        ci = (start - 1) + len(value)
+        resolved.append(value)
+    input_ = ''.join(resolved)
 
     # Empty or @ has special meaning for some fields. This processing shall take place after the variables are processed.
     if not input_ or input_ == '' or input_ == '@':
@@ -231,16 +411,144 @@ def resolve_variables(input_, domain, host, params, recordKey):
 
     return input_
 
-import re as _re
-_INT_FIELD_RE = _re.compile(r'^%[^%]+%$')
+#: draft-05 Section 3 dc-ttl-value / dc-uint16-value, as decided in #72 (Q3): ASCII
+#: digits only, no leading zero (a single "0" is valid).
+_NUMBER_RE = _re.compile(r'(?:0|[1-9][0-9]*)\Z')
 
-def _is_int_field(value):
-    """Return True if value is a plain integer string or a single %variable% token."""
-    try:
-        int(value)
-        return True
-    except ValueError:
-        return bool(_INT_FIELD_RE.match(value))
+#: Largest value of a uint16 field (priority, weight, port; draft-05 Section 6.2).
+UINT16_MAX = 65535
+
+#: Largest TTL (RFC 2181 Section 8); a larger valid TTL is clamped to it (#72, Q6).
+TTL_MAX = 2147483647
+
+
+def resolve_numeric_field(value, field, domain, host, params, maximum=None):
+    """
+    Resolve a numeric template field (ttl, priority, weight, port) and return
+    it as an int (draft-05 Section 3/Section 6.2, #72; both APIs).
+
+    The template value is a JSON integer (not a boolean), a string of digits,
+    or a string that is exactly one ``%variable%``.  A variable's value is a
+    string or a (non-boolean) integer.  After substitution the value must be
+    ASCII digits without a leading zero (a single ``0`` is valid).
+
+    :param maximum: If given, a larger value raises InvalidData.
+    :raises: InvalidData if the value is invalid or above *maximum*
+    :raises: InvalidTemplate if a % in the template value is not valid syntax
+    :raises: MissingParameter if the variable has no value
+    """
+    if _is_plain_int(value):
+        text = str(value)
+    elif isinstance(value, str):
+        if '%' in value:
+            tokens = tokenize_template_string(value, field)
+            if len(tokens) != 1 or tokens[0][0] != TOKEN_VARIABLE:
+                raise InvalidData('Invalid {} value (must be an integer or a single '
+                                  '%variable%): {!r}'.format(field, value))
+            name = tokens[0][1]
+            param = params.get(name) if name not in ('fqdn', 'domain', 'host') else None
+            if _is_plain_int(param):
+                text = str(param)
+            elif param is not None and not isinstance(param, str):
+                raise InvalidData('Invalid {} value from {}: {!r}'.format(field, value, param))
+            else:
+                text = resolve_variables(value, domain, host, params, field)
+        else:
+            text = value
+    else:
+        raise InvalidData('Invalid {} value (must be an integer or a single '
+                          '%variable%): {!r}'.format(field, value))
+
+    if not _NUMBER_RE.match(text):
+        raise InvalidData('Invalid {} value {!r} (from {!r}): must be digits without '
+                          'a leading zero'.format(field, text, value))
+    number = int(text)
+    if maximum is not None and number > maximum:
+        raise InvalidData('Invalid {} value {} (from {!r}): must not be greater than '
+                          '{}'.format(field, number, value, maximum))
+    return number
+
+
+def apply_ttl_policy(ttl, ttl_policy):
+    """
+    Move a valid TTL to the nearest value allowed by *ttl_policy* (Section 6.2 "best
+    effort", D3, #72).  A range clamps to min/max; a raster takes the nearest
+    value, the lower one on a tie.  Without a policy the TTL is returned as is.
+    """
+    if not ttl_policy:
+        return ttl
+    if 'raster' in ttl_policy:
+        return min(sorted(ttl_policy['raster']), key=lambda v: abs(v - ttl))
+    if 'min' in ttl_policy and ttl < ttl_policy['min']:
+        return ttl_policy['min']
+    if 'max' in ttl_policy and ttl > ttl_policy['max']:
+        return ttl_policy['max']
+    return ttl
+
+
+# ---------------------------------------------------------------------------
+# Owner names and CNAME exclusivity (issue #73, draft-05 Section 10.4, RFC 2181
+# Section 10.1).  Conflict rules compare DNS owner names: for SRV the owner name is
+# _service._proto[.name] (the zone format keeps service and protocol apart
+# from 'name').  All owner-name comparisons go through _name_key, so that a
+# normalised key (e.g. IDN U-label vs A-label, #79) is plugged in in one place.
+# ---------------------------------------------------------------------------
+
+# Types that may share an owner name with a CNAME (RFC 2181 Section 10.1, RFC 4035
+# Section 2.5): DNSSEC signatures (RRSIG), NSEC and KEY.  Exempt in both directions
+# (#73, decision Q7).
+CNAME_COEXIST_TYPES = frozenset(['RRSIG', 'NSEC', 'KEY'])
+
+
+def _srv_owner_prefix(record):
+    """'_service._proto' of an SRV record, or None if a field is missing."""
+    service = record.get('service')
+    protocol = record.get('protocol')
+    if not service or not protocol:
+        return None
+    return '_{}._{}'.format(str(service).lstrip('_'), str(protocol).lstrip('_'))
+
+
+def _owner_name(record):
+    """Comparison key of the DNS owner name of a zone or new record.
+
+    The record's 'name' relative to the zone ('@' for the apex); for an SRV
+    record with service and protocol, _service._proto[.name].
+    """
+    name = str(record.get('name', ''))
+    if str(record.get('type', '')).upper() == 'SRV':
+        prefix = _srv_owner_prefix(record)
+        if prefix is not None:
+            name = prefix if name == '@' else prefix + '.' + name
+    return _name_key(name)
+
+
+def _is_at_or_below(owner, ancestor):
+    """True if owner name key *owner* is *ancestor* or a name below it."""
+    return owner == ancestor or owner.endswith('.' + ancestor)
+
+
+def _delete_cname_conflicts(new_record, zone_records):
+    """Flag the zone records that conflict with *new_record* as a CNAME.
+
+    draft-05 Section 10.4 (#73, both APIs): a CNAME conflicts with every other
+    record at the same owner name, and every record conflicts with an
+    existing CNAME at its owner name.  RRSIG, NSEC and KEY coexist with a
+    CNAME (Q7).  APEXCNAME and REDIR301/REDIR302 keep their own rules (Q3).
+    """
+    record_type = new_record['type'].upper()
+    if (record_type in ('APEXCNAME', 'REDIR301', 'REDIR302') or
+            record_type in CNAME_COEXIST_TYPES):
+        return
+    owner = _owner_name(new_record)
+    for zone_record in zone_records:
+        zone_record_type = zone_record['type'].upper()
+        if ('_replace' in zone_record or
+                zone_record_type in CNAME_COEXIST_TYPES or
+                (record_type != 'CNAME' and zone_record_type != 'CNAME')):
+            continue
+        if _owner_name(zone_record) == owner:
+            zone_record['_delete'] = 1
 
 
 def process_txt_record(template_record, zone_records):
@@ -284,7 +592,7 @@ def process_txt_record(template_record, zone_records):
         # We conflict against TXT or CNAME with the same host
 
         if (zone_record_type not in ['TXT', 'CNAME'] or
-            zone_record['name'].lower() != template_record['host'].lower() or
+            _name_key(zone_record['name']) != _name_key(template_record['host']) or
             '_replace' in zone_record):
             continue
 
@@ -346,81 +654,12 @@ def process_redir_record(template_record, zone_records):
         # We conflict against REDIR301/302 or CNAME with the same host
 
         if (zone_record_type not in ['CNAME', 'REDIR301', 'REDIR302'] or
-            zone_record['name'].lower() != template_record['host'].lower() or
+            _name_key(zone_record['name']) != _name_key(template_record['host']) or
             '_replace' in zone_record):
             continue
 
         zone_record['_delete'] = 1
 
-    return new_record
-
-
-def process_spfm_record(template_record, zone_records):
-    """
-    Will process an spfm record from a template.
-
-    This will result in marking an old SPF record for deletion, and returning
-    a new SPF record.
-
-    An spfm record in the template will merge the data in with existing spf TXT
-    records, or will create a new spf TXT record.
-
-    :param template_record: The record from the template to process.
-    :type template_record: dict
-        - keys: 'host', 'spfRules' (required), '_delete' (optional)
-
-    :param zone_records: A list of all records in the current zone.
-    :type zone_records: list
-        - elements: dict
-        - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
-
-    :return: The new SPF record if one was processed, otherwise None.
-        - type: dict or None
-        - keys: 'type', 'name', 'data', 'ttl' (if provided in the template_record)
-
-    :raises: KeyError if a required key is missing from the provided template_record.
-             IndexError if zone_records is empty or indexing goes out of bounds.
-    """
-
-    found_spf = False
-    new_record = None
-
-    for zone_record in zone_records:
-
-        # See if we have an spf record
-        if (zone_record['type'].upper() == 'TXT' and
-            zone_record['name'].lower() == template_record['host'].lower() and
-            zone_record['data'].startswith('v=spf1 ')):
-
-            # If our rule is not already in the spf rules, merge it in
-            if (zone_record['data'].find(template_record['spfRules']) == -1 and
-                '_replace' not in zone_record):
-
-                # We will delete the old record for spf
-                zone_record['_delete'] = 1
-
-                # Calculate the new spf data
-                spfData = zone_record['data']
-                spfData = spfData[7:]
-                spfData = ('v=spf1 ' + template_record['spfRules'] + ' ' +
-                           spfData)
-
-                # Store the new record, keeping the existing record's TTL
-                new_record = {'type': 'TXT',
-                              'name': template_record['host'],
-                              'data': spfData,
-                              'ttl': int(zone_record.get('ttl', 6000))}
-
-            found_spf = True
-            break
-
-    # If we didn't have an spf record, create one using the template TTL
-    if not found_spf:
-        new_record = {'type': 'TXT',
-                      'name': template_record['host'],
-                      'data': 'v=spf1 ' + template_record['spfRules'] + ' ~all',
-                      'ttl': int(template_record.get('ttl', 6000))}
-        
     return new_record
 
 
@@ -430,8 +669,11 @@ def process_srv_record(template_record, zone_records):
 
     This results in marking zone_records for deletion, and returning the new record
 
-    An srv record in the template will delete all existing srv records of the
-    same name in the zone.
+    An srv record in the template will delete all existing srv records with
+    the same DNS owner name (_service._proto[.name], #73 decision Q9, both
+    modes).  The owner name of an existing SRV record without service or
+    protocol is its 'name' as given.  An existing CNAME at the owner name is deleted by
+    _delete_cname_conflicts.
 
     :param template_record: The record from the template to process.
     :type template_record: dict
@@ -461,10 +703,12 @@ def process_srv_record(template_record, zone_records):
                   'weight': int(template_record['weight']),
                   'port': int(template_record['port'])}
 
+    owner = _owner_name(new_record)
     for zone_record in zone_records:
-        if (zone_record['type'].upper() == 'SRV' and
-            zone_record['name'].lower() == template_record['name'].lower() and
-                '_replace' not in zone_record):
+        if (zone_record['type'].upper() != 'SRV' or
+                '_replace' in zone_record):
+            continue
+        if _owner_name(zone_record) == owner:
             zone_record['_delete'] = 1
 
     return new_record
@@ -501,15 +745,12 @@ def process_ns(template_record, zone_records):
     # Delete any record in the zone that conflicts with this new record.
     #
     # If the new record is at bar, delete bar, foo.bar, www.foo.bar, but not
-    # xbar
-    template_record_name = template_record['host'].lower()
+    # xbar.  Owner names: an SRV _sip._tcp is below an NS at _tcp (#73, Q2b).
+    template_record_name = _name_key(template_record['host'])
 
     for zone_record in zone_records:
-        zone_record_name = zone_record['name'].lower()
-
-        if ((zone_record_name == template_record_name or
-             zone_record_name.endswith('.' + template_record_name)) and
-            '_replace' not in zone_record):
+        if (_is_at_or_below(_owner_name(zone_record), template_record_name) and
+                '_replace' not in zone_record):
             zone_record['_delete'] = 1
 
     return new_record
@@ -527,7 +768,9 @@ def process_custom_record(template_record, zone_records):
     format.  An empty value or "@" in 'data' resolves to the applied fqdn
     ([host.]domain).
 
-    No existing zone records are deleted — the new record is simply added.
+    No other existing zone records are deleted (the new record is simply
+    added), except an existing CNAME at the same owner name, which
+    process_records deletes with _delete_cname_conflicts (#73).
 
     :param template_record: The record from the template to process.
     :type template_record: dict
@@ -598,7 +841,7 @@ def process_other_record(template_record, zone_records):
         zone_record_type = zone_record['type'].upper()
         
         if zone_record_type in _delete_map[record_type] and \
-            zone_record['name'].lower() == template_record['host'].lower() and \
+            _name_key(zone_record['name']) == _name_key(template_record['host']) and \
             '_replace' not in zone_record:
             zone_record['_delete'] = 1
 
@@ -636,180 +879,265 @@ def process_apexcname_record(template_record, zone_records):
 
 
 def check_conflict_with_self(new_record, new_records):
-    # Mark records that conflict with self (affects only CNAME, APEXCNAME and NS)
-    for zone_record in new_records:
-        zone_record_type = zone_record['type'].upper()
+    """Raise InvalidData if new_record conflicts with a record of the same template.
+
+    CNAME and APEXCNAME conflict with any other record at the same owner
+    name; NS with any other record at or below its owner name (and the other
+    way round).  Owner names are DNS owner names (SRV: _service._proto[.name],
+    #73 decision Q5, both APIs).  RRSIG, NSEC and KEY may coexist with a
+    CNAME (#73, Q7).
+    """
+    new_type = new_record['type'].upper()
+    new_owner = _owner_name(new_record)
+    for other in new_records:
+        other_type = other['type'].upper()
+        other_owner = _owner_name(other)
 
         error = False
-        if (new_record['type'] in ('CNAME', 'APEXCNAME') or zone_record['type'] in ('CNAME', 'APEXCNAME')) \
-            and zone_record['name'] == new_record['name']:
+        if ((new_type in ('CNAME', 'APEXCNAME') or
+                other_type in ('CNAME', 'APEXCNAME')) and
+                other_owner == new_owner and
+                not ('APEXCNAME' not in (new_type, other_type) and
+                     (new_type in CNAME_COEXIST_TYPES or
+                      other_type in CNAME_COEXIST_TYPES))):
             error = True
 
-        if new_record['type'] == 'NS' \
-            and not (new_record['type'] == 'NS' and zone_record['type'] == 'NS') \
-            and (zone_record['name'] == new_record['name'] \
-                or zone_record['name'].endswith('.' + new_record['name'])):
+        if (new_type == 'NS' and other_type != 'NS' and
+                _is_at_or_below(other_owner, new_owner)):
             error = True
 
-        if zone_record['type'] == 'NS' \
-            and not (new_record['type'] == 'NS' and zone_record['type'] == 'NS') \
-            and (zone_record['name'] == new_record['name'] \
-                or new_record['name'].endswith('.' + zone_record['name'])):
+        if (other_type == 'NS' and new_type != 'NS' and
+                _is_at_or_below(new_owner, other_owner)):
             error = True
 
         if error:
-            raise InvalidData(f"Template record {new_record['type']} {new_record['name']} conflicts with other tempate record {zone_record['type']} {zone_record['name']}")
-
-_CORE_TYPES = {'A', 'AAAA', 'CNAME', 'APEXCNAME', 'MX', 'NS', 'SRV', 'TXT', 'SPFM',
-               'REDIR301', 'REDIR302'}
-
-# Maps RR type → list of fields whose string values must NOT be lowercased
-# during normalisation.
-#
-# Special patterns:
-#   '*'  — applies to every RR type.
-#   '?'  — applies to every non-core (custom) RR type.
-#
-# Rationale for exceptions:
-#   TXT  — record data is free-form text; case is semantically significant
-#           (e.g. SPF rules, DKIM keys, human-readable values).
-#   '?'  — custom type data is opaque; the library cannot know whether case
-#           matters, so it is preserved.
-_NORMALISE_CASE_PRESERVE = {
-    'TXT': ['data'],
-    '?':   ['data'],  # custom (non-core) types
-}
+            raise InvalidData(f"Template record {new_record['type']} {new_record['name']} conflicts with other tempate record {other['type']} {other['name']}")
 
 
-def _normalise_record(record):
-    """Return a normalised copy of record.
+# ---------------------------------------------------------------------------
+# RRset TTL reconciliation (issue #74, draft-05 Section 10.2 step 8.b.i, decision D4;
+# standard-strict only)
+# ---------------------------------------------------------------------------
 
-    - 'type' is uppercased.
-    - All other string field values are lowercased, except for fields listed in
-      _NORMALISE_CASE_PRESERVE for the record's RR type (e.g. 'data' for TXT
-      and custom RR types).
-    - Non-string values and the '_dc' provenance dict are left untouched.
+# REDIR301/REDIR302 records have no TTL and form no RRset (#74, Q4); the
+# records expanded from redirect_records are ordinary records.
+_RRSET_TTL_EXCLUDED_TYPES = ('REDIR301', 'REDIR302')
 
-    Used to build a normalised working copy of zone_records at the start of
-    process_records, and to normalise newly computed records before the
-    duplicate-skip check, so that case differences between zone and template
-    inputs do not produce spurious duplicates.
+
+def _rrset_key(record):
+    """Return the RRset identity of a (normalised) record.
+
+    Type and owner name, both case-insensitive.  For SRV the service and the
+    protocol are part of the DNS owner name (_service._proto.name), so they
+    are part of the key.
     """
     rtype = str(record.get('type', '')).upper()
-    is_custom = rtype not in _CORE_TYPES
+    key = (rtype, domain_name_key(str(record.get('name', ''))))
+    if rtype == 'SRV':
+        key += (str(record.get('service', '')).lower(),
+                str(record.get('protocol', '')).lower().lstrip('_'))
+    return key
 
-    preserve = set(['type', '_dc'])
-    for pattern, fields in _NORMALISE_CASE_PRESERVE.items():
-        if pattern == '*':
-            preserve.update(fields)
-        elif pattern == '?' and is_custom:
-            preserve.update(fields)
-        elif pattern == rtype:
-            preserve.update(fields)
 
-    result = {}
-    record['type'] = record['type'].upper()
-    for k, v in record.items():
-        if isinstance(v, str) and k not in preserve:
-            result[k] = v.lower()
-        else:
-            result[k] = v
-    return result
+def _record_ttl(record):
+    """The record's TTL as int, or None if it has no usable TTL (#74, Q6)."""
+    ttl = record.get('ttl')
+    if isinstance(ttl, bool):
+        return None
+    try:
+        return int(ttl)
+    except (TypeError, ValueError):
+        return None
 
-_RECORD_COMPARE_SKIP = {'_delete', '_replace', 'ttl', "_dc"}
 
-def _find_identical_zone_record(new_record, zone_records):
-    """Return the zone record identical to new_record, or None.
+def _reconcile_rrset_ttls(new_records, zone_records, kept):
+    """Give every RRset touched by the apply a single TTL (#74, D4).
 
-    Both new_record and all entries in zone_records are expected to have been
-    passed through _normalise_record first so that case differences do not
-    produce false mismatches.
+    Existing members of an RRset are the zone records that survive the apply
+    (no '_delete'/'_replace' flag, after identical-record sharing, the
+    cascade and the SPF recompute) and the new records in *kept* (an SPF
+    record rebuilt from an existing SPF record keeps that record's TTL, #74
+    Q3 a).  Existing members are never changed.
 
-    Only matches records that are not already marked for deletion or replacement:
-    - A '_delete' flag means either conflict handling marked the record (i.e. it
-      genuinely conflicts and should be replaced) or a previous template record
-      in the same run already removed it.  In both cases the new record must
-      still be added.
-    - A '_replace' flag means the record is a placeholder and must not block an
-      add.
+    The other new records (rendered from the template) of an RRset with an
+    existing member take the lowest TTL of the existing members, as is (it
+    takes precedence over the TTL policy); rendered records forming an RRset
+    on their own get the lowest of their TTLs (already moved by the policy).
+    Records without a usable TTL are ignored (Q6); REDIR301/REDIR302 records
+    form no RRset (Q4).
 
-    Comparison builds the superset of keys present in either record, excludes
-    the fields in _RECORD_COMPARE_SKIP (internal flags and ttl), then compares
-    all remaining values as strings.
+    :param kept: dict id(record) -> record of the new records that count as
+        existing members.
     """
-    for zr in zone_records:
-        if '_delete' in zr or '_replace' in zr:
-            continue
-        keys = (set(new_record) | set(zr)) - _RECORD_COMPARE_SKIP
-        if all(str(new_record.get(k, '')) == str(zr.get(k, ''))
-               for k in keys):
-            return zr
-    return None
+    existing = {}
+
+    def _add_existing(record):
+        ttl = _record_ttl(record)
+        if ttl is None or record['type'].upper() in _RRSET_TTL_EXCLUDED_TYPES:
+            return
+        key = _rrset_key(record)
+        existing[key] = min(existing.get(key, ttl), ttl)
+
+    for zone_record in zone_records:
+        if '_delete' not in zone_record and '_replace' not in zone_record:
+            _add_existing(zone_record)
+
+    rendered = {}
+    for new_record in new_records:
+        if id(new_record) in kept:
+            _add_existing(new_record)
+        elif (_record_ttl(new_record) is not None and
+              new_record['type'].upper() not in _RRSET_TTL_EXCLUDED_TYPES):
+            rendered.setdefault(_rrset_key(new_record), []).append(new_record)
+
+    for key, records in rendered.items():
+        ttl = existing.get(key)
+        if ttl is None:
+            ttl = min(_record_ttl(r) for r in records)
+        for record in records:
+            record['ttl'] = ttl
 
 
-def process_records(template_records, zone_records, domain, host, params,
-                    group_ids, multi_aware=False, multi_instance=False,
-                    provider_id=None, service_id=None, unique_id=None,
-                    redirect_records=None):
+def _delete_ns_above(name, zone_records):
+    """Flag NS records at *name* or above it (a delegation it is below).
+
+    Setting any record type that isn't an NS record has this extra delete
+    rule: setting bar, foo.bar or www.foo.bar deletes the NS records of bar,
+    but not of xbar.  Nothing is deleted for the apex '@'.
     """
-    Process template records and generate new records and deletion rules for a zone.
+    name = _name_key(name)
+    if name == '@':
+        return
+    for zone_record in zone_records:
+        if zone_record['type'].upper() == 'NS':
+            if (_is_at_or_below(name, _owner_name(zone_record)) and
+                    '_replace' not in zone_record):
+                zone_record['_delete'] = 1
 
-    :param template_records: A list of template records to process.
-    :type template_records: list
-        - elements: dict
-        - keys: 'type', 'host', 'data', 'txtConflictMatchingMode', 'txtConflictMatchingPrefix'
 
-    :param zone_records: A list of all records in the current zone.
-        Records are normalised (string field values lowercased, 'type' uppercased,
-        with the exception of 'data' for TXT and custom RR types) into a working
-        copy before processing begins; the caller's list is not mutated.
-    :type zone_records: list
-        - elements: dict
-        - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
+# ---------------------------------------------------------------------------
+# Group filtering (draft-05 Section 10.3, issue #66; shared with #67 and #82).
+#
+# A template record is "active" for a set of group ids when no group ids are
+# given, when it carries no groupId (ungrouped records are always applied), or
+# when its groupId is one of the given ids.
+# ---------------------------------------------------------------------------
 
-    :param domain: The domain for which to process the template records.
-    :type domain: str
+def _effective_group_ids(group_ids, strict=True):
+    """The groupId parameter as used for filtering and group re-apply (#67).
 
-    :param host: The host for which to process the template records.
-    :type host: str
-
-    :param params: Additional parameters for processing the template records.
-    :type params: dict
-        - keys: 'param1', 'param2', ...
-
-    :param group_ids: A list of group IDs to apply.
-    :type group_ids: list
-
-    :param multi_aware: Whether to process the template records in a multi-aware manner.
-    :type multi_aware: bool
-        - default: False
-
-    :param multi_instance: Whether to process the template records in a multi-instance manner.
-    :type multi_instance: bool
-        - default: False
-
-    :param provider_id: The ID of the provider for which to process the template records.
-    :type provider_id: str | int | None
-
-    :param service_id: The ID of the service for which to process the template records.
-    :type service_id: str | int | None
-
-    :param unique_id: The unique ID of the template instance (for multi-aware application).
-    :type unique_id: str | int | None
-
-    :param redirect_records: A list of redirection records related to the template records.
-    :type redirect_records: list
-        - elements: dict
-        - keys: 'type', 'name', 'data'
-
-    :return: A tuple containing the new records, deleted records, and final records.
-    :rtype: tuple
-
-    :raises: Exception if any of the input parameters are invalid
+    draft-05 (*strict*) drops empty-string ids (an empty groupId query
+    parameter is "not supplied"); the legacy engine keeps them.  Returns a
+    list.
     """
+    group_ids = list(group_ids or [])
+    if strict:
+        group_ids = [g for g in group_ids if g != '']
+    return group_ids
 
+
+def is_active_record(template_record, group_ids):
+    """
+    Return True if *template_record* is applied for *group_ids* (draft-05
+    Section 10.3).
+
+    An empty-string id counts as "not supplied" (#67, option b), so ['']
+    applies all records, like no groupId parameter, and ['', 'g1'] behaves
+    like ['g1'].
+
+    :param template_record: A template record (dict).
+    :param group_ids: The groupId parameter: a list of group ids, or None /
+        empty for "all records".
+    :rtype: bool
+    """
+    return _is_active_record(template_record, group_ids, True)
+
+
+def _is_active_record(template_record, group_ids, strict):
+    """is_active_record for the draft-05 (*strict*) or the legacy engine;
+    the legacy engine treats '' as an id like any other."""
+    group_ids = _effective_group_ids(group_ids, strict)
+    if not group_ids or 'groupId' not in template_record:
+        return True
+    return template_record['groupId'] in group_ids
+
+
+def get_active_records(template_records, group_ids):
+    """
+    Return the active records of *template_records* for *group_ids*, in
+    template order (see is_active_record).  Does not check that a group id
+    matches; use check_group_ids_match for that.
+
+    :rtype: list
+    """
+    return [r for r in template_records
+            if is_active_record(r, group_ids)]
+
+
+def check_group_ids_match(template_records, group_ids):
+    """
+    draft-05 Section 10.3: if *group_ids* is non-empty, at least one template record
+    must carry a groupId that is one of *group_ids*.  Unknown extra ids are
+    ignored when another id matches.  Empty-string ids count as not supplied
+    (an empty groupId query parameter), so [''] passes.  Draft-05 only (the
+    legacy engine has no such check), like is_active_record, whose filtering
+    ignores them too (#67).
+
+    :raises: InvalidGroupId if group_ids has a non-empty id and none of them
+        matches a record's groupId (the active set would be ungrouped records
+        only, or empty).
+    """
+    group_ids = [g for g in (group_ids or []) if g != '']
+    if not group_ids:
+        return
+    for template_record in template_records:
+        if 'groupId' in template_record and template_record['groupId'] in group_ids:
+            return
+    raise InvalidGroupId('groupId parameter matches no template record: ' +
+                         ', '.join(str(g) for g in group_ids))
+
+
+def _process_records(template_records, zone_records, domain, host, params,
+                     group_ids, multi_aware, multi_instance,
+                     provider_id, service_id, unique_id,
+                     redirect_records, strict,
+                     ttl_policy=None, understood_extensions=None):
+    """
+    The record engine shared by domainconnectzone.v2.process_records (*strict* True: draft-05)
+    and the deprecated process_records (*strict* False: the legacy, pre-
+    draft-05 behaviour).  Arguments as documented on domainconnectzone.v2.process_records.
+
+    Returns (new_records, deleted_records, final_records).  Records in
+    deleted_records carry the internal '_delete' / '_replace' flags.  With
+    *strict*, the client 'id' of input zone records (#130) is set aside
+    before processing (not normalised, not compared) and put back on the
+    working copies before the result is built, so deleted, surviving and
+    ownership-only re-reported records keep it.
+    """
+    check_ttl_policy(ttl_policy)
+    understood_extensions = check_understood_extensions(understood_extensions)
+    check_domain_and_host(domain, host, strict)
+
+    # "crit" must-understand markers on all template records, also inactive
+    # ones (draft-05 Section 6.2.1, #63, D8); both compliance modes.  The caller's
+    # redirect_records are not template records and are not checked.
+    check_record_crit(template_records, understood_extensions)
+
+    # every record type must be a dc-record-type, also on inactive records
+    # (draft-05 Section 3, Section 6.2; QA Q14, #130); both APIs
+    check_record_types(template_records)
+
+    # standard-strict (draft-05 Section 10.3, #66): a groupId parameter that matches
+    # no template record is an error; nothing is changed.  legacy applies the
+    # ungrouped records only.
+    if strict:
+        check_group_ids_match(template_records, group_ids)
+
+    # Work on deep copies: the engine resolves the template records in place,
+    # the caller's template_records must stay unchanged (#138).  redirect_records
+    # are copied below for each REDIR record.
     # first resolve REDIR301/REDIR302 records to their corresponding equivalents
-    template_records_org = list(template_records)
+    template_records_org = copy.deepcopy(list(template_records))
     template_records = []
     redirects = []
     for template_record in template_records_org:
@@ -833,16 +1161,79 @@ def process_records(template_records, zone_records, domain, host, params,
     """
 
     # Work on a normalised copy of zone_records so the caller's list is not mutated.
-    zone_records = [_normalise_record(zr) for zr in zone_records]
+    # draft-05 (#130): the client 'id' is set aside (not normalised, not
+    # compared) and put back before the result is built.
+    if strict:
+        record_ids = [zr.get('id') for zr in zone_records]
+        zone_records = [_normalise_record({k: v for k, v in zr.items() if k != 'id'})
+                        for zr in zone_records]
+    else:
+        zone_records = [_normalise_record(zr) for zr in zone_records]
+
+    # standard-strict (#87, D5): ownership is the _dc2 list; a legacy _dc is
+    # read as a one-entry list and output as _dc2.
+    if strict:
+        for zone_record in zone_records:
+            _convert_dc_to_dc2(zone_record)
+    # #77 (Q5(2)): the ownership list of each zone record as received (after
+    # the _dc conversion), to detect records whose '_dc2' changes.
+    original_dc2 = [copy.deepcopy(zr.get('_dc2')) for zr in zone_records] \
+        if strict else None
+
+    # #67 (draft-05 Section 10.3.1): with a groupId parameter a re-apply is
+    # additive: only the entries (records) of the instance for the supplied
+    # groups and those without groupId are removed; other groups stay.
+    reapply_groups = _effective_group_ids(group_ids, strict)
+    group_reapply = bool(reapply_groups) and multi_aware and not multi_instance
+
+    def _in_reapplied_groups(owner):
+        return 'groupId' not in owner or owner['groupId'] in reapply_groups
 
     # If we are multi aware, we should remove the previous instances of the
     # template
-    if multi_aware and not multi_instance:
+    previous = set()
+    removed_entry = lambda entry: False
+    if strict and multi_aware and not multi_instance:
+        # Remove the previous instance(s) of this template on this host from
+        # every record; records left without an owner are replaced.
+        if provider_id and service_id and host is not None:
+            for zone_record in zone_records:
+                for entry in zone_record.get('_dc2') or []:
+                    if _dc2_is_sentinel(entry):
+                        continue
+                    if (entry.get('providerId') == provider_id and
+                            entry.get('serviceId') == service_id and
+                            'host' in entry and entry['host'] == host):
+                        previous.add(_dc2_instance_key(entry))
+        if group_reapply and len(previous) > 1:
+            # #130 (user decision, run 80): with several previous instances
+            # the apply matches none of them; it is a new instance that
+            # conflicts with all of them, so they are removed entirely as on
+            # a re-apply without groupId.
+            group_reapply = False
+        if group_reapply:
+            # Only the entries of the re-applied groups are removed (Q3 a).
+            # The instance keeps its id (Q4 a).
+            removed_entry = lambda entry: (
+                _dc2_instance_key(entry) in previous and
+                _in_reapplied_groups(entry))
+            if len(previous) == 1 and next(iter(previous))[0] is not None:
+                unique_id = next(iter(previous))[0]
+        else:
+            removed_entry = lambda entry: _dc2_instance_key(entry) in previous
+        _dc2_remove_entries(zone_records, removed_entry, '_replace',
+                            skip=_spf_tracked)
+
+    elif multi_aware and not multi_instance:
+
+        # #67 follow-up: ids of the template's records on this host (any
+        # group); a missing id counts as None, as in standard-strict.
+        previous_ids = set()
 
         for zone_record in zone_records:
 
             if '_dc' in zone_record:
-                
+
                 if (provider_id and 'providerId' in zone_record['_dc'] and
                     service_id and 'serviceId' in zone_record['_dc'] and
                     host is not None and 'host' in zone_record['_dc'] and
@@ -850,19 +1241,46 @@ def process_records(template_records, zone_records, domain, host, params,
                     service_id == zone_record['_dc']['serviceId'] and
                     host == zone_record['_dc']['host']):
 
-                    zone_record['_replace'] = True
+                    previous_ids.add(zone_record['_dc'].get('id'))
+
+                    if (not group_reapply or
+                            _in_reapplied_groups(zone_record['_dc'])):
+                        zone_record['_replace'] = True
+
+        # #67 follow-up (user decision 2026-12-13, as strict Q4 a): a group
+        # re-apply keeps the id of the single existing instance; with several
+        # ids, or only a missing one, unique_id is used.
+        if group_reapply and len(previous_ids) == 1:
+            previous_id = next(iter(previous_ids))
+            if previous_id is not None:
+                unique_id = previous_id
 
 
     # This will contain the new records
     new_records = []
 
+    # standard-strict multi-aware (#77): SPFM contributions of this instance,
+    # owner name -> (terms, ttl); the SPF records are recomputed at the end.
+    spf_contributions = {}
+    # Other calls (#76, decision Q3a): SPFM records of this call per owner
+    # name -> {'template': first SPFM record, 'rules': joined spfRules,
+    # 'record': the SPF record added for them}; one SPF record per host.
+    spfm_seen = {}
+    spf_provenance = strict and multi_aware
+    # #74 (Q3 a): new records whose TTL is that of an existing record (SPF
+    # records rebuilt from an existing SPF record), id -> record; the records
+    # are kept referenced so that their ids stay unique
+    ttl_kept = {}
+    # #73 (Q5): the SPF TXT records of this template's SPFM records, by host,
+    # for the template-internal conflict check (in the strict multi-aware
+    # path the SPF records are only built after the loop)
+    spf_self = []
+
     # Process each record in the template
     for template_record in template_records:
 
         # If we passed in a group, only apply records from the group
-        if (group_ids and
-            'groupId' in template_record and
-            template_record['groupId'] not in group_ids):
+        if not _is_active_record(template_record, group_ids, strict):
             continue
 
         # Get the record type
@@ -881,6 +1299,10 @@ def process_records(template_records, zone_records, domain, host, params,
 
         # Deal with the host/name
         if template_record_type == 'SRV':
+            _check_literal_name(template_record, 'name', 'SRV', _LITERAL_NAME_CHECK)
+            if strict:
+                _check_at_from_variable(template_record['name'], 'SRV', 'name',
+                                        domain, host, params)
             template_record['name'] = resolve_variables(
                 template_record['name'], domain, host, params, 'name')
 
@@ -888,18 +1310,16 @@ def process_records(template_records, zone_records, domain, host, params,
                 raise InvalidData('Invalid data for SRV name: ' +
                                   template_record['name'])
 
-            # Protocol must be resolved before it is used to build the host
-            orig_protocol = template_record['protocol']
-            template_record['protocol'] = resolve_variables(
-                template_record['protocol'], domain, host, params, 'protocol')
+            # Protocol must be resolved before it is used to build the host.
+            # dc-srv-protocol (#70); legacy also accepts it without "_".
+            template_record['protocol'] = _resolve_srv_field(
+                template_record, 'protocol',
+                lambda v: is_valid_srv_protocol(v, allow_no_underscore=not strict),
+                domain, host, params)
 
             protocol = template_record['protocol'].lower()
             if protocol.startswith('_'):
                 protocol = protocol[1:]
-            if protocol not in ['tcp', 'udp', 'tls']:
-                raise InvalidData('Invalid data for SRV protocol: ' +
-                                  template_record['protocol'] +
-                                  ' (from ' + orig_protocol + ')')
 
             srvhost = "_{}".format(protocol)
             if template_record['name'] != '@':
@@ -917,7 +1337,12 @@ def process_records(template_records, zone_records, domain, host, params,
             template_record['host'] = '@'
 
         else:
+            _check_literal_name(template_record, 'host', template_record_type,
+                                _LITERAL_HOST_CHECK)
             orig_host = template_record['host']
+            if strict:
+                _check_at_from_variable(orig_host, template_record_type, 'host',
+                                        domain, host, params)
             template_record['host'] = resolve_variables(
                 template_record['host'], domain, host, params, 'host')
 
@@ -948,6 +1373,9 @@ def process_records(template_records, zone_records, domain, host, params,
             orig_pointsto = template_record['pointsTo']
             if template_record_type == 'NS' and orig_pointsto == '@':
                 raise InvalidData('Invalid data for NS pointsTo: @ would create a circular delegation')
+            if template_record_type in ['MX', 'CNAME', 'APEXCNAME', 'NS']:
+                _check_literal_name(template_record, 'pointsTo', template_record_type,
+                                    _LITERAL_NAME_CHECK)
             template_record['pointsTo'] = resolve_variables(
                 template_record['pointsTo'], domain, host, params, 'pointsTo')
 
@@ -972,20 +1400,20 @@ def process_records(template_records, zone_records, domain, host, params,
                                       ' (from ' + orig_pointsto + ')')
 
         if template_record_type == 'MX':
-            raw_priority = str(template_record['priority'])
-            if not _is_int_field(raw_priority):
-                raise InvalidData(
-                    'Invalid priority value (must be an integer or a single %variable%): ' +
-                    raw_priority)
-            template_record['priority'] = resolve_variables(
-                raw_priority, domain, host, params, 'priority')
+            template_record['priority'] = resolve_numeric_field(
+                template_record['priority'], 'priority', domain, host, params,
+                UINT16_MAX)
 
         elif template_record_type == 'SRV':
+            _check_literal_name(template_record, 'target', 'SRV',
+                                lambda t: t == '.' or _LITERAL_NAME_CHECK(t))
             orig_target = template_record['target']
             template_record['target'] = resolve_variables(
                 template_record['target'], domain, host, params, 'target')
 
-            if not is_valid_pointsTo_host(template_record['target']):
+            # "." means "service not available" (draft-05 Section 6.2, RFC 2782)
+            if (template_record['target'] != '.' and
+                    not is_valid_pointsTo_host(template_record['target'])):
                 raise InvalidData('Invalid data for SRV target: ' +
                                   template_record['target'] +
                                       ' (from ' + orig_target + ')')
@@ -1000,37 +1428,37 @@ def process_records(template_records, zone_records, domain, host, params,
 
 
         # Resolve ttl variable substitution for all record types that have ttl
+        # (#72, Q8) an SPFM record without ttl uses the default, so the TTL
+        # policy covers it too
+        if template_record_type == 'SPFM' and 'ttl' not in template_record:
+            template_record['ttl'] = SPFM_DEFAULT_TTL
         if 'ttl' in template_record:
-            raw_ttl = str(template_record['ttl'])
-            if not _is_int_field(raw_ttl):
-                raise InvalidData(
-                    'Invalid ttl value (must be an integer or a single %variable%): ' +
-                    raw_ttl)
-            template_record['ttl'] = resolve_variables(raw_ttl, domain, host, params, 'ttl')
+            # draft-05 Section 6.2 (#72): dc-ttl-value; above TTL_MAX is clamped, then
+            # the optional TTL policy moves it to the nearest allowed value
+            ttl = resolve_numeric_field(template_record['ttl'], 'ttl',
+                                        domain, host, params)
+            template_record['ttl'] = apply_ttl_policy(min(ttl, TTL_MAX), ttl_policy)
 
         # SRV has a few more records that need to be processed and validated
         if template_record_type == 'SRV':
-            orig_service = template_record['service']
-            template_record['service'] = resolve_variables(
-                template_record['service'], domain, host, params, 'service')
-            if not is_valid_pointsTo_host(template_record['service']):
-                raise InvalidData('Invalid data for SRV service: ' +
-                                  template_record['service'] +
-                                  ' (from ' + orig_service + ')')
+            # dc-srv-service with RFC 6335 service-name rules (#70)
+            template_record['service'] = _resolve_srv_field(
+                template_record, 'service', is_valid_srv_service,
+                domain, host, params)
 
             for _field in ('priority', 'weight', 'port'):
-                raw = str(template_record[_field])
-                if not _is_int_field(raw):
-                    raise InvalidData(
-                        'Invalid {} value (must be an integer or a single %variable%): {}'.format(
-                            _field, raw))
-                template_record[_field] = resolve_variables(
-                    raw, domain, host, params, _field)
+                template_record[_field] = resolve_numeric_field(
+                    template_record[_field], _field, domain, host, params,
+                    UINT16_MAX)
 
         # Handle variables in a TXT and SPFM record
         if template_record_type == 'TXT':
-            template_record['data'] = resolve_variables(
-                template_record['data'], domain, host, params, 'data')
+            # #133 (Q2.3, Q3 a): TXT data is presentation format, decoded
+            # after substitution; a literal value that is malformed is a
+            # template error, checked before substitution
+            _check_literal_txt_data(template_record)
+            template_record['data'] = parse_txt_data(resolve_variables(
+                template_record['data'], domain, host, params, 'data'))
 
         if template_record_type == 'SPFM':
             template_record['spfRules'] = resolve_variables(
@@ -1044,9 +1472,66 @@ def process_records(template_records, zone_records, domain, host, params,
             if template_record['data'] == '@':
                 raise InvalidData(f'Invalid data "@" for custom RR type {template_record_type}')
 
+        if template_record_type == 'SPFM':
+            # #73 (Q5, both modes): the SPF TXT record conflicts with a CNAME
+            # at its host, in the template and in the zone
+            spf_owner = {'type': 'TXT', 'name': template_record['host']}
+            check_conflict_with_self(spf_owner, new_records + spf_self)
+            spf_self.append(spf_owner)
+            _delete_cname_conflicts(spf_owner, zone_records)
+
         # Handle the proper processing for each template record type
-        if template_record_type in ['SPFM']:
-            new_record = process_spfm_record(template_record, zone_records)
+        if template_record_type in ['SPFM'] and spf_provenance:
+            # #77: validate and collect; merged in _spf_recompute
+            spf_name = template_record['host'].lower()
+            rule_terms = parse_spf_rules(template_record['spfRules'])
+            if len([r for r in zone_records
+                    if _same_name(r['name'], spf_name) and _is_spf_txt(r)]) > 1:
+                raise InvalidData('More than one SPF record at {!r} cannot be '
+                                  'merged'.format(spf_name))
+            # #79: the same owner written as U-label and A-label is one name
+            spf_name = next((n for n in spf_contributions
+                             if _same_name(n, spf_name)), spf_name)
+            # #67 (Q1 a): terms are kept per groupId
+            if spf_name not in spf_contributions:
+                spf_contributions[spf_name] = (
+                    {}, int(template_record.get('ttl', 6000)))
+            groups = spf_contributions[spf_name][0]
+            terms = groups.setdefault(template_record.get('groupId'), [])
+            keys = set(spf_term_key(t) for t in terms)
+            for t in rule_terms:
+                if spf_term_key(t) not in keys:
+                    keys.add(spf_term_key(t))
+                    terms.append(t)
+            _delete_ns_above(spf_name, zone_records)
+            new_record = None
+        elif template_record_type in ['SPFM']:
+            # #76 (Q3a, Q4a, Q5a): the rules of all SPFM records at one host
+            # are joined in template order and merged once with the existing
+            # SPF record; the TTL and the owner are those of the first one.
+            spf_name = domain_name_key(template_record['host'])
+            seen = spfm_seen.get(spf_name)
+            if seen is None:
+                spfm_seen[spf_name] = {
+                    'template': template_record,
+                    'rules': template_record['spfRules'],
+                    'record': None}
+            else:
+                seen['rules'] = seen['rules'] + ' ' + \
+                    template_record['spfRules']
+                template_record = dict(seen['template'],
+                                       spfRules=seen['rules'])
+                for i, r in enumerate(new_records):
+                    if r is seen['record']:
+                        del new_records[i]
+                        break
+                seen['record'] = None
+            # #74 (Q3 a): a record rebuilt from an existing SPF record keeps
+            # its TTL and counts as an existing member of the TXT RRset
+            had_spf = any(_same_name(r['name'], spf_name) and _is_spf_txt(r)
+                          for r in zone_records)
+            new_record = process_spfm_record(template_record, zone_records,
+                                             strict=strict)
         elif template_record_type in ['TXT']:
             new_record = process_txt_record(template_record, zone_records)
         elif template_record_type in ['SRV']:
@@ -1064,7 +1549,7 @@ def process_records(template_records, zone_records, domain, host, params,
                 new_record = process_other_record(template_record, zone_records)
 
         if new_record:
-            check_conflict_with_self(new_record, new_records)
+            check_conflict_with_self(new_record, new_records + spf_self)
 
         if new_record is not None:
             # Setting any record type that isn't an NS record has an extra delete
@@ -1074,44 +1559,91 @@ def process_records(template_records, zone_records, domain, host, params,
             #
             # So if we set bar, foo.bar, www.foo.bar it should delete NS records
             # of bar. But not xbar.
-            if (template_record_type != 'NS' and
-                new_record['name'] != '@'):
+            if template_record_type != 'NS':
+                _delete_ns_above(_owner_name(new_record), zone_records)
 
-                # Delete any records 
-                for zone_record in zone_records:
-                    if zone_record['type'].upper() == 'NS':
-                        zone_record_name = zone_record['name'].lower()
+            # #73 (draft-05 Section 10.4, both modes): CNAME exclusivity at the
+            # owner name (SPFM: done above for its host)
+            if template_record_type != 'SPFM':
+                _delete_cname_conflicts(new_record, zone_records)
 
-                        if ((new_record['name'] == zone_record_name or
-                            new_record['name'].endswith('.' + zone_record_name)) and
-                            '_replace' not in zone_record):
-                            zone_record['_delete'] = 1
-                
 
             # If we are muti aware, store the information about the template
             #used
             if multi_aware:
-                if 'essential' in template_record:
+                if template_record_type == 'SPFM':
+                    # #77 (Q4): the SPF record is non-essential (both modes)
+                    essential = 'OnApply'
+                elif 'essential' in template_record:
                     essential = template_record['essential']
                 else:
                     essential = 'Always'
 
-                new_record['_dc'] = {'id': unique_id,
-                                    'providerId': provider_id,
-                                    'serviceId': service_id,
-                                    'host': host,
-                                    'essential': essential}
+                owner = {'id': unique_id,
+                         'providerId': provider_id,
+                         'serviceId': service_id,
+                         'host': host,
+                         'essential': essential}
+                # #67 (D5, Q2): the record's groupId, only when it has one
+                if 'groupId' in template_record:
+                    owner['groupId'] = template_record['groupId']
+                if strict:
+                    new_record['_dc2'] = [owner]
+                else:
+                    new_record['_dc'] = owner
 
             new_record = _normalise_record(new_record)
-            if not multi_aware and _find_identical_zone_record(new_record, zone_records):
+            if template_record_type == 'SPFM' and had_spf:
+                ttl_kept[id(new_record)] = new_record
+            if strict:
+                # identical records are handled after the loop (#75)
+                new_records.append(new_record)
+            elif not multi_aware and _find_identical_zone_record(
+                    new_record, zone_records, _RECORD_COMPARE_SKIP):
                 # The record already exists unchanged and is not being removed —
                 # skip the add.
                 pass
             else:
                 new_records.append(new_record)
+            if template_record_type == 'SPFM' and new_records and \
+                    new_records[-1] is new_record:
+                spfm_seen[domain_name_key(template_record['host'])]['record'] = \
+                    new_record
+
+    # standard-strict (#75, Section 10.4.1.3): an identical record is not a conflict;
+    # it is kept (and shared, multi-aware) instead of deleted and re-added.
+    if strict:
+        new_records = _share_identical_records(new_records, zone_records,
+                                               multi_aware)
 
     # If we are multi aware, we need to cascade deletes
-    if multi_aware:
+    if strict and multi_aware:
+        # A deleted record removes exactly the instances that owned it with
+        # essential "Always" (by instance, not by template).
+        cascade = set()
+        for zone_record in zone_records:
+            if '_delete' in zone_record and '_replace' not in zone_record:
+                for entry in zone_record.get('_dc2') or []:
+                    if _dc2_is_sentinel(entry):
+                        continue
+                    if group_reapply and _dc2_instance_key(entry) in previous:
+                        # #67 (Q6 b): no cascade into the re-applied instance
+                        continue
+                    if entry.get('essential') == 'Always':
+                        cascade.add(_dc2_instance_key(entry))
+        _dc2_remove_instances(zone_records, cascade, '_delete',
+                              skip=_spf_tracked)
+
+        # #77: recompute the SPF records from base and contributions
+        owner = {'id': unique_id, 'providerId': provider_id,
+                 'serviceId': service_id, 'host': host,
+                 'essential': 'OnApply'}
+        _spf_recompute(zone_records, new_records,
+                       lambda e: removed_entry(e) or
+                       _dc2_instance_key(e) in cascade,
+                       spf_contributions, owner, ttl_kept)
+
+    elif multi_aware:
 
         for zone_record in zone_records:
 
@@ -1120,7 +1652,13 @@ def process_records(template_records, zone_records, domain, host, params,
             if ('_delete' in zone_record and
                 '_dc' in zone_record and
                 'essential' in zone_record['_dc'] and
-                zone_record['_dc']['essential'] == 'Always'):
+                zone_record['_dc']['essential'] == 'Always' and
+                not (group_reapply and
+                     zone_record['_dc'].get('providerId') == provider_id and
+                     zone_record['_dc'].get('serviceId') == service_id and
+                     zone_record['_dc'].get('host') == host)):
+                # #67 (Q6 b): on a group re-apply a deleted record of this
+                # template does not cascade into the template
                 
                 for zone_record2 in zone_records:
                     if ('_dc' in zone_record2 and 
@@ -1130,23 +1668,195 @@ def process_records(template_records, zone_records, domain, host, params,
                         
                         zone_record2['_delete'] = 1
 
+    # standard-strict (#74, draft-05 Section 10.2 step 8.b.i, D4): a new record that
+    # joins a surviving RRset adopts its (lowest) TTL; a new-only RRset gets
+    # the lowest of its TTLs.  Existing records are never changed.
+    if strict:
+        _reconcile_rrset_ttls(new_records, zone_records, ttl_kept)
+
+    return _finish_records(zone_records, new_records, original_dc2,
+                           record_ids if strict else None, strict)
+
+
+def _finish_records(zone_records, new_records, original_dc2, record_ids,
+                    strict):
+    """The last step of an engine run: put the client ids back (*strict*,
+    #130) and compute (new_records, deleted_records, final_records).
+
+    Also used by domainconnectzone.zoneedit (#142, #143).  *original_dc2* is
+    the '_dc2' of every zone record as received (after the _dc conversion);
+    *record_ids* their client ids (None without).
+    """
     # Now compute the final list of records in the zone, and the records to be
     # deleted
     deleted_records = []
     final_records = []
 
+    if strict:
+        for zone_record, record_id in zip(zone_records, record_ids):
+            if record_id is not None:
+                zone_record['id'] = record_id
+
     for new_record in new_records:
         final_records.append(new_record)
 
-    for zone_record in zone_records:
+    for i, zone_record in enumerate(zone_records):
         if  '_replace' in zone_record:
            deleted_records.append(zone_record)
         elif '_delete' in zone_record:
             deleted_records.append(zone_record)
+        elif strict and zone_record.get('_dc2') != original_dc2[i]:
+            # standard-strict (#77, decision Q5(2)): a record whose '_dc2'
+            # changes is replaced even if its DNS data is the same, so the
+            # caller's stored ownership is updated: the record as received
+            # is deleted and the updated record is added.
+            old = dict(zone_record)
+            if original_dc2[i] is None:
+                old.pop('_dc2', None)
+            else:
+                old['_dc2'] = original_dc2[i]
+            old['_delete'] = 1
+            deleted_records.append(old)
+            new_records.append(zone_record)
+            final_records.append(zone_record)
         else:
             final_records.append(zone_record)
-            
+
     return new_records, deleted_records, final_records
+
+
+_DEPRECATED = ('{} is deprecated: it implements the pre-draft-05 (legacy) '
+               'behaviour. Use {} (draft-05).')
+
+
+def _warn_deprecated(name, replacement):
+    warnings.warn(_DEPRECATED.format(name, replacement), DeprecationWarning,
+                  stacklevel=3)
+
+
+def process_records(template_records, zone_records, domain, host, params,
+                    group_ids, multi_aware=False, multi_instance=False,
+                    provider_id=None, service_id=None, unique_id=None,
+                    redirect_records=None):
+    """
+    Deprecated (#130): the pre-draft-05 (legacy) behaviour, as in
+    4.7.2.  Use domainconnectzone.v2.process_records (draft-05).  Emits a
+    DeprecationWarning.
+
+    Arguments as domainconnectzone.v2.process_records (without ttl_policy and
+    understood_extensions; "crit" is checked against the draft-05 names
+    only).  A zone record 'id' is an ordinary field here.
+
+    :return: (new_records, deleted_records, final_records); deleted records
+        carry '_delete' (or '_replace'), ownership is the single '_dc' dict.
+    :rtype: tuple
+    """
+    _warn_deprecated('process_records', 'domainconnectzone.v2.process_records')
+    return _process_records(template_records, zone_records, domain, host, params,
+                            group_ids, multi_aware, multi_instance,
+                            provider_id, service_id, unique_id,
+                            redirect_records, False)
+
+
+def _check_record_ids(zone_records):
+    """#130 (Q6): every client 'id' is a str, and no two records share one."""
+    seen = set()
+    for zone_record in zone_records:
+        if 'id' not in zone_record:
+            continue
+        record_id = zone_record['id']
+        if not isinstance(record_id, str):
+            raise InvalidData('Zone record id must be a string: {!r}'.format(record_id))
+        if record_id in seen:
+            raise InvalidData('Duplicate zone record id: {!r}'.format(record_id))
+        seen.add(record_id)
+
+
+_INTERNAL_FLAGS = ('_delete', '_replace')
+
+
+def _without_flags(record):
+    return {k: v for k, v in record.items() if k not in _INTERNAL_FLAGS}
+
+
+def _pair_key(record):
+    """Pairing key (#130): type and DNS owner name (SRV with _service._proto)."""
+    return (str(record.get('type', '')).upper(), _owner_name(record) or '@')
+
+
+def _content(record):
+    """The record without ownership metadata, flags and client id."""
+    return {k: v for k, v in record.items() if not k.startswith('_') and k != 'id'}
+
+
+def _pair_changes(new_records, deleted_records):
+    """
+    Split the engine's new and deleted records into created, deleted and
+    changed (#130; see ApplyResult): pairs by id, then records that differ
+    only in their ownership, then the only remaining deleted and added
+    record of an owner name and type.  The internal flags are removed;
+    *after* gets the id of *before*.
+    """
+    new = [_without_flags(r) for r in new_records]
+    old = [_without_flags(r) for r in deleted_records]
+    pair_of = {}     # index in old -> index in new
+    used = set()
+
+    def free_new(i_old, accept):
+        for j, n in enumerate(new):
+            if j not in used and _pair_key(n) == _pair_key(old[i_old]) and accept(n):
+                return j
+        return None
+
+    # 1. same id
+    for i, o in enumerate(old):
+        if o.get('id') is not None:
+            j = free_new(i, lambda n, o=o: n.get('id') == o['id'])
+            if j is not None:
+                pair_of[i] = j
+                used.add(j)
+    # 2. only the ownership differs
+    for i, o in enumerate(old):
+        if i in pair_of:
+            continue
+        j = free_new(i, lambda n, o=o: _content(n) == _content(o) and
+                     n.get('id') in (None, o.get('id')))
+        if j is not None:
+            pair_of[i] = j
+            used.add(j)
+    # 3. the only remaining deleted and added record of a key
+    groups = {}
+    for i, o in enumerate(old):
+        if i not in pair_of:
+            groups.setdefault(_pair_key(o), ([], []))[0].append(i)
+    for j, n in enumerate(new):
+        if j not in used and _pair_key(n) in groups:
+            groups[_pair_key(n)][1].append(j)
+    for olds, news in groups.values():
+        if len(olds) == 1 and len(news) == 1 and \
+                new[news[0]].get('id') in (None, old[olds[0]].get('id')):
+            pair_of[olds[0]] = news[0]
+            used.add(news[0])
+
+    changed = []
+    for i in sorted(pair_of):
+        before, after = old[i], new[pair_of[i]]
+        if before.get('id') is not None:
+            after['id'] = before['id']
+        changed.append((before, after))
+    created = [n for j, n in enumerate(new) if j not in used]
+    deleted = [o for i, o in enumerate(old) if i not in pair_of]
+    return created, deleted, changed, new
+
+
+def _apply_result(new_records, deleted_records, final_records):
+    """Build the ApplyResult of a draft-05 engine run (#130)."""
+    after_of = {id(r): k for k, r in enumerate(new_records)}
+    created, deleted, changed, new = _pair_changes(new_records, deleted_records)
+    # final shares the records of new_records: use the same (unflagged) dicts
+    final = [new[after_of[id(r)]] if id(r) in after_of else _without_flags(r)
+             for r in final_records]
+    return ApplyResult(created=created, deleted=deleted, changed=changed, final=final)
 
 
 #--------------------------------------------------
@@ -1168,28 +1878,20 @@ def get_record_variables(template_record, value, params):
     :param params: A dictionary to store the extracted variables.
     :type params: dict
 
-    :raises: InvalidTemplate: If an unpaired variable delimiter is found.
+    :raises: InvalidTemplate: If a % is neither %% nor part of a %variable-name%
+        (see tokenize_template_string()).
     """
 
-    leading = False
-    value_processing = value
-    while value_processing.find('%') != -1:
+    field = 'value of {} {}'.format(
+        template_record['type'].upper(),
+        template_record.get('host', template_record.get('name')))
+    for kind, name in tokenize_template_string(value, field):
+        if kind != TOKEN_VARIABLE:
+            continue
 
-        start = value_processing.find('%') + 1
-        end = value_processing.find('%', start)
-        if -1 == end:
-            raise InvalidTemplate("Unpaired variable delimiter in {} {}: {}".format(template_record['host'], template_record['type'].upper(), value))
-        name = value_processing[start:end]
-
-        if (name not in ['fqdn', 'domain', 'host', '@'] and
+        if (name not in ['fqdn', 'domain', 'host'] and
                 name not in params):
-            if not leading:
-                print(template_record)
-                leading = True
-
             params[name] = None
-
-        value_processing = value_processing.replace('%' + name + '%', '')
 
 
 #--------------------------------------------------------
@@ -1199,27 +1901,28 @@ def get_record_variables(template_record, value, params):
 #
 def get_records_variables(template_records, group=None):
     """
-    Extracts variables from template records.
+    Deprecated (#130): the pre-draft-05 (legacy) behaviour, as in
+    4.7.2.  Use domainconnectzone.v2.get_records_variables (draft-05).  Emits a
+    DeprecationWarning.
 
-    :param template_records: A list of template records.
-    :type template_records: list
-        - elements: dict
-        - keys: 'type', 'host', 'pointsTo', 'data', 'spfRules', 'name', 'target', 'protocol', 'service', 'groupId' (optional)
-
-    :param group: The group to filter template records by.
-    :type group: str (optional)
-
-    :return: A dictionary of extracted variables.
-    :rtype: dict
-
-    :raises: Exception if template_records is not a valid list of dictionaries.
+    As domainconnectzone.v2.get_records_variables, but without the InvalidGroupId check, and
+    an empty-string group id is an id like any other.
     """
+    _warn_deprecated('get_records_variables', 'domainconnectzone.v2.get_records_variables')
+    return _get_records_variables(template_records, group, False)
+
+
+def _get_records_variables(template_records, group, strict):
+    """get_records_variables for the draft-05 (*strict*) or legacy engine."""
+    if isinstance(group, str):
+        group = [group]
+    if strict:
+        check_group_ids_match(template_records, group)
 
     params = {}
 
-    for template_record in template_records:
-        if group is not None and ('groupId' not in template_record or template_record['groupId'] != group):
-            continue
+    for template_record in [r for r in template_records
+                            if _is_active_record(r, group, strict)]:
         template_record_type = template_record['type']
 
         if template_record_type in ['A', 'AAAA', 'MX', 'CNAME', 'NS', 'TXT', 'SPFM', 'REDIR301', 'REDIR302']:
@@ -1260,48 +1963,19 @@ def get_records_variables(template_records, group=None):
     return params
 
 
-class DomainConnect(object):
+class _DomainConnectBase(object):
     """
-    Two main entry points.
-    One to apply a template.
-    The other to prompt for variables in a template /!\\ deprecated!
+    Template loading and signature verification shared by DomainConnect
+    (deprecated, legacy) and domainconnectzone.v2.DomainConnect (draft-05).
     """
 
-    def __init__(self, 
-                 provider_id=None,  # Provider ID (required if not using a template)
-                 service_id=None,  # Service ID (required if not using a template)
-                 template_path=None,  # Path to template directory
-                 template=None,  # Template data (if not using a file-based template)
-                 redir_template_records=None,  # Redirect template records
-                 apply_redir=None):  # Apply redirect flag
+    _STRICT = True
 
-        """
-        Initializes the DomainConnect object.
-
-        :param provider_id: Provider ID (required if not using a template)
-        :type provider_id: str
-
-        :param service_id: Service ID (required if not using a template)
-        :type service_id: str
-
-        :param template_path: Path to template directory
-        :type template_path: str
-
-        :param template: Template data (if not using a file-based template)
-        :type template: dict
-
-        :param redir_template_records: Redirect template records
-        :type redir_template_records: list
-
-        :param apply_redir: Apply redirect flag
-        :type apply_redir: bool
-
-        :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
-        """
+    def __init__(self, provider_id=None, service_id=None, template_path=None,
+                 template=None, redir_template_records=None):
         if (provider_id is None or service_id is None) and template is None:
             raise InvalidTemplate("Provide either providerId and ServiceId or template.")
         self._redir_template_records = redir_template_records
-        self._apply_redir = apply_redir
 
         # Read in the template
         if template is None:
@@ -1359,13 +2033,23 @@ class DomainConnect(object):
         This method will raise an exception if the signature fails.
         It will return if it succeeds.
 
-        :param qs: The query string without sig= or key=
+        :param qs: The query string exactly as received, without sig= or
+            key=. It must not be decoded or re-encoded (draft-05 Section 8.3.4 step
+            6); use qsutil.qsfilter(qs, ['sig', 'key']) to obtain it, not a
+            string rebuilt from qs2dict.
         :type qs: str
 
-        :param sig: The signature to be verified
+        :param sig: The signature to be verified. Accepted raw (percent-
+            encoded, as in the query string), percent-decoded, or
+            form-decoded ('+' turned into a space); this is unambiguous
+            because base64 has neither '%' nor a space (draft-05 Section 8.3.4
+            step 7). A malformed escape or a non-base64 character fails
+            verification.
         :type sig: str
 
-        :param key: The key used to fetch the public key from DNS
+        :param key: The key used to fetch the public key from DNS. It must be
+            a single dc-key-label: an LDH label or an underscore label of at
+            most 63 octets; anything else raises InvalidSignature.
         :type key: str
 
         :param ignore_signature: If set, this method will return without verifying the signature
@@ -1380,6 +2064,10 @@ class DomainConnect(object):
         if not qs or not sig or not key:
             raise InvalidSignature('Missing data for signature verification')
 
+        # key must be a single dc-key-label (draft-05 Section 3, #83)
+        if not is_valid_key_label(key):
+            raise InvalidSignature('Invalid key: ' + repr(key))
+
         syncPubKeyDomain = self.data['syncPubKeyDomain']
         pubKey = get_publickey(key + '.' + syncPubKeyDomain)
 
@@ -1391,57 +2079,99 @@ class DomainConnect(object):
         if not verify_sig(pubKey, sig, qs):
             raise InvalidSignature('Signature not valid')
 
+    def is_sig_required(self):
+        """ Will indicate if the template requires a signature """
+        return 'syncPubKeyDomain' in self.data
+
+    def prompt(self):
+        """ Will prompt for values for a template """
+
+        print('Getting parameters for ' + self.data['providerName'] +
+              ' to enable ' + self.data['serviceName'])
+        if 'variableDescription' in self.data:
+            print(self.data['variableDescription'])
+
+        # Prompt for records in the template
+        params = _get_records_variables(self.data['records'], None, self._STRICT)
+        for param in params:
+            print('Enter value for ' + param + ':')
+            params[param] = raw_input()
+        return params
+
+
+
+_DC_INIT_DOC = """
+        Loads the template.
+
+        :param provider_id: Provider ID (required if not using a template)
+        :type provider_id: str
+
+        :param service_id: Service ID (required if not using a template)
+        :type service_id: str
+
+        :param template_path: Path to template directory
+        :type template_path: str
+
+        :param template: Template data (if not using a file-based template)
+        :type template: dict
+
+        :param redir_template_records: Redirect template records
+        :type redir_template_records: list
+"""
+
+
+class DomainConnect(_DomainConnectBase):
+    """
+    Deprecated (#130): applies a template with the pre-draft-05 (legacy)
+    behaviour, as in 4.7.2.  Use domainconnectzone.v2.DomainConnect (draft-05).
+    The constructor emits a DeprecationWarning.
+    """
+
+    _STRICT = False
+
+    def __init__(self,
+                 provider_id=None,  # Provider ID (required if not using a template)
+                 service_id=None,  # Service ID (required if not using a template)
+                 template_path=None,  # Path to template directory
+                 template=None,  # Template data (if not using a file-based template)
+                 redir_template_records=None):  # Redirect template records
+        _warn_deprecated('DomainConnect', 'domainconnectzone.v2.DomainConnect')
+        super(DomainConnect, self).__init__(provider_id, service_id, template_path,
+                                            template, redir_template_records)
+
+    __init__.__doc__ = _DC_INIT_DOC + """
+        :raises: InvalidTemplate: If either provider_id and service_id are missing, or if the template cannot be read.
+"""
+
     def apply_template(self, zone_records, domain, host, params,
-                        group_ids=None, qs=None, sig=None, key=None,
-                        ignore_signature=False, multi_aware=False,
-                        unique_id=None):
+                       group_ids=None, qs=None, sig=None, key=None,
+                       ignore_signature=False, multi_aware=False,
+                       unique_id=None):
         """
-        Will apply the template to the zone.
+        Will apply the template to the zone, with the pre-draft-05 (legacy)
+        behaviour.  Deprecated: use domainconnectzone.v2.DomainConnect.apply_template.
 
-        :param zone_records: A list of dictionaries containing an copy of all the records in the zone for the domain.
-        :type zone_records: list
-            - elements: dict
-            - keys: 'type', 'name', 'data', '_delete' (optional), 'ttl' (optional)
-
-        :param domain: The domain to apply the template to.
-        :type domain: str
-
-        :param host: The host to apply the template to.
-        :type host: str
-
-        :param params: Parameters for variable substitution.
-        :type params: dict
-            - keys: variable names
-
-        :param group_ids: Group IDs if applicable (optional).
-        :type group_ids: list
-            - elements: str
-
-        :param qs: Query string if applicable (optional).
-        :type qs: str
-
-        :param sig: Signature if applicable (optional).
-        :type sig: str
-
-        :param key: Key for signature verification if applicable (optional).
-        :type key: str
-
-        :param ignore_signature: Flag to ignore signature verification if applicable (optional). Defaults to False.
-        :type ignore_signature: bool
-
-        :param multi_aware: Flag to determine if template engine should persist template integrity if applicable (optional). Defaults to False.
-        :type multi_aware: bool
-
-        :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
-        :type unique_id: str
+        There is no apply mode and no syncBlock check (as in 4.7.2): a template with
+        syncPubKeyDomain always requires a valid signature, unless
+        ignore_signature is set.  Arguments as domainconnectzone.v2.DomainConnect.apply_template.
 
         :return: A tuple containing three values:
             - new_records: The new records to be added to the zone
-            - deleted_records: The records that should be deleted from the zone
+            - deleted_records: The records that should be deleted from the zone (flagged '_delete' or '_replace')
             - final_records: All records that would be in the zone
         :rtype: tuple
             - elements: list, list, list
+
+        :raises: InvalidTemplate: If templateSpecVersion is present and not supported (only 1 is).
+        :raises: InvalidTemplate: If the template or one of its records lists in "crit" a
+            name that is present and not one of the draft-05 names.
+        :raises: HostRequired: If the template requires a host and none is given.
+        :raises: InvalidTemplate: If a signature is verified and syncPubKeyDomain is not a
+            valid dc-pubkey-domain (#80).
+        :raises: InvalidSignature: If the signature is required and not valid.
         """
+        check_template_spec_version(self.data)
+        check_template_crit(self.data, frozenset())
 
         # Domain and host should be lower cased
         domain = domain.lower()
@@ -1457,6 +2187,8 @@ class DomainConnect(object):
         # See if the template requires a signature
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
+            if not ignore_signature:
+                check_sync_pub_key_domain(self.data)
             self.verify_sig(qs, sig, key, ignore_signature)
 
         # If we are mulit-template aware, generate a unique id for application of this template
@@ -1468,30 +2200,11 @@ class DomainConnect(object):
 
             if 'multiInstance' in self.data:
                 multi_instance = self.data['multiInstance']
-            
+
         # Process the records in the template
-        return process_records(copy.deepcopy(self.data['records']), zone_records,
-                               domain, host, params, group_ids,
-                               multi_aware, multi_instance,
-                               self.provider_id, self.service_id, unique_id,
-                               redirect_records=self._redir_template_records)
-
-    def is_sig_required(self):
-        """ Will indicate if the template requires a signature """
-        return 'syncPubKeyDomain' in self.data
-
-    def prompt(self):
-        """ Will prompt for values for a template """
-
-        print('Getting parameters for ' + self.data['providerName'] +
-              ' to enable ' + self.data['serviceName'])
-        if 'variableDescription' in self.data:
-            print(self.data['variableDescription'])
-
-        # Prompt for records in the template
-        params = get_records_variables(self.data['records'])
-        for param in params:
-            print('Enter value for ' + param + ':')
-            params[param] = raw_input()
-        return params
+        return _process_records(copy.deepcopy(self.data['records']), zone_records,
+                                domain, host, params, group_ids,
+                                multi_aware, multi_instance,
+                                self.provider_id, self.service_id, unique_id,
+                                self._redir_template_records, False)
 

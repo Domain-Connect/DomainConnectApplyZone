@@ -1,0 +1,549 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/cname_and_ns.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/cname_and_ns.yaml
+binding: process_records
+tests:
+  d05_cname_over_existing_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      changed: []
+  d05_cname_over_existing_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      changed: []
+  d05_cname_over_existing_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      changed: []
+  d05_cname_over_existing_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      changed: []
+  d05_cname_over_existing_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      changed: []
+  d05_cname_over_existing_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      changed: []
+  d05_cname_over_existing_cname:
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+  d05_cname_over_existing_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      changed: []
+  d05_existing_cname_under_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_aaaa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_cname:
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+        after: {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+  d05_existing_cname_under_apexcname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+      changed: []
+  d05_existing_cname_under_txt:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_mx:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_ns:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_srv:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      deleted:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_caa:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_spfm:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_cname_over_existing_type256:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      changed: []
+  d05_existing_cname_under_type256:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_existing_cname_under_redir301:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 300}
+    non-tracking:
+      ownership: []
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 300}
+      created:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://example.net/'}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.80}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 300}
+      created:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://example.net/'}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.80}
+      deleted:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      changed: []
+  d05_cname_keeps_existing_rrsig:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_rrsig_keeps_existing_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+      deleted: []
+      changed: []
+  d05_cname_keeps_existing_nsec:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_nsec_keeps_existing_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+      deleted: []
+      changed: []
+  d05_cname_keeps_existing_key:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      deleted: []
+      changed: []
+  d05_key_keeps_existing_cname:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+      deleted: []
+      changed: []
+  cname_delete:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 600, rdata: abc.}
+      deleted:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc"'}
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 4 abc.}
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: CNAME, ttl: 600, rdata: abc.}
+      deleted:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc"'}
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 4 abc.}
+      changed: []
+  cname_trailing_dot_in_pointsto:
+    non-tracking:
+      ownership: []
+      records:
+      - {type: CNAME, name: bar, data: bar.com., ttl: 600}
+      created:
+      - {type: CNAME, name: bar, data: bar.com., ttl: 600}
+      deleted: []
+      changed: []
+    tracking:
+      records:
+      - {type: CNAME, name: bar, data: bar.com., ttl: 600}
+      created:
+      - {type: CNAME, name: bar, data: bar.com., ttl: 600}
+      deleted: []
+      changed: []
+  ns_delete_with_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted:
+      - {name: foo.foo.com., type: NS, ttl: 500, rdata: abc.}
+      changed: []
+    tracking:
+      created:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+      deleted:
+      - {name: foo.foo.com., type: NS, ttl: 500, rdata: abc.}
+      changed: []
+  ns_delete_with_a_through_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      deleted:
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+      changed: []
+    tracking:
+      created:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      deleted:
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+      changed: []
+  ns_not_delete_with_a_below:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      deleted: []
+      changed: []
+  ns_deletes_a_below:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+      deleted:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+      deleted:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      changed: []
+  ns_deletes_a:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.foo.com., type: NS, ttl: 300, rdata: def.}
+      deleted:
+      - {name: foo.foo.com., type: A, ttl: 500, rdata: abc}
+      changed: []
+    tracking:
+      created:
+      - {name: foo.foo.com., type: NS, ttl: 300, rdata: def.}
+      deleted:
+      - {name: foo.foo.com., type: A, ttl: 500, rdata: abc}
+      changed: []
+  ns_deletes_a_through_host:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: NS, ttl: 300, rdata: def.}
+      deleted:
+      - {name: www.foo.bar.foo.com., type: A, ttl: 500, rdata: abc}
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: NS, ttl: 300, rdata: def.}
+      deleted:
+      - {name: www.foo.bar.foo.com., type: A, ttl: 500, rdata: abc}
+      changed: []
+  NS_no_conflict_other_above:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: delegated.blah.foo.com., type: NS, ttl: 600, rdata: abc.}
+      - {name: blah.foo.com., type: A, ttl: 600, rdata: 1.1.1.1}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: delegated.blah.foo.com., type: NS, ttl: 600, rdata: abc.}
+      - {name: blah.foo.com., type: A, ttl: 600, rdata: 1.1.1.1}
+      deleted: []
+      changed: []
+  txt_no_conflict_mode_cname_conflict:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted:
+      - {name: foo.foo.com., type: CNAME, ttl: 500, rdata: foo.com.}
+      changed: []
+    tracking:
+      created:
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted:
+      - {name: foo.foo.com., type: CNAME, ttl: 500, rdata: foo.com.}
+      changed: []
+  exception_cname_at_apex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_empty_pointsto:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_empty_pointsto_from_variable:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_cname_empty_pointsto_missing_parameter:
+    non-tracking: {exception: MissingParameter}
+    tracking: {exception: MissingParameter}
+  exception_cname_pointsto_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_cname_pointsto_label_too_long:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}

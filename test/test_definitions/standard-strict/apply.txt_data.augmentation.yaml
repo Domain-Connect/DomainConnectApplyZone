@@ -1,0 +1,149 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/txt_data.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/txt_data.yaml
+binding: process_records
+tests:
+  d05_txt_data_quoted_single:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+      deleted: []
+      changed: []
+  d05_txt_data_unquoted_space:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+      deleted: []
+      changed: []
+  d05_txt_data_several_strings:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"abcdef"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"abcdef"'}
+      deleted: []
+      changed: []
+  d05_txt_data_escaped_quote_backslash:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"say \"hi\" \\o/"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"say \"hi\" \\o/"'}
+      deleted: []
+      changed: []
+  d05_txt_data_decimal_escape:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"a;b"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"a;b"'}
+      deleted: []
+      changed: []
+  d05_txt_data_unquoted_escape:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"a;b\"c"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"a;b\"c"'}
+      deleted: []
+      changed: []
+  d05_txt_data_unbalanced_quote:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  d05_txt_data_param_quoted:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x y"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x y"'}
+      deleted: []
+      changed: []
+  d05_txt_data_param_several_strings:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"ab"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"ab"'}
+      deleted: []
+      changed: []
+  d05_txt_data_param_unbalanced:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_txt_data_quoted_identical_split:
+    non-tracking: {ownership: [], created: [], deleted: [], changed: []}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"ab" "c"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"ab" "c"'}
+    skip_legacy: true
+  d05_txt_data_prefix_quoted_template:
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"abc456"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"abc new"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"abc456"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"abc new"'}
+  d05_txt_data_spfm_merge_split_strings:
+    non-tracking:
+      ownership: []
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example" " -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
+    tracking:
+      created: []
+      deleted: []
+      changed:
+      - before: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example" " -all"'}
+        after: {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}

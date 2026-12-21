@@ -1,0 +1,584 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Record types and data: A, AAAA, MX, TXT, custom types, normalisation, conflict rules of A/AAAA/MX/TXT"
+tests:
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
+  # Spec: Section 10.4
+  - id: txt_matching_mode_none
+    description: TXT with txtConflictMatchingMode=None adds without deleting existing TXTs
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abcnew, ttl: 600, txtConflictMatchingMode: None}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+
+  # Spec: Section 10.4
+  - id: txt_matching_mode_all
+    description: TXT with txtConflictMatchingMode=All deletes all TXTs at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: foo, data: abcnew, ttl: 600, txtConflictMatchingMode: All}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"xyz456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"xyz456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
+  # Spec: Section 10.4
+  - id: txt_matching_mode_prefix
+    description: TXT with txtConflictMatchingMode=Prefix deletes TXTs starting with specified prefix
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: foo, data: abcnew, ttl: 600, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: abc}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+
+  # ---------------------------------------------------------------------------
+  # A
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4
+  - id: a_deletes_a_aaaa_cname
+    description: A record deletes conflicting A, AAAA, and CNAME at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+
+  # ---------------------------------------------------------------------------
+  # MX
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4
+  - id: mx_conflict_replace
+    description: MX record replaces existing MX records at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: newmx, ttl: 400, priority: 5}
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 4 mx1.}
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mx2.}
+      - {name: foo.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 5 newmx.}
+      - {name: foo.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      - {name: foo.com., type: A, ttl: 400, rdata: abc}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_a_empty_pointsto
+    description: A record with empty pointsTo is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_a_incorrect_ip
+    description: A record with non-IP pointsTo is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {ip: foo.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_aaaa_ipv4_mismatch
+    description: AAAA record with IPv4 address is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: 127.0.0.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_a_ipv6_mismatch
+    description: A record with IPv6 address is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '::1', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2
+  - id: exception_invalid_record_type
+    description: An entirely invalid record type string is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: '!INVALID', host: '@', data: xxx, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Custom record types (CAA, TYPE<N>, etc.)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 10.4
+  - id: custom_caa_add
+    description: Custom CAA record is added without conflict deletion
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "letsencrypt.org", ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "letsencrypt.org"}
+
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
+  # Spec: Section 10.4
+  - id: custom_caa_no_conflict_delete
+    description: Applying a custom record does NOT delete existing records of the same type/host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "new.com", ttl: 3600}
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+      - {name: other.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "new.com"}
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+      - {name: other.foo.com., type: CAA, ttl: 300, rdata: 0 issue "old.com"}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: custom_caa_variable_substitution
+    description: Custom record type supports %variable% substitution in data
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {issuer: example.com}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "%issuer%", ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "example.com"}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: custom_caa_data_at_raises_invalid_data
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '@', ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: custom_type256_rfc3597
+    description: TYPE<N> syntax (RFC 3597) is accepted as a custom record type
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TYPE256, host: '@', data: \# 4 c0000201, ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TYPE256, ttl: 3600, rdata: \# 4 c0000201}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_custom_invalid_type_rejected
+    description: A completely invalid record type string is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: '!INVALID', host: '@', data: something, ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_custom_invalid_host
+    description: 'Custom record with an invalid host is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: -invalid-, data: 0 issue "ca.com", ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_custom_empty_data
+    description: Custom record with empty data field is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '', ttl: 3600}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Normalisation tests — zone_records and new_record case canonicalisation
+  # ---------------------------------------------------------------------------
+
+  # Spec: Section 6.2, Section 10.4
+  - id: normalise_zone_type_uppercased
+    description: 'Normalisation: zone record ''type'' in lowercase is uppercased; final record carries uppercase type'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: normalise_zone_name_lowercased
+    description: 'Normalisation: zone record ''name'' in mixed case is lowercased; final record carries lowercase name'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: WWW.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: normalise_zone_data_lowercased_for_a
+    description: 'Normalisation: zone record ''data'' for A record is lowercased (no practical effect on IPs, but rule applies)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: alias.example.com., type: CNAME, ttl: 300, rdata: Target.Example.Com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: alias.example.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: normalise_zone_txt_data_preserved
+    description: 'Normalisation: zone record ''data'' for TXT is NOT lowercased (case-sensitive content)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: other, ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: normalise_zone_custom_data_preserved
+    description: 'Normalisation: zone record ''data'' for custom (CAA) type is NOT lowercased'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: sub, data: hello, ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "LetsEncrypt.Org"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "LetsEncrypt.Org"}
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 6.2, Section 10.4 (lowercase type is not a dc-type-name)
+  - id: normalise_new_record_type_uppercased
+    description: 'Normalisation: template ''type'' in lowercase is not a dc-type-name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: txt, host: '@', data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: normalise_new_record_name_lowercased
+    description: 'Normalisation: resolved ''name'' from mixed-case host is lowercased in the final record'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: WWW, pointsTo: 1.2.3.4, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # Spec: Section 10.4
+  - id: normalise_conflict_detection_uses_normalised_name
+    description: 'Normalisation: conflict detection works correctly when zone record name has mixed case'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: www, pointsTo: 5.6.7.8, ttl: 300}
+      zone:
+      - {name: WWW.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      - {name: WWW.example.com., type: CNAME, ttl: 300, rdata: example.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 5.6.7.8}

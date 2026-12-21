@@ -1,0 +1,481 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Group filtering with the groupId parameter"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # groupId parameter matching no template record
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.3
+  - id: d05_at_group_no_match_raises
+    description: group_ids matching no record's groupId -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises
+    description: group_ids matching no record's groupId -> error, even though ungrouped records exist (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: A, host: www, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_grouped_records_raises
+    description: group_ids given but the template has no grouped records at all -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - g1
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_partial_match_applies
+    description: group_ids with one matching and one unknown group applies the matching group and ungrouped records
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - g1
+      - nope
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g2}
+        - {type: A, host: www, pointsTo: 192.0.2.2, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_a
+    description: group_ids [nope, other] match no groupId of a grouped A record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_aaaa
+    description: group_ids [nope, other] match no groupId of a grouped AAAA record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_cname
+    description: group_ids [nope, other] match no groupId of a grouped CNAME record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_group_no_match_raises_apexcname
+    description: group_ids [nope, other] match no groupId of a grouped APEXCNAME record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_txt
+    description: group_ids [nope, other] match no groupId of a grouped TXT record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_mx
+    description: group_ids [nope, other] match no groupId of a grouped MX record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_ns
+    description: group_ids [nope, other] match no groupId of a grouped NS record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_srv
+    description: group_ids [nope, other] match no groupId of a grouped SRV record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: d05_group_no_match_raises_caa
+    description: group_ids [nope, other] match no groupId of a grouped CAA record; an ungrouped A record exists -> error (Section 10.3)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - nope
+      - other
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, groupId: g1}
+        - {type: A, host: other, pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: keep.example.com., type: TXT, ttl: 300, rdata: '"keep"'}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3 (ownership data not observable in compliance form)
+  - id: d05_multi_group_entry_has_groupid
+    description: Tracking apply of a grouped record (its group is part of its ownership)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - web
+      template:
+        providerId: example.org
+        providerName: Provider Example
+        serviceId: groups
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: web}
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec issue: Domain-Connect/spec#238 (empty groupId treated as not supplied)
+  # Spec: Section 10.3
+  - id: d05_multi_group_empty_id_applies_all_types
+    description: group_ids [""] applies the grouped records of every RR type, like no groupId parameter
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - ''
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: a, pointsTo: 192.0.2.1, ttl: 300, groupId: g}
+        - {type: AAAA, host: a, pointsTo: '2001:db8::1', ttl: 300, groupId: g}
+        - {type: CNAME, host: c, pointsTo: target.example.net, ttl: 300, groupId: g}
+        - {type: APEXCNAME, host: '@', pointsTo: apex.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: t, data: hello, ttl: 300, groupId: g}
+        - {type: MX, host: m, pointsTo: mx.example.net, priority: 10, ttl: 300, groupId: g}
+        - {type: NS, host: n, pointsTo: ns1.example.net, ttl: 300, groupId: g}
+        - {type: SRV, name: s, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, groupId: g}
+        - {type: CAA, host: a, data: 0 issue "ca.example.net", ttl: 300, groupId: g}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: a.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: a.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      - {name: c.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: apex.example.net.}
+      - {name: t.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: m.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      - {name: n.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      - {name: _sip._tcp.s.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: a.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # draft-05: a groupId parameter matching no record is an error (draft-05 Section 10.3).
+  # Spec: Section 10.3
+  - id: redir301_with_groupid_filtered_out
+    description: group_ids matches no record (REDIR301 in another group) -> error
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - a
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: 'http://example.com', groupId: b}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: random.value.foo.com., type: A, ttl: 400, rdata: abc}
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Group filtering
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.3
+  - id: group_apply_one
+    description: Only records in the specified group are applied
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - '1'
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600, groupId: '1'}
+        - {type: TXT, host: '@', data: testdata, ttl: 600, groupId: '2'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+
+  # draft-05: a groupId parameter matching no record is an error (draft-05 Section 10.3).
+  # Spec: Section 10.3
+  - id: group_apply_none_matching
+    description: group_ids contains no matching group -> error, no changes
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - '3'
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600, groupId: '1'}
+        - {type: TXT, host: '@', data: testdata, ttl: 600, groupId: '2'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+    expect: {outcome: error}
+
+  # Spec: Section 10.3
+  - id: group_apply_two
+    description: Records from multiple groups can be applied together
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      group_ids:
+      - '1'
+      - '2'
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 600, groupId: '1'}
+        - {type: TXT, host: '@', data: testdata, ttl: 600, groupId: '2'}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: TXT, ttl: 600, rdata: '"testdata"'}

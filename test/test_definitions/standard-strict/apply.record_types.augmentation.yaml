@@ -1,0 +1,272 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/record_types.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/record_types.yaml
+binding: process_records
+tests:
+  txt_matching_mode_none:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+      deleted: []
+      changed: []
+    skip_legacy: true
+  txt_matching_mode_all:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted:
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      changed: []
+    tracking:
+      created:
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+      deleted:
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"789"'}
+      changed: []
+  txt_matching_mode_prefix:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+      deleted:
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      changed: []
+    tracking:
+      created:
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abcnew"'}
+      deleted:
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      changed: []
+    skip_legacy: true
+  a_deletes_a_aaaa_cname:
+    non-tracking:
+      ownership: []
+      created: []
+      deleted:
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      changed:
+      - before: {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+        after: {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+    tracking:
+      created: []
+      deleted:
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: CNAME, ttl: 400, rdata: abc.}
+      changed:
+      - before: {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+        after: {name: bar.foo.com., type: A, ttl: 600, rdata: 127.0.0.1}
+  mx_conflict_replace:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 5 newmx.}
+      deleted:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 4 mx1.}
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mx2.}
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 5 newmx.}
+      deleted:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 4 mx1.}
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mx2.}
+      changed: []
+  exception_a_empty_pointsto:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_incorrect_ip:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_aaaa_ipv4_mismatch:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_a_ipv6_mismatch:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  exception_invalid_record_type:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  custom_caa_add:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "letsencrypt.org"}
+      deleted: []
+      changed: []
+  custom_caa_no_conflict_delete:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "new.com"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: CAA, ttl: 300, rdata: 0 issue "new.com"}
+      deleted: []
+      changed: []
+    skip_legacy: true
+  custom_caa_variable_substitution:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "example.com"}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: CAA, ttl: 3600, rdata: 0 issue "example.com"}
+      deleted: []
+      changed: []
+  custom_caa_data_at_raises_invalid_data:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  custom_type256_rfc3597:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: bar.foo.com., type: TYPE256, ttl: 3600, rdata: \# 4 c0000201}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: bar.foo.com., type: TYPE256, ttl: 3600, rdata: \# 4 c0000201}
+      deleted: []
+      changed: []
+  exception_custom_invalid_type_rejected:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_custom_invalid_host:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  exception_custom_empty_data:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  normalise_zone_type_uppercased:
+    zone_records:
+    - {type: a, name: '@', data: 1.2.3.4, ttl: 300}
+    non-tracking:
+      ownership: []
+      created:
+      - {type: TXT, data: hello, name: sub, ttl: 300}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {type: TXT, data: hello, name: sub, ttl: 300}
+      deleted: []
+      changed: []
+  normalise_zone_name_lowercased:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  normalise_zone_data_lowercased_for_a:
+    zone_records:
+    - {type: CNAME, name: alias, data: Target.Example.Com., ttl: 300}
+    non-tracking:
+      ownership: []
+      records:
+      - {type: CNAME, name: alias, data: target.example.com., ttl: 300}
+      - {type: TXT, name: sub, data: hello, ttl: 300}
+      created:
+      - {type: TXT, name: sub, data: hello, ttl: 300}
+      deleted: []
+      changed: []
+    tracking:
+      records:
+      - {type: CNAME, name: alias, data: target.example.com., ttl: 300}
+      - {type: TXT, name: sub, data: hello, ttl: 300}
+      created:
+      - {type: TXT, name: sub, data: hello, ttl: 300}
+      deleted: []
+      changed: []
+  normalise_zone_txt_data_preserved:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+      deleted: []
+      changed: []
+  normalise_zone_custom_data_preserved:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: sub.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      deleted: []
+      changed: []
+  normalise_new_record_type_uppercased:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
+  normalise_new_record_name_lowercased:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 1.2.3.4}
+      deleted: []
+      changed: []
+  normalise_conflict_detection_uses_normalised_name:
+    zone_records:
+    - {type: A, name: WWW, data: 1.2.3.4, ttl: 300}
+    - {type: CNAME, name: WWW, data: example.com., ttl: 300}
+    non-tracking:
+      ownership: []
+      created: []
+      deleted:
+      - {type: CNAME, name: www, data: example.com., ttl: 300}
+      changed:
+      - before: {type: A, name: www, data: 1.2.3.4, ttl: 300}
+        after: {type: A, data: 5.6.7.8, name: www, ttl: 300}
+    tracking:
+      created: []
+      deleted:
+      - {type: CNAME, name: www, data: example.com., ttl: 300}
+      changed:
+      - before: {type: A, name: www, data: 1.2.3.4, ttl: 300}
+        after: {type: A, data: 5.6.7.8, name: www, ttl: 300}

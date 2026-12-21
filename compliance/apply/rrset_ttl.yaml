@@ -1,0 +1,872 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "One TTL per RRset after the apply"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # RRset TTL: a new record joining a surviving RRset adopts its TTL
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_txt_none_mode
+    description: TXT (mode None) joining an existing TXT RRset adopts the existing TTL; the existing record is unchanged
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_txt_prefix_mode
+    description: TXT (mode Prefix) joining a surviving TXT RRset adopts the existing TTL
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: a=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: a=}
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"b=keep"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"a=old"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"b=keep"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"a=new"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_custom
+    description: CAA joining an existing CAA RRset adopts the existing TTL
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "new.example.net", ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "old.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "old.example.net"}
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "new.example.net"}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_existing_differ_lowest
+    description: 'Existing RRset already has differing TTLs: the new record takes the lowest; existing ones unchanged'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"a"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"b"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"a"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"b"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"new"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_lowest_a
+    description: 'A: two template records forming a new RRset get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_lowest_aaaa
+    description: 'AAAA: two template records forming a new RRset get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::2', ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::2'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_lowest_txt
+    description: 'TXT: two template records forming a new RRset get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+        - {type: TXT, host: '@', data: second, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"second"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_lowest_mx
+    description: 'MX: two template records forming a new RRset get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+        - {type: MX, host: '@', pointsTo: second.example.net, priority: 10, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 second.example.net.}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_lowest_ns
+    description: 'NS: two template records forming a new RRset get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+        - {type: NS, host: sub, pointsTo: second.example.net, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: second.example.net.}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_lowest_srv
+    description: 'SRV: two template records forming a new RRset get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: second.example.net, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 second.example.net.}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_lowest_caa
+    description: 'CAA: two template records forming a new RRset get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "second.example.net", ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "second.example.net"}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_cname
+    description: 'CNAME: two CNAME template records at the same owner name cannot form an RRset -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: second.example.net, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC) (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_new_rrset_apexcname
+    description: 'APEXCNAME: two APEXCNAME template records cannot form an RRset -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: second.example.net, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # a record kept as identical keeps its RRset alive;
+  # a sibling template record adopts the existing TTL
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_a
+    description: 'A: an identical record is kept; the new A record joins its RRset and adopts its TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.1}
+      - {name: example.com., type: A, ttl: 3600, rdata: 192.0.2.2}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_aaaa
+    description: 'AAAA: an identical record is kept; the new AAAA record joins its RRset and adopts its TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::2', ttl: 300}
+      zone:
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::1'}
+      - {name: example.com., type: AAAA, ttl: 3600, rdata: '2001:db8::2'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_mx
+    description: 'MX: an identical record is kept; the new MX record joins its RRset and adopts its TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+        - {type: MX, host: '@', pointsTo: second.example.net, priority: 20, ttl: 300}
+      zone:
+      - {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 3600, rdata: 10 mx.example.net.}
+      - {name: example.com., type: MX, ttl: 3600, rdata: 20 second.example.net.}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_ns
+    description: 'NS: an identical record is kept; the new NS record joins its RRset and adopts its TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300}
+        - {type: NS, host: sub, pointsTo: ns2.example.net, ttl: 300}
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns1.example.net.}
+      - {name: sub.example.com., type: NS, ttl: 3600, rdata: ns2.example.net.}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_srv
+    description: 'SRV: an identical record is kept; the new SRV record of the same service joins its RRset and adopts its TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: second.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 3600, rdata: 10 20 5060 second.example.net.}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_txt
+    description: 'TXT: an identical record is kept; the new TXT record joins its RRset and adopts its TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300}
+        - {type: TXT, host: '@', data: second, ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"second"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_caa
+    description: 'CAA: an identical record is kept; the new CAA record joins its RRset and adopts its TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "second.example.net", ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "second.example.net"}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_cname
+    description: 'CNAME: an identical CNAME cannot get a sibling in its RRset -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: second.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 3600, rdata: target.example.net.}
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC) (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_identical_kept_apexcname
+    description: 'APEXCNAME: an identical APEXCNAME cannot get a sibling in its RRset -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: second.example.net, ttl: 300}
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 3600, rdata: target.example.net.}
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_deleted_records_do_not_count
+    description: 'Existing records deleted by a conflict are not part of the surviving RRset: the new records keep their own TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: example.com., type: A, ttl: 60, rdata: 192.0.2.9}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_owner_name_case_insensitive
+    description: 'The owner name is compared case-insensitively: a new TXT at WWW joins the TXT RRset at www'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: WWW, data: new, ttl: 300, txtConflictMatchingMode: None}
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_other_type_not_joined
+    description: 'Only the same type forms an RRset: a new TXT next to an existing CAA keeps its own TTL'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: new, ttl: 300}
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 3600, rdata: 0 issue "ca.example.net"}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"new"'}
+
+  # SRV records of different services are separate RRsets
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_srv_services_separate
+    description: 'SRV: records at the same name with different services are separate RRsets and keep their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _xmpp, protocol: _tcp, priority: 10, weight: 20, port: 5222, target: xmpp.example.net, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _xmpp._tcp.example.com., type: SRV, ttl: 600, rdata: 10 20 5222 xmpp.example.net.}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_srv_protocols_separate
+    description: 'SRV: records of one service with different protocols are separate RRsets and keep their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _udp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._udp.example.com., type: SRV, ttl: 600, rdata: 10 20 5060 sip.example.net.}
+
+  # existing records without a usable TTL are ignored
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_existing_without_ttl_ignored
+    description: An existing record without ttl is ignored; the lowest TTL of the other surviving records is adopted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      zone:
+      - {name: example.com., type: TXT, rdata: '"nottl"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, rdata: '"nottl"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"new"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_existing_only_without_ttl
+    description: 'No surviving record has a ttl: the new records form a new-only RRset and get the lowest of their TTLs'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: one, ttl: 300, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: two, ttl: 600, txtConflictMatchingMode: None}
+      zone:
+      - {name: example.com., type: TXT, rdata: '"nottl"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, rdata: '"nottl"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"one"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"two"'}
+
+  # SPF records
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_spf_new_joins_existing_txt
+    description: 'SPFM: a newly created SPF record joins the surviving TXT RRset and adopts its TTL'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net'}
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:spf.example.net ~all"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_spf_new_only_lowest
+    description: 'SPFM: a newly created SPF record and a new TXT record form a new-only RRset and get the lowest TTL'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net'}
+        - {type: TXT, host: '@', data: verify=1, ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:spf.example.net ~all"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_spf_merged_keeps_ttl
+    description: 'SPFM: an SPF record merged into an existing one keeps its TTL and counts as existing; a new TXT adopts the lowest'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 300}
+        - {type: TXT, host: '@', data: other, ttl: 300, txtConflictMatchingMode: None}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:a.example ~all"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:b.example include:a.example ~all"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"other"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 10.2, Section 6.2
+  - id: d05_rrset_ttl_spf_merged_multi_aware
+    description: 'SPFM, tracking: the recomputed SPF record keeps the existing TTL; a new TXT record adopts it'
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: TXT, host: '@', data: verify=1, ttl: 300, txtConflictMatchingMode: None}
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 mx -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:a.example mx -all"'}
+      - {name: example.com., type: TXT, ttl: 1800, rdata: '"verify=1"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_spf_new_multi_aware_joins_existing_txt
+    description: 'SPFM, tracking: a newly created SPF record joins the surviving TXT RRset and adopts its TTL'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"verify=1"'}
+      - {name: example.com., type: TXT, ttl: 3600, rdata: '"v=spf1 include:a.example ~all"'}
+
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_idn_rrset_ttl_ulabel_vs_alabel
+    description: TXT (mode None) at a U-label owner joins the RRset stored under the A-label and adopts its TTL
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: bücher, data: hello, ttl: 300, txtConflictMatchingMode: None}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: TXT, ttl: 3600, rdata: '"other"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: TXT, ttl: 3600, rdata: '"other"'}
+      - {name: bücher.example.com., type: TXT, ttl: 3600, rdata: '"hello"'}
+
+  # ---------------------------------------------------------------------------
+  # RRset TTL: a REDIR301/REDIR302 record has no TTL and forms no
+  # RRset; the records a provider adds to serve a redirect are grouped by their own
+  # type and name like any other record.
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.2, Section 6.2 (reconciliation method not fixed, "e.g., by taking the lowest")
+  - id: d05_rrset_ttl_redir_two_records_not_reconciled
+    description: 'REDIR301: REDIR records have no TTL; expanded records at different names keep their own TTLs'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: www, target: 'http://example.net'}
+        - {type: REDIR301, host: '@', target: 'http://example.org'}
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 3600, rdata: '"old"'}
+      - {name: www.example.com., type: REDIR301, rdata: 'http://example.net'}
+      - {name: example.com., type: REDIR301, rdata: 'http://example.org'}

@@ -1,0 +1,284 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "TXT data: presentation format (quoted and unquoted strings, escapes, parameters)"
+tests:
+
+  # Spec: Section 6.2
+  - id: d05_txt_data_quoted_single
+    description: 'TXT data in quoted form "Hello World" is the single string Hello World (no quote characters)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"Hello World"', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+
+  # Spec: Section 6.2
+  - id: d05_txt_data_unquoted_space
+    description: 'TXT data without quotes is one string, spaces included'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: 'Hello World', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"Hello World"'}
+
+  # Spec: Section 6.2
+  - id: d05_txt_data_several_strings
+    description: 'TXT data with several quoted strings "abc" "def": the text is their concatenation'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"abc" "def"', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"abcdef"'}
+
+  # the expected text is: say "hi" \o/
+  # Spec: Section 6.2
+  - id: d05_txt_data_escaped_quote_backslash
+    description: 'TXT data in quoted form with \" and \\ escapes gives a literal quote and backslash'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"say \"hi\" \\o/"', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"say \"hi\" \\o/"'}
+
+  # Spec: Section 6.2
+  - id: d05_txt_data_decimal_escape
+    description: 'TXT data in quoted form with a \DDD escape (\059 is ";")'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"a\059b"', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"a;b"'}
+
+  # the expected text is: a;b"c
+  # Spec: Section 6.2
+  - id: d05_txt_data_unquoted_escape
+    description: 'TXT data without quotes: escapes are decoded as in RFC 1035 (\059 is ";", \" is a quote)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: 'a\059b\"c', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"a;b\"c"'}
+
+  # Spec: Section 6.2
+  - id: d05_txt_data_unbalanced_quote
+    description: 'TXT data with an unbalanced quote "abc is not valid presentation format -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"abc', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 8.3.2
+  - id: d05_txt_data_param_quoted
+    description: 'A parameter value is presentation format: data %v% with v = "x y" gives the string x y'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '"x y"'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%v%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x y"'}
+
+  # Spec: Section 6.2, Section 8.3.2
+  - id: d05_txt_data_param_several_strings
+    description: 'A parameter value with several quoted strings "a" "b" gives their concatenation ab'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: '"a" "b"'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%v%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"ab"'}
+
+  # Spec: Section 6.2, Section 8.3.2
+  - id: d05_txt_data_param_unbalanced
+    description: 'Quoted data "%v%" with v = a"b gives "a"b" (text after a closing quote) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {v: 'a"b'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"%v%"', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4.1.3
+  - id: d05_txt_data_quoted_identical_split
+    description: 'Template data "abc" is identical to an existing record split as "ab" "c": it is kept and not added again'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"abc"', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"ab" "c"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"ab" "c"'}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: d05_txt_data_prefix_quoted_template
+    description: 'Prefix conflict with quoted template data: the prefix is matched against the text of the existing records'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '"abc new"', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: abc}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"abc456"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"789"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"789"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"abc new"'}
+
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_txt_data_spfm_merge_split_strings
+    description: 'SPFM merges into an existing SPF record given as several strings (the record text is their concatenation)'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example" " -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}

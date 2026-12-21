@@ -2,9 +2,11 @@
 """
 YAML-driven compliance test harness for process_records tests.
 
-Scans the test directory for *.yaml files whose top-level `suite_type` is
-"process_records", loads all matching files, and synthesises one
-unittest.TestCase method per test case.
+Scans test_definitions/standard-strict/ and test_definitions/legacy/ for
+*.yaml files whose top-level `suite_type` is "process_records", and synthesises
+one unittest.TestCase method per test case: the standard-strict set into
+ProcessRecordsTests (run with the v2 API), the legacy set into
+LegacyProcessRecordsTests (run with the deprecated legacy API).
 
 Usage
 -----
@@ -13,19 +15,26 @@ Usage
 """
 import os
 import unittest
+import warnings
 
-from domainconnectzone import process_records
+from domainconnectzone import process_records, v2
+
 
 try:
     from .harness_utils import (
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
-        load_suites, sorted_records, validate_common_case,
+        EXCEPTION_MAP, LEGACY, STRICT, SUITE_DIRS, check_changes, check_keys,
+        inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
 except ImportError:
     from harness_utils import (  # type: ignore[no-redef]
-        DEFINITIONS_DIR, EXCEPTION_MAP, check_keys, inject_tests,
-        load_suites, sorted_records, validate_common_case,
+        EXCEPTION_MAP, LEGACY, STRICT, SUITE_DIRS, check_changes, check_keys,
+        inject_suite_sets, load_suites, sorted_records, validate_common_case,
     )
+
+try:
+    from .compliance_utils import inject_compliance
+except ImportError:
+    from compliance_utils import inject_compliance  # type: ignore[no-redef]
 
 _DIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -36,7 +45,14 @@ _INPUT_KEYS = {
     "zone_records", "template_records", "domain", "host", "params",
     "group_ids", "multi_aware", "multi_instance",
     "provider_id", "service_id", "unique_id", "redirect_records",
+    # draft-05: optional TTL policy (D3, #72) and caller-declared extension
+    # names understood for "crit" (D8, #63).  Passed only when present.
+    "ttl_policy", "understood_extensions",
 }
+
+# Optional process_records keyword arguments that are passed only when the
+# test case sets them, so existing cases do not depend on them.
+_OPTIONAL_KWARGS = ("ttl_policy", "understood_extensions")
 
 _TEMPLATE_RECORD_KEYS = {
     "type", "host", "ttl", "groupId", "essential",
@@ -50,7 +66,20 @@ _TEMPLATE_RECORD_KEYS = {
     "spfRules",
     # REDIR301/REDIR302
     "target",
+    # draft-05 must-understand marker (#63)
+    "crit",
 }
+
+
+def _check_template_record_keys(rec, context):
+    """
+    Like check_keys, but also allow vendor fields ("vnd." prefix, Section 6.2.1) and
+    fields the record itself lists in "crit" (deliberately unknown fields).
+    """
+    crit = rec.get("crit") if isinstance(rec.get("crit"), list) else []
+    check_keys({k: v for k, v in rec.items()
+                if not k.startswith("vnd.") and k not in crit},
+               _TEMPLATE_RECORD_KEYS, context)
 
 
 # ---------------------------------------------------------------------------
@@ -62,26 +91,36 @@ def _validate_suite(suite, path):
         inp = case.get("input", {})
         validate_common_case(case, inp, ctx, _INPUT_KEYS)
         for i, rec in enumerate(inp.get("template_records") or []):
-            check_keys(rec, _TEMPLATE_RECORD_KEYS,
-                       "template_records[{}] of {}".format(i, ctx))
+            _check_template_record_keys(
+                rec, "template_records[{}] of {}".format(i, ctx))
         for i, rec in enumerate(inp.get("redirect_records") or []):
             check_keys(rec, _TEMPLATE_RECORD_KEYS,
                        "redirect_records[{}] of {}".format(i, ctx))
 
 
+def _legacy_process_records(*args, **kwargs):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return process_records(*args, **kwargs)
+
+
 # ---------------------------------------------------------------------------
 # Test factory
 # ---------------------------------------------------------------------------
-def _make_test(case):
-    """Return a test method that exercises process_records."""
+def _strip_private(records):
+    return [{k: v for k, v in r.items() if not k.startswith("_")} for r in records]
+
+
+def _make_test(case, mode):
+    """Return a test method that exercises process_records in compliance *mode*."""
     inp = case["input"]
     exp = case["expect"]
     title = case.get("description", case["id"])
 
     expected_exception = EXCEPTION_MAP.get(exp.get("exception"))
     expected_records = exp.get("records")
-    new_count = exp.get("new_count")
-    delete_count = exp.get("delete_count")
+
+    call = v2.process_records if mode == STRICT else _legacy_process_records
 
     def test_fn(self):
         kwargs = {
@@ -93,12 +132,15 @@ def _make_test(case):
             "redirect_records": inp.get("redirect_records"),
             "group_ids":        inp.get("group_ids") or (),
         }
+        for name in _OPTIONAL_KWARGS:
+            if name in inp:
+                kwargs[name] = inp[name]
 
         zone_records = list(inp.get("zone_records") or [])
 
         if expected_exception is not None:
             with self.assertRaises(expected_exception, msg=title):
-                process_records(
+                call(
                     inp["template_records"],
                     zone_records,
                     inp["domain"],
@@ -108,7 +150,7 @@ def _make_test(case):
                 )
             return
 
-        new_recs, del_recs, final_recs = process_records(
+        outcome = call(
             inp["template_records"],
             zone_records,
             inp["domain"],
@@ -116,17 +158,15 @@ def _make_test(case):
             inp.get("params") or {},
             **kwargs,
         )
-
-        if new_count is not None:
-            self.assertEqual(len(new_recs), new_count, title)
-        if delete_count is not None:
-            self.assertEqual(len(del_recs), delete_count, title)
+        final_recs = outcome[2] if mode == LEGACY else outcome.final
+        # compare_ownership: false (#130) compares records without "_" fields
+        private = exp.get("compare_ownership", True)
+        check_changes(self, exp, outcome, mode, title, private=private)
         if expected_records is not None:
-            self.assertEqual(
-                sorted_records(final_recs),
-                sorted_records(expected_records),
-                title,
-            )
+            got, want = final_recs, expected_records
+            if not private:
+                got, want = _strip_private(got), _strip_private(want)
+            self.assertEqual(sorted_records(got), sorted_records(want), title)
 
     test_fn.__name__ = "test_" + case["id"]
     test_fn.__doc__ = title
@@ -137,13 +177,22 @@ def _make_test(case):
 # Load suites, validate, and inject tests
 # ---------------------------------------------------------------------------
 class ProcessRecordsTests(unittest.TestCase):
-    """Compliance tests for process_records, loaded from *.yaml suite files."""
+    """process_records, standard-strict set (v2 API)."""
 
 
-for _path, _suite in load_suites(DEFINITIONS_DIR, "process_records"):
-    _validate_suite(_suite, _path)
+class LegacyProcessRecordsTests(unittest.TestCase):
+    """process_records, legacy set (deprecated legacy API)."""
 
-inject_tests(ProcessRecordsTests, "process_records", DEFINITIONS_DIR, _make_test)
+
+for _dir in SUITE_DIRS.values():
+    for _path, _suite in load_suites(_dir, "process_records"):
+        _validate_suite(_suite, _path)
+
+inject_suite_sets(ProcessRecordsTests, LegacyProcessRecordsTests,
+                  "process_records", _make_test)
+
+# Compliance suite (compliance/apply, binding process_records, #121).
+inject_compliance(ProcessRecordsTests, LegacyProcessRecordsTests, "apply", "process_records")
 
 
 if __name__ == "__main__":

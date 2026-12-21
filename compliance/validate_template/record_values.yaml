@@ -1,0 +1,831 @@
+# Domain Connect compliance suite (validate_template).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: validate_template
+description: "Literal record values: host, pointsTo, target, IP addresses, SRV protocol and service, TXT conflict prefix, spfRules"
+tests:
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_mode_without_prefix
+    description: txtConflictMatchingMode Prefix without txtConflictMatchingPrefix -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix}
+    expect: {valid: false}
+
+  # the prefix is never substituted, so "%x%" is literal
+  # text; dc-conflict-prefix allows "%" (printable ASCII).
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#246 ("%" in a non-substituted field is literal text)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_conflict_prefix_variable
+    description: txtConflictMatchingPrefix with %x% (literal text, never substituted) -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: '%x%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_conflict_matching_mode_invalid
+    description: txtConflictMatchingMode not None/All/Prefix -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Some, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # txtConflictMatchingMode / txtConflictMatchingPrefix
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_mode_none
+    description: 'TXT: txtConflictMatchingMode None -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: None}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_mode_all
+    description: 'TXT: txtConflictMatchingMode All -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: All}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_mode_lowercase
+    description: 'TXT: txtConflictMatchingMode "prefix" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#246 (grammar excludes space; suite allows it)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_with_space
+    description: 'TXT: prefix with spaces (%x20 allowed) -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=DKIM1; k=rsa; p=}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#246 (grammar excludes space; suite allows it)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_trailing_space
+    description: 'TXT: prefix with a trailing space -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: 'postal-verification '}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_percent
+    description: 'TXT: prefix with a literal % -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: 100%}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_empty
+    description: 'TXT: prefix empty with mode Prefix -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: ''}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_non_ascii
+    description: 'TXT: prefix with a non-ASCII character -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: vé=}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_tab
+    description: 'TXT: prefix with a tab -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: "v=\t"}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_not_string
+    description: 'TXT: prefix that is not a string -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_mode_on_cname_ignored
+    description: 'CNAME: txtConflictMatchingMode (not defined for CNAME) "Some" -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, txtConflictMatchingMode: Some}
+    expect: {valid: true}
+
+  # ---------------------------------------------------------------------------
+  # literal names and addresses (per-label name rules)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_a
+    description: 'A: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: -bad, pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_aaaa
+    description: 'AAAA: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: -bad, pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_cname
+    description: 'CNAME: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: -bad, pointsTo: target.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_txt
+    description: 'TXT: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: -bad, data: hello, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_mx
+    description: 'MX: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: -bad, pointsTo: mx.example.net, priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_ns
+    description: 'NS: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: -bad, pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_caa
+    description: 'CAA: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: -bad, data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_invalid_spfm
+    description: 'SPFM: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: -bad, spfRules: 'include:spf.example.net'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_lit_host_invalid_redir301
+    description: 'REDIR301: literal host "-bad" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: -bad, target: 'https://example.net/'}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_wildcard
+    description: 'TXT: literal host "*.www" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '*.www', data: hello, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_absolute
+    description: 'CNAME: literal host "www.example.org." -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www.example.org., pointsTo: target.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_host_with_variable_not_checked
+    description: 'TXT: host "%x%.-bad" with a variable is not checked literally -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '%x%.-bad', data: hello, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_points_to_invalid_cname
+    description: 'CNAME: literal pointsTo "bad..example" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: bad..example, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_points_to_invalid_mx
+    description: 'MX: literal pointsTo "bad..example" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: bad..example, priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_points_to_invalid_ns
+    description: 'NS: literal pointsTo "bad..example" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: bad..example, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_lit_points_to_invalid_apexcname
+    description: 'APEXCNAME: literal pointsTo "bad..example" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: bad..example, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_a_points_to_invalid
+    description: 'A: literal pointsTo "999.0.2.1" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 999.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_a_points_to_ipv6
+    description: 'A: literal pointsTo with an IPv6 address -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_aaaa_points_to_ipv4
+    description: 'AAAA: literal pointsTo with an IPv4 address -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_a_points_to_variable
+    description: 'A: pointsTo as a variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_srv_target_dot
+    description: 'SRV: target "." -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: ., ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_srv_target_invalid
+    description: 'SRV: literal target "bad..example" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: bad..example, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_lit_srv_name_invalid
+    description: 'SRV: literal name "-x" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: -x, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # SRV protocol / service literals (SRV protocol/service grammar, strict form)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_srv_protocol_no_underscore
+    description: 'SRV: protocol "tcp" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_srv_protocol_tls
+    description: 'SRV: protocol "_tls" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tls, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_srv_protocol_uppercase
+    description: 'SRV: protocol "_TCP" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _TCP, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_srv_protocol_variable
+    description: 'SRV: protocol as a variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: '%proto%', priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_srv_service_no_underscore
+    description: 'SRV: service "sip" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_srv_service_host_name
+    description: 'SRV: service "_sip.example.com" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip.example.com, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_srv_service_variable
+    description: 'SRV: service as a variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: '%svc%', protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # ---------------------------------------------------------------------------
+  # literal spfRules (spfRules term rules)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_all
+    description: 'SPFM: spfRules "~all" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: ~all}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_empty
+    description: 'SPFM: spfRules empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: ''}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#236 (redirect= rejected in spfRules)
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_redirect
+    description: 'SPFM: spfRules "redirect=example.net" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: redirect=example.net}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_version
+    description: 'SPFM: spfRules "v=spf1 include:example.net" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'v=spf1 include:example.net'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_unknown_mechanism
+    description: 'SPFM: spfRules "foo:example.net" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'foo:example.net'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_several
+    description: 'SPFM: several valid terms -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example ip4:192.0.2.0/24 mx'}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_macro_escaped
+    description: 'SPFM: spfRules with an escaped SPF macro -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%%{i}._spf.example.net'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 9.4
+  - id: d05_vt_spf_rules_variable_not_checked
+    description: 'SPFM: spfRules with a variable are not parsed -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: '%rules%'}
+    expect: {valid: true}
+
+  # the prefix is checked only with mode Prefix
+  # Spec issue: Domain-Connect/spec#245 (prefix only checked with mode Prefix)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_empty_mode_all
+    description: 'TXT: empty prefix with mode All (prefix ignored) -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingMode: All, txtConflictMatchingPrefix: ''}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#245 (prefix only checked with mode Prefix)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_txt_prefix_invalid_mode_absent
+    description: 'TXT: prefix with a tab and no mode (prefix ignored) -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, txtConflictMatchingPrefix: "v=\t"}
+    expect: {valid: true}
+
+  # Spec: Section 6.2
+  - id: d05_vt_txt_data_unbalanced_quote
+    description: 'TXT: literal data with an unbalanced quote "abc -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '"abc', ttl: 300}
+    expect: {valid: false}
+  # Spec: Section 6.2
+  - id: d05_vt_txt_data_several_strings
+    description: 'TXT: literal data with several quoted strings "abc" "def" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '"abc" "def"', ttl: 300}
+    expect: {valid: true}
+  # Spec: Section 6.2
+  - id: d05_vt_txt_data_escapes
+    description: 'TXT: literal data with \" \\ and \DDD escapes -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '"a\"b\\c\059"', ttl: 300}
+    expect: {valid: true}

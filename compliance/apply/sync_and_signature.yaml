@@ -1,0 +1,648 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Synchronous apply: syncBlock, apply mode, syncPubKeyDomain and signature checks"
+tests:
+
+  # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
+  - id: template_apply_ignore_sig
+    description: Apply template2 (signature required in sync mode) in async mode without a signature
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: foo.com
+      host: bar
+      params: {IP: 127.0.0.1, RANDOMTEXT: foobar}
+      mode: async
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: template2}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.foo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+
+  # Spec: Section 10.2 (async flow from DC-SPEC, kept with tag async)
+  - id: template_apply_case_insensitive
+    description: Provider/domain/host comparison is case-insensitive
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: fOo.com
+      host: bAr
+      params: {IP: 127.0.0.1, RANDOMTEXT: foobar}
+      mode: async
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: template2}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.fOo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: bar.fOo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+      - {name: whd.bar.fOo.com., type: CNAME, ttl: 600, rdata: bar.foo.com.}
+
+  # ---------------------------------------------------------------------------
+  # syncBlock and apply mode
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 10.2
+  - id: d05_at_syncblock_mode_default
+    description: syncBlock true, mode omitted (sync) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1, Section 10.2
+  - id: d05_at_syncblock_mode_sync
+    description: syncBlock true, mode sync -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1, Section 10.2 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_syncblock_mode_async
+    description: syncBlock true, mode async -> applied
+    kind: both
+    tags:
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1, Section 10.2
+  - id: d05_at_syncblock_false_mode_sync
+    description: syncBlock false, mode sync -> applied
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: false
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1, Section 10.2 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_syncblock_false_mode_async
+    description: syncBlock false, mode async -> applied
+    kind: both
+    tags:
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncBlock: false
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1, Section 10.2 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_no_syncblock_mode_async
+    description: No syncBlock, mode async -> applied
+    kind: both
+    tags:
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 8.3.4, Section 6.4
+  - id: d05_at_sig_mode_sync_missing
+    description: Template with syncPubKeyDomain, mode sync, no sig/key -> error
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.4, Section 6.4
+  - id: d05_at_sig_mode_sync_valid
+    description: Template with syncPubKeyDomain, mode sync, valid sig/key -> applied
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      mode: sync
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 8.3.4, Section 6.4
+  - id: d05_at_sig_default_mode_valid
+    description: Template with syncPubKeyDomain, mode omitted, valid sig/key -> applied
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_sig_mode_async_missing
+    description: Template with syncPubKeyDomain, mode async, no sig/key -> applied
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_sig_mode_async_valid
+    description: Template with syncPubKeyDomain, mode async, valid sig/key -> applied
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_sig_mode_async_invalid
+    description: Template with syncPubKeyDomain, mode async, invalid sig -> error
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Atlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_sig_mode_async_only_sig
+    description: Template with syncPubKeyDomain, mode async, sig without key -> error
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA=="
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 8.3.4, Section 6.4 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_sig_mode_async_only_key
+    description: Template with syncPubKeyDomain, mode async, key without sig -> error
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&key=_dck1"
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # syncPubKeyDomain checked before signature verification
+  #     Pre-flight order: mode, templateSpecVersion, crit, syncBlock,
+  #     hostRequired, syncPubKeyDomain, signature.  Only when a signature is
+  #     verified (not in async mode without sig/key).
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 8.3.4
+  - id: d05_at_pubkey_domain_underscore_valid
+    description: syncPubKeyDomain with a leading underscore label, valid sig/key -> applied
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      mode: sync
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1._dc.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: _dc.keys.example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1, Section 8.3.4
+  - id: d05_at_pubkey_domain_invalid_sync
+    description: Invalid syncPubKeyDomain (empty label), mode sync, sig/key -> error
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys..example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys..example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#254 (trailing dot rejected)
+  # Spec: Section 6.1, Section 8.3.4
+  - id: d05_at_pubkey_domain_trailing_dot_sync
+    description: syncPubKeyDomain with a trailing dot, mode sync, valid sig/key -> error
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys.example.net.:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys.example.net.
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1, Section 8.3.4
+  - id: d05_at_pubkey_domain_invalid_sync_no_sig
+    description: Invalid syncPubKeyDomain, mode sync, no sig/key -> error, checked before the signature
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      dns:
+        _dck1.keys..example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys..example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1, Section 8.3.4
+  - id: d05_at_pubkey_domain_invalid_default_mode
+    description: Invalid syncPubKeyDomain, mode omitted, sig/key -> error
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys..example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys..example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1, Section 8.3.4 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_pubkey_domain_invalid_async_with_sig
+    description: Invalid syncPubKeyDomain, mode async, sig/key passed (verified) -> error
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys..example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys..example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1, Section 8.3.4 (async flow from DC-SPEC, kept with tag async)
+  - id: d05_at_pubkey_domain_invalid_async_no_sig
+    description: Invalid syncPubKeyDomain, mode async, no sig/key (nothing verified) -> applied
+    kind: both
+    tags:
+    - signature
+    - async
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: async
+      dns:
+        _dck1.keys..example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys..example.net
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1, Section 8.3.4
+  - id: d05_at_pubkey_domain_invalid_host_required_first
+    description: 'Invalid syncPubKeyDomain and hostRequired without host -> error (checked earlier)'
+    kind: both
+    tags:
+    - signature
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      mode: sync
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+      dns:
+        _dck1.keys..example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        syncPubKeyDomain: keys..example.net
+        hostRequired: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}

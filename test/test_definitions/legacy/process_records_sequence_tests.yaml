@@ -1,0 +1,2065 @@
+version: "1.0"
+suite_type: process_records_sequence
+description: "Legacy multi-step process_records scenarios (compliance_mode legacy)"
+
+# =============================================================================
+# Same format as ../standard-strict/draft05_process_records_sequence_tests.yaml.
+# =============================================================================
+
+tests:
+
+  # ---------------------------------------------------------------------------
+  # #77 (decision Q4/4a): the merged SPF record is non-essential in legacy too
+  # ---------------------------------------------------------------------------
+  - id: legacy_seq_spfm_second_template_keeps_first
+    description: A second SPFM template merging into the SPF record keeps the first template (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+          multi_aware: true
+          provider_id: p1.example
+          service_id: s1
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p2.example
+          service_id: s2
+          unique_id: '2'
+          expect:
+            contains:
+              - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+
+  # ---------------------------------------------------------------------------
+  # #76 (decision Q1a): re-applying an SPFM template keeps the SPF record
+  # (legacy multi-aware).  Legacy has no SPF provenance, so the previous
+  # instance's rules are carried over.
+  # ---------------------------------------------------------------------------
+  - id: legacy_seq_spfm_reapply_same_rules
+    description: Re-apply with the same rules (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', ~all]
+
+  - id: legacy_seq_spfm_reapply_changed_rules
+    description: Re-apply with changed rules merges into the previous record (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+
+  - id: legacy_seq_spfm_reapply_two_records_one_host
+    description: Re-apply of a template with two SPFM records at one host keeps one SPF record (legacy)
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '1'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+        - template_records:
+            - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+            - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+          multi_aware: true
+          provider_id: p.example
+          service_id: s
+          unique_id: '2'
+          expect:
+            spf_terms:
+              '@': ['include:a.example', 'include:b.example', ~all]
+
+  # Moved from compliance/apply_sequence/apply_template_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5); the re-apply removes instance id1, so
+  # the A record belongs to id2 only (Section 10.1).
+  - id: template_multi_aware_reapply
+    description: Re-applying a template (as a new instance) replaces the old records
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 1800, essential: Always}
+        - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: exampleservice.domainconnect.org
+        service_id: template1
+        unique_id: id1
+      - template_records:
+        - {type: A, host: '@', pointsTo: '%IP%', ttl: 1800}
+        - {type: TXT, host: '@', data: '%RANDOMTEXT%', ttl: 1800, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: 'shm:'}
+        host: ''
+        params: {IP: 127.0.0.1, RANDOMTEXT: bar}
+        multi_aware: true
+        provider_id: exampleservice.domainconnect.org
+        service_id: template1
+        unique_id: id2
+        expect:
+          records:
+          - type: A
+            data: 127.0.0.1
+            name: '@'
+            ttl: 1800
+            _dc: {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
+          - type: TXT
+            data: bar
+            name: '@'
+            ttl: 1800
+            _dc: {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/apply_template_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5).
+  - id: template_multi_instance_add_no_conflict__tracking
+    description: Adding a second instance of a multi-instance template does not conflict
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
+        host: ''
+        multi_aware: true
+        multi_instance: true
+        provider_id: exampleservice.domainconnect.org
+        service_id: testmultiinstance
+        unique_id: id1
+      - template_records:
+        - {type: TXT, host: '@', data: '%test%', ttl: 1800}
+        host: ''
+        params: {IP: 127.0.0.1, test: bar}
+        multi_aware: true
+        multi_instance: true
+        provider_id: exampleservice.domainconnect.org
+        service_id: testmultiinstance
+        unique_id: id2
+        expect:
+          records:
+          - type: TXT
+            data: foo
+            name: '@'
+            ttl: 1800
+            _dc: {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+          - type: TXT
+            data: bar
+            name: '@'
+            ttl: 1800
+            _dc: {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+          new_count: 1
+          delete_count: 0
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/apply_template_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5).
+  - id: template_multi_instance_add_no_conflict__non_tracking
+    description: Adding a second instance of a multi-instance template does not conflict
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: foo, ttl: 1800, essential: Always}
+        host: ''
+        multi_aware: false
+        multi_instance: true
+        provider_id: exampleservice.domainconnect.org
+        service_id: testmultiinstance
+        unique_id: id1
+        expect:
+          records:
+          - {type: TXT, data: foo, name: '@', ttl: 1800}
+      - template_records:
+        - {type: TXT, host: '@', data: '%test%', ttl: 1800}
+        host: ''
+        params: {IP: 127.0.0.1, test: bar}
+        multi_aware: false
+        multi_instance: true
+        unique_id: id2
+        expect:
+          records:
+          - {type: TXT, data: foo, name: '@', ttl: 1800}
+          - {type: TXT, data: bar, name: '@', ttl: 1800}
+
+  # Moved from
+  # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #76 re-applying an SPFM template keeps the SPF record
+  - id: d05_seq_spfm_reapply_changed_rules
+    description: Re-apply with changed rules drops the old rule
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          spf_terms: {'@': ['include:a.example', 'include:b.example', ~all]}
+
+  # Moved from
+  # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #77 the merged SPF record is non-essential and tracks rules
+  # per instance (Section 9.4)
+  - id: d05_seq_spfm_replace_drops_only_own_rules
+    description: Replacing one instance drops only its own rules
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p1.example
+        service_id: s1
+        unique_id: '1'
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+        host: ''
+        multi_aware: true
+        provider_id: p2.example
+        service_id: s2
+        unique_id: '2'
+        expect:
+          contains:
+          - {type: A, data: 192.0.2.1, name: www, ttl: 300}
+          spf_terms: {'@': ['include:a.example', 'include:b.example', ~all]}
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:c.example'}
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p1.example
+        service_id: s1
+        unique_id: '3'
+        expect:
+          contains:
+          - {type: A, data: 192.0.2.1, name: www, ttl: 300}
+          spf_terms: {'@': ['include:a.example', 'include:b.example', 'include:c.example', ~all]}
+
+  # Moved from
+  # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1,
+  # decision Q1 a)
+  - id: d05_seq_group_shared_record_two_groups__tracking
+    description: A record written by groups web and verify of one instance survives a re-apply of group web that no longer writes it
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - web
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - verify
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '2'
+        expect:
+          records:
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: web=new, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - web
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '3'
+        expect:
+          records:
+          - {type: TXT, data: web=new, name: '@', ttl: 300}
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+
+  # Moved from
+  # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1,
+  # decision Q1 a)
+  - id: d05_seq_group_shared_record_two_groups__non_tracking
+    description: A record written by groups web and verify of one instance survives a re-apply of group web that no longer writes it
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - web
+        multi_aware: false
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+        expect:
+          records:
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - verify
+        multi_aware: false
+        provider_id: example.org
+        service_id: groups
+        unique_id: '2'
+        expect:
+          records:
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: web=new, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - web
+        multi_aware: false
+        provider_id: example.org
+        service_id: groups
+        unique_id: '3'
+        expect:
+          records:
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+          - {type: TXT, data: web=new, name: '@', ttl: 300}
+
+  # Moved from
+  # compliance/apply_sequence/draft05_process_records_sequence_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1,
+  # decision Q1 a)
+  - id: d05_seq_group_spf_terms_per_group
+    description: 'SPF terms are kept per (instance, groupId): re-applying group a with changed rules keeps the terms of group b'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
+        host: ''
+        group_ids:
+        - a
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+        expect:
+          spf_terms: {'@': ['include:a.example', ~all]}
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', groupId: a}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
+        host: ''
+        group_ids:
+        - b
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '2'
+        expect:
+          spf_terms: {'@': ['include:a.example', 'include:b.example', ~all]}
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a2.example', groupId: a}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', groupId: b}
+        host: ''
+        group_ids:
+        - a
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '3'
+        expect:
+          spf_terms: {'@': ['include:a.example', 'include:a2.example', 'include:b.example', ~all]}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_keeps_other_groups
+    description: 'Re-apply with group_ids [verify]: records of group web stay, group verify and ungrouped records of the instance are replaced; it stays the same instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: web}
+        - {type: TXT, host: '@', data: verify=1, ttl: 300, essential: Always, groupId: verify}
+        - {type: TXT, host: '@', data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - verify
+        - web
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: web}
+        - {type: TXT, host: '@', data: verify=2, ttl: 300, groupId: verify, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: verify=}
+        - {type: TXT, host: '@', data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - verify
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        expect:
+          records:
+          - type: TXT
+            data: verify=2
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}
+          - type: TXT
+            data: plain=new
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: A
+            data: 192.0.2.1
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_a
+    description: 'A: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: k, pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: keep}
+        - {type: A, host: g, pointsTo: 192.0.2.2, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: A, host: k, pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+        - {type: A, host: g, pointsTo: 192.0.2.3, ttl: 300, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: A
+            data: 192.0.2.3
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: A
+            data: 192.0.2.1
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_aaaa
+    description: 'AAAA: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: AAAA, host: k, pointsTo: '2001:db8::1', ttl: 300, essential: Always, groupId: keep}
+        - {type: AAAA, host: g, pointsTo: '2001:db8::2', ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: AAAA, host: k, pointsTo: '2001:db8::1', ttl: 300, groupId: keep}
+        - {type: AAAA, host: g, pointsTo: '2001:db8::3', ttl: 300, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: AAAA
+            data: 2001:db8::3
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: AAAA
+            data: 2001:db8::1
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_cname
+    description: 'CNAME: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: CNAME, host: k, pointsTo: keep.example.net, ttl: 300, essential: Always, groupId: keep}
+        - {type: CNAME, host: g, pointsTo: old.example.net, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: CNAME, host: k, pointsTo: keep.example.net, ttl: 300, groupId: keep}
+        - {type: CNAME, host: g, pointsTo: new.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: CNAME
+            data: new.example.net
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: CNAME
+            data: keep.example.net
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_apexcname
+    description: 'APEXCNAME: re-apply with group_ids [g] keeps the record of group keep, replaces the TXT record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: keep.example.net, ttl: 300, groupId: keep}
+        - {type: TXT, host: g, data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: new
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: APEXCNAME
+            data: keep.example.net
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_txt
+    description: 'TXT: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, txtConflictMatchingMode: None, groupId: keep}
+        - {type: TXT, host: g, data: new, ttl: 300, txtConflictMatchingMode: None, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: new
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: TXT
+            data: keep
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_mx
+    description: 'MX: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: MX, host: k, pointsTo: mx1.example.net, priority: 10, ttl: 300, essential: Always, groupId: keep}
+        - {type: MX, host: g, pointsTo: mx2.example.net, priority: 10, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: MX, host: k, pointsTo: mx1.example.net, priority: 10, ttl: 300, groupId: keep}
+        - {type: MX, host: g, pointsTo: mx3.example.net, priority: 10, ttl: 300, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: MX
+            priority: 10
+            data: mx3.example.net
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: MX
+            priority: 10
+            data: mx1.example.net
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_ns
+    description: 'NS: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: NS, host: k, pointsTo: ns1.example.net, ttl: 300, essential: Always, groupId: keep}
+        - {type: NS, host: g, pointsTo: ns2.example.net, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: NS, host: k, pointsTo: ns1.example.net, ttl: 300, groupId: keep}
+        - {type: NS, host: g, pointsTo: ns3.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: NS
+            data: ns3.example.net
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: NS
+            data: ns1.example.net
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_srv
+    description: 'SRV: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: SRV, name: k, target: keep.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always, groupId: keep}
+        - {type: SRV, name: g, target: old.example.net, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: SRV, name: k, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: keep.example.net, ttl: 300, groupId: keep}
+        - {type: SRV, name: g, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: new.example.net, ttl: 300, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: SRV
+            service: _sip
+            protocol: tcp
+            priority: 10
+            weight: 20
+            port: 5060
+            data: new.example.net
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: SRV
+            service: _sip
+            protocol: tcp
+            priority: 10
+            weight: 20
+            port: 5060
+            data: keep.example.net
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_caa
+    description: 'CAA: re-apply with group_ids [g] keeps the record of group keep, replaces the record of group g and the ungrouped record; the re-apply updates the existing instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: CAA, host: k, data: 0 issue "keep.example.net", ttl: 300, essential: Always, groupId: keep}
+        - {type: CAA, host: g, data: 0 issue "old.example.net", ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: CAA, host: k, data: 0 issue "keep.example.net", ttl: 300, groupId: keep}
+        - {type: CAA, host: g, data: 0 issue "new.example.net", ttl: 300, groupId: g}
+        - {type: TXT, host: u, data: plain=new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: CAA
+            data: 0 issue "new.example.net"
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=new
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          - type: CAA
+            data: 0 issue "keep.example.net"
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 2
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_unmatched_group_entry_removed
+    description: 'Re-apply with group_ids [g, gone]: the records of group gone (no longer in the template) are removed as well'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: x, data: gone, ttl: 300, essential: OnApply, groupId: gone}
+        host: ''
+        group_ids:
+        - gone
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        - gone
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: new
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: keep
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_several_instances
+    description: 'Two existing instances of the template on the host: the group''s records of both are removed, other groups stay; the new records form a new instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: k1, data: keep1, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: g1, data: old1, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        multi_instance: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: k2, data: keep2, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: g2, data: old2, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        multi_instance: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '2'
+      - template_records:
+        - {type: TXT, host: k1, data: keep1, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: new
+            name: g
+            ttl: 300
+            _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: keep2
+            name: k2
+            ttl: 300
+            _dc: {id: '2', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          - type: TXT
+            data: keep1
+            name: k1
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 1
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_multi_instance_unchanged__tracking
+    description: 'multiInstance with group_ids: nothing of the existing instance is removed, the apply is a new instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        multi_instance: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        multi_instance: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: new
+            name: g
+            ttl: 300
+            _dc: {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: old
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: plain=old
+            name: u
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always}
+          new_count: 1
+          delete_count: 0
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_multi_instance_unchanged__non_tracking
+    description: 'multiInstance with group_ids: nothing of the existing instance is removed, the apply is a new instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: g, data: old, ttl: 300, essential: Always, groupId: g}
+        - {type: TXT, host: u, data: plain=old, ttl: 300, essential: Always}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: false
+        multi_instance: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+        expect:
+          records:
+          - {type: TXT, data: old, name: g, ttl: 300}
+          - {type: TXT, data: plain=old, name: u, ttl: 300}
+      - template_records:
+        - {type: TXT, host: g, data: new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: false
+        multi_instance: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - {type: TXT, data: old, name: g, ttl: 300}
+          - {type: TXT, data: plain=old, name: u, ttl: 300}
+          - {type: TXT, data: new, name: g, ttl: 300}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_conflict_no_cascade_into_instance__tracking
+    description: A new record of group g deletes a conflicting essential record of group keep of the same instance; this does not cascade into the instance, the other keep record stays
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+        host: ''
+        group_ids:
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: A
+            data: 192.0.2.2
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: keep
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_conflict_no_cascade_into_instance__non_tracking
+    description: A new record of group g deletes a conflicting essential record of group keep of the same instance; this does not cascade into the instance, the other keep record stays
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+        host: ''
+        group_ids:
+        - keep
+        multi_aware: false
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+        expect:
+          records:
+          - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+          - {type: TXT, data: keep, name: k, ttl: 300}
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: keep}
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: false
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - {type: TXT, data: keep, name: k, ttl: 300}
+          - {type: A, data: 192.0.2.2, name: '@', ttl: 300}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_reapply_conflict_cascades_other_instance
+    description: 'Group re-apply: a deleted essential record of another template still cascades into that template (only the re-applied instance is spared)'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: o, data: other, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: example.net
+        service_id: other
+        unique_id: '5'
+      - template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, essential: Always, groupId: keep}
+        host: ''
+        group_ids:
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: k, data: keep, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: A, host: '@', pointsTo: 192.0.2.2, ttl: 300, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: A
+            data: 192.0.2.2
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: keep
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 1
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_identical_record_second_group_entry__tracking
+    description: 'A record written by group web is identical to the record of group verify: it is shared by both groups of the same instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, essential: Always, groupId: web}
+        host: ''
+        group_ids:
+        - web
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - verify
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: shared
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: verify}
+          - type: TXT
+            data: shared
+            name: '@'
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: web}
+          new_count: 1
+          delete_count: 0
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_identical_record_second_group_entry__non_tracking
+    description: 'A record written by group web is identical to the record of group verify: it is shared by both groups of the same instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, essential: Always, groupId: web}
+        host: ''
+        group_ids:
+        - web
+        multi_aware: false
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+        expect:
+          records:
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: web, txtConflictMatchingMode: None}
+        - {type: TXT, host: '@', data: shared, ttl: 300, groupId: verify, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - verify
+        multi_aware: false
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - {type: TXT, data: shared, name: '@', ttl: 300}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_empty_id_is_full_reapply
+    description: 'group_ids [""] is "not supplied": all records are applied and the re-apply replaces the whole instance'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: k, data: keep=old, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: g, data: g=old, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - ''
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: keep=old
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          - type: TXT
+            data: g=old
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          new_count: 0
+          delete_count: 0
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #67 multi-aware re-apply with groupId is additive (Section 10.3.1)
+  - id: d05_multi_group_empty_id_and_group_is_group_reapply
+    description: 'group_ids ["", g] behaves like [g]: group keep stays'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: k, data: keep=old, ttl: 300, essential: Always, groupId: keep}
+        - {type: TXT, host: g, data: g=old, ttl: 300, essential: Always, groupId: g}
+        host: ''
+        group_ids:
+        - g
+        - keep
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: k, data: keep=new, ttl: 300, groupId: keep, txtConflictMatchingMode: None}
+        - {type: TXT, host: g, data: g=new, ttl: 300, groupId: g, txtConflictMatchingMode: None}
+        host: ''
+        group_ids:
+        - ''
+        - g
+        multi_aware: true
+        provider_id: example.org
+        service_id: groups
+        unique_id: '9'
+        expect:
+          records:
+          - type: TXT
+            data: g=new
+            name: g
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+          - type: TXT
+            data: keep=old
+            name: k
+            ttl: 300
+            _dc: {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset
+  # adopts its TTL
+  - id: d05_rrset_ttl_multi_instance__tracking
+    description: 'multiInstance: the new instance''s TXT joins the other instance''s TXT RRset and adopts its TTL'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: token=1, ttl: 3600, essential: Always}
+        host: ''
+        multi_aware: true
+        multi_instance: true
+        provider_id: example.org
+        service_id: multi
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: '@', data: token=2, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        multi_aware: true
+        multi_instance: true
+        provider_id: example.org
+        service_id: multi
+        unique_id: '2'
+        expect:
+          records:
+          - type: TXT
+            data: token=2
+            name: '@'
+            ttl: 300
+            _dc: {id: '2', providerId: example.org, serviceId: multi, host: '', essential: Always}
+          - type: TXT
+            data: token=1
+            name: '@'
+            ttl: 3600
+            _dc: {id: '1', providerId: example.org, serviceId: multi, host: '', essential: Always}
+          new_count: 1
+          delete_count: 0
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #74 RRset TTL (D4): a new record joining a surviving RRset
+  # adopts its TTL
+  - id: d05_rrset_ttl_multi_instance__non_tracking
+    description: 'multiInstance: the new instance''s TXT joins the other instance''s TXT RRset and adopts its TTL'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: token=1, ttl: 3600, essential: Always}
+        host: ''
+        multi_aware: false
+        multi_instance: true
+        provider_id: example.org
+        service_id: multi
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: '@', data: token=2, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        multi_aware: false
+        multi_instance: true
+        provider_id: example.org
+        service_id: multi
+        unique_id: '2'
+        expect:
+          records:
+          - {type: TXT, data: token=2, name: '@', ttl: 300}
+          - {type: TXT, data: token=1, name: '@', ttl: 3600}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #74 (Q2): a record re-reported only because its _dc2 changed
+  # is a survivor
+  - id: d05_rrset_ttl_replaced_previous_instance_does_not_count
+    description: 'Tracking re-apply: the previous instance''s record that is replaced is not a survivor; the new record keeps its TTL'
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: old, ttl: 60, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: p1.example
+        service_id: s1
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+        host: ''
+        multi_aware: true
+        provider_id: p1.example
+        service_id: s1
+        unique_id: '2'
+        expect:
+          records:
+          - type: TXT
+            data: new
+            name: '@'
+            ttl: 300
+            _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #75 pre-existing record without owner that becomes shared
+  # (decision Q1/1a):
+  - id: d05_identical_unowned_sentinel_reapply_drops_dc2__tracking
+    description: Re-apply removes the previous instance from a shared pre-existing record; the record stays, unowned again
+    input:
+      domain: example.com
+      zone_records:
+      - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: example.net
+        service_id: two
+        unique_id: '1'
+      - template_records:
+        - {type: TXT, host: '@', data: two=1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: example.net
+        service_id: two
+        unique_id: '2'
+        expect:
+          records:
+          - type: TXT
+            data: two=1
+            name: '@'
+            ttl: 300
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #75 pre-existing record without owner that becomes shared
+  # (decision Q1/1a):
+  - id: d05_identical_unowned_sentinel_reapply_drops_dc2__non_tracking
+    description: Re-apply removes the previous instance from a shared pre-existing record; the record stays, unowned again
+    input:
+      domain: example.com
+      zone_records:
+      - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: false
+        provider_id: example.net
+        service_id: two
+        unique_id: '1'
+        expect:
+          records:
+          - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: two=1, ttl: 300}
+        host: ''
+        multi_aware: false
+        provider_id: example.net
+        service_id: two
+        unique_id: '2'
+        expect:
+          records:
+          - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+          - {type: TXT, data: two=1, name: '@', ttl: 300}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #87 _dc2 ownership list (D5); cascade by instance id
+  - id: d05_dc2_conflict_removes_only_that_instance__tracking
+    description: A conflict with one instance of a multiInstance template removes only that instance
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: token=1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: true
+        multi_instance: true
+        provider_id: x.example
+        service_id: multi
+        unique_id: inst1
+      - template_records:
+        - {type: TXT, host: '@', data: token=2, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: true
+        multi_instance: true
+        provider_id: x.example
+        service_id: multi
+        unique_id: inst2
+      - template_records:
+        - {type: TXT, host: '@', data: token=1-new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: token=1}
+        host: ''
+        multi_aware: true
+        provider_id: y.example
+        service_id: other
+        unique_id: inst3
+        expect:
+          records:
+          - type: TXT
+            data: token=1-new
+            name: '@'
+            ttl: 300
+            _dc: {id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}
+          new_count: 1
+          delete_count: 2
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #87 _dc2 ownership list (D5); cascade by instance id
+  - id: d05_dc2_conflict_removes_only_that_instance__non_tracking
+    description: A conflict with one instance of a multiInstance template removes only that instance
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: token=1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: false
+        multi_instance: true
+        provider_id: x.example
+        service_id: multi
+        unique_id: inst1
+        expect:
+          records:
+          - {type: TXT, data: token=1, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: token=2, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: false
+        multi_instance: true
+        provider_id: x.example
+        service_id: multi
+        unique_id: inst2
+        expect:
+          records:
+          - {type: TXT, data: token=1, name: '@', ttl: 300}
+          - {type: TXT, data: token=2, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: token=1-new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: token=1}
+        host: ''
+        multi_aware: false
+        provider_id: y.example
+        service_id: other
+        unique_id: inst3
+        expect:
+          records:
+          - {type: TXT, data: token=2, name: '@', ttl: 300}
+          - {type: TXT, data: token=1-new, name: '@', ttl: 300}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #87 _dc2 ownership list (D5); cascade by instance id
+  - id: d05_dc2_reapply_keeps_record_shared_with_other_instance__tracking
+    description: Re-applying a template removes the previous instance from a shared record; the record is kept with its other owner
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: example.org
+        service_id: one
+        unique_id: '1'
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: example.net
+        service_id: two
+        unique_id: '2'
+      - template_records:
+        - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+        host: ''
+        multi_aware: true
+        provider_id: example.org
+        service_id: one
+        unique_id: '3'
+        expect:
+          records:
+          - type: TXT
+            data: one-token=new
+            name: '@'
+            ttl: 300
+            _dc: {id: '3', providerId: example.org, serviceId: one, host: '', essential: Always}
+          - type: A
+            data: 192.0.2.1
+            name: '@'
+            ttl: 300
+            _dc: {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #87 _dc2 ownership list (D5); cascade by instance id
+  - id: d05_dc2_reapply_keeps_record_shared_with_other_instance__non_tracking
+    description: Re-applying a template removes the previous instance from a shared record; the record is kept with its other owner
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        - {type: TXT, host: '@', data: one-token=1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: false
+        provider_id: example.org
+        service_id: one
+        unique_id: '1'
+        expect:
+          records:
+          - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+          - {type: TXT, data: one-token=1, name: '@', ttl: 300}
+      - template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Always}
+        host: ''
+        multi_aware: false
+        provider_id: example.net
+        service_id: two
+        unique_id: '2'
+        expect:
+          records:
+          - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+          - {type: TXT, data: one-token=1, name: '@', ttl: 300}
+      - template_records:
+        - {type: TXT, host: '@', data: one-token=new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: one-token}
+        host: ''
+        multi_aware: false
+        provider_id: example.org
+        service_id: one
+        unique_id: '3'
+        expect:
+          records:
+          - {type: A, data: 192.0.2.1, name: '@', ttl: 300}
+          - {type: TXT, data: one-token=new, name: '@', ttl: 300}
+
+  # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
+  # (#130). Legacy behaviour (today's result, recorded at extraction, #121).
+  # Strict section: #77 SPF provenance and non-essential SPF record (SPFM
+  # section, D5)
+  - id: d05_spfm_reapply_replaces_own_terms
+    description: 'SPFM, tracking re-apply: the previous instance terms are dropped, the base is kept'
+    input:
+      domain: example.com
+      zone_records:
+      - {type: TXT, data: v=spf1 mx -all, name: '@', ttl: 300}
+      steps:
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+        host: ''
+        multi_aware: true
+        provider_id: p1.example
+        service_id: s1
+        unique_id: '1'
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:c.example'}
+        host: ''
+        multi_aware: true
+        provider_id: p1.example
+        service_id: s1
+        unique_id: '2'
+        expect:
+          records:
+          - type: TXT
+            data: v=spf1 include:c.example include:a.example mx -all
+            name: '@'
+            ttl: 300
+            _dc: {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/process_records_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5).
+  - id: multi_reapply_same_template__tracking
+    description: Re-applying the same template replaces old records
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: abc
+      - template_records:
+        - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500}
+        host: ''
+        multi_aware: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: def
+        expect:
+          records:
+          - type: A
+            data: 127.0.0.2
+            name: '@'
+            ttl: 500
+            _dc: {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/process_records_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5).
+  - id: multi_reapply_same_template__non_tracking
+    description: Re-applying the same template replaces old records
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: '@', pointsTo: 127.0.0.1, ttl: 400, essential: Always}
+        host: ''
+        multi_aware: false
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: abc
+        expect:
+          records:
+          - {type: A, data: 127.0.0.1, name: '@', ttl: 400}
+      - template_records:
+        - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500}
+        host: ''
+        multi_aware: false
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: def
+        expect:
+          records:
+          - {type: A, data: 127.0.0.2, name: '@', ttl: 500}
+
+  # Moved from compliance/apply_sequence/process_records_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5).
+  - id: multi_reapply_txt_without_multi_instance
+    description: Re-applying TXT without multi-instance replaces old TXT record
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: dataold, ttl: 400, essential: Always}
+        host: ''
+        multi_aware: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: abc
+      - template_records:
+        - {type: TXT, host: '@', data: datanew, ttl: 500, txtConflictMatchingMode: None}
+        host: ''
+        multi_aware: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: def
+        expect:
+          records:
+          - type: TXT
+            data: datanew
+            name: '@'
+            ttl: 500
+            _dc: {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+          new_count: 1
+          delete_count: 1
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/process_records_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5); a new record joining a surviving
+  # RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
+  - id: multi_reapply_txt_with_multi_instance__tracking
+    description: Re-applying TXT with multi-instance keeps old TXT and adds new one
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: olddata, ttl: 400, essential: Always}
+        host: ''
+        multi_aware: true
+        multi_instance: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: abc
+      - template_records:
+        - {type: TXT, host: '@', data: newdata, ttl: 500, txtConflictMatchingMode: None}
+        host: ''
+        multi_aware: true
+        multi_instance: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: def
+        expect:
+          records:
+          - type: TXT
+            data: newdata
+            name: '@'
+            ttl: 500
+            _dc: {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+          - type: TXT
+            data: olddata
+            name: '@'
+            ttl: 400
+            _dc: {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+          new_count: 1
+          delete_count: 0
+          compare_ownership: true
+
+  # Moved from compliance/apply_sequence/process_records_tests.yaml (#130).
+  # Legacy behaviour. Under draft-05 (#87) instead: multi-aware output carries
+  # the _dc2 ownership list (decision D5); a new record joining a surviving
+  # RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i, decision D4).
+  # draft-05: a new record joining a surviving RRset adopts its TTL (draft-05 Section 10.2 step 8.b.i).
+  - id: multi_reapply_txt_with_multi_instance__non_tracking
+    description: Re-applying TXT with multi-instance keeps old TXT and adds new one
+    input:
+      domain: foo.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: '@', data: olddata, ttl: 400, essential: Always}
+        host: ''
+        multi_aware: false
+        multi_instance: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: abc
+      - template_records:
+        - {type: TXT, host: '@', data: newdata, ttl: 500, txtConflictMatchingMode: None}
+        host: ''
+        multi_aware: false
+        multi_instance: true
+        provider_id: e.d.org
+        service_id: t1
+        unique_id: def
+        expect:
+          records:
+          - {type: TXT, data: newdata, name: '@', ttl: 500}
+          - {type: TXT, data: olddata, name: '@', ttl: 400}

@@ -1,0 +1,742 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Template-level rules: crit, templateSpecVersion, hostRequired, unknown fields, basic applies"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # Basic applies of template files
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.2
+  - id: template_apply_basic
+    description: Apply template1 to empty zone
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {IP: 127.0.0.1, RANDOMTEXT: foobar}
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: template1}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 1800, rdata: 127.0.0.1}
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foobar"'}
+
+  # ---------------------------------------------------------------------------
+  # hostRequired constraint
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 10.2
+  - id: template_apply_host_required_ok
+    description: Template with hostRequired=true succeeds when host is provided
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: templatehostrequired}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 1800, rdata: foo.com.}
+
+  # Spec: Section 6.1, Section 10.2
+  - id: exception_template_host_required_missing
+    description: Template with hostRequired=true is rejected when host is absent
+    kind: both
+    input:
+      domain: foo.com
+      params: {}
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: templatehostrequired}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Tracking / multi-instance tests
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4.1.1, Section 10.1
+  - id: template_multi_simple
+    description: Apply a multi-instance template
+    kind: both
+    tags:
+    - multi-instance
+    input:
+      domain: foo.com
+      host: ''
+      params: {IP: 127.0.0.1, test: foo}
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foo"'}
+
+  # Spec: Section 10.4.1.1, Section 10.1
+  - id: template_multi_simple_no_id
+    description: Apply a multi-instance template (instance id chosen by the provider)
+    kind: both
+    tags:
+    - multi-instance
+    input:
+      domain: foo.com
+      host: ''
+      params: {IP: 127.0.0.1, test: foo}
+      template_ref: {providerId: exampleservice.domainconnect.org, serviceId: testmultiinstance}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"foo"'}
+
+  # ---------------------------------------------------------------------------
+  # template-level and record-level "crit"
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_at_crit_template_unknown_present
+    description: Template crit lists a present vendor property the caller did not declare -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit:
+        - vnd.example.unknown
+        vnd.example.unknown: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_at_crit_template_unknown_unprefixed_present
+    description: Template crit lists a present, unknown unprefixed property -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit:
+        - fooBar
+        fooBar: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_at_crit_template_listed_absent
+    description: Template crit lists a property that is not present -> understood, applied
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit:
+        - vnd.example.absent
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_at_crit_template_caller_handled
+    description: Template crit lists draft-05 properties handled by the caller (syncRedirectDomain, logoUrl) -> applied
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        crit:
+        - syncRedirectDomain
+        - logoUrl
+        syncRedirectDomain: example.org
+        logoUrl: https://example.org/logo.png
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_at_crit_record_unknown_present
+    description: Record crit lists a present unknown field -> the whole template is rejected
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: x, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: 1}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#253 (template rejected)
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_at_crit_record_inactive
+    description: Record crit failing on a record excluded by group_ids still rejects the template
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - g1
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: x, ttl: 300, groupId: g2, crit: [vnd.example.unknown], vnd.example.unknown: 1}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # templateSpecVersion
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_at_template_spec_version_2
+    description: templateSpecVersion 2 is not supported -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        templateSpecVersion: 2
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_at_template_spec_version_1
+    description: templateSpecVersion 1 is applied
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        templateSpecVersion: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_at_template_spec_version_absent
+    description: templateSpecVersion absent means 1 and is applied
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # ---------------------------------------------------------------------------
+  # record-level "crit": an unknown field listed in crit and present in the record rejects the whole template
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_a
+    description: 'A: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_aaaa
+    description: 'AAAA: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_cname
+    description: 'CNAME: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_crit_record_unknown_present_apexcname
+    description: 'APEXCNAME: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_txt
+    description: 'TXT: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_mx
+    description: 'MX: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_ns
+    description: 'NS: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_srv
+    description: 'SRV: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_present_caa
+    description: 'CAA: record crit lists a present vendor field the caller did not declare -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: other, data: ok, ttl: 300}
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_a
+    description: 'A: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_aaaa
+    description: 'AAAA: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_cname
+    description: 'CNAME: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 6.1.1, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_crit_record_defined_field_apexcname
+    description: 'APEXCNAME: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_txt
+    description: 'TXT: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_mx
+    description: 'MX: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_ns
+    description: 'NS: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_srv
+    description: 'SRV: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_defined_field_caa
+    description: 'CAA: record crit lists a field defined in draft-05 (ttl) -> applied'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [ttl]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_unknown_unprefixed_present
+    description: Record crit lists a present, unknown unprefixed field -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [fooBar], fooBar: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_listed_field_absent
+    description: Record crit lists a field that is not present in the record -> understood, applied
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.absent]}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec issue: Domain-Connect/spec#253 (template rejected)
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_crit_record_inactive_rejects_template
+    description: Record crit failing on a record excluded by group filtering still rejects the whole template
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      group_ids:
+      - g1
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g2, crit: [vnd.example.unknown], vnd.example.unknown: x}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.1.1, Section 6.2.1
+  - id: d05_vnd_field_without_crit_ignored
+    description: An unknown vendor field not listed in crit is ignored
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, vnd.example.unknown: x}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
