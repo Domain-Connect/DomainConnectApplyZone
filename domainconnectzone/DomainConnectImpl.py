@@ -1674,6 +1674,19 @@ def _process_records(template_records, zone_records, domain, host, params,
     if strict:
         _reconcile_rrset_ttls(new_records, zone_records, ttl_kept)
 
+    return _finish_records(zone_records, new_records, original_dc2,
+                           record_ids if strict else None, strict)
+
+
+def _finish_records(zone_records, new_records, original_dc2, record_ids,
+                    strict):
+    """The last step of an engine run: put the client ids back (*strict*,
+    #130) and compute (new_records, deleted_records, final_records).
+
+    Also used by domainconnectzone.zoneedit (#142, #143).  *original_dc2* is
+    the '_dc2' of every zone record as received (after the _dc conversion);
+    *record_ids* their client ids (None without).
+    """
     # Now compute the final list of records in the zone, and the records to be
     # deleted
     deleted_records = []

@@ -5,16 +5,23 @@ Use it under the names of the existing API::
 
     from domainconnectzone.v2 import (
         DomainConnect, DomainConnectTemplates, process_records,
-        get_records_variables, ApplyResult)
+        get_records_variables, ApplyResult, remove_template,
+        remove_template_instance, edit_records, EditResult)
 
 DomainConnect.apply_template and process_records return an ApplyResult
-(created, deleted, changed, final).  The package domainconnectzone keeps the
+(created, deleted, changed, final).  remove_template,
+remove_template_instance, DomainConnect.remove_template (#142) and
+edit_records (#143) return an EditResult (an ApplyResult with
+removed_instances).  The package domainconnectzone keeps the
 pre-draft-05 API under the same names; it is deprecated.
 """
 import copy
 import uuid
 
-from domainconnectzone.result import ApplyResult
+from domainconnectzone.result import ApplyResult, EditResult
+from domainconnectzone.zoneedit import (
+    CONFLICTS_DNS, CONFLICTS_NONE, CONFLICTS_TEMPLATE, edit_records,
+    remove_template, remove_template_instance)
 from domainconnectzone.qsutil import _split_signed_query_string
 from domainconnectzone.DomainConnectImpl import (
     APPLY_MODE_SYNC,
@@ -26,6 +33,8 @@ from domainconnectzone.DomainConnectImpl import (
     _get_records_variables,
     _process_records,
     check_apply_mode,
+    check_domain_and_host,
+    check_group_ids_match,
     check_sync_block,
     check_sync_pub_key_domain,
     check_template_crit,
@@ -37,7 +46,9 @@ from domainconnectzone.DomainConnectTemplates import (
     DomainConnectTemplates as _DomainConnectTemplates)
 
 __all__ = ['DomainConnect', 'DomainConnectTemplates', 'process_records',
-           'get_records_variables', 'ApplyResult']
+           'get_records_variables', 'ApplyResult', 'EditResult',
+           'remove_template', 'remove_template_instance', 'edit_records',
+           'CONFLICTS_DNS', 'CONFLICTS_TEMPLATE', 'CONFLICTS_NONE']
 
 
 def process_records(template_records, zone_records, domain, host, params,
@@ -353,6 +364,35 @@ class DomainConnect(_DomainConnectBase):
                                   redirect_records=self._redir_template_records,
                                   ttl_policy=self.ttl_policy,
                                   understood_extensions=self.understood_extensions)
+
+    def remove_template(self, zone_records, domain, host, group_ids=None,
+                        instance_id=None):
+        """
+        Remove this template from the zone (issue #142): the inverse of
+        apply_template with multi_aware=True.  See
+        domainconnectzone.v2.remove_template for the rules.
+
+        :param zone_records: all records of the zone, with their ownership
+            ('_dc2', or a legacy '_dc'); not changed.
+        :param domain: the domain the template was applied to.
+        :param host: the host it was applied to ('' or None for the domain).
+        :param group_ids: optional: remove only the entries of these groups
+            and those without groupId (draft-05 Section 10.3.1).
+        :param instance_id: optional: remove only the instance with this id
+            (multiInstance templates).
+        :return: EditResult (created, deleted, changed, final,
+            removed_instances).
+        :raises: InvalidData: if domain or host is invalid, or a zone record
+            'id' is not a str or not unique.
+        :raises: InvalidGroupId: if group_ids is non-empty and matches no
+            template record's groupId (draft-05 Section 10.3).
+        """
+        domain = domain.lower() if isinstance(domain, str) else domain
+        host = host.lower() if isinstance(host, str) else host
+        check_domain_and_host(domain, host, True)
+        check_group_ids_match(self.data.get('records') or [], group_ids)
+        return remove_template(zone_records, self.provider_id,
+                               self.service_id, host, group_ids, instance_id)
 
     def verify_sig(self, query_string, ignore_signature=False):
         """

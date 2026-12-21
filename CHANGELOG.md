@@ -97,6 +97,19 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   - `ttl_policy` (range or raster) and `understood_extensions` (extension names for `crit`) on
     `DomainConnect` and `process_records`;
   - `get_records_variables` and `DomainConnectTemplates.get_variable_names` follow draft-05;
+  - removing an applied template from a zone that tracks ownership (`_dc2`, #142):
+    `remove_template(zone_records, provider_id, service_id, host, group_ids, instance_id)`,
+    `remove_template_instance(zone_records, instance_id)` and
+    `DomainConnect.remove_template(zone_records, domain, host, group_ids, instance_id)`: the
+    instance's ownership entries are removed from every record; records left without owner are
+    deleted, shared and pre-existing records stay, SPF records built by SPFM are recomputed;
+  - editing records by hand (#143): `edit_records(zone_records, remove, add, cascade=True,
+    conflicts="dns")` removes and adds records and returns the whole change: the existing
+    records the added ones conflict with (`"dns"`: CNAME exclusivity; `"template"`: the draft-05
+    conflict rules; `"none"`), and, with `cascade`, the template instances a deleted record with
+    `essential: Always` breaks;
+  - these return an `EditResult`: an `ApplyResult` with `removed_instances`, the template
+    instances no longer applied afterwards;
   - `group_ids` that match no template record raise `InvalidGroupId` (new subclass of
     `InvalidData`); an empty-string group id counts as not supplied;
   - multi-aware ownership metadata is the list `_dc2`, one entry per template instance (a `_dc`

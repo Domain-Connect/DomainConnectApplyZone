@@ -1,6 +1,7 @@
 """
 The result of a draft-05 apply (issue #130): domainconnectzone.v2.DomainConnect.apply_template
-and domainconnectzone.v2.process_records return an ApplyResult.
+and domainconnectzone.v2.process_records return an ApplyResult; the removal and
+edit operations of issues #142 and #143 return an EditResult.
 """
 import dataclasses
 from typing import List, Tuple
@@ -41,3 +42,21 @@ class ApplyResult:
     deleted: List[dict]
     changed: List[Tuple[dict, dict]]
     final: List[dict]
+
+
+@dataclasses.dataclass
+class EditResult(ApplyResult):
+    """
+    The result of removing a template instance or editing records by hand
+    (issues #142, #143): domainconnectzone.v2.remove_template,
+    remove_template_instance, DomainConnect.remove_template and
+    edit_records.  The fields of ApplyResult, with the same meaning, and:
+
+    :ivar removed_instances: the template instances that were applied before
+        and are no longer applied afterwards (no record of the zone carries
+        an ownership entry of them any more), in the order they first appear
+        in the zone.  Each is a dict with ``id``, ``providerId``,
+        ``serviceId`` and ``host``, so a provider can tell the user that the
+        change also removes these templates before it is confirmed.
+    """
+    removed_instances: List[dict] = dataclasses.field(default_factory=list)
