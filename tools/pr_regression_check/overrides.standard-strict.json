@@ -12496,5 +12496,125 @@
         ]
       }
     }
+  },
+  "4113": {
+    "voiceanalytica.com": {
+      "clientsending": {
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "mail",
+              "group": [
+                "telnyx",
+                "mailgun",
+                "spf",
+                "dmarc"
+              ],
+              "telnyxverify": "2u7AiNlXJVo7uHqKHdFveWYaRTigP7BO",
+              "telnyxdkimselector": "telnyx1",
+              "telnyxdkim": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample",
+              "mailgundkimselector": "mailo",
+              "mailgundkim": "k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample"
+            },
+            "action": "override_expected",
+            "reason": "#74 D4: RRset TTL reconciliation",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "telnyx-domain-verification=2u7AiNlXJVo7uHqKHdFveWYaRTigP7BO",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "telnyx1._domainkey.mail",
+                  "data": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx.telnyx.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailo._domainkey.mail",
+                  "data": "k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "email.mail",
+                  "data": "mailgun.org",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 include:spf.telnyx.com include:mailgun.org ~all",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "telnyx-domain-verification=2u7AiNlXJVo7uHqKHdFveWYaRTigP7BO",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "telnyx1._domainkey.mail",
+                  "data": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx.telnyx.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "mailo._domainkey.mail",
+                  "data": "k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAexample",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "email.mail",
+                  "data": "mailgun.org",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 include:spf.telnyx.com include:mailgun.org ~all",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 }
