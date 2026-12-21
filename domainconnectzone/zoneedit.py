@@ -20,8 +20,9 @@ from domainconnectzone.validate import (
 from domainconnectzone.ownership import (
     _RECORD_COMPARE_SKIP_STRICT, _compare_value, _convert_dc_to_dc2,
     _dc2_instance_key, _dc2_is_sentinel, _dc2_remove_entries,
-    _dc2_remove_instances, _normalise_record, _share_identical_records)
-from domainconnectzone.spfutil import _spf_recompute, _spf_tracked
+    _dc2_remove_instances, _dc2_sentinel, _normalise_record)
+from domainconnectzone.spfutil import (
+    _spf_recompute, _spf_set_base, _spf_tracked, parse_spf_record)
 from domainconnectzone.result import EditResult
 from domainconnectzone.DomainConnectImpl import (
     _apply_result, _check_record_ids, _delete_cname_conflicts, _delete_map,
@@ -254,6 +255,50 @@ def _delete_same_name(record, zone_records, types):
             zone_record['_delete'] = 1
 
 
+def _find_identical(record, zone_records):
+    """The zone record identical to *record* (type, name and data fields;
+    ttl and ownership ignored), not removed by hand ('_replace'), or None.
+    A record flagged '_delete' by a conflict rule matches (#75)."""
+    for zone_record in zone_records:
+        if '_replace' in zone_record:
+            continue
+        keys = (set(record) | set(zone_record)) - _RECORD_COMPARE_SKIP_STRICT
+        if all(_compare_value(record, k) == _compare_value(zone_record, k)
+               for k in keys):
+            return zone_record
+    return None
+
+
+def _mark_pre_existing(zone_record):
+    """A record added by hand that a template owns: put the pre-existing
+    sentinel first in its '_dc2', so that it stays, unowned, when its last
+    owner goes (review of #144).  An SPF record with SPF provenance (#77)
+    gets all its terms as the stored base, so it stays as it was added."""
+    owners = zone_record.get('_dc2')
+    if not owners:
+        return
+    if _spf_tracked(zone_record):
+        zone_record['_dc2'] = _spf_set_base(
+            owners, parse_spf_record(zone_record['data']))
+    elif not _dc2_is_sentinel(owners[0]):
+        zone_record['_dc2'] = [_dc2_sentinel()] + list(owners)
+
+
+def _keep_identical(added, zone_records):
+    """Added records identical to a zone record that is not removed by
+    hand are not added: the zone record is kept (its conflict '_delete' is
+    cleared) and marked pre-existing.  Returns the records still to add."""
+    new_records = []
+    for record in added:
+        match = _find_identical(record, zone_records)
+        if match is None:
+            new_records.append(record)
+            continue
+        match.pop('_delete', None)
+        _mark_pre_existing(match)
+    return new_records
+
+
 def edit_records(zone_records, remove=None, add=None, cascade=True,
                  conflicts=CONFLICTS_DNS):
     """
@@ -266,8 +311,12 @@ def edit_records(zone_records, remove=None, add=None, cascade=True,
     1. The records in *remove* are deleted.
     2. Every record in *add* deletes the existing records it conflicts with
        (see *conflicts*).  An added record identical to an existing record
-       that stays (type, name and data fields; ttl ignored) is not added and
-       that record is kept, even if a conflict rule flagged it.
+       not removed in step 1 (type, name and data fields; ttl ignored) is
+       not added; that record is kept with its TTL, even if a conflict rule
+       flagged it.  If a template owns it, it gets the pre-existing sentinel
+       first in its '_dc2' (an SPF record built by SPFM: all its terms as the
+       stored base), so it stays, unowned, when its last owner is removed;
+       the ownership change is reported as a change.
     3. Cascade (*cascade* True): every template instance that owns a deleted
        record (step 1 or 2) with essential "Always" is removed as by
        remove_template: its entries are removed from all other records,
@@ -332,7 +381,7 @@ def edit_records(zone_records, remove=None, add=None, cascade=True,
                 _dns_conflicts(record, zone.records)
             else:
                 _template_conflicts(record, zone.records)
-    new_records = _share_identical_records(added, zone.records, False)
+    new_records = _keep_identical(added, zone.records)
 
     # 3. the ownership cascade
     cascaded = set()

@@ -427,13 +427,79 @@ class EditRecordsAddTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             v2.edit_records(self.zone, conflicts='bogus')
 
-    def test_add_identical_record_is_a_no_op(self):
+    def test_add_identical_unowned_record_is_a_no_op(self):
+        zone = self.zone + [{'type': 'A', 'name': 'other', 'data': '192.0.2.99',
+                             'ttl': 60}]
         for conflicts in ('dns', 'template', 'none'):
-            result = v2.edit_records(self.zone, conflicts=conflicts, add=[
-                {'type': 'A', 'name': 'WWW', 'data': '192.0.2.2', 'ttl': 60}])
+            result = v2.edit_records(zone, conflicts=conflicts, add=[
+                {'type': 'A', 'name': 'OTHER', 'data': '192.0.2.99', 'ttl': 300}])
             self.assertEqual(([], [], []),
                              (result.created, result.deleted, result.changed),
                              conflicts)
+
+    def test_add_identical_owned_record_marks_it_pre_existing(self):
+        # review of #144: a record added by hand that a template already
+        # owns gets the preExisting sentinel, so that it is not deleted with
+        # the last template owning it
+        for conflicts in ('dns', 'template', 'none'):
+            result = v2.edit_records(self.zone, conflicts=conflicts, add=[
+                {'type': 'A', 'name': 'WWW', 'data': '192.0.2.2', 'ttl': 60}])
+            self.assertEqual(([], []), (result.created, result.deleted), conflicts)
+            self.assertEqual(1, len(result.changed), conflicts)
+            before, after = result.changed[0]
+            self.assertEqual(['w1'], _owners(before))
+            self.assertEqual([None, 'w1'], _owners(after))
+            self.assertEqual({'preExisting': True}, after['_dc2'][0])
+            self.assertEqual(300, after['ttl'], 'the existing record is kept')
+            self.assertEqual([], result.removed_instances)
+
+            removed = v2.remove_template(result.final, 'web.example', 'svc', '')
+            self.assertEqual([], removed.deleted)
+            record = _find(removed.final, 'A', 'www')
+            self.assertNotIn('_dc2', record)
+
+    def test_add_identical_owned_record_already_pre_existing(self):
+        zone = [{'type': 'A', 'name': 'www', 'data': '192.0.2.2', 'ttl': 300}]
+        zone = _apply(zone, WEB, provider='web.example', unique_id='w1')
+        self.assertEqual([None, 'w1'], _owners(_find(zone, 'A', 'www')))
+        result = v2.edit_records(zone, add=[
+            {'type': 'A', 'name': 'www', 'data': '192.0.2.2', 'ttl': 300}])
+        self.assertEqual(([], [], []),
+                         (result.created, result.deleted, result.changed))
+
+    def test_add_identical_owned_record_survives_cascade(self):
+        # the record conflicting with the CNAME cascades w1; the hand-added
+        # copy of the A record at www stays, unowned
+        zone = _apply([], WEB + [{'type': 'A', 'host': 'x', 'pointsTo': '192.0.2.7',
+                                  'ttl': 300}],
+                      provider='web.example', unique_id='w1')
+        result = v2.edit_records(zone, add=[
+            {'type': 'A', 'name': 'www', 'data': '192.0.2.2', 'ttl': 300},
+            {'type': 'CNAME', 'name': 'x', 'data': 'h.example.net', 'ttl': 300}])
+        self.assertTrue(_has(result.deleted, 'A', 'x'))
+        record = _find(result.final, 'A', 'www')
+        self.assertNotIn('_dc2', record)
+        self.assertEqual([_instance('w1', provider='web.example')],
+                         result.removed_instances)
+
+    def test_add_identical_spf_record_keeps_its_terms(self):
+        zone = _apply([], SPF_A, provider='a.example', unique_id='a1')
+        zone = _apply(zone, SPF_B, provider='b.example', unique_id='b1')
+        spf = _find(zone, 'TXT', '@')
+        result = v2.edit_records(zone, add=[
+            {'type': 'TXT', 'name': '@', 'data': spf['data'], 'ttl': 6000}])
+        self.assertEqual(([], []), (result.created, result.deleted))
+        self.assertEqual(1, len(result.changed))
+        after = result.changed[0][1]
+        self.assertEqual(spf['data'], after['data'])
+        self.assertTrue(after['_dc2'][0].get('preExisting'))
+
+        zone = v2.remove_template(result.final, 'a.example', 'svc', '').final
+        zone = v2.remove_template(zone, 'b.example', 'svc', '').final
+        record = _find(zone, 'TXT', '@')
+        self.assertEqual(spf['data'], record['data'],
+                         'the record added by hand stays as it was added')
+        self.assertNotIn('_dc2', record)
 
     def test_added_record_joins_rrset_ttl(self):
         result = v2.edit_records(self.zone, add=[

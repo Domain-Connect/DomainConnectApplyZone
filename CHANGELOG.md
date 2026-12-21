@@ -107,7 +107,9 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
     conflicts="dns")` removes and adds records and returns the whole change: the existing
     records the added ones conflict with (`"dns"`: CNAME exclusivity; `"template"`: the draft-05
     conflict rules; `"none"`), and, with `cascade`, the template instances a deleted record with
-    `essential: Always` breaks;
+    `essential: Always` breaks. Adding a record identical to an existing one keeps that record;
+    if a template owns it, it is marked `preExisting`, so it stays when its last template is
+    removed;
   - these return an `EditResult`: an `ApplyResult` with `removed_instances`, the template
     instances no longer applied afterwards;
   - `group_ids` that match no template record raise `InvalidGroupId` (new subclass of
