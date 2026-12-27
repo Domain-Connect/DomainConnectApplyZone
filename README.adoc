@@ -55,6 +55,31 @@ The dependencies are installed with the package. Since 5.0.0 they include
 `idna>=3.15`, which is used to validate internationalized domain names
 (IDNA2008). The full list is in `requirements.txt`.
 
+=== Supported Python versions
+
+The library follows the Python release cycle: it supports every Python version
+that receives bug fix or security updates from the Python project (see
+https://devguide.python.org/versions/[Status of Python versions]).
+
+* *New versions* are added to the test matrix after their final release, once
+  the dependencies support them.
+* *Old versions* are supported until their end of life. The next release of the
+  library after that date may drop them.
+
+[cols="1,1"]
+|===
+|Python |Security updates until
+
+|3.11 |October 2027
+|3.12 |October 2028
+|3.13 |October 2029
+|3.14 |October 2030
+|3.15 |October 2031
+|===
+
+On a Python version that is no longer supported, `pip` installs the last release
+of the library that supported it.
+
 == Two APIs: draft-05 (v2) and legacy
 
 Version 5.0.0 adds support for draft-ietf-dconn-domainconnect-05 ("draft-05")

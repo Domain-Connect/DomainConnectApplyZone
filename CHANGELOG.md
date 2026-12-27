@@ -64,6 +64,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - Python 3.11 or later is required. Support for Python 3.6 to 3.10 was removed, because fixes for
   known vulnerabilities in the dependencies are not released for these versions (`dnspython`
   2.9.2 needs Python 3.11). On an older Python, `pip` keeps installing 4.7.2.
+  The tests now also run on Python 3.13, 3.14 and 3.15. The library follows the Python release
+  cycle from now on, see "Supported Python versions" in `README.adoc`.
 - New dependency `idna>=3.15`.
 - Raised minimum versions, so that no version with a known vulnerability is allowed:
   `cryptography>=50.0.0` (was 42.0.3), `dnspython>=2.9.2` (was 2.0.0) and `requests>=2.33.0`
