@@ -25,10 +25,11 @@ jobs:
       with:
         persist-credentials: false
 
-    - name: Set up Python 3.12
+    # The pinned Sphinx version needs Python 3.13 or later.
+    - name: Set up Python 3.13
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: "3.12"
+        python-version: "3.13"
 
     # Trivy skips unpinned ">=" requirements, so give it the versions pip
     # resolves. Trivy only recognises the file by the name requirements.txt.
@@ -74,3 +75,45 @@ jobs:
         format: table
         output: ''
         exit-code: '1'
+
+  # Report only: checks the oldest versions that requirements.txt allows, so
+  # insecure lower bounds show up in code scanning without failing the build.
+  # Trivy does not read setup.py, so keep its bounds in line with requirements.txt.
+  lower-bounds:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+    - name: Check out code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Scan lower bounds and write SARIF report
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      env:
+        # Makes Trivy treat "package>=X" as version X.
+        TRIVY_DETECTION_PRIORITY: comprehensive
+      with:
+        # renovate: datasource=github-releases depName=aquasecurity/trivy
+        version: v0.77.0
+        scan-type: fs
+        scan-ref: .
+        skip-dirs: .cache
+        scanners: vuln
+        format: sarif
+        output: trivy-lower-bounds.sarif
+        exit-code: '0'
+
+    - name: Show findings in the log
+      run: jq -r '.runs[].results[] | "\(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) \(.ruleId) \(.message.text | gsub("\n"; " | "))"' trivy-lower-bounds.sarif
+
+    # Pull requests from forks get a read-only token and cannot upload.
+    - name: Upload report to GitHub code scanning
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: trivy-lower-bounds.sarif
+        category: trivy-lower-bounds
