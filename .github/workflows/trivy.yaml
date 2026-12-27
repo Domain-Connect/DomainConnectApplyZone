@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [ master, spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial ]
   schedule:
-    - cron: '43 4 * * 1'
+    - cron: '43 4 * * *'
   workflow_dispatch:
 
 permissions:
