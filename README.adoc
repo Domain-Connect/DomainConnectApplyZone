@@ -37,7 +37,7 @@ legacy" below and `CHANGELOG.md`.
 
 == Installation
 
-The package can be installed from PyPi
+The package needs Python 3.11 or later and can be installed from PyPi
 [source,shell]
 ----
 pip install domainconnectzone
@@ -52,7 +52,7 @@ python setup.py install
 ----
 
 The dependencies are installed with the package. Since 5.0.0 they include
-`idna>=3.0`, which is used to validate internationalized domain names
+`idna>=3.15`, which is used to validate internationalized domain names
 (IDNA2008). The full list is in `requirements.txt`.
 
 == Two APIs: draft-05 (v2) and legacy
@@ -123,7 +123,11 @@ removed in a later major release.
 
 === Step 1: changes needed with either API
 
-* *Dependency*: install the new requirement `idna>=3.0` (pulled in by `pip`).
+* *Python*: use Python 3.11 or later. Older versions cannot get security fixes
+  for all dependencies.
+* *Dependencies*: install the new requirement `idna>=3.15` and the raised
+  minimum versions of `cryptography`, `dnspython` and `requests` (pulled in by
+  `pip`).
 * *`apply_redir`*: remove the argument from `DomainConnect(...)` calls. It was
   never used.
 * *`qs2dict`*: it now percent-decodes names and values (`+` stays a plus) and
