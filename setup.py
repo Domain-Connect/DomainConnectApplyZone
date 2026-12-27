@@ -68,7 +68,7 @@ setup(
             'mock>=3.0.5; python_version < "3.3"',
         ],
         'docs': [
-            'phinx>=7.4.7',
+            'sphinx>=7.4.7',
             'sphinx-rtd-theme>=2.0.0'
         ],
         ':python_version >= "3.0" and python_version < "3.6"': [
