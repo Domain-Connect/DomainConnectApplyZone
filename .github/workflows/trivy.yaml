@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   trivy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       security-events: write
@@ -80,7 +80,7 @@ jobs:
   # insecure lower bounds show up in code scanning without failing the build.
   # Trivy does not read setup.py, so keep its bounds in line with requirements.txt.
   lower-bounds:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       security-events: write
