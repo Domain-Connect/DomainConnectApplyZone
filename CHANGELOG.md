@@ -24,6 +24,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - `apply_template` checks `syncPubKeyDomain` before a signature is verified and raises
   `InvalidTemplate` for an invalid one (4.7.2: `InvalidSignature` after the DNS lookup).
 - `domain` must be a valid domain name and `host` a valid record name (`InvalidData`).
+- The whole owner name of a record (record name plus domain) may have at most 253 octets
+  (`InvalidData`, #157).
 - TXT `data` in a template is DNS presentation format (draft-05 Section 6.2), decoded after
   variable substitution into the text that zone records hold (character-strings joined, no
   quotes, no escapes). `"Hello World"` gives the text `Hello World` (4.7.2: the text with the
@@ -38,6 +40,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - `ttl`, `priority`, `weight` and `port` must be plain numbers after substitution: no sign, no
   leading zero, priority/weight/port at most 65535 (`InvalidData`; 4.7.2 accepted e.g. `-1`,
   `0300` and `70000`).
+- The data of custom record types (e.g. CAA) must not contain line breaks or other control
+  characters, tabs excepted (`InvalidData`, #159).
 - SRV: `protocol` `_tls` and a `service` without the leading `_` are rejected. `service` must be
   `_` plus an RFC 6335 service name.
 - Conflict rules:
@@ -54,6 +58,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - A multi-aware re-apply with `group_ids` replaces the previous records of these groups (and the
   ungrouped ones) and keeps the instance id. 4.7.2 kept the old records and added new ones with
   a new id.
+- REDIR301/REDIR302 targets keep their case. 4.7.2 lowercased the whole URL, path and query
+  included (#162).
 - `qs2dict` percent-decodes names and values (`+` stays a plus) and raises `InvalidData` for a
   malformed escape. Callers that decoded its result themselves must stop doing so.
 - `get_records_variables` / `DomainConnectTemplates.get_variable_names` with a group also return
@@ -103,7 +109,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
     re-encoded. `sig` or `key` given more than once raises `InvalidSignature`;
   - `apply_template(mode="sync"|"async")`: in `"sync"` a template with `syncBlock: true` raises
     `InvalidTemplate`; in `"async"` a signature is optional, but verified if the query string
-    carries `sig` or `key`;
+    carries `sig` or `key`. An invalid `syncPubKeyDomain` raises `InvalidTemplate` in both modes
+    (#156);
   - `ttl_policy` (range or raster) and `understood_extensions` (extension names for `crit`) on
     `DomainConnect` and `process_records`;
   - `get_records_variables` and `DomainConnectTemplates.get_variable_names` follow draft-05;
@@ -150,6 +157,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 
 ### Fixed
 
+- `get_publickey`: a TXT record at the key name without both `p` and `d` is ignored, whatever else
+  it contains; one with e.g. `a=ES256` made the verification fail (#163).
 - `get_publickey`: fragment data starting or ending with `n` was cut; multi-string TXT records
   are concatenated; invalid or duplicate fragment indexes give no key. The `key` must be a
   single DNS label.

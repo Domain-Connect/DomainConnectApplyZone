@@ -881,3 +881,54 @@ tests:
   d05_pointsto_not_relative_to_host_mx: {}
   d05_pointsto_not_relative_to_host_ns: {}
   d05_target_not_relative_to_host_srv: {}
+  d05_owner_name_253_octets_a: {}
+  d05_owner_name_254_octets_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_aaaa: {}
+  d05_owner_name_254_octets_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_cname: {}
+  d05_owner_name_254_octets_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_mx: {}
+  d05_owner_name_254_octets_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_ns: {}
+  d05_owner_name_254_octets_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_txt: {}
+  d05_owner_name_254_octets_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_spfm: {}
+  d05_owner_name_254_octets_spfm:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_srv: {}
+  d05_owner_name_254_octets_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_caa: {}
+  d05_owner_name_254_octets_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_254_octets_redir301:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_too_long_host_parameter:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_too_long_wildcard:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_too_long_alabel_form:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}

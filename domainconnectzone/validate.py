@@ -60,6 +60,18 @@ def is_valid_target_redir(input):
     return validators.url(input) is True
 
 
+# C0 (except TAB, which is white space in presentation format), DEL and C1
+_CONTROL_CHARACTER_RE = re.compile(r'[\x00-\x08\x0a-\x1f\x7f-\x9f]')
+
+
+def has_control_characters(value):
+    """
+    Returns True if value contains a control character other than TAB, such as
+    a line break.  Not allowed in the data of custom record types (#159).
+    """
+    return bool(_CONTROL_CHARACTER_RE.search(value))
+
+
 def is_custom_record_type(type_str):
     """
     Validates that type_str conforms to the dc-record-type syntax for record
@@ -101,7 +113,9 @@ _LDH_LABEL_RE = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\Z')
 
 _ALL_DIGITS_RE = re.compile(r'[0-9]+\Z')
 
-_MAX_NAME_OCTETS = 253
+#: Longest domain name in A-label form, without a trailing dot (RFC 1035
+#: Section 2.3.4: 255 octets on the wire).
+MAX_NAME_OCTETS = 253
 
 
 def is_valid_underscore_label(label):
@@ -166,7 +180,7 @@ def is_valid_domain_name(name):
         return False
     if _ALL_DIGITS_RE.match(labels[-1]):
         return False
-    return len('.'.join(labels)) <= _MAX_NAME_OCTETS
+    return len('.'.join(labels)) <= MAX_NAME_OCTETS
 
 
 def is_valid_pubkey_domain(name):
@@ -187,7 +201,7 @@ def is_valid_pubkey_domain(name):
     rest = '.'.join(labels)
     if not is_valid_domain_name(rest):
         return False
-    return len('.'.join(prefix + _domain_name_alabels(rest))) <= _MAX_NAME_OCTETS
+    return len('.'.join(prefix + _domain_name_alabels(rest))) <= MAX_NAME_OCTETS
 
 
 def is_valid_host_list(value):
@@ -300,7 +314,7 @@ def is_valid_record_name(name, wildcard=False, trailing_dot=False):
         if alabel is None:
             return False
         alabels.append(alabel)
-    return len('.'.join(prefix + alabels)) <= _MAX_NAME_OCTETS
+    return len('.'.join(prefix + alabels)) <= MAX_NAME_OCTETS
 
 
 def domain_name_key(name):

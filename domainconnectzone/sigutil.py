@@ -102,14 +102,16 @@ def get_publickey(domain):
         character-strings of each record are concatenated; each record is a
         comma-separated list of ``p=<index>``, ``d=<data>`` and optional
         ``a=RS256`` / ``t=x509``. The ``d`` values are joined in ascending
-        order of ``p``, with only surrounding whitespace stripped. Records
-        without ``p`` and ``d`` and unknown keys are ignored.
+        order of ``p``, with only surrounding whitespace stripped. A record
+        that does not have both ``p`` and ``d`` is not a key record and is
+        ignored, whatever else it contains (#163). Unknown keys are ignored.
 
         :param domain: The name to query.
         :type domain: str
-        :return: The public key in PEM format, or None if the lookup fails, a
+        :return: The public key in PEM format, or None if the lookup fails,
+            there is no key record, a
             ``p`` is not plain digits or appears twice, a record is not valid
-            UTF-8, or ``a``/``t`` has another value.
+            UTF-8, or ``a``/``t`` of a key record has another value.
         :rtype: str or None
         """
         segments = {}
@@ -127,10 +129,13 @@ def get_publickey(domain):
                 except UnicodeDecodeError:
                     return None
                 record_strings.append(text)
-                split_text = text.split(',')
-                index = -1
-                indexData = None
-                for kv in split_text:
+                pairs = text.split(',')
+                # Only a record with both p and d is a key record; any other
+                # TXT record at this name is ignored (#163).
+                if not (any(kv.startswith('p=') for kv in pairs) and
+                        any(kv.startswith('d=') for kv in pairs)):
+                    continue
+                for kv in pairs:
                     if kv.startswith('p='):
                         if not _FRAG_INDEX.match(kv[2:]):
                             return None
@@ -142,11 +147,13 @@ def get_publickey(domain):
                     elif kv.startswith('t=') and kv != 't=x509':
                         return None
 
-                if index != -1 and indexData is not None:
-                    # Fragment indices must be distinct (draft-05 Section 6.4).
-                    if index in segments:
-                        return None
-                    segments[index] = indexData
+                # Fragment indices must be distinct (draft-05 Section 6.4).
+                if index in segments:
+                    return None
+                segments[index] = indexData
+
+            if not segments:
+                return None
 
             keys = segments.keys()
             keys = sorted(keys)

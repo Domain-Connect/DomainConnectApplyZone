@@ -591,7 +591,7 @@ tests:
 
   # Spec: Section 6.1, Section 8.3.4 (async flow from DC-SPEC, kept with tag async)
   - id: d05_at_pubkey_domain_invalid_async_no_sig
-    description: Invalid syncPubKeyDomain, mode async, no sig/key (nothing verified) -> applied
+    description: Invalid syncPubKeyDomain, mode async, no sig/key -> error, the template itself is invalid
     kind: both
     tags:
     - signature
@@ -601,10 +601,6 @@ tests:
       host: ''
       params: {}
       mode: async
-      dns:
-        _dck1.keys..example.net:
-        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
-        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
       template:
         providerId: example.org
         providerName: Example
@@ -614,10 +610,7 @@ tests:
         records:
         - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
       zone: []
-    expect:
-      outcome: success
-      zone:
-      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    expect: {outcome: error}
 
   # Spec: Section 6.1, Section 8.3.4
   - id: d05_at_pubkey_domain_invalid_host_required_first
