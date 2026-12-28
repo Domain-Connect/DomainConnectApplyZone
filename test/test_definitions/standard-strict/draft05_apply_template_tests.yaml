@@ -132,32 +132,6 @@ tests:
       records:
         - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
 
-  # Library behaviour, not a rule of the draft (#156): an implementation that
-  # validates templates when it loads them rejects this template.
-  - id: d05_at_pubkey_domain_invalid_async_no_sig
-    description: "Invalid syncPubKeyDomain, mode async, no sig/key (nothing verified) -> applied (#80)"
-    input:
-      template:
-        providerId: example.org
-        providerName: Example
-        serviceId: d05
-        serviceName: Draft 05
-        syncPubKeyDomain: "keys..example.net"
-        records:
-          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
-      zone_records: []
-      domain: example.com
-      host: ''
-      params: {}
-      mode: async
-    expect:
-      created:
-        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
-      deleted: []
-      changed: []
-      records:
-        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
-
   # ---------------------------------------------------------------------------
   # #72 TTL policy on the DomainConnect constructor (D3)
   # ---------------------------------------------------------------------------

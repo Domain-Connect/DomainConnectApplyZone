@@ -186,6 +186,9 @@ tests:
   d05_at_pubkey_domain_invalid_async_with_sig:
     non-tracking: {exception: InvalidTemplate}
     tracking: {exception: InvalidTemplate}
+  d05_at_pubkey_domain_invalid_async_no_sig:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
   d05_at_pubkey_domain_invalid_host_required_first:
     non-tracking: {exception: HostRequired}
     tracking: {exception: HostRequired}
