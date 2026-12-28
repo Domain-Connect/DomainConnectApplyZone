@@ -2176,8 +2176,8 @@ class DomainConnect(_DomainConnectBase):
         :raises: InvalidTemplate: If the template or one of its records lists in "crit" a
             name that is present and not one of the draft-05 names.
         :raises: HostRequired: If the template requires a host and none is given.
-        :raises: InvalidTemplate: If a signature is verified and syncPubKeyDomain is not a
-            valid dc-pubkey-domain (#80).
+        :raises: InvalidTemplate: If syncPubKeyDomain is not a valid
+            dc-pubkey-domain (#80), also with ignore_signature (#156).
         :raises: InvalidSignature: If the signature is required and not valid.
         """
         check_template_spec_version(self.data)
@@ -2197,8 +2197,8 @@ class DomainConnect(_DomainConnectBase):
         # See if the template requires a signature
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
-            if not ignore_signature:
-                check_sync_pub_key_domain(self.data)
+            # also with ignore_signature: the template itself is invalid (#156)
+            check_sync_pub_key_domain(self.data)
             self.verify_sig(qs, sig, key, ignore_signature)
 
         # If we are mulit-template aware, generate a unique id for application of this template

@@ -105,7 +105,7 @@ tests:
       exception: ValueError
 
   - id: d05_at_pubkey_domain_invalid_ignore_signature
-    description: "Invalid syncPubKeyDomain, ignore_signature -> applied, not checked (#80)"
+    description: "Invalid syncPubKeyDomain, ignore_signature -> still an invalid template (#156)"
     input:
       template:
         providerId: example.org
@@ -125,12 +125,7 @@ tests:
       dns:
         "_dck1.keys..example.net": [['p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn'], ['p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB']]
     expect:
-      created:
-        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
-      deleted: []
-      changed: []
-      records:
-        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      exception: InvalidTemplate
 
   # ---------------------------------------------------------------------------
   # #72 TTL policy on the DomainConnect constructor (D3)

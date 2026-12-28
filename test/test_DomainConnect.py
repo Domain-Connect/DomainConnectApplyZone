@@ -572,8 +572,8 @@ class SyncPubKeyDomainTests(unittest.TestCase):
     #80: syncPubKeyDomain (dc-pubkey-domain) / syncRedirectDomain (dc-host-list)
     helpers in validate.py, and the apply_template pre-flight check of
     syncPubKeyDomain (user decisions Q5 and #156): InvalidTemplate, immediately before
-    signature verification, in both compliance modes and also in async without
-    sig/key; not with ignore_signature.
+    signature verification, in both compliance modes, also in async without
+    sig/key and with ignore_signature.
     """
 
     _COMPLIANCE_MODES = ('standard-strict', 'legacy')
@@ -629,11 +629,12 @@ class SyncPubKeyDomainTests(unittest.TestCase):
                 with self.assertRaises(InvalidTemplate, msg='{!r} {}'.format(value, cm)):
                     self._apply(self._template(syncPubKeyDomain=value), cm)
 
-    def test_invalid_pubkey_domain_not_checked_with_ignore_signature(self):
+    def test_invalid_pubkey_domain_rejected_with_ignore_signature(self):
+        # #156: the template is invalid whether or not the signature is checked
         for cm in self._COMPLIANCE_MODES:
             template = self._template(syncPubKeyDomain='keys..example.net')
-            new, deleted, final = self._apply(template, cm, ignore_signature=True)
-            self.assertEqual(1, len(new), cm)
+            with self.assertRaises(InvalidTemplate, msg=cm):
+                self._apply(template, cm, ignore_signature=True)
 
     def test_invalid_pubkey_domain_rejected_async_without_signature(self):
         # #156 (no mode in the legacy API, #130)
