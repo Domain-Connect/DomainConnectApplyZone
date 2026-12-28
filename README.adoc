@@ -448,11 +448,12 @@ it is largely intended for internal tooling and testing. This defaults to False.
 |*Unique Id (unique_id)*
 |string
 |(optional, multi-aware only) The id of this template instance, written into the
-ownership metadata of the records. If None, a random UUID is generated. In a
-group re-apply (see Group Ids) the instance keeps the id of the single previous
-instance of the template on the host, and this value is not used. With several
-previous instances (v2) the apply is a new instance with this id, and the
-previous instances are removed entirely.
+ownership metadata of the records. If None, a random UUID is generated. When a
+template that is not `multiInstance` is re-applied to the same host (v2), with or
+without group ids, the instance keeps the id of the single previous instance, and
+this value is not used. With several previous instances (v2) the apply is a new
+instance with this id, and the previous instances are removed entirely. In the
+legacy API only a group re-apply (see Group Ids) keeps the id.
 
 |*Mode (mode)*
 |string
@@ -731,7 +732,8 @@ becomes shared gets the entry *{"preExisting": true}* first; it is not an instan
 and when it is the only entry left *_dc2* is dropped (the record is unowned again).
 Whenever a record's *_dc2* changes, even with unchanged DNS data, the record is returned as a
 change (*before* as received, *after* with the new *_dc2*), so the stored ownership stays
-current.
+current. A record that is the same after a re-apply (DNS data, TTL and owners) is only in
+`final`.
 SPF records: each instance contributing SPFM rules has its own entry with
 *essential* "OnApply" (the SPF record is non-essential: replacing or removing it never removes a
 template) and *spfTerms*, the list of its SPF terms. Terms not contributed by a template

@@ -19,6 +19,34 @@ tests:
           outcome: success
           zone:
           - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.2}
+  d05_seq_spfm_reapply_same_rules:
+    reason: 'Legacy behaviour: a tracking re-apply is a new instance that replaces the record. v2 keeps the instance id and does not report the unchanged record (#141). The non-tracking result is the same in both.'
+    tracking:
+      augmentation:
+        steps:
+        - inputs: {provider_id: p.example, service_id: s, unique_id: '1'}
+          new_count: 1
+          delete_count: 0
+          zone:
+          - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
+        - inputs: {provider_id: p.example, service_id: s, unique_id: '2'}
+          new_count: 1
+          delete_count: 1
+          zone:
+          - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
+    non-tracking:
+      augmentation:
+        steps:
+        - inputs: {provider_id: p.example, service_id: s, unique_id: '1'}
+          new_count: 1
+          delete_count: 0
+          zone:
+          - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
+        - inputs: {provider_id: p.example, service_id: s, unique_id: '2'}
+          new_count: 0
+          delete_count: 0
+          zone:
+          - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
   d05_seq_spfm_remove_drops_only_own_rules:
     reason: 'Legacy behaviour (today''s result, recorded at extraction, #121). Strict section: #77 the merged SPF record is non-essential and tracks rules per instance (Section 9.4)'
     input:

@@ -136,6 +136,10 @@ are in "Migrating from 4.7.3 to 5.0.0" in `README.adoc`.
     read from the zone is converted); re-apply and the essential cascade work per instance. With
     several previous instances of a template on the host, a group re-apply is a new instance and
     removes all of them;
+  - re-applying a template (not `multiInstance`) to the same host keeps the id of its single
+    previous instance, with or without `group_ids`; `unique_id` is then not used. Records that
+    stay the same (DNS data, TTL and owners) are not reported (#141). The existing API still
+    writes `unique_id` on a re-apply without `group_ids`;
   - a template record identical to an existing record is never a conflict: the existing record
     (with its TTL) is kept and, multi-aware, shared;
   - one TTL per RRset: a new record joining an existing RRset takes the lowest TTL of its existing

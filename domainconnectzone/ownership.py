@@ -153,6 +153,18 @@ def _dc2_entry_key(entry):
     return _dc2_instance_key(entry) + (entry.get('groupId'),)
 
 
+def _dc2_same_owners(entries, others):
+    """True if two ownership lists hold the same entries, in any order (#141)."""
+    rest = list(others or [])
+    if len(entries or []) != len(rest):
+        return False
+    for entry in entries or []:
+        if entry not in rest:
+            return False
+        rest.remove(entry)
+    return True
+
+
 def _dc2_remove_instances(zone_records, instance_keys, flag, skip=None):
     """Remove the entries of the instances *instance_keys* from every record.
 
@@ -287,4 +299,29 @@ def _share_identical_records(new_records, zone_records, multi_aware):
                     owners.append(entry)
                     present.add(_dc2_entry_key(entry))
             match['_dc2'] = owners
+    return kept
+
+
+def _keep_unchanged_records(new_records, zone_records):
+    """v2 API, re-apply (#141): keep the records that stay the same.
+
+    A zone record flagged '_replace' (its only owner was the previous
+    instance) whose new record has the same data, TTL and ownership entries is
+    neither deleted nor added: its flag is cleared and the new record dropped.
+    Must run last, after the TTLs of the new records are final.  Returns the
+    new records still to be added.
+    """
+    kept = []
+    for new_record in new_records:
+        for zone_record in zone_records:
+            if '_replace' not in zone_record or '_delete' in zone_record:
+                continue
+            keys = (set(new_record) | set(zone_record)) - {'_replace', '_dc2'}
+            if all(k in new_record and k in zone_record and
+                   str(new_record[k]) == str(zone_record[k]) for k in keys) and \
+                    _dc2_same_owners(new_record.get('_dc2'), zone_record.get('_dc2')):
+                del zone_record['_replace']
+                break
+        else:
+            kept.append(new_record)
     return kept

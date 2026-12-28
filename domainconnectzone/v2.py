@@ -109,8 +109,8 @@ def process_records(template_records, zone_records, domain, host, params,
     :type service_id: str | int | None
 
     :param unique_id: The unique ID of the template instance (for multi-aware application).
-        No id is generated if it is None.  Group re-apply (#67, both
-        APIs): if exactly one previous instance of the template
+        No id is generated if it is None.  Re-apply (not multiInstance; #67,
+        #141): if exactly one previous instance of the template
         exists on the host, its id is kept and unique_id is ignored.
     :type unique_id: str | int | None
 
@@ -276,8 +276,8 @@ class DomainConnect(_DomainConnectBase):
         :type multi_aware: bool
 
         :param unique_id: Id of the template instance if provided and multi_aware is True (optional).
-            If None, a uuid is generated.  Group re-apply (#67, both
-            APIs): if exactly one previous instance of the template exists on
+            If None, a uuid is generated.  Re-apply (not multiInstance; #67,
+            #141): if exactly one previous instance of the template exists on
             the host, its id is kept and unique_id (or the generated uuid) is
             not used.
         :type unique_id: str

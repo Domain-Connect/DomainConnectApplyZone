@@ -15,11 +15,10 @@ tests:
   # 1 and 2 define exampleservice.domainconnect.org.template1 differently
   # (description, logoUrl, providerName, records, serviceName,
   # syncRedirectDomain, variableDescription, version, warnPhishing).
-  # draft-05: the re-apply of the non-multiInstance template removes instance
-  # id1, so the A record is not shared: it belongs to id2 only (a change of
-  # owner, Section 10.1).
+  # The re-apply keeps the instance id id1 (#141), so the A record, which stays
+  # the same, is not reported.
   - id: template_multi_aware_reapply
-    description: Re-applying a template (as a new instance) replaces the old records
+    description: Re-applying a template replaces the old records and keeps the instance id
     input:
       domain: foo.com
       zone_records: []
@@ -57,30 +56,16 @@ tests:
             name: '@'
             ttl: 1800
             _dc2:
-            - {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
+            - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1}
           - type: TXT
             data: bar
             name: '@'
             ttl: 1800
             _dc2:
-            - {essential: Always, host: '', id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1}
+            - {essential: Always, host: '', id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1}
           created: []
           deleted: []
           changed:
-          - before:
-              type: A
-              data: 127.0.0.1
-              name: '@'
-              ttl: 1800
-              _dc2:
-              - {id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1, host: '', essential: Always}
-            after:
-              type: A
-              data: 127.0.0.1
-              name: '@'
-              ttl: 1800
-              _dc2:
-              - {id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1, host: '', essential: Always}
           - before:
               type: TXT
               data: foo
@@ -94,7 +79,7 @@ tests:
               name: '@'
               ttl: 1800
               _dc2:
-              - {id: id2, providerId: exampleservice.domainconnect.org, serviceId: template1, host: '', essential: Always}
+              - {id: id1, providerId: exampleservice.domainconnect.org, serviceId: template1, host: '', essential: Always}
           compare_ownership: true
 
   # Moved from compliance/apply_sequence/apply_template_tests.yaml (#130): steps
@@ -295,8 +280,6 @@ tests:
           created: []
           deleted: []
           changed:
-          - before: {type: A, data: 192.0.2.1, name: www, ttl: 300}
-            after: {type: A, data: 192.0.2.1, name: www, ttl: 300}
           - before: {type: TXT, data: 'v=spf1 include:b.example include:a.example ~all', name: '@', ttl: 6000}
             after: {type: TXT, data: 'v=spf1 include:c.example include:b.example ~all', name: '@', ttl: 6000}
           contains:
@@ -2249,13 +2232,13 @@ tests:
             name: k
             ttl: 300
             _dc2:
-            - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+            - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
           - type: TXT
             data: g=new
             name: g
             ttl: 300
             _dc2:
-            - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+            - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
           created: []
           deleted: []
           changed:
@@ -2272,7 +2255,7 @@ tests:
               name: k
               ttl: 300
               _dc2:
-              - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
+              - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: keep}
           - before:
               type: TXT
               data: g=old
@@ -2286,7 +2269,7 @@ tests:
               name: g
               ttl: 300
               _dc2:
-              - {id: '9', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
+              - {id: '1', providerId: example.org, serviceId: groups, host: '', essential: Always, groupId: g}
           compare_ownership: true
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
@@ -2493,7 +2476,7 @@ tests:
             name: '@'
             ttl: 300
             _dc2:
-            - {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+            - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
           created: []
           deleted: []
           changed:
@@ -2510,7 +2493,7 @@ tests:
               name: '@'
               ttl: 300
               _dc2:
-              - {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: Always}
+              - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}
           compare_ownership: true
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
@@ -2552,14 +2535,14 @@ tests:
             name: '@'
             ttl: 300
             _dc2:
-            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+            - {id: '1', providerId: example.net, serviceId: two, host: '', essential: Always}
           created:
           - type: TXT
             data: two=1
             name: '@'
             ttl: 300
             _dc2:
-            - {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}
+            - {id: '1', providerId: example.net, serviceId: two, host: '', essential: Always}
           deleted: []
           changed:
           - before:
@@ -2807,7 +2790,7 @@ tests:
             name: '@'
             ttl: 300
             _dc2:
-            - {id: '3', providerId: example.org, serviceId: one, host: '', essential: Always}
+            - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
           created: []
           deleted: []
           changed:
@@ -2839,7 +2822,7 @@ tests:
               name: '@'
               ttl: 300
               _dc2:
-              - {id: '3', providerId: example.org, serviceId: one, host: '', essential: Always}
+              - {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}
           compare_ownership: true
 
   # Moved from compliance/apply_sequence/draft05_process_records_tests.yaml
@@ -2937,7 +2920,7 @@ tests:
             ttl: 300
             _dc2:
             - {preExisting: true, spfTerms: [mx, -all]}
-            - {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:c.example']}
+            - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:c.example']}
           created: []
           deleted: []
           changed:
@@ -2956,7 +2939,7 @@ tests:
               ttl: 300
               _dc2:
               - {preExisting: true, spfTerms: [mx, -all]}
-              - {id: '2', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:c.example']}
+              - {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:c.example']}
           compare_ownership: true
 
   # Moved from compliance/apply_sequence/process_records_tests.yaml (#130):
@@ -2995,7 +2978,7 @@ tests:
             name: '@'
             ttl: 500
             _dc2:
-            - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
           created: []
           deleted: []
           changed:
@@ -3012,7 +2995,7 @@ tests:
               name: '@'
               ttl: 500
               _dc2:
-              - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+              - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
           compare_ownership: true
 
   # Moved from compliance/apply_sequence/process_records_tests.yaml (#130):
@@ -3089,7 +3072,7 @@ tests:
             name: '@'
             ttl: 500
             _dc2:
-            - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
           created: []
           deleted: []
           changed:
@@ -3106,7 +3089,7 @@ tests:
               name: '@'
               ttl: 500
               _dc2:
-              - {id: def, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+              - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
           compare_ownership: true
 
   # Moved from compliance/apply_sequence/process_records_tests.yaml (#130):
@@ -3206,3 +3189,1379 @@ tests:
           - {type: TXT, data: newdata, name: '@', ttl: 400}
           deleted: []
           changed: []
+
+  # ---------------------------------------------------------------------------
+  # Full re-apply keeps the id of the single previous instance (#141), and a
+  # record that is the same afterwards (DNS data, TTL, owners) is not reported.
+  # ---------------------------------------------------------------------------
+  - id: d05_reapply_keeps_instance_id_a
+    description: Full re-apply keeps the instance id; an unchanged A record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_aaaa
+    description: Full re-apply keeps the instance id; an unchanged AAAA record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: AAAA, host: www, pointsTo: '2001:db8::1', ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: AAAA
+            name: www
+            data: 2001:db8::1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: AAAA
+            name: www
+            data: 2001:db8::1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: AAAA, host: www, pointsTo: '2001:db8::1', ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: AAAA
+            name: www
+            data: 2001:db8::1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_cname
+    description: Full re-apply keeps the instance id; an unchanged CNAME record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: CNAME
+            name: www
+            data: t.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: CNAME
+            name: www
+            data: t.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: CNAME
+            name: www
+            data: t.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_apexcname
+    description: Full re-apply keeps the instance id; an unchanged APEXCNAME record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: APEXCNAME, pointsTo: t.example.net, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: APEXCNAME
+            name: '@'
+            data: t.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: APEXCNAME
+            name: '@'
+            data: t.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: APEXCNAME, pointsTo: t.example.net, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: APEXCNAME
+            name: '@'
+            data: t.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_txt
+    description: Full re-apply keeps the instance id; an unchanged TXT record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: TXT, host: www, data: Some Text, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: TXT
+            name: www
+            data: Some Text
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: TXT
+            name: www
+            data: Some Text
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: TXT, host: www, data: Some Text, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: TXT
+            name: www
+            data: Some Text
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_mx
+    description: Full re-apply keeps the instance id; an unchanged MX record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: MX, host: www, pointsTo: mx.example.net, priority: 10, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: MX
+            name: www
+            data: mx.example.net
+            ttl: 300
+            priority: 10
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: MX
+            name: www
+            data: mx.example.net
+            ttl: 300
+            priority: 10
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: MX, host: www, pointsTo: mx.example.net, priority: 10, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: MX
+            name: www
+            data: mx.example.net
+            ttl: 300
+            priority: 10
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_ns
+    description: Full re-apply keeps the instance id; an unchanged NS record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: NS, host: www, pointsTo: ns.example.net, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: NS
+            name: www
+            data: ns.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: NS
+            name: www
+            data: ns.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: NS, host: www, pointsTo: ns.example.net, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: NS
+            name: www
+            data: ns.example.net
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_srv
+    description: Full re-apply keeps the instance id; an unchanged SRV record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: SRV, name: www, service: _sip, protocol: _tcp, target: sip.example.net, priority: 10, weight: 5, port: 5060, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: SRV
+            name: www
+            data: sip.example.net
+            ttl: 300
+            service: _sip
+            protocol: tcp
+            priority: 10
+            weight: 5
+            port: 5060
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: SRV
+            name: www
+            data: sip.example.net
+            ttl: 300
+            service: _sip
+            protocol: tcp
+            priority: 10
+            weight: 5
+            port: 5060
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: SRV, name: www, service: _sip, protocol: _tcp, target: sip.example.net, priority: 10, weight: 5, port: 5060, ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: SRV
+            name: www
+            data: sip.example.net
+            ttl: 300
+            service: _sip
+            protocol: tcp
+            priority: 10
+            weight: 5
+            port: 5060
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_caa
+    description: Full re-apply keeps the instance id; an unchanged CAA record is not reported
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.8, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: CAA
+            name: www
+            data: 0 issue "ca.example.net"
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: CAA
+            name: www
+            data: 0 issue "ca.example.net"
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.8
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+        - {type: A, host: other, pointsTo: 192.0.2.9, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: CAA
+            name: www
+            data: 0 issue "ca.example.net"
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: A
+            name: other
+            data: 192.0.2.9
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: other
+              data: 192.0.2.8
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: other
+              data: 192.0.2.9
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_ttl_change
+    description: A re-apply that only changes the TTL is reported, with the same instance id
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 600}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 600
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 600
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_shared_record
+    description: A re-apply of the first of two owners does not change a shared record, nor the order of its owners
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: a
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: q.example
+        service_id: t
+        unique_id: b
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: Always}
+            - {id: b, providerId: q.example, serviceId: t, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {id: a, providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {id: a, providerId: p.example, serviceId: s, host: '', essential: Always}
+              - {id: b, providerId: q.example, serviceId: t, host: '', essential: Always}
+          compare_ownership: true
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: c
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: Always}
+            - {id: b, providerId: q.example, serviceId: t, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed: []
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_pre_existing_record
+    description: A re-apply does not change a pre-existing record shared with the instance
+    input:
+      domain: example.com
+      zone_records:
+      - {type: A, name: www, data: 192.0.2.1, ttl: 300}
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {preExisting: true}
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before: {type: A, name: www, data: 192.0.2.1, ttl: 300}
+            after:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {preExisting: true}
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {preExisting: true}
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed: []
+          compare_ownership: true
+
+  - id: d05_reapply_several_instances_is_new_instance
+    description: A full re-apply with several previous instances is a new instance that replaces all of them
+    input:
+      domain: example.com
+      zone_records:
+      - type: A
+        name: www
+        data: 192.0.2.1
+        ttl: 300
+        _dc2:
+        - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+      - type: TXT
+        name: x
+        data: x
+        ttl: 300
+        _dc2:
+        - {id: '2', providerId: p.example, serviceId: s, host: '', essential: Always}
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: x, data: x, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '3'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '3', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: TXT
+            name: x
+            data: x
+            ttl: 300
+            _dc2:
+            - {id: '3', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {id: '3', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - before:
+              type: TXT
+              name: x
+              data: x
+              ttl: 300
+              _dc2:
+              - {id: '2', providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: TXT
+              name: x
+              data: x
+              ttl: 300
+              _dc2:
+              - {id: '3', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_instance_without_id_uses_unique_id
+    description: A previous instance without id gets the unique_id of the re-apply
+    input:
+      domain: example.com
+      zone_records:
+      - type: A
+        name: www
+        data: 192.0.2.1
+        ttl: 300
+        _dc2:
+        - {providerId: p.example, serviceId: s, host: '', essential: Always}
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '2', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {providerId: p.example, serviceId: s, host: '', essential: Always}
+            after:
+              type: A
+              name: www
+              data: 192.0.2.1
+              ttl: 300
+              _dc2:
+              - {id: '2', providerId: p.example, serviceId: s, host: '', essential: Always}
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_legacy_dc
+    description: The id is also kept from a stored _dc; the conversion to _dc2 alone is not a change
+    input:
+      domain: example.com
+      zone_records:
+      - type: A
+        name: www
+        data: 192.0.2.1
+        ttl: 300
+        _dc: {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed: []
+          compare_ownership: true
+
+  - id: d05_reapply_removed_record
+    description: A record no longer in the template is deleted; the rest keeps the instance id
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: x, data: x, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: TXT
+            name: x
+            data: x
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          - type: TXT
+            name: x
+            data: x
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted:
+          - type: TXT
+            name: x
+            data: x
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          changed: []
+          compare_ownership: true
+
+  - id: d05_group_reapply_unchanged_not_reported
+    description: A group re-apply does not report an unchanged record
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: x, data: x, ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '1'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always, groupId: g1}
+          - type: TXT
+            name: x
+            data: x
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always, groupId: g1}
+          - type: TXT
+            name: x
+            data: x
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: x, data: x, ttl: 300}
+        group_ids:
+        - g1
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: '2'
+        expect:
+          records:
+          - type: A
+            name: www
+            data: 192.0.2.1
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always, groupId: g1}
+          - type: TXT
+            name: x
+            data: x
+            ttl: 300
+            _dc2:
+            - {id: '1', providerId: p.example, serviceId: s, host: '', essential: Always}
+          created: []
+          deleted: []
+          changed: []
+          compare_ownership: true
+
+  - id: d05_reapply_keeps_instance_id_spf_two_templates
+    description: A re-apply with the same SPF rules does not change an SPF record with two contributors
+    input:
+      domain: example.com
+      zone_records: []
+      steps:
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: a
+        expect:
+          records:
+          - type: TXT
+            name: '@'
+            data: v=spf1 include:a.example ~all
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+          created:
+          - type: TXT
+            name: '@'
+            data: v=spf1 include:a.example ~all
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+          deleted: []
+          changed: []
+          compare_ownership: true
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: q.example
+        service_id: t
+        unique_id: b
+        expect:
+          records:
+          - type: TXT
+            name: '@'
+            data: v=spf1 include:b.example include:a.example ~all
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+            - {id: b, providerId: q.example, serviceId: t, host: '', essential: OnApply, spfTerms: ['include:b.example']}
+          created: []
+          deleted: []
+          changed:
+          - before:
+              type: TXT
+              name: '@'
+              data: v=spf1 include:a.example ~all
+              ttl: 300
+              _dc2:
+              - {id: a, providerId: p.example, serviceId: s, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+            after:
+              type: TXT
+              name: '@'
+              data: v=spf1 include:b.example include:a.example ~all
+              ttl: 300
+              _dc2:
+              - {id: a, providerId: p.example, serviceId: s, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+              - {id: b, providerId: q.example, serviceId: t, host: '', essential: OnApply, spfTerms: ['include:b.example']}
+          compare_ownership: true
+      - template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        host: ''
+        multi_aware: true
+        provider_id: p.example
+        service_id: s
+        unique_id: c
+        expect:
+          records:
+          - type: TXT
+            name: '@'
+            data: v=spf1 include:b.example include:a.example ~all
+            ttl: 300
+            _dc2:
+            - {id: a, providerId: p.example, serviceId: s, host: '', essential: OnApply, spfTerms: ['include:a.example']}
+            - {id: b, providerId: q.example, serviceId: t, host: '', essential: OnApply, spfTerms: ['include:b.example']}
+          created: []
+          deleted: []
+          changed: []
+          compare_ownership: true
