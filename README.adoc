@@ -917,7 +917,26 @@ templates = DomainConnectTemplates()
 available_templates = templates.templates
 ----
 
+This reads every file in the directory. To look up one template, use `get_template()`.
+
 ==== Methods
+
+===== get_template(provider_id, service_id)
+
+Returns a single template, or `None` if there is none with these ids. Only the file
+`<providerId>.<serviceId>.json` is opened, so it is fast in a large directory.
+
+[source,python]
+----
+from domainconnectzone import DomainConnectTemplates
+
+templates = DomainConnectTemplates()
+template = templates.get_template('exampleservice.domainconnect.org', 'template1')
+----
+
+The ids are compared case-insensitively. The result is also `None` if the file is not valid
+JSON, if it holds a template with other ids, or if an id is not a valid `dc-id`. Ids taken from
+a request can therefore be passed in directly.
 
 ===== validate_template(template, understood_extensions=None)
 

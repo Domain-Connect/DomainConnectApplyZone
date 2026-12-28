@@ -357,6 +357,42 @@ class DomainConnectTemplates(object):
                 }]
         return templates
 
+    def get_template(self, provider_id, service_id):
+        """
+        Get a single template by its ids, without reading the whole directory
+        (#59).
+
+        Only the file <providerId>.<serviceId>.json (lowercase) is opened.  The
+        ids are compared case-insensitively, like the file name in
+        DomainConnect(provider_id, service_id).
+
+        :param provider_id: The providerId of the template.
+        :type provider_id: str
+        :param service_id: The serviceId of the template.
+        :type service_id: str
+        :return: The template, or None if there is no such template: the file does
+            not exist, is not valid JSON or holds a template with other ids, or
+            an id is not a valid dc-id (so it is safe to pass in ids from a
+            request).
+        :rtype: dict or None
+        :raises: OSError: If the file exists but cannot be read.
+        """
+        if not is_valid_dc_id(provider_id) or not is_valid_dc_id(service_id):
+            return None
+        ids = (provider_id.lower(), service_id.lower())
+        try:
+            with open(os.path.join(self._template_path, '{}.{}.json'.format(*ids)),
+                      encoding='utf-8') as f:
+                template = json.load(f)
+        except (FileNotFoundError, ValueError):
+            return None
+        if not isinstance(template, dict):
+            return None
+        # The file name alone does not tell "a" + "b.c" from "a.b" + "c"
+        if tuple(str(template.get(k)).lower() for k in ('providerId', 'serviceId')) != ids:
+            return None
+        return template
+
     def validate_template(self, template, understood_extensions=None):
         """
         Validate a template.
