@@ -881,3 +881,17 @@ tests:
   d05_pointsto_not_relative_to_host_mx: {}
   d05_pointsto_not_relative_to_host_ns: {}
   d05_target_not_relative_to_host_srv: {}
+  d05_wildcard_absolute_domain_with_host_a: {}
+  d05_wildcard_absolute_domain_with_host_aaaa: {}
+  d05_wildcard_absolute_domain_with_host_cname: {}
+  d05_wildcard_absolute_domain_with_host_mx: {}
+  d05_wildcard_absolute_domain_with_host_ns: {}
+  d05_wildcard_absolute_domain_with_host_txt: {}
+  d05_wildcard_absolute_domain_with_host_spfm: {}
+  d05_wildcard_absolute_domain_with_host_caa: {}
+  d05_wildcard_absolute_domain_with_host_variable: {}
+  d05_wildcard_absolute_fqdn_with_host: {}
+  d05_wildcard_relative_with_host: {}
+  d05_wildcard_absolute_domain_with_host_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}

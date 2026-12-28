@@ -2551,3 +2551,268 @@ tests:
       outcome: success
       zone:
       - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5060 sip.example.net.}
+
+  # ---------------------------------------------------------------------------
+  # Absolute wildcard host names (trailing dot) with a host parameter
+  # ---------------------------------------------------------------------------
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_a
+    description: 'A: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.example.com.', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_aaaa
+    description: 'AAAA: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '*.example.com.', pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_cname
+    description: 'CNAME: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '*.example.com.', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_mx
+    description: 'MX: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '*.example.com.', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: MX, ttl: 300, rdata: 10 mx.example.net.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_ns
+    description: 'NS: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '*.example.com.', pointsTo: ns1.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_txt
+    description: 'TXT: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '*.example.com.', data: text, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: TXT, ttl: 300, rdata: '"text"'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_spfm
+    description: 'SPFM: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '*.example.com.', spfRules: 'include:a.example', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example ~all"'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_caa
+    description: 'CAA: ''*.example.com.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '*.example.com.', data: '0 issue "ca.example.net"', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: CAA, ttl: 300, rdata: '0 issue "ca.example.net"'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_variable
+    description: '''*.%domain%.'' is absolute, the host parameter is not added'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.%domain%.', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.example.com.', type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_fqdn_with_host
+    description: '''*.%fqdn%.'' is the wildcard below the applied host'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.%fqdn%.', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.example.com.', type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_relative_with_host
+    description: '''*'' is relative to the applied host'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.example.com.', type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 9.3.2, Section 3
+  - id: d05_wildcard_absolute_domain_with_host_srv
+    description: 'SRV: a wildcard name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '*.example.com.', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
