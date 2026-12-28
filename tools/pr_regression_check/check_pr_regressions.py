@@ -677,6 +677,9 @@ def main():
                          help="Max number of NEW PRs to fetch from GitHub this run")
     parser.add_argument("--refresh", action="store_true",
                          help="Re-fetch all PRs from GitHub, ignoring the cache")
+    parser.add_argument("--offline", action="store_true",
+                         help="Check only the cached PRs and never contact GitHub. "
+                              "Cannot be combined with --refresh or --limit.")
     parser.add_argument("--pr", type=int, default=None,
                          help="Only check a single PR number (must be cached or fetchable)")
     parser.add_argument("--compliance-mode", choices=COMPLIANCE_MODES, default=None,
@@ -737,11 +740,23 @@ def main():
     modes = [args.compliance_mode] if args.compliance_mode else list(COMPLIANCE_MODES)
     overrides = {mode: load_overrides(overrides_paths[mode]) for mode in modes}
 
+    if args.offline and (args.refresh or args.limit is not None):
+        print("--offline cannot be combined with --refresh or --limit", file=sys.stderr)
+        return 1
+
     known = {} if args.refresh else load_cache()
     if args.refresh:
         rewrite_cache({})
 
-    if args.pr is None or args.pr not in known or args.refresh:
+    if args.offline:
+        if not known:
+            print(f"--offline: no cached PRs in {PR_CACHE_FILE}", file=sys.stderr)
+            return 1
+        if args.pr is not None and args.pr not in known:
+            print(f"--offline: PR #{args.pr} is not in the cache", file=sys.stderr)
+            return 1
+        print(f"Offline: using {len(known)} cached PR(s)")
+    elif args.pr is None or args.pr not in known or args.refresh:
         print("Fetching merged PRs from GitHub" +
               (f" (limit {args.limit})" if args.limit else "") + "...")
         fetched_new = []
