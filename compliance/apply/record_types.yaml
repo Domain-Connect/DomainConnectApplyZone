@@ -582,3 +582,246 @@ tests:
       outcome: success
       zone:
       - {name: www.example.com., type: A, ttl: 300, rdata: 5.6.7.8}
+
+  # ---------------------------------------------------------------------------
+  # A and AAAA: only plain IP addresses
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_a_pointsto_prefix_length
+    description: 'A: a prefix length is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "192.0.2.1/32"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_a_pointsto_integer
+    description: 'A: the address as one number is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "3221225985"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_a_pointsto_hex
+    description: 'A: the address as a hexadecimal number is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "0xC0000201"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_a_pointsto_three_octets
+    description: 'A: three octets is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "192.0.2"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_a_pointsto_leading_space
+    description: 'A: a leading space is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: " 192.0.2.1"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_a_pointsto_trailing_newline
+    description: 'A: a trailing line break is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "192.0.2.1\n"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_a_pointsto_leading_zero
+    description: 'A: an octet with a leading zero is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "192.0.2.01"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_aaaa_pointsto_prefix_length
+    description: 'AAAA: a prefix length is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "2001:db8::1/128"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_aaaa_pointsto_integer
+    description: 'AAAA: the address as one number is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "42540766411282592856903984951653826561"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_aaaa_pointsto_leading_space
+    description: 'AAAA: a leading space is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: " 2001:db8::1"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address)
+  - id: d05_aaaa_pointsto_zone_index
+    description: 'AAAA: a zone index is not a plain IP address -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: "fe80::1%eth0"}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address), RFC 4291 Section 2.2
+  - id: d05_aaaa_pointsto_uncompressed
+    description: 'AAAA: uncompressed form is a valid IPv6 address'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: '2001:0db8:0000:0000:0000:0000:0000:0001'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '2001:0db8:0000:0000:0000:0000:0000:0001'}
+
+  # Spec: Section 6.2 (pointsTo of A and AAAA is an IP address), RFC 4291 Section 2.2
+  - id: d05_aaaa_pointsto_embedded_ipv4
+    description: 'AAAA: embedded ipv4 form is a valid IPv6 address'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {ip: '::ffff:192.0.2.1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '%ip%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 300, rdata: '::ffff:192.0.2.1'}

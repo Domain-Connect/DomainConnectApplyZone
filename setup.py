@@ -63,7 +63,6 @@ setup(
         'cryptography>=50.0.0',
         'dnspython>=2.9.2',
         'idna>=3.15',
-        'ipy>=1.1',
         'jsonschema>=4.0.0',
         'requests>=2.33.0',
         'validators>=0.20.0',
