@@ -1564,7 +1564,7 @@ tests:
         serviceId: test
         serviceName: Test
         records:
-        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 00080, target: sip.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '00080', target: sip.example.net, ttl: 300}
       zone: []
     expect: {outcome: error}
 
@@ -1576,7 +1576,7 @@ tests:
     input:
       domain: example.com
       host: ''
-      params: {v: 00080}
+      params: {v: '00080'}
       template:
         providerId: provider.example
         providerName: Provider Example
