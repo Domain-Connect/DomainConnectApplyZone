@@ -155,6 +155,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 
 ### Fixed
 
+- `get_publickey`: a TXT record at the key name without both `p` and `d` is ignored, whatever else
+  it contains; one with e.g. `a=ES256` made the verification fail (#163).
 - `get_publickey`: fragment data starting or ending with `n` was cut; multi-string TXT records
   are concatenated; invalid or duplicate fragment indexes give no key. The `key` must be a
   single DNS label.

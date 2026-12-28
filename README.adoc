@@ -840,7 +840,8 @@ otherwise (also in mode `"async"` without a signature, but not with
 `ignore_signature=True`). The character-strings of each record are concatenated, and
 the `d` fragments are joined in ascending order of `p`. A `p` that is not plain
 digits, a duplicate `p`, a record that is not valid UTF-8, or an `a`/`t`
-other than `RS256`/`x509` makes verification fail. These rules apply to both
+other than `RS256`/`x509` makes verification fail. A TXT record without
+both `p` and `d` is not a key record and is ignored. These rules apply to both
 APIs.
 
 ==== prompt
