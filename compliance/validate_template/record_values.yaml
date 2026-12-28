@@ -829,3 +829,42 @@ tests:
         records:
         - {type: TXT, host: '@', data: '"a\"b\\c\059"', ttl: 300}
     expect: {valid: true}
+  # Spec: Section 6.2
+  - id: d05_vt_lit_a_points_to_prefix_length
+    description: 'A: literal pointsTo 192.0.2.1/32 is not a plain IP address -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: '192.0.2.1/32', ttl: 300}
+    expect: {valid: false}
+  # Spec: Section 6.2
+  - id: d05_vt_lit_a_points_to_integer
+    description: 'A: literal pointsTo 3221225985 is not a plain IP address -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: '3221225985', ttl: 300}
+    expect: {valid: false}
+  # Spec: Section 6.2
+  - id: d05_vt_lit_aaaa_points_to_prefix_length
+    description: 'AAAA: literal pointsTo 2001:db8::1/128 is not a plain IP address -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1/128', ttl: 300}
+    expect: {valid: false}

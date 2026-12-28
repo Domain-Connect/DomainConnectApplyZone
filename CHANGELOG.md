@@ -36,6 +36,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   data (e.g. an unbalanced quote) raises `InvalidTemplate` (literal in the template; also in
   `validate_template`) or `InvalidData` (from a parameter). The library does not split text
   longer than 255 octets.
+- A and AAAA `pointsTo` must be a plain IP address (`InvalidData`, #158). 4.7.2 accepted e.g.
+  `192.0.2.1/32`, `3221225985` and `192.0.2`.
 - `ttl`, `priority`, `weight` and `port` must be plain numbers after substitution: no sign, no
   leading zero, priority/weight/port at most 65535 (`InvalidData`; 4.7.2 accepted e.g. `-1`,
   `0300` and `70000`).
@@ -73,7 +75,7 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   2.9.2 needs Python 3.11). On an older Python, `pip` installs an earlier release.
   The tests now also run on Python 3.13, 3.14 and 3.15. The library follows the Python release
   cycle from now on, see "Supported Python versions" in `README.adoc`.
-- New dependency `idna>=3.15`.
+- New dependency `idna>=3.15`; the dependency `ipy` was removed.
 - Raised minimum versions, so that no version with a known vulnerability is allowed:
   `cryptography>=50.0.0` (was 42.0.3), `dnspython>=2.9.2` (was 2.0.0) and `requests>=2.33.0`
   (was 2.31.0).

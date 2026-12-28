@@ -1,23 +1,21 @@
+import ipaddress
 import re
 import idna
 import validators
 
-import IPy
-
 
 def is_valid_pointsTo_ip(input, version):
-    """ 
-    Validates that the input is an IP address (version 4 or 6)
     """
-    try:
-        ip = IPy.IP(input)
-    except:
+    Validates that the input is a plain IP address in text form (version 4 or
+    6).  A prefix length, a number, a short form such as "192.0.2", white space
+    and an IPv6 zone index are not allowed (#158).
+    """
+    if not isinstance(input, str) or '%' in input:
         return False
-
-    if ip.version() == version and ip.len() == 1:
-        return True
-
-    return False
+    try:
+        return ipaddress.ip_address(input).version == version
+    except ValueError:
+        return False
 
 
 def is_valid_pointsTo_host(hostname):

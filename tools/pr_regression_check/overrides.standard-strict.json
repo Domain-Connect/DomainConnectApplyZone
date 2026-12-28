@@ -13339,5 +13339,37 @@
         ]
       }
     }
+  },
+  "1290": {
+    "godaddy.com": {
+      "aab": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "v1": " 1.2.3.4",
+              "dcv": "abc123.verify.godaddy.com"
+            },
+            "action": "ignore",
+            "reason": "Test link with a leading space in the IP address (v1 = ' 1.2.3.4'), rejected since #158."
+          }
+        ]
+      },
+      "aab_subdomain": {
+        "sub": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "sub",
+              "v1": " 1.2.3.4",
+              "dcv": "abc123.verify.godaddy.com"
+            },
+            "action": "ignore",
+            "reason": "Test link with a leading space in the IP address (v1 = ' 1.2.3.4'), rejected since #158."
+          }
+        ]
+      }
+    }
   }
 }
