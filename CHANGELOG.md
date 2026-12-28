@@ -21,8 +21,9 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - A template record `type` must be an uppercase RR type mnemonic (`dc-record-type`); otherwise
   `InvalidTemplate` is raised before anything changes, for every record of the template (4.7.2
   uppercased a lowercase type such as `txt`, and raised `TypeError` for e.g. `!INVALID`).
-- `apply_template` checks `syncPubKeyDomain` before a signature is verified and raises
-  `InvalidTemplate` for an invalid one (4.7.2: `InvalidSignature` after the DNS lookup).
+- `apply_template` checks `syncPubKeyDomain` and raises `InvalidTemplate` for an invalid one, also
+  with `ignore_signature=True` (#156; 4.7.2: `InvalidSignature` after the DNS lookup, and no check
+  with `ignore_signature`).
 - `domain` must be a valid domain name and `host` a valid record name (`InvalidData`).
 - The whole owner name of a record (record name plus domain) may have at most 253 octets
   (`InvalidData`, #157).

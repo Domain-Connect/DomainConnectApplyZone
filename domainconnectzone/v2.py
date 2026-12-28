@@ -289,8 +289,8 @@ class DomainConnect(_DomainConnectBase):
             or has a "crit" that is not a list of strings.
         :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
         :raises: InvalidTemplate: If syncPubKeyDomain is not a valid dc-pubkey-domain
-            (draft-05 Section 3, #80), in both modes, also without a signature (#156); not
-            checked with ignore_signature.  Checked after hostRequired, immediately before
+            (draft-05 Section 3, #80), in both modes, also without a signature and with
+            ignore_signature (#156).  Checked after hostRequired, immediately before
             signature verification.
         :raises: InvalidData: If a zone record 'id' is not a str or not unique (#130).
         :raises: InvalidGroupId: If group_ids is
@@ -327,10 +327,9 @@ class DomainConnect(_DomainConnectBase):
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
             # An invalid dc-pubkey-domain makes the template invalid, in both
-            # modes and also when there is no signature to verify (draft-05
-            # Section 6.1, #80, #156); checked before any key lookup.
-            if not ignore_signature:
-                check_sync_pub_key_domain(self.data)
+            # modes and also when no signature is verified (draft-05 Section 6.1,
+            # #80, #156); checked before any key lookup.
+            check_sync_pub_key_domain(self.data)
             _, sig, key = _split_signed_query_string(query_string)
             if mode == APPLY_MODE_SYNC or sig is not None or key is not None:
                 self.verify_sig(query_string, ignore_signature)
