@@ -14,13 +14,13 @@ from setuptools import setup, find_packages
 # ----------------------------------------
 DESCRIPTION = 'Domain Connect Zone Utility'
 LONG_DESCRIPTION = DESCRIPTION
-LONG_DESCRIPTION_CONTENT_TYPE = ''
+LONG_DESCRIPTION_CONTENT_TYPE = 'text/plain'
 # Place contents of README into 'LONG_DESCRIPTION' for display on pypi.org project page.
 here = os.path.abspath(os.path.dirname(__file__))
 try:
         with io.open(os.path.join(here, 'README.md'), encoding='utf-8') as f:
                     LONG_DESCRIPTION = '\n' + f.read()
-        LONG_DESCRIPTION_CONTENT_TYPE = 'text/plain',
+        LONG_DESCRIPTION_CONTENT_TYPE = 'text/markdown'
 except IOError:
         pass
 
@@ -56,6 +56,7 @@ setup(
     author='domainconnect.org',
     url='https://github.com/Domain-Connect/domainconnectzone',
     long_description=LONG_DESCRIPTION,
+    long_description_content_type=LONG_DESCRIPTION_CONTENT_TYPE,
     packages=find_packages(exclude=["test", "test.*"]),
     python_requires='>=3.11',
     install_requires=[

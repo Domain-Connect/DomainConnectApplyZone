@@ -34,6 +34,9 @@ unit test — stop and ask the user whether it's an intended behavior change
 # Fetch up to N additional not-yet-cached merged PRs, then check everything cached
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --limit 500
 
+# Check only the cached PRs, without contacting GitHub
+.venv/bin/python tools/pr_regression_check/check_pr_regressions.py --offline
+
 # Check one specific PR (fetches it if not already cached)
 .venv/bin/python tools/pr_regression_check/check_pr_regressions.py --pr 1842
 
@@ -54,6 +57,12 @@ unit test — stop and ask the user whether it's an intended behavior change
 
 Requires the `gh` CLI, authenticated with access to
 `Domain-Connect/Templates` (public repo, so any authenticated token works).
+
+Where GitHub is not reachable, e.g. in a sandbox, run the tool once on a
+machine that has access, copy `.cache/prs.jsonl` to the same path and use
+`--offline`. It checks only what is in the cache, so newer PRs are missing
+until the file is copied again. `--offline` cannot be combined with
+`--refresh` or `--limit`, and fails if the cache is empty.
 
 PRs are fetched newest-first and cached in `.cache/prs.jsonl` (gitignored),
 one JSON object per line, so repeated runs only fetch PRs not already seen.

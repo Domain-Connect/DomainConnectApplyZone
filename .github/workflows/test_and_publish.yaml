@@ -134,6 +134,6 @@ jobs:
         name: dist-files
         path: dist
     - name: Build and publish to PyPI
-      uses: pypa/gh-action-pypi-publish@v1.13.0
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
       with:
         skip_existing: true
