@@ -22,10 +22,10 @@ the full description.
    :func:`domainconnectzone.process_records`,
    :func:`domainconnectzone.DomainConnectImpl.get_records_variables`,
    ``domainconnectzone.DomainConnectTemplates.get_variable_names``) keeps its
-   pre-draft-05 (legacy) behaviour and the 4.7.2 signatures, and is
+   pre-draft-05 (legacy) behaviour and the 4.7.3 signatures, and is
    deprecated: it emits a ``DeprecationWarning``. Some changes of 5.0.0
    apply to both APIs; see ``CHANGELOG.md``. Step by step instructions
-   are in "Migrating from 4.7.2 to 5.0.0" in ``README.adoc``.
+   are in "Migrating from 4.7.3 to 5.0.0" in ``README.adoc``.
 
 Usage::
 
