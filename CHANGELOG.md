@@ -130,7 +130,8 @@ are in "Migrating from 4.7.3 to 5.0.0" in `README.adoc`.
   - an SRV `protocol` without the leading `_` (`tcp`) is rejected (the existing API accepts it,
     as in 4.7.3);
   - `@` as the `host` argument raises `InvalidData` (draft-05 Section 8.3.2: the host is a
-    domain name or empty; #43). The existing API still treats it as the apex;
+    domain name or empty; #43). The existing API behaves as in 4.7.3: it accepts `@` for
+    template records at the apex (`@`), any other record name raises `InvalidData`;
   - a template host or name that is `@` only because of a variable value (`%v%` with `v=@`)
     raises `InvalidData` (draft-05 Section 6.2; #53). Only a literal `@` in the template means
     the root; send an empty value instead. The existing API still treats it as the root.
