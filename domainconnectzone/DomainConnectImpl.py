@@ -394,10 +394,10 @@ def resolve_variables(input_, domain, host, params, recordKey):
                 remainder = '@'
             elif remainder.endswith('.' + domain + '.'):
                 remainder = remainder[0:len(remainder) - len('.' + domain + '.')]
-            # Re-attach the wildcard prefix.  '@' doesn't make sense under a
-            # wildcard so keep the host label instead.
+            # Re-attach the wildcard prefix.  '@' (the absolute name of the
+            # domain, #160) doesn't make sense under a wildcard.
             if not remainder or remainder == '@':
-                input_ = wildcard_prefix.rstrip('.') if not host else '*.' + host
+                input_ = '*'
             else:
                 input_ = '*.' + remainder
         else:

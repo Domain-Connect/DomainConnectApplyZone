@@ -138,6 +138,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
     given. Names are lowercased before the check, also `syncPubKeyDomain` and
     `syncRedirectDomain` in `validate_template` (`Bücher.de` is accepted);
   - SRV target `.` ("service not available");
+  - an absolute wildcard host for the domain (`*.example.com.`) is no longer placed below the
+    `host` argument (4.7.2: `*.bar` instead of `*` with host `bar`; #160);
   - multi-aware ownership metadata (`_dc`, `_dc2`) carries the `groupId` of the template record;
   - `is_active_record` / `get_active_records` in `DomainConnectImpl` (draft-05 group rule);
   - `understood_extensions` on `DomainConnectTemplates(...)` and `validate_template`;
