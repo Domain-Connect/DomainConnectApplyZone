@@ -1448,5 +1448,434 @@
         ]
       }
     }
+  },
+  "4274": {
+    "lettr.com": {
+      "mail-send-and-receive-eu": {
+        "": [
+          {
+            "params": {
+              "domain": " example.com",
+              "host": "",
+              "group": [
+                "spf",
+                "dkim",
+                "dmarc",
+                "inbound"
+              ],
+              "cnameDomain": "",
+              "spfDomain": "@",
+              "dkimSelector": "scph1226",
+              "dkimValue": " v=DKIM1;k=rsa;h=sha256;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A",
+              "dmarcTxtValue": " v=DMARC1;p=none;",
+              "trackingDomain": "",
+              "certificateValue": "",
+              "storageDomain": "",
+              "storageCertificateValue": "",
+              "inboundMXDomain": "inbound"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: ' example.com'"
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": " example.com",
+              "host": "mail",
+              "group": [
+                "cname",
+                "dkim",
+                "dmarc"
+              ],
+              "cnameDomain": "@",
+              "spfDomain": "@",
+              "dkimSelector": "scph1226",
+              "dkimValue": " v=DKIM1;k=rsa;h=sha256;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A",
+              "dmarcTxtValue": " v=DMARC1;p=none;",
+              "trackingDomain": "",
+              "certificateValue": "",
+              "storageDomain": "",
+              "storageCertificateValue": "",
+              "inboundMXDomain": "inbound"
+            },
+            "action": "expect_error",
+            "reason": "#79 Q14: domain parameter validated",
+            "exception": "InvalidData",
+            "message": "Invalid domain: ' example.com'"
+          }
+        ]
+      }
+    }
+  },
+  "4202": {
+    "ekrasunya.com": {
+      "ekmail": {
+        "": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "",
+              "group": [
+                "core",
+                "dkim",
+                "ses",
+                "dmarc",
+                "bimi"
+              ],
+              "verify": "ekm-verify-3f9a1c2b7d",
+              "dkimkey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest",
+              "dkim1": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
+              "dkim2": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2",
+              "dkim3": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8",
+              "sesregion": "eu-west-1",
+              "bimi": "https://mail.ekrasunya.com/bimi/example.svg; a="
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mx1.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mx2.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 20
+                },
+                {
+                  "type": "TXT",
+                  "name": "_ekmail-verify",
+                  "data": "ekm-verify-3f9a1c2b7d",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "ek1._domainkey",
+                  "data": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6._domainkey",
+                  "data": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2._domainkey",
+                  "data": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8._domainkey",
+                  "data": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "bounce",
+                  "data": "feedback-smtp.eu-west-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "bounce",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "default._bimi",
+                  "data": "v=BIMI1; l=https://mail.ekrasunya.com/bimi/example.svg; a=",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mx1.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "@",
+                  "data": "mx2.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 20
+                },
+                {
+                  "type": "TXT",
+                  "name": "_ekmail-verify",
+                  "data": "ekm-verify-3f9a1c2b7d",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "ek1._domainkey",
+                  "data": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6._domainkey",
+                  "data": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2._domainkey",
+                  "data": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8._domainkey",
+                  "data": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "bounce",
+                  "data": "feedback-smtp.eu-west-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "bounce",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "@",
+                  "data": "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "default._bimi",
+                  "data": "v=BIMI1; l=https://mail.ekrasunya.com/bimi/example.svg; a=",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ],
+        "mail": [
+          {
+            "params": {
+              "domain": "example.com",
+              "host": "mail",
+              "group": [
+                "core",
+                "dkim",
+                "ses",
+                "dmarc",
+                "bimi"
+              ],
+              "verify": "ekm-verify-3f9a1c2b7d",
+              "dkimkey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest",
+              "dkim1": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
+              "dkim2": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2",
+              "dkim3": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8",
+              "sesregion": "eu-west-1",
+              "bimi": "https://mail.ekrasunya.com/bimi/example.svg; a="
+            },
+            "action": "override_expected",
+            "reason": "#76 (Q3a/Q4a): two SPFM records at one host give one merged SPF record (rules in template order, first SPFM's TTL) instead of two SPF records (RFC 7208 4.5)",
+            "dc_apply_result": {
+              "new_records": [
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx1.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx2.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 20
+                },
+                {
+                  "type": "TXT",
+                  "name": "_ekmail-verify.mail",
+                  "data": "ekm-verify-3f9a1c2b7d",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "ek1._domainkey.mail",
+                  "data": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6._domainkey.mail",
+                  "data": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2._domainkey.mail",
+                  "data": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8._domainkey.mail",
+                  "data": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "bounce.mail",
+                  "data": "feedback-smtp.eu-west-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "bounce.mail",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@mail.example.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "default._bimi.mail",
+                  "data": "v=BIMI1; l=https://mail.ekrasunya.com/bimi/example.svg; a=",
+                  "ttl": 3600
+                }
+              ],
+              "deleted_records": [],
+              "final_records": [
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx1.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "MX",
+                  "name": "mail",
+                  "data": "mx2.ekrasunya.com",
+                  "ttl": 3600,
+                  "priority": 20
+                },
+                {
+                  "type": "TXT",
+                  "name": "_ekmail-verify.mail",
+                  "data": "ekm-verify-3f9a1c2b7d",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "ek1._domainkey.mail",
+                  "data": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtest",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6._domainkey.mail",
+                  "data": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2._domainkey.mail",
+                  "data": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "CNAME",
+                  "name": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8._domainkey.mail",
+                  "data": "g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8.dkim.amazonses.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "MX",
+                  "name": "bounce.mail",
+                  "data": "feedback-smtp.eu-west-1.amazonses.com",
+                  "ttl": 3600,
+                  "priority": 10
+                },
+                {
+                  "type": "TXT",
+                  "name": "bounce.mail",
+                  "data": "v=spf1 include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "mail",
+                  "data": "v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all",
+                  "ttl": 6000
+                },
+                {
+                  "type": "TXT",
+                  "name": "_dmarc.mail",
+                  "data": "v=DMARC1; p=none; rua=mailto:dmarc@mail.example.com",
+                  "ttl": 3600
+                },
+                {
+                  "type": "TXT",
+                  "name": "default._bimi.mail",
+                  "data": "v=BIMI1; l=https://mail.ekrasunya.com/bimi/example.svg; a=",
+                  "ttl": 3600
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 }
