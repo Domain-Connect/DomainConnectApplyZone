@@ -1,0 +1,300 @@
+# Domain Connect compliance suite (verify_signature).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: verify_signature
+description: "Signature verification of the synchronous flow"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # Verification (Section 8.3.4)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_valid
+    description: Valid signature, sig given base64 (percent-decoded)
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+    expect: {valid: true}
+
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_tampered
+    description: Tampered signature
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Atlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_qs_changed
+    description: Query string differs from the signed one
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&x=1&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_missing
+    description: No sig
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&key=_dck1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_not_published
+    description: No key published under the given key label
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck2"
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # sig encodings, key label, key records
+  # ---------------------------------------------------------------------------
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_percent_encoded
+    description: sig as it appears in the raw query string (percent-encoded)
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg%2Fcf7s12%2BUmE%2FqomLGFKASm6Aw0%2BG8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS%2F5uVB%2FtROKXSHD6aggrCThY6miY02Bt1kyFVCxbc%2FwplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs%2BlBtP3gK%2FUp7wSpw9G%2Fsdx1iLfurrOjjMM9bLrpD79anX9gW%2FsgLnhc2eF0LII%2BPE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u%2BB3r396dU%2BXY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA%3D%3D&key=_dck1"
+    expect: {valid: true}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_with_dot_rejected
+    description: key must be a single dc-key-label; a key with a dot is rejected even if records exist there
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+        _dck1.attacker.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1.attacker"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_record_split_over_strings
+    description: Public key record split into several character-strings
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0
+          - p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+    expect: {valid: true}
+
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_malformed_key_record
+    description: Malformed key record (p=x) fails verification cleanly
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=x,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # dc-key-label rule (LDH or underscore label, 1-63
+  # octets), malformed sig escape, strict base64
+  # ---------------------------------------------------------------------------
+  # Spec issue: Domain-Connect/spec#239 (any LDH label accepted as key)
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_ldh_label
+    description: Plain LDH key label is accepted
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        key1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key1"
+    expect: {valid: true}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_xn_label
+    description: xn-- A-label key is accepted
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        xn--bcher-kva.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=xn--bcher-kva"
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#239 (any LDH label accepted as key)
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_ldh_63_octets
+    description: LDH key label of 63 octets is accepted
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    expect: {valid: true}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_underscore_63_octets
+    description: Underscore key label of 63 octets is accepted
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    expect: {valid: true}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_leading_hyphen_rejected
+    description: Key label starting with a hyphen is rejected
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        -key1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=-key1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_trailing_hyphen_rejected
+    description: Key label ending with a hyphen is rejected
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        key1-.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key1-"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_ldh_too_long_rejected
+    description: LDH key label of 64 octets is rejected
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_underscore_too_long_rejected
+    description: Underscore key label of 64 octets is rejected
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_inner_underscore_rejected
+    description: Underscore inside an LDH label is rejected
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        key_1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key_1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_underscore_label_inner_underscore_rejected
+    description: Underscore label with a further underscore is rejected, even if records exist there
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck_1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck_1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_invalid_character_rejected
+    description: Key label with a character outside LDH is rejected
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        key*1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=key*1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 6.4, Section 3
+  - id: d05_sig_key_bare_underscore_rejected
+    description: A lone underscore is not a key label
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_malformed_escape
+    description: Malformed percent escape in sig fails verification
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg%2Gcf7s12+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+    expect: {valid: false}
+
+  # Spec: Section 8.3.4, Section 8.3.2.1
+  - id: d05_sig_invalid_base64_character
+    description: sig with a character outside the base64 alphabet fails (strict decoding)
+    input:
+      sync_pub_key_domain: keys.example.net
+      dns:
+        _dck1.keys.example.net:
+        - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+        - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+      query_string: "domain=example.com&host=www&IP=192.0.2.1&RANDOMTEXT=shm%3A1551036164%3Ahello&sig=Ctlg/cf7s1!2+UmE/qomLGFKASm6Aw0+G8YDl27GKPG9Y7OybIQkt35Pbbe1ZUFMBjKOMuXVvUAF6kAM2LnS/5uVB/tROKXSHD6aggrCThY6miY02Bt1kyFVCxbc/wplCNYA3bfK8lHf44tbOtXzUsvhnZtHNTyUBczGojelKlYmKyvRG3pygXhVv51UUs+lBtP3gK/Up7wSpw9G/sdx1iLfurrOjjMM9bLrpD79anX9gW/sgLnhc2eF0LII+PE76L8qgHFlDwo2KlGCmBKJmrrUyLPJ0u+B3r396dU+XY7Cwrhg8uCbR2ecNrdzuHfHFQX5Oc6swUcqtw3jK9NCTJA==&key=_dck1"
+    expect: {valid: false}

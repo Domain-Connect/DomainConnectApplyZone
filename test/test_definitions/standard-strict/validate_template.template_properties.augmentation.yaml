@@ -1,0 +1,87 @@
+# Strict augmentation (issue #121) of ../../../compliance/validate_template/template_properties.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: validate_template/template_properties.yaml
+tests:
+  d05_vt_base_valid: {}
+  d05_vt_unknown_property_accepted: {}
+  d05_vt_vendor_property_accepted: {}
+  d05_vt_provider_id_too_long: {}
+  d05_vt_crit_template_unknown_present: {}
+  d05_vt_crit_template_unknown_unprefixed_present: {}
+  d05_vt_crit_template_listed_absent: {}
+  d05_vt_crit_template_caller_handled: {}
+  d05_vt_crit_template_not_a_list: {}
+  d05_vt_template_crit_empty: {}
+  d05_vt_version_leading_zero: {}
+  d05_vt_template_spec_version_zero: {}
+  d05_vt_logo_url_not_https: {}
+  d05_vt_provider_name_empty: {}
+  d05_vt_service_name_too_long: {}
+  d05_vt_description_too_long: {}
+  d05_vt_variable_description_too_long: {}
+  d05_vt_provider_id_missing: {}
+  d05_vt_service_id_missing: {}
+  d05_vt_provider_name_missing: {}
+  d05_vt_service_name_missing: {}
+  d05_vt_records_missing: {}
+  d05_vt_records_not_a_list: {}
+  d05_vt_provider_id_63_octets: {}
+  d05_vt_service_id_too_long: {}
+  d05_vt_provider_id_space: {}
+  d05_vt_service_id_not_string: {}
+  d05_vt_provider_name_max_length: {}
+  d05_vt_provider_name_unicode: {}
+  d05_vt_provider_name_control_char: {}
+  d05_vt_service_name_c1_control: {}
+  d05_vt_service_name_noncharacter: {}
+  d05_vt_service_name_empty: {}
+  d05_vt_provider_name_not_string: {}
+  d05_vt_description_empty: {}
+  d05_vt_description_max_length: {}
+  d05_vt_description_newline_tab: {}
+  d05_vt_variable_description_del: {}
+  d05_vt_description_not_string: {}
+  d05_vt_version_large: {}
+  d05_vt_version_absent: {}
+  d05_vt_version_zero: {}
+  d05_vt_version_negative: {}
+  d05_vt_version_string: {}
+  d05_vt_version_float: {}
+  d05_vt_version_bool: {}
+  d05_vt_template_spec_version_one: {}
+  d05_vt_template_spec_version_unsupported: {}
+  d05_vt_template_spec_version_string: {}
+  d05_vt_logo_url_https: {}
+  d05_vt_logo_url_https_uppercase: {}
+  d05_vt_logo_url_no_host: {}
+  d05_vt_logo_url_not_uri: {}
+  d05_vt_logo_url_ftp: {}
+  d05_vt_logo_url_not_string: {}
+  d05_vt_bool_syncblock_true: {}
+  d05_vt_bool_syncblock_string: {}
+  d05_vt_bool_shared_true: {}
+  d05_vt_bool_shared_string: {}
+  d05_vt_bool_sharedprovidername_true: {}
+  d05_vt_bool_sharedprovidername_string: {}
+  d05_vt_bool_sharedservicename_true: {}
+  d05_vt_bool_sharedservicename_string: {}
+  d05_vt_bool_multiinstance_true: {}
+  d05_vt_bool_multiinstance_string: {}
+  d05_vt_bool_warnphishing_true: {}
+  d05_vt_bool_warnphishing_string: {}
+  d05_vt_bool_hostrequired_true: {}
+  d05_vt_bool_hostrequired_string: {}
+  d05_vt_bool_multi_instance_number: {}
+  d05_vt_property_name_alnum: {}
+  d05_vt_property_name_underscore: {}
+  d05_vt_property_name_hyphen: {}
+  d05_vt_property_name_vnd_digit: {}
+  d05_vt_property_name_vnd_empty_label: {}
+  d05_vt_property_name_vnd_only: {}
+  d05_vt_template_crit_entry_not_in_grammar: {}
+  d05_vt_template_crit_entry_vnd: {}

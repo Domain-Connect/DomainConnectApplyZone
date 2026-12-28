@@ -1,0 +1,86 @@
+# Strict augmentation (issue #121) of ../../../compliance/validate_template/variables.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: validate_template/variables.yaml
+tests:
+  d05_vt_variable_name_not_in_grammar: {}
+  d05_vt_variable_name_reserved_redirect_uri: {}
+  d05_vt_variable_name_reserved_state: {}
+  d05_vt_at_not_alone_in_host: {}
+  d05_vt_at_in_a_points_to: {}
+  d05_vt_at_in_ns_points_to: {}
+  d05_vt_rec_reserved_variable_a: {}
+  d05_vt_rec_reserved_variable_uppercase_a: {}
+  d05_vt_rec_reserved_variable_aaaa: {}
+  d05_vt_rec_reserved_variable_uppercase_aaaa: {}
+  d05_vt_rec_reserved_variable_cname: {}
+  d05_vt_rec_reserved_variable_uppercase_cname: {}
+  d05_vt_rec_reserved_variable_apexcname: {}
+  d05_vt_rec_reserved_variable_uppercase_apexcname: {}
+  d05_vt_rec_reserved_variable_txt: {}
+  d05_vt_rec_reserved_variable_uppercase_txt: {}
+  d05_vt_rec_reserved_variable_mx: {}
+  d05_vt_rec_reserved_variable_uppercase_mx: {}
+  d05_vt_rec_reserved_variable_ns: {}
+  d05_vt_rec_reserved_variable_uppercase_ns: {}
+  d05_vt_rec_reserved_variable_srv: {}
+  d05_vt_rec_reserved_variable_uppercase_srv: {}
+  d05_vt_rec_reserved_variable_caa: {}
+  d05_vt_rec_reserved_variable_uppercase_caa: {}
+  d05_vt_rec_reserved_variable_spfm: {}
+  d05_vt_rec_reserved_variable_uppercase_spfm: {}
+  d05_vt_rec_reserved_variable_redir301: {}
+  d05_vt_rec_reserved_variable_uppercase_redir301: {}
+  d05_vt_var_reserved_providerid: {}
+  d05_vt_var_reserved_serviceid: {}
+  d05_vt_var_reserved_providername: {}
+  d05_vt_var_reserved_servicename: {}
+  d05_vt_var_reserved_groupid: {}
+  d05_vt_var_reserved_sig: {}
+  d05_vt_var_reserved_key: {}
+  d05_vt_var_reserved_crit: {}
+  d05_vt_var_reserved_client_id: {}
+  d05_vt_var_reserved_response_type: {}
+  d05_vt_var_reserved_scope: {}
+  d05_vt_var_reserved_redirect_uri: {}
+  d05_vt_var_reserved_state: {}
+  d05_vt_var_reserved_mixed_case: {}
+  d05_vt_var_reserved_domain_other_case: {}
+  d05_vt_var_builtin_domain_host_fqdn: {}
+  d05_vt_var_reserved_prefix_lookalike: {}
+  d05_vt_var_reserved_in_ttl: {}
+  d05_vt_var_reserved_in_srv_protocol: {}
+  d05_vt_at_in_host_a: {}
+  d05_vt_at_with_variable_in_host_a: {}
+  d05_vt_at_in_host_aaaa: {}
+  d05_vt_at_with_variable_in_host_aaaa: {}
+  d05_vt_at_in_host_cname: {}
+  d05_vt_at_with_variable_in_host_cname: {}
+  d05_vt_at_in_host_txt: {}
+  d05_vt_at_with_variable_in_host_txt: {}
+  d05_vt_at_in_host_mx: {}
+  d05_vt_at_with_variable_in_host_mx: {}
+  d05_vt_at_in_host_ns: {}
+  d05_vt_at_with_variable_in_host_ns: {}
+  d05_vt_at_in_host_caa: {}
+  d05_vt_at_with_variable_in_host_caa: {}
+  d05_vt_at_in_host_spfm: {}
+  d05_vt_at_with_variable_in_host_spfm: {}
+  d05_vt_at_alone_points_to_cname: {}
+  d05_vt_at_not_alone_points_to_cname: {}
+  d05_vt_at_alone_points_to_mx: {}
+  d05_vt_at_not_alone_points_to_mx: {}
+  d05_vt_at_alone_points_to_apexcname: {}
+  d05_vt_at_not_alone_points_to_apexcname: {}
+  d05_vt_at_in_aaaa_points_to: {}
+  d05_vt_at_alone_srv_name_target: {}
+  d05_vt_at_not_alone_srv_target: {}
+  d05_vt_at_not_alone_srv_name: {}
+  d05_vt_at_in_redir_target_url: {}
+  d05_vt_at_in_txt_data: {}
+  d05_vt_var_fqdn_other_case: {}
+  d05_vt_var_host_other_case: {}

@@ -1,0 +1,2089 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "The ttl field: literal, variable, invalid values and clamping"
+tests:
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_at_ttl_invalid
+    description: Negative TTL -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: d05
+        serviceName: Draft 05
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # Numeric fields after substitution
+  # ---------------------------------------------------------------------------
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_a
+    description: 'A: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_aaaa
+    description: 'AAAA: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_cname
+    description: 'CNAME: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_ttl_negative_apexcname
+    description: 'APEXCNAME: negative ttl -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_txt
+    description: 'TXT: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_mx
+    description: 'MX: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_ns
+    description: 'NS: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_srv
+    description: 'SRV: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_caa
+    description: 'CAA: negative ttl -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_a
+    description: 'A: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_aaaa
+    description: 'AAAA: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_cname
+    description: 'CNAME: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_ttl_variable_non_numeric_apexcname
+    description: 'APEXCNAME: ttl variable with a non-numeric value -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_txt
+    description: 'TXT: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_mx
+    description: 'MX: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_ns
+    description: 'NS: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_srv
+    description: 'SRV: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_numeric_caa
+    description: 'CAA: ttl variable with a non-numeric value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: abc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_a
+    description: 'A: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_aaaa
+    description: 'AAAA: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_cname
+    description: 'CNAME: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_ttl_variable_negative_apexcname
+    description: 'APEXCNAME: ttl variable with a negative value -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_txt
+    description: 'TXT: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_mx
+    description: 'MX: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_ns
+    description: 'NS: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_srv
+    description: 'SRV: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_negative_caa
+    description: 'CAA: ttl variable with a negative value -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '-5'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_no_policy_unchanged
+    description: Without a policy, TTLs are used as given
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 1}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 1, rdata: 192.0.2.1}
+
+  # ---------------------------------------------------------------------------
+  # Rules: ASCII digits only, no leading zeros (a single 0 is
+  # valid), TTL clamped to 2147483647
+  # ---------------------------------------------------------------------------
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_a
+    description: 'A: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_aaaa
+    description: 'AAAA: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_cname
+    description: 'CNAME: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_ttl_leading_zero_apexcname
+    description: 'APEXCNAME: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_txt
+    description: 'TXT: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_mx
+    description: 'MX: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_ns
+    description: 'NS: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_srv
+    description: 'SRV: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_caa
+    description: 'CAA: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_leading_zero_spfm
+    description: 'SPFM: ttl ''0300'' (leading zero) -> error'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: '0300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_a
+    description: 'A: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_aaaa
+    description: 'AAAA: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 0, rdata: '2001:db8::1'}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_cname
+    description: 'CNAME: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 0, rdata: target.example.net.}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_ttl_zero_apexcname
+    description: 'APEXCNAME: ttl 0 is valid'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 0, rdata: target.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_txt
+    description: 'TXT: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"hello"'}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_mx
+    description: 'MX: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 0, rdata: 10 mx.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_ns
+    description: 'NS: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 0, rdata: ns1.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_srv
+    description: 'SRV: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 0, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_caa
+    description: 'CAA: ttl 0 is valid'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 0, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_zero_spfm
+    description: 'SPFM: ttl 0 is valid'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 0}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 0, rdata: '"v=spf1 include:spf.example.net ~all"'}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_a
+    description: 'A: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_aaaa
+    description: 'AAAA: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: AAAA, ttl: 2147483647, rdata: '2001:db8::1'}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_cname
+    description: 'CNAME: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 2147483647, rdata: target.example.net.}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC) (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_apexcname
+    description: 'APEXCNAME: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 2147483647, rdata: target.example.net.}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_txt
+    description: 'TXT: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"hello"'}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_mx
+    description: 'MX: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: MX, ttl: 2147483647, rdata: 10 mx.example.net.}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_ns
+    description: 'NS: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.example.com., type: NS, ttl: 2147483647, rdata: ns1.example.net.}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_srv
+    description: 'SRV: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 2147483647, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_caa
+    description: 'CAA: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 2147483647, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_above_max_clamped_spfm
+    description: 'SPFM: ttl above 2147483647 is clamped to 2147483647'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 2147483648}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 2147483647, rdata: '"v=spf1 include:spf.example.net ~all"'}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_a
+    description: 'A: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_aaaa
+    description: 'AAAA: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_cname
+    description: 'CNAME: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_ttl_variable_leading_zero_apexcname
+    description: 'APEXCNAME: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_txt
+    description: 'TXT: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_mx
+    description: 'MX: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_ns
+    description: 'NS: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_srv
+    description: 'SRV: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_caa
+    description: 'CAA: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_zero_spfm
+    description: 'SPFM: ttl variable ''0300'' (leading zero) -> error'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_max_unchanged
+    description: ttl 2147483647 is unchanged
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2147483647}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_ttl_variable_above_max_clamped
+    description: ttl variable 99999999999 is clamped to 2147483647
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '99999999999'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 2147483647, rdata: 192.0.2.1}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_zero
+    description: ttl variable '0' is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 0, rdata: 192.0.2.1}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_string_digits
+    description: ttl as a digit string '300' is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '300'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_plus
+    description: ttl literal '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '+300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_plus
+    description: ttl variable value '+300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '+300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_leading_space
+    description: ttl literal ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: ' 300'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_leading_space
+    description: ttl variable value ' 300' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: ' 300'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_trailing_space
+    description: ttl literal '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '300 '}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_trailing_space
+    description: ttl variable value '300 ' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '300 '}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_underscore
+    description: ttl literal '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '1_000'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_underscore
+    description: ttl variable value '1_000' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '1_000'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_non_ascii_digits
+    description: ttl literal '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: ٣٠٠}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_non_ascii_digits
+    description: ttl variable value '٣٠٠' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: ٣٠٠}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_empty
+    description: ttl literal '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: ''}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_empty
+    description: ttl variable value '' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_decimal
+    description: ttl literal '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '300.0'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_decimal
+    description: ttl variable value '300.0' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '300.0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_hex
+    description: ttl literal '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '0x1f'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_hex
+    description: ttl variable value '0x1f' -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: '0x1f'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_float
+    description: ttl JSON float 300.0 -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300.0}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_literal_bool
+    description: ttl JSON boolean true -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: true}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_int_param
+    description: ttl variable whose parameter value is an integer 300 is valid
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: 300}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_bool_param
+    description: ttl variable whose parameter value is a boolean -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: true}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_variable_float_param
+    description: ttl variable whose parameter value is a float -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {t: 300.0}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: d05_ttl_negative_spfm
+    description: 'SPFM: negative ttl -> error'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: -5}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # TTL, priority, weight, port as strings and single-variable expressions
+  # ---------------------------------------------------------------------------
+
+  # Spec: Section 6.2, Section 3
+  - id: ttl_as_string_a
+    description: A record with ttl supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '300'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 300, rdata: 1.2.3.4}
+
+  # Spec: Section 6.2, Section 3
+  - id: ttl_as_variable_a
+    description: A record with ttl supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {myttl: '600'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '%myttl%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 600, rdata: 1.2.3.4}
+
+  # Spec: Section 6.2, Section 3
+  - id: ttl_as_string_mx
+    description: MX record with ttl supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: '400', priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: ttl_as_variable_mx
+    description: MX record with ttl supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {myttl: '400'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: mail.example.com, ttl: '%myttl%', priority: 10}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 10 mail.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: ttl_as_string_srv
+    description: SRV record with ttl supplied as a string renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: '500'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: ttl_as_variable_srv
+    description: SRV record with ttl supplied as a single %variable% renders as int
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {myttl: '500'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip, target: sip.example.com, protocol: _udp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: '%myttl%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 500, rdata: 10 20 5060 sip.example.com.}
+
+  # ---------------------------------------------------------------------------
+  # Negative: int fields (ttl, priority, weight, port) must be a plain integer
+  # or exactly one %variable% token — no constant parts mixed in, no two vars
+  # ---------------------------------------------------------------------------
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: ttl_two_vars_invalid
+    description: ttl with two adjacent %variables% is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: '30', b: '0'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '%a%%b%'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: ttl_const_prefix_invalid
+    description: ttl with a constant prefix before a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '00'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: 1%v%}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#250 (syntax error rejected, only values above the maximum clamped)
+  # Spec: Section 6.2, Section 3
+  - id: ttl_const_suffix_invalid
+    description: ttl with a constant suffix after a variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {v: '30'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 1.2.3.4, ttl: '%v%0'}
+      zone: []
+    expect: {outcome: error}

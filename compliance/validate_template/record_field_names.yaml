@@ -1,0 +1,1831 @@
+# Domain Connect compliance suite (validate_template).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: validate_template
+description: "Record field names and protocol-level fields: groupId, essential, crit"
+tests:
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_group_id_not_dc_id
+    description: groupId with a space -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: a b}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_a
+    description: 'A: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_aaaa
+    description: 'AAAA: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_cname
+    description: 'CNAME: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_crit_record_unknown_present_apexcname
+    description: 'APEXCNAME: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_txt
+    description: 'TXT: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_mx
+    description: 'MX: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_ns
+    description: 'NS: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_srv
+    description: 'SRV: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_present_caa
+    description: 'CAA: record crit lists a present vendor field that is not understood -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_defined_field
+    description: Record crit lists a draft-05 field (ttl) -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [ttl]}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_listed_absent
+    description: Record crit lists a field that is not present -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.absent]}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_unknown_unprefixed_present
+    description: Record crit lists a present, unknown unprefixed field -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [fooBar], fooBar: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_grouped
+    description: Record crit failing on a grouped record rejects the template
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: g1}
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: g2, crit: [vnd.example.unknown], vnd.example.unknown: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_crit_record_not_a_list
+    description: Record crit is not a list -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: vnd.example.foo, vnd.example.foo: x}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_record_crit_empty
+    description: Record crit is an empty list -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: []}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_record_crit_variable
+    description: Record crit contains a variable -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: ['%x%']}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_record_field_name_not_in_grammar
+    description: Record field name outside dc-record-field -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, acme.foo: 1}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_essential_invalid
+    description: essential not Always/OnApply -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: Sometimes}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_a
+    description: 'A: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_a
+    description: 'A: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_a
+    description: 'A: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_a
+    description: 'A: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_a
+    description: 'A: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_a
+    description: 'A: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_a
+    description: 'A: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_a
+    description: 'A: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_a
+    description: 'A: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_a
+    description: 'A: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_aaaa
+    description: 'AAAA: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_aaaa
+    description: 'AAAA: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_aaaa
+    description: 'AAAA: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_aaaa
+    description: 'AAAA: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_aaaa
+    description: 'AAAA: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_aaaa
+    description: 'AAAA: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_aaaa
+    description: 'AAAA: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_aaaa
+    description: 'AAAA: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_aaaa
+    description: 'AAAA: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_aaaa
+    description: 'AAAA: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_cname
+    description: 'CNAME: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_cname
+    description: 'CNAME: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_cname
+    description: 'CNAME: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_cname
+    description: 'CNAME: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_cname
+    description: 'CNAME: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_cname
+    description: 'CNAME: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_cname
+    description: 'CNAME: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_cname
+    description: 'CNAME: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_cname
+    description: 'CNAME: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_cname
+    description: 'CNAME: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_field_name_underscore_apexcname
+    description: 'APEXCNAME: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_field_name_vnd_apexcname
+    description: 'APEXCNAME: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_field_name_unknown_apexcname
+    description: 'APEXCNAME: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_group_id_space_apexcname
+    description: 'APEXCNAME: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_group_id_valid_apexcname
+    description: 'APEXCNAME: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_essential_case_apexcname
+    description: 'APEXCNAME: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_essential_onapply_apexcname
+    description: 'APEXCNAME: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_crit_empty_apexcname
+    description: 'APEXCNAME: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_crit_entry_not_in_grammar_apexcname
+    description: 'APEXCNAME: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_crit_variable_apexcname
+    description: 'APEXCNAME: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_txt
+    description: 'TXT: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_txt
+    description: 'TXT: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_txt
+    description: 'TXT: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_txt
+    description: 'TXT: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_txt
+    description: 'TXT: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_txt
+    description: 'TXT: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_txt
+    description: 'TXT: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_txt
+    description: 'TXT: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_txt
+    description: 'TXT: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_txt
+    description: 'TXT: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_mx
+    description: 'MX: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_mx
+    description: 'MX: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_mx
+    description: 'MX: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_mx
+    description: 'MX: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_mx
+    description: 'MX: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_mx
+    description: 'MX: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_mx
+    description: 'MX: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_mx
+    description: 'MX: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_mx
+    description: 'MX: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_mx
+    description: 'MX: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_ns
+    description: 'NS: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_ns
+    description: 'NS: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_ns
+    description: 'NS: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_ns
+    description: 'NS: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_ns
+    description: 'NS: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_ns
+    description: 'NS: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_ns
+    description: 'NS: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_ns
+    description: 'NS: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_ns
+    description: 'NS: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_ns
+    description: 'NS: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_srv
+    description: 'SRV: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_srv
+    description: 'SRV: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_srv
+    description: 'SRV: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_srv
+    description: 'SRV: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_srv
+    description: 'SRV: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_srv
+    description: 'SRV: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_srv
+    description: 'SRV: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_srv
+    description: 'SRV: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_srv
+    description: 'SRV: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_srv
+    description: 'SRV: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_caa
+    description: 'CAA: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_caa
+    description: 'CAA: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_caa
+    description: 'CAA: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_caa
+    description: 'CAA: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_caa
+    description: 'CAA: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_caa
+    description: 'CAA: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_caa
+    description: 'CAA: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_caa
+    description: 'CAA: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_caa
+    description: 'CAA: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_caa
+    description: 'CAA: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_underscore_spfm
+    description: 'SPFM: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_vnd_spfm
+    description: 'SPFM: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3
+  - id: d05_vt_rec_field_name_unknown_spfm
+    description: 'SPFM: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_space_spfm
+    description: 'SPFM: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_group_id_valid_spfm
+    description: 'SPFM: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_case_spfm
+    description: 'SPFM: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_essential_onapply_spfm
+    description: 'SPFM: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_empty_spfm
+    description: 'SPFM: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_entry_not_in_grammar_spfm
+    description: 'SPFM: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1
+  - id: d05_vt_rec_crit_variable_spfm
+    description: 'SPFM: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', crit: ['%x%']}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.2.1, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_field_name_underscore_redir301
+    description: 'REDIR301: field name with an underscore -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', foo_bar: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.2.1, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_field_name_vnd_redir301
+    description: 'REDIR301: vnd. field -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', vnd.example.foo: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2.1, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_field_name_unknown_redir301
+    description: 'REDIR301: unknown unprefixed field -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', fooBar: x}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_group_id_space_redir301
+    description: 'REDIR301: groupId with a space -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', groupId: a b}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_group_id_valid_redir301
+    description: 'REDIR301: groupId of dc-id characters -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', groupId: G_1.a-b}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_essential_case_redir301
+    description: 'REDIR301: essential "always" (wrong case) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', essential: always}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_essential_onapply_redir301
+    description: 'REDIR301: essential OnApply -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', essential: OnApply}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_crit_empty_redir301
+    description: 'REDIR301: record crit empty -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', crit: []}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_crit_entry_not_in_grammar_redir301
+    description: 'REDIR301: record crit entry outside dc-record-field -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', crit: [foo_bar]}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 6.2.1, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_crit_variable_redir301
+    description: 'REDIR301: record crit entry with a variable -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', crit: ['%x%']}
+    expect: {valid: false}

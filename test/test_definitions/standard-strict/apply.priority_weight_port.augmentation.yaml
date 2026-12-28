@@ -1,0 +1,529 @@
+# Strict augmentation (issue #121) of ../../../compliance/apply/priority_weight_port.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: apply/priority_weight_port.yaml
+binding: process_records
+tests:
+  d05_mx_priority_negative:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_65535:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 65535 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 65535 mx.example.net.}
+      deleted: []
+      changed: []
+  d05_mx_priority_65536:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_non_numeric:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_65536:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_negative:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_65535:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 65535 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 65535 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_srv_priority_65536:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_non_numeric:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_99999:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_negative:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_65535:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 65535 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 65535 5060 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_srv_weight_65536:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_non_numeric:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_99999:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_negative:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_65535:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 65535 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 65535 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_srv_port_65536:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_non_numeric:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_99999:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_zero:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 0 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 0 mx.example.net.}
+      deleted: []
+      changed: []
+  d05_mx_priority_literal_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_float:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_literal_bool:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_mx_priority_variable_int_param:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+      deleted: []
+      changed: []
+  d05_srv_priority_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_zero:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 0 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 0 20 5060 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_srv_priority_literal_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_variable_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_float:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_priority_literal_bool:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_zero:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 0 5060 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 0 5060 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_srv_weight_literal_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_variable_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_float:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_weight_literal_bool:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_zero:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 0 sip.example.net.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 0 sip.example.net.}
+      deleted: []
+      changed: []
+  d05_srv_port_literal_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_plus:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_trailing_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_underscore:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_non_ascii_digits:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_empty:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_decimal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_variable_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_float:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_srv_port_literal_bool:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  mx_priority_as_string:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 20 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 20 mail.example.com.}
+      deleted: []
+      changed: []
+  mx_priority_as_variable:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 30 mail.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: foo.com., type: MX, ttl: 400, rdata: 30 mail.example.com.}
+      deleted: []
+      changed: []
+  srv_priority_as_string:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_priority_as_variable:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_weight_as_string:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_weight_as_variable:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_port_as_string:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  srv_port_as_variable:
+    non-tracking:
+      ownership: []
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+    tracking:
+      created:
+      - {name: _sip._udp._sip.foo.com., type: SRV, ttl: 400, rdata: 10 20 5060 sip.example.com.}
+      deleted: []
+      changed: []
+  mx_priority_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  mx_priority_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  mx_priority_const_suffix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_priority_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_priority_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_weight_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_weight_const_suffix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_port_two_vars_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  srv_port_const_prefix_invalid:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}

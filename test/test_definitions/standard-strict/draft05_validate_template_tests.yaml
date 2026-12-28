@@ -1,0 +1,237 @@
+version: "1.0"
+suite_type: validate_template
+description: "draft-ietf-dconn-domainconnect-05 template syntax validation"
+
+# =============================================================================
+# Syntax validation of a template definition without any external JSON schema
+# (draft-05 Section 3, Section 6; issues #80, #81).
+#
+# TEST CASE
+#   input.template  the template definition
+#   input.understood_extensions
+#                   optional list of extension names the caller understands,
+#                   for "crit" (decision D8, #63); passed to validate_template
+#   expect.valid    true if the template is accepted, false if it is rejected
+# =============================================================================
+
+tests:
+
+  - id: d05_vt_crit_template_declared_extension
+    description: 'Template crit lists a vendor property the caller declared as understood -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [vnd.example.foo]
+        vnd.example.foo: 1
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_template_undeclared_extension
+    description: 'Template crit lists a vendor property other than the declared one -> rejected (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: [vnd.example.bar]
+        vnd.example.bar: 1
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: false
+
+  - id: d05_vt_crit_record_declared_extension_a
+    description: 'A: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_aaaa
+    description: 'AAAA: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_cname
+    description: 'CNAME: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_apexcname
+    description: 'APEXCNAME: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_txt
+    description: 'TXT: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: TXT, host: '@', data: hello, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_mx
+    description: 'MX: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_ns
+    description: 'NS: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_srv
+    description: 'SRV: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  - id: d05_vt_crit_record_declared_extension_caa
+    description: 'CAA: record crit lists a vendor field the caller declared -> accepted (#63)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+          - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      valid: true
+
+  # Moved from compliance/validate_template/draft05_validate_template_tests.yaml (#130, QA).
+  # QA: unsure, see report (Q12)
+  # Spec: Section 6.1, Section 3 (not determined: single label / numeric TLD / trailing dot not excluded by domain-name syntax)
+  - id: d05_vt_pubkey_domain_underscore_single_label_rest
+    description: syncPubKeyDomain underscore label followed by a single-label name -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncPubKeyDomain: _dck.com
+    expect: {valid: false}
+
+  # Moved from compliance/validate_template/draft05_validate_template_tests.yaml (#130, QA).
+  # QA: unsure, see report (Q12)
+  # Spec: Section 6.1, Section 3 (not determined: single label / numeric TLD / trailing dot not excluded by domain-name syntax)
+  - id: d05_vt_redirect_domain_numeric_tld
+    description: syncRedirectDomain with an all-digit last label (IPv4 address) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: 192.0.2.1
+    expect: {valid: false}
+
+  # Moved from compliance/validate_template/draft05_validate_template_tests.yaml (#130, QA).
+  # QA: unsure, see report (Q12)
+  # Spec: Section 6.1, Section 3 (not determined: single label / numeric TLD / trailing dot not excluded by domain-name syntax)
+  - id: d05_vt_redirect_domain_single_label
+    description: syncRedirectDomain single-label name -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        syncRedirectDomain: localhost
+    expect: {valid: false}

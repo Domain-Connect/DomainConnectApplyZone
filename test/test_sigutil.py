@@ -6,7 +6,8 @@ if sys.version_info >= (3, 3):
 else:
     from mock import patch, MagicMock
 
-from domainconnectzone.sigutil import verify_sig, generate_sig, get_publickey
+from domainconnectzone.sigutil import (
+    verify_sig, generate_sig, get_publickey, is_valid_key_label)
 
 
 class TestVerifySig(unittest.TestCase):
@@ -160,3 +161,34 @@ class TestGetPublicKey(unittest.TestCase):
         # Test get_publickey function with invalid type
         domain = 'example.com'
         self.assertIsNone(get_publickey(domain))
+
+    @patch('dns.resolver.resolve')
+    def test_get_publickey_record_not_utf8(self, mock_query):
+        # draft-05 #83 (Q5): a record that is not valid UTF-8 yields no key
+        mock_records = MagicMock()
+        record1 = MagicMock()
+        record1.strings = [b'p=0,d=MIIBIjANBg']
+        record2 = MagicMock()
+        record2.strings = [b'p=1,d=kqG9w0\xff']
+        mock_records.__iter__.return_value = [record1, record2]
+        mock_query.return_value = mock_records
+        self.assertIsNone(get_publickey('example.com'))
+
+
+class TestIsValidKeyLabel(unittest.TestCase):
+    """draft-05 #83 (Q2): dc-key-label is an LDH label (1-63 octets, no hyphen
+    at either end, xn-- included) or an underscore label ("_" followed by
+    letters, digits or hyphens, up to 63 octets)."""
+
+    def test_valid(self):
+        for key in ['_dck1', 'key1', 'k', '1', 'a-b', 'xn--bcher-kva',
+                    'KEY1', '_-', '_a-', 'k' * 63, '_' + 'k' * 62]:
+            with self.subTest(key=key):
+                self.assertTrue(is_valid_key_label(key))
+
+    def test_invalid(self):
+        for key in ['', '_', '-key', 'key-', '_dck1.attacker', 'key1.',
+                    'key_1', 'key*1', 'key 1', 'k' * 64, '_' + 'k' * 63,
+                    'k\u00e9y', '__dck1', None, 123]:
+            with self.subTest(key=key):
+                self.assertFalse(is_valid_key_label(key))

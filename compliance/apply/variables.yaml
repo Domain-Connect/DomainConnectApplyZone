@@ -1,0 +1,1035 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Variable substitution: %variable%, \"%%\", \"@\", built-in variables"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # variable expressions coming from parameter values are not substituted again (Section 9.2.2)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_a
+    description: 'A: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%a%%b%', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_aaaa
+    description: 'AAAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%a%%b%', pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_cname
+    description: 'CNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%a%%b%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_resubst_host_apexcname
+    description: 'APEXCNAME: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '%a%%b%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_txt
+    description: 'TXT: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%a%%b%', data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_mx
+    description: 'MX: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%a%%b%', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_ns
+    description: 'NS: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%a%%b%', pointsTo: ns1.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_srv
+    description: 'SRV: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%a%%b%', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_host_caa
+    description: 'CAA: host/name %a%%b% with a=''%b%'' keeps the literal %b% -> invalid name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%a%%b%', data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_txt_data
+    description: TXT data %a%-%b% with a='%b%', b='x' -> '%b%-x'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%a%-%b%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%b%-x"'}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_custom_data
+    description: CAA data with a='%b%' keeps the literal %b%
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "%a%-%b%", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "%b%-x"}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_builtin_domain
+    description: TXT data %a%.%domain% with a='%domain%' -> '%domain%.example.com'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%domain%'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%a%.%domain%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%domain%.example.com"'}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_pointsto_cname
+    description: 'CNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: '%a%%b%.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_resubst_pointsto_apexcname
+    description: 'APEXCNAME: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: '%a%%b%.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_pointsto_mx
+    description: 'MX: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: '%a%%b%.example.net', priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_pointsto_ns
+    description: 'NS: pointsTo %a%%b%.example.net with a=''%b%'' keeps the literal %b% -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: '%a%%b%.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_srv_target
+    description: SRV target %a%%b%.example.net with a='%b%' keeps the literal %b% -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%b%', b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%a%%b%.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_txt_uri
+    description: 'TXT data: %% escapes the percent of a percent-encoded URI (DMARC rua)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: _dmarc, data: 'v=DMARC1; p=none; rua=mailto:a%%2Bx%%40example.net', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dmarc.example.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none; rua=mailto:a%2Bx%40example.net"'}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_custom_data
+    description: 'Custom type data: %% is a literal percent'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net; x=100%%", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net; x=100%"}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_then_variable
+    description: '%%%a% is a literal percent followed by the value of a'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%%%a%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"%x"'}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_adjacent_variables
+    description: '%a%%b% is two adjacent variables'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: x, b: y}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%a%%b%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"xy"'}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_lone_percent_rejected
+    description: A lone % that is neither %% nor a variable -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: pct=100%, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_invalid_variable_name_rejected
+    description: '%a b% is not a valid variable expression -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a b: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%a b%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_param_value_kept
+    description: '%% inside a parameter value is not unescaped'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {a: 100%%}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%a%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"100%%"'}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_variable_name_dash_underscore
+    description: Variable names may contain '-' and '_'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {my-var_1: x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%my-var_1%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"x"'}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_a
+    description: 'A: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: a%%b, pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_aaaa
+    description: 'AAAA: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: a%%b, pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_cname
+    description: 'CNAME: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: a%%b, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_pct_escape_in_host_apexcname
+    description: 'APEXCNAME: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: a%%b, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_txt
+    description: 'TXT: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: a%%b, data: hello, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_mx
+    description: 'MX: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: a%%b, pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_ns
+    description: 'NS: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: a%%b, pointsTo: ns1.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_srv
+    description: 'SRV: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: a%%b, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_host_caa
+    description: 'CAA: %% in host/name gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: a%%b, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_pointsto_cname
+    description: 'CNAME: %% in pointsTo gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: a%%b.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_pct_escape_in_pointsto_apexcname
+    description: 'APEXCNAME: %% in pointsTo gives a literal % in a domain name -> error'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: a%%b.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_pointsto_mx
+    description: 'MX: %% in pointsTo gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '@', pointsTo: a%%b.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_pointsto_ns
+    description: 'NS: %% in pointsTo gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: sub, pointsTo: a%%b.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_in_srv_target
+    description: 'SRV: %% in target gives a literal % in a domain name -> error'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: a%%b.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#256 ("@" in TXT data is literal)
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_data_txt_with_host
+    description: '@ in TXT data is stored as a literal string — TXT content is opaque'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+
+  # Spec issue: Domain-Connect/spec#256 ("@" in TXT data is literal)
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_data_txt_without_host
+    description: '@ in TXT data is stored as a literal string — TXT content is opaque'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '"@"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_data_txt
+    description: Empty data in TXT is stored as an empty string — TXT content is opaque
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '', ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 400, rdata: '""'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_data_custom_with_host
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_at_in_data_custom_without_host
+    description: '@ in custom record data is rejected — @ resolution is not supported for custom types'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '@', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_empty_data_custom
+    description: Empty data in custom record is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '@', data: '', ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_fqdn_in_data
+    description: '%fqdn% in data field is substituted'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%fqdn%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbar.foo.comdef"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_host_in_data
+    description: '%host% in data field is substituted'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%host%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcbardef"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_domain_in_data
+    description: '%domain% in data field is substituted'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%domain%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abcfoo.comdef"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_random_variable
+    description: Custom variable in template is substituted from params
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 127.0.0.%v1%, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_missing_variable
+    description: Missing variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: '%missing%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_percent_in_value
+    description: Percent signs in parameter values are preserved
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {fff: '%ab%cd%'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: abc%fff%def, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc%ab%cd%def"'}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: exception_variable_not_closed
+    description: An unclosed %variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%var', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3, Section 9.2.2
+  - id: txt_data_two_adjacent_vars
+    description: TXT data with two adjacent %variables% (%a%%b%) concatenates both values
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {a: hello, b: world}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: '%a%%b%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"helloworld"'}

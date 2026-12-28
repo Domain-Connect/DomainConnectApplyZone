@@ -1,0 +1,566 @@
+version: "1.0"
+suite_type: process_records
+description: "Domain Connect process_records compliance tests"
+
+# =============================================================================
+# Domain Connect — process_records Compliance Test Suite
+# =============================================================================
+#
+# PURPOSE
+# -------
+# This file defines a language-agnostic compliance test suite for the
+# process_records call of any Domain Connect zone-apply implementation.
+#
+# process_records is the low-level entry point that takes inline
+# template_records and applies them against a zone without loading any
+# template file from disk.  It covers all record-type conflict rules,
+# variable substitution, group filtering, multi-aware / multi-instance
+# semantics, redirect records, and input validation.
+#
+# Any conforming library — regardless of programming language — can load this
+# file and verify correctness by driving its own process_records (or
+# equivalent) function.
+#
+# The reference Python implementation and test harness live at:
+#   https://github.com/Domain-Connect/DomainConnectApplyZone
+#
+# For the high-level apply_template tests (which load template files from
+# disk) see apply_template_tests.yaml in the same directory.
+#
+# =============================================================================
+# TOP-LEVEL FIELDS
+# =============================================================================
+#
+#   version     string   Format version of this file (currently "1.0").
+#   suite_type  string   Always "process_records" for this file.  Test
+#                        harnesses use this field to locate the correct files
+#                        when scanning a directory.
+#   description string   Human-readable summary.
+#   tests       list     Ordered list of test case objects (see below).
+#
+# =============================================================================
+# TEST CASE STRUCTURE
+# =============================================================================
+#
+# Each entry in `tests` is a mapping with the following fields:
+#
+#   id          string   Unique snake_case identifier.  Used as the test method
+#                        name by test harnesses (e.g. "test_<id>").
+#
+#   description string   Human-readable description of what the test verifies.
+#
+#   input       mapping  All inputs for the call (see INPUT FIELDS below).
+#
+#   expect      mapping  Expected outputs / behaviour (see EXPECT FIELDS below).
+#
+# =============================================================================
+# INPUT FIELDS  (input:)
+# =============================================================================
+#
+#   zone_records      list     Current DNS zone records before the template is
+#                              applied.  Each record is a mapping; see ZONE
+#                              RECORD STRUCTURE below.  May be empty ([]).
+#   template_records  list     The template record definitions to apply.  Each
+#                              record is a mapping; see TEMPLATE RECORD
+#                              STRUCTURE below.
+#   domain            string   The domain name being managed (e.g. "example.com").
+#   host              string   Sub-domain / host label to apply the template
+#                              under.  Empty string ("") means the apex (@).
+#   params            mapping  Variable substitution values keyed by variable
+#                              name (case-insensitive).  Maps to the %VARIABLE%
+#                              tokens in template records.
+#   group_ids         list     Optional.  When non-empty, only template records
+#                              whose groupId matches one of these values are
+#                              applied.  Default: [] (all records applied).
+#   multi_aware       boolean  Optional.  When true, the processor tracks
+#                              template provenance via the _dc2 metadata field
+#                              and applies cascade-deletion rules.
+#                              Default: false.
+#   multi_instance    boolean  Optional.  When true (and multi_aware is true),
+#                              multiple independent instances of the same
+#                              template can coexist in the zone.
+#                              Default: false.
+#   provider_id       string   Optional.  Provider identifier written into _dc2
+#                              metadata; required when multi_aware is true.
+#   service_id        string   Optional.  Service identifier written into _dc2
+#                              metadata; required when multi_aware is true.
+#   unique_id         string   Optional.  Instance identifier written into
+#                              _dc2[].id.  When omitted with multi_aware=true the
+#                              implementation assigns a random value.
+#   redirect_records  list     Optional.  Template records used to provision
+#                              the A/AAAA backing records for REDIR301/REDIR302
+#                              entries.  Required when any template_record has
+#                              type REDIR301 or REDIR302.
+#
+# =============================================================================
+# EXPECT FIELDS  (expect:)
+# =============================================================================
+#
+# A test either expects a successful outcome or an exception — never both.
+#
+# Successful outcome
+# ------------------
+#   new_count     integer  Expected number of records added to the zone.
+#   delete_count  integer  Expected number of records marked for deletion.
+#   records       list     Expected final state of the zone (all non-deleted
+#                          records) after the call.  Records are compared in a
+#                          canonical sorted order: (type, name, ttl, data).
+#                          Set to null to skip the records assertion.
+#
+# Exception outcome
+# -----------------
+#   exception     string   Name of the exception class that must be raised.
+#                          One of:
+#                            InvalidData       – bad record content or format
+#                            InvalidTemplate   – malformed or missing template
+#                            MissingParameter  – required %VARIABLE% not supplied
+#                            HostRequired      – template needs a host but none
+#                                               was provided
+#                            (an unrecognised record type string raises
+#                             InvalidTemplate, QA Q14, #130)
+#
+# =============================================================================
+# ZONE RECORD STRUCTURE
+# =============================================================================
+#
+# Zone records represent the current or final state of a DNS zone.
+#
+#   type      string   DNS record type: A, AAAA, CNAME, MX, NS, TXT, SRV,
+#                      REDIR301, REDIR302, or a custom type (e.g. CAA, TYPE256).
+#   name      string   Relative owner name within the zone.  "@" means the apex.
+#   data      string   Record data / rdata value.
+#   ttl       integer  Time-to-live in seconds.
+#   priority  integer  (MX, SRV) Priority / preference value.
+#   protocol  string   (SRV) Protocol, lowercase without the leading
+#                      underscore, e.g. "tcp".
+#   service   string   (SRV) Service label, e.g. "_sip".
+#   weight    integer  (SRV) Weight value.
+#   port      integer  (SRV) Port number.
+#   _dc2      list     (multi-aware) Ownership entries, one per template
+#                      instance that owns the record:
+#               id          string  Instance identifier.
+#               providerId  string  Template provider ID.
+#               serviceId   string  Template service ID.
+#               host        string  Host parameter at the time of application.
+#               essential   string  "Always" or "OnApply" — controls whether
+#                                   the record survives cascade deletion when a
+#                                   different template is applied later.
+#               groupId     string  Only when the template record has one.
+#             A legacy single-owner _dc mapping is accepted as input and read
+#             as a one-entry list.  See draft05_process_records_tests.yaml.
+#
+# =============================================================================
+# TEMPLATE RECORD STRUCTURE
+# =============================================================================
+#
+# Template records define what should be written to the zone.  Values may
+# contain %VARIABLE% tokens substituted from params before processing.
+# The special token "@" in a host/pointsTo field resolves to the
+# fully-qualified domain name (fqdn = [host.]domain) for the current
+# application.
+#
+# Common fields
+# -------------
+#   type       string   DNS record type (A, AAAA, CNAME, MX, NS, TXT, SRV,
+#                       SPFM, REDIR301, REDIR302, or a custom type).
+#   host       string   Relative owner name, or "@" for the apex.
+#                       For SRV records use "name" instead.
+#   ttl        integer  Time-to-live in seconds.
+#   groupId    string   Optional group identifier for selective application.
+#   essential  string   Optional.  "Always" or "OnApply" — stored in _dc2
+#                       metadata when multi_aware is true.
+#
+# Type-specific fields
+# --------------------
+#   A / AAAA / CNAME / NS / MX
+#     pointsTo  string  Target value.  For MX also set priority.
+#
+#   TXT
+#     data                      string  Record content.
+#     txtConflictMatchingMode   string  Optional. "None" | "All" | "Prefix".
+#                                       Controls which existing TXT records are
+#                                       deleted.  Default: implicit (delete
+#                                       conflicting CNAMEs only).
+#     txtConflictMatchingPrefix string  Required when mode is "Prefix".
+#
+#   SRV
+#     name      string   Owner name (use instead of host).
+#     target    string   Target host.
+#     protocol  string   "_tcp", "_udp", "_sctp" or "_dccp" (case-insensitive;
+#                        draft-05 dc-srv-protocol).
+#     service   string   "_" + RFC 6335 service name, e.g. "_sip": 1-15 letters,
+#                        digits, hyphens, at least one letter, no leading,
+#                        trailing or double hyphen (dc-srv-service; case-insensitive).
+#     priority  integer
+#     weight    integer
+#     port      integer
+#
+#   SPFM  (SPF merge)
+#     spfRules  string  SPF mechanism(s) to merge into the zone's SPF record.
+#
+#   REDIR301 / REDIR302
+#     target  string  Redirect destination URL.  May contain %VARIABLE% tokens.
+#                     Requires redirect_records to be set in input.
+#
+#   Custom types (CAA, TYPE<N>, …)
+#     data    string  Raw record data.  Supports %VARIABLE% substitution and
+#                     "@" → fqdn resolution.
+#
+# =============================================================================
+
+tests:
+
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
+  - id: multi_different_template_cascade_delete
+    description: 'Applying a different template cascades to delete all records from old template'
+    input:
+      zone_records:
+        - type: A
+          name: '@'
+          data: 127.0.0.1
+          ttl: 400
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+        - type: CNAME
+          name: www
+          data: '@'
+          ttl: 500
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+      template_records:
+        - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500}
+      domain: foo.com
+      host: ''
+      params: {}
+      multi_aware: true
+      multi_instance: false
+      provider_id: e.d.org
+      service_id: t2
+      unique_id: def
+    expect:
+      created: []
+      deleted:
+        - {type: CNAME, name: www, data: '@', ttl: 500, _dc2: [{id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}]}
+      changed:
+        - before: {type: A, name: '@', data: 127.0.0.1, ttl: 400, _dc2: [{id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}]}
+          after: {type: A, name: '@', data: 127.0.0.2, ttl: 500, _dc2: [{id: def, providerId: e.d.org, serviceId: t2, host: '', essential: Always}]}
+      records:
+        - type: A
+          name: '@'
+          data: 127.0.0.2
+          ttl: 500
+          _dc2:
+            - {id: def, providerId: e.d.org, serviceId: t2, host: '', essential: Always}
+
+  # draft-05 (#87): multi-aware output carries the _dc2 ownership list (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
+  - id: multi_essential_blocks_delete
+    description: 'Record with essential=Always is not deleted when a different template is applied'
+    input:
+      zone_records:
+        - type: A
+          name: '@'
+          data: 127.0.0.1
+          ttl: 400
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: OnApply}
+        - type: CNAME
+          name: www
+          data: '@'
+          ttl: 500
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+      template_records:
+        - {type: A, host: '@', pointsTo: 127.0.0.2, ttl: 500, essential: OnApply}
+      domain: foo.com
+      host: ''
+      params: {}
+      multi_aware: true
+      multi_instance: false
+      provider_id: e.d.org
+      service_id: t2
+      unique_id: def
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 127.0.0.1, ttl: 400, _dc2: [{id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: OnApply}]}
+          after: {type: A, name: '@', data: 127.0.0.2, ttl: 500, _dc2: [{id: def, providerId: e.d.org, serviceId: t2, host: '', essential: OnApply}]}
+      records:
+        - type: A
+          name: '@'
+          data: 127.0.0.2
+          ttl: 500
+          _dc2:
+            - {id: def, providerId: e.d.org, serviceId: t2, host: '', essential: OnApply}
+        - type: CNAME
+          name: www
+          data: '@'
+          ttl: 500
+          _dc2:
+            - {id: abc, providerId: e.d.org, serviceId: t1, host: '', essential: Always}
+
+  # draft-05 (#87): a legacy _dc is read as a one-entry _dc2 list and output as _dc2 (decision D5).
+  # Legacy counterpart (compliance_mode legacy): same id in ../legacy/process_records_tests.yaml.
+  - id: duplicate_skip_txt_dc
+    description: "TXT: identical record already in zone is not added again (no conflict rule, existing has _dc)"
+    input:
+      zone_records:
+        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc: {record_id: '74688294'}}
+      template_records:
+        - {type: TXT, host: "@", data: '%RANDOMTEXT%', ttl: 600}
+      domain: example.com
+      host: ""
+      params: { RANDOMTEXT: 'Hello World'}
+    expect:
+      created: []
+      deleted: []
+      changed: []
+      records:
+        - {data: 'Hello World', name: '@', ttl: 1800, type: 'TXT', _dc2: [{record_id: '74688294'}]}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130): tests
+  # this library's RRset-TTL rule for the provider's redirect records, which the
+  # compliance README excludes.
+  - id: d05_rrset_ttl_redir_rendered_joins_existing__tracking
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
+    input:
+      zone_records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      - {type: A, data: 127.0.0.2, name: '@', ttl: 3600}
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      compare_ownership: false
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130): tests
+  # this library's RRset-TTL rule for the provider's redirect records, which the
+  # compliance README excludes.
+  - id: d05_rrset_ttl_redir_rendered_joins_existing__non_tracking
+    description: 'REDIR301: an expanded A record joins the surviving A RRset (identical record kept) and adopts its TTL'
+    input:
+      zone_records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      - {type: A, pointsTo: 127.0.0.2, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 3600}
+      - {type: A, data: 127.0.0.2, name: '@', ttl: 3600}
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      created:
+      - {type: A, data: 127.0.0.2, name: '@', ttl: 3600}
+      - {type: REDIR301, data: 'http://example.net', name: '@'}
+      deleted: []
+      changed: []
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_numeric_tld_rejected__tracking
+    description: domain whose last label is all digits -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: 192.0.2.1
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_numeric_tld_rejected__non_tracking
+    description: domain whose last label is all digits -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: false
+      domain: 192.0.2.1
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_single_label_rejected__tracking
+    description: single-label domain -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: sub
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q12, single-label / numeric-TLD domain names).
+  - id: d05_idn_domain_param_single_label_rejected__non_tracking
+    description: single-label domain -> error (both modes)
+    input:
+      zone_records: []
+      template_records:
+      - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      host: ''
+      multi_aware: false
+      domain: sub
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q17, depends on the provider's redirect records).
+  - id: d05_ttl_redir_records_negative__tracking
+    description: 'REDIR301: a negative TTL in the redirect records -> error'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: -5}
+      domain: example.com
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/draft05_process_records_tests.yaml (#130, QA
+  # Q17, depends on the provider's redirect records).
+  - id: d05_ttl_redir_records_negative__non_tracking
+    description: 'REDIR301: a negative TTL in the redirect records -> error'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: 'http://example.net'}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: -5}
+      domain: example.com
+    expect: {exception: InvalidData}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, QA Q17,
+  # depends on the provider's redirect records).
+  - id: exception_redir301_missing_redirect_records__tracking
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: '', ttl: 600}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      domain: foo.com
+    expect: {exception: InvalidTemplate}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, QA Q17,
+  # depends on the provider's redirect records).
+  - id: exception_redir301_missing_redirect_records__non_tracking
+    description: REDIR301 is rejected when the provider has no records to serve a redirect
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR301, host: '@', target: '', ttl: 600}
+      host: ''
+      multi_aware: false
+      domain: foo.com
+    expect: {exception: InvalidTemplate}
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, user
+  # decision B: tests the provider's redirect records).
+  - id: d05_rrset_ttl_redir_rendered_with_template_a__tracking
+    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR302, host: '@', target: 'http://example.net'}
+      - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
+      host: ''
+      multi_aware: true
+      provider_id: provider.example
+      service_id: test
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 300}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      created:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 300}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      deleted: []
+      changed: []
+      compare_ownership: false
+
+  # Moved from compliance/apply/process_records_redir_tests.yaml (#130, user
+  # decision B: tests the provider's redirect records).
+  - id: d05_rrset_ttl_redir_rendered_with_template_a__non_tracking
+    description: 'REDIR302: an expanded A record and the template''s own A record at the same name form one new RRset with the lowest TTL'
+    input:
+      zone_records: []
+      template_records:
+      - {type: REDIR302, host: '@', target: 'http://example.net'}
+      - {type: A, host: '@', pointsTo: 192.0.2.9, ttl: 300}
+      host: ''
+      multi_aware: false
+      redirect_records:
+      - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+      domain: example.com
+    expect:
+      records:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 300}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      created:
+      - {type: A, data: 127.0.0.1, name: '@', ttl: 300}
+      - {type: A, data: 192.0.2.9, name: '@', ttl: 300}
+      - {type: REDIR302, data: 'http://example.net', name: '@'}
+      deleted: []
+      changed: []
+
+  # #133 (decision Q2.2 a, both APIs): TXT data that does not start with a
+  # quote is one character-string; a bare '"' inside it (here brought in by a
+  # parameter, as in Templates PR 1014) stays a literal character. Project-
+  # specific: the regression case of a real template, not a compliance rule.
+  # Legacy counterpart: same id in ../legacy/process_records_tests.yaml.
+  - id: txt_data_unquoted_param_with_quote_literal
+    description: 'TXT: unquoted data with a parameter that contains " " keeps the quotes as literal characters'
+    input:
+      zone_records: []
+      template_records:
+      - {type: TXT, host: '@', data: 'v=DKIM1; k=rsa; p=%key%', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {key: 'AB" "CD'}
+    expect:
+      records:
+      - {type: TXT, name: '@', data: 'v=DKIM1; k=rsa; p=AB" "CD', ttl: 300}
+      created:
+      - {type: TXT, name: '@', data: 'v=DKIM1; k=rsa; p=AB" "CD', ttl: 300}
+      deleted: []
+      changed: []

@@ -1,0 +1,1505 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "SPFM records: spfRules syntax and merging into the SPF TXT record"
+tests:
+
+  # Spec: Section 9.2.2
+  - id: d05_resubst_spfrules
+    description: 'spfRules: a value containing a variable expression (here ''%-%-'', also a valid SPF macro-string) is not substituted again'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {a: '%-%-', '-': x}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%a%.%-%.example.net', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%-%-.x.example.net ~all"'}
+
+  # ---------------------------------------------------------------------------
+  # variable-name grammar and %% escape
+  # ---------------------------------------------------------------------------
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_txt_spf_macro
+    description: 'TXT data: %% is a literal percent (SPF macro)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '@', data: 'v=spf1 exists:%%{i}._spf.example.net -all', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net -all"'}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 3, Section 9.2.2
+  - id: d05_pct_escape_spfrules
+    description: 'spfRules: %% is a literal percent, so SPF macros can be written'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%%{i}._spf.example.net', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net ~all"'}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_spfm_conflict
+    description: A template with a CNAME and an SPFM at the same owner name is rejected
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_spfm_conflict_multi_aware
+    description: 'Tracking: a template with a CNAME and then an SPFM at the same owner name is rejected'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Provider Example
+        serviceId: svc
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_spfm_cname_conflict_multi_aware
+    description: 'Tracking: a template with an SPFM and then a CNAME at the same owner name is rejected'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Provider Example
+        serviceId: svc
+        serviceName: Test
+        records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_spfm_cname_conflict_spf_present
+    description: A template with an SPFM whose rules are already present and a CNAME at the same owner name is rejected
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_existing_cname_under_spfm_multi_aware
+    description: 'Tracking: SPFM template record deletes an existing CNAME at the same owner name'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: example.org
+        providerName: Provider Example
+        serviceId: svc
+        serviceName: Test
+        records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+
+  # an SPFM merge that yields exactly the existing SPF
+  # record keeps that record; with tracking, the record becomes shared.
+  # The SPF record is non-essential.
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 10.4.1.3
+  - id: d05_identical_spfm_unchanged_kept
+    description: 'SPFM: rules already present in the SPF record; the existing record is kept, not deleted and re-added'
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+
+  # ---------------------------------------------------------------------------
+  # spfRules validation and term-level merge (Section 6.2, Section 9.4)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_invalid_1
+    description: spfRules 'v=spf1 include:a.example.net' contains the version -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'v=spf1 include:a.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_invalid_2
+    description: spfRules 'include:a.example.net -all' contains an all term -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example.net -all', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_invalid_3
+    description: spfRules 'all' is an all term -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: all, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_invalid_4
+    description: spfRules 'garbage!!' is not an RFC 7208 term -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: garbage!!, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_invalid_5
+    description: spfRules 'include:' has an empty domain-spec -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_invalid_6
+    description: spfRules 'exists:%%{x}.example.net' has an invalid macro letter -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%%{x}.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (terms compared as terms, not substrings)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_term_not_substring
+    description: include:a.example is added although include:a.example.net exists (term-level match)
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example.net -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:a.example.net -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (invalid existing term is unmergeable, error)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_existing_invalid_term_raises
+    description: An existing SPF record with an invalid term cannot be merged -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 garbage!! -all"'}
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_uppercase_version_recognised
+    description: An existing 'V=SPF1' record is recognised as SPF and merged, not duplicated
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"V=SPF1 mx -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
+
+  # Spec issue: Domain-Connect/spec#240, Domain-Connect/spec#232 ("%%" is a literal "%" in substituted fields)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_macro_merge
+    description: spfRules with an SPF macro (written with %%) is accepted and merged
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'exists:%%{i}._spf.example.net', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 exists:%{i}._spf.example.net mx -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_bare_version_recognised
+    description: An existing bare 'v=spf1' record is recognised as SPF and merged
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_rebuilt_normalised
+    description: The merged record is rebuilt from terms (version lower-cased, single spaces, existing term text kept)
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"V=SPF1  MX   +a  -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example MX +a -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (missing "all" or "all" not last is mergeable)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_existing_no_all_mergeable
+    description: An existing SPF record without an all term is mergeable
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx"'}
+
+  # Spec issue: Domain-Connect/spec#236 (missing "all" or "all" not last is mergeable)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_existing_all_not_last_mergeable
+    description: An existing SPF record whose all term is not the last mechanism is mergeable; new terms are prepended
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:x.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all mx"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example a -all mx"'}
+
+  # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_multiple_spf_records_raises
+    description: More than one SPF record at the host cannot be merged -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 a -all"'}
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_existing_two_exp_raises
+    description: An existing SPF record with two exp= modifiers cannot be merged -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=a.example exp=b.example -all"'}
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_version_modifier_rejected
+    description: spfRules containing a v= term (in any case) -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example V=SPF1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_unknown_modifier_accepted
+    description: spfRules with an unknown modifier is valid RFC 7208 syntax and accepted
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: foo=bar.example, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 foo=bar.example ~all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_exp_added
+    description: spfRules with exp= is merged when the existing record has none
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example exp=explain.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example exp=explain.example mx -all"'}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_exp_same_unchanged
+    description: An identical exp= (compared normalised) is already present -> no change
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: exp=Explain.Example, ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=explain.example -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (redirect=, two exp=, several SPF records are unmergeable)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_exp_different_raises
+    description: Merging a different exp= would give two exp= modifiers -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: exp=b.example, ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx exp=a.example -all"'}
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_partial_terms_present
+    description: Only the terms not yet present are added
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example include:b.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_spfm_normalised_duplicate_unchanged
+    description: A term present with different case and a '+' qualifier counts as present -> no change
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 +Include:A.Example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 +Include:A.Example -all"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_spfm_new_record_terms_deduplicated
+    description: A new SPF record lists repeated spfRules terms once
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example Include:A.example mx', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_empty_raises
+    description: Empty spfRules -> error (an SPFM record must contribute at least one term)
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: '', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_whitespace_only_raises
+    description: spfRules with only whitespace -> error, also when an SPF record exists
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: '   ', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (empty spfRules rejected)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_empty_after_substitution_raises
+    description: spfRules that is empty after variable substitution -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {rules: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: '%rules%', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_least_restrictive_loosens_existing
+    description: A template rule with a less restrictive qualifier replaces the existing one in place
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: '~include:x.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 -include:x.example mx -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_least_restrictive_existing_kept
+    description: A template rule with a more restrictive qualifier leaves the existing record unchanged
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: '-include:x.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_least_restrictive_pass_wins
+    description: A pass (no qualifier) rule wins over neutral in the existing record
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:x.example', ttl: 300}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ?include:x.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_least_restrictive_within_rules
+    description: The same rule twice in spfRules is added once with the least restrictive qualifier
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: '-include:x.example mx ~include:x.example', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~include:x.example mx ~all"'}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_validated_after_substitution
+    description: spfRules are validated after variable substitution; a variable may expand to several terms
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {rules: 'include:a.example ip4:192.0.2.1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: '%rules%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example ip4:192.0.2.1 ~all"'}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfrules_invalid_after_substitution
+    description: A variable expanding to an invalid term -> error
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {rules: -all}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example %rules%', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_idn_spfm_ulabel_merges_alabel_spf
+    description: SPFM at a U-label owner merges into the SPF record stored under the A-label
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: bücher, spfRules: 'include:x.example', ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: TXT, ttl: 600, rdata: '"v=spf1 a ~all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: TXT, ttl: 600, rdata: '"v=spf1 include:x.example a ~all"'}
+
+  # ---------------------------------------------------------------------------
+  # SPF provenance and non-essential SPF record (SPFM section)
+  # The rules contributed by each instance are tracked separately and are
+  # non-essential.  Terms not contributed by an
+  # instance (pre-existing or added by hand) are the base.
+  # The record is recomputed by folding the
+  # base and the contributions in apply order with the term-level merge.
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.4, Section 6.2 (ownership data not observable in compliance form)
+  - id: d05_spfm_dc2_entry_has_spf_terms
+    description: 'SPFM, tracking: the new SPF record is owned by the instance as a non-essential record with its terms'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
+
+  # Spec: Section 9.4, Section 6.2 (ownership data not observable in compliance form)
+  - id: d05_spfm_template_essential_always_ignored
+    description: 'SPFM, tracking: essential Always on the SPFM record is ignored, the SPF record is non-essential'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', essential: Always}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:a.example ~all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (original terms of the record are stored and restored)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_pre_existing_base_in_sentinel
+    description: 'SPFM, tracking: the terms of an unowned SPF record become the base (kept when contributing instances are removed)'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: p1.example
+        providerName: Provider Example
+        serviceId: s1
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 mx -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx -all"'}
+
+  # ---------------------------------------------------------------------------
+  # several SPFM records at one host in one call give
+  # ONE SPF record (RFC 7208 Section 4.5).  Their rules are joined in template order
+  # (duplicates once) and merged once with the existing SPF record.  An
+  # existing record keeps its TTL; a new one gets the first SPFM's TTL.
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_two_records_one_host_new
+    description: Two SPFM records at one host, no SPF record yet -> one new record, first TTL
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example ~all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_two_records_one_host_existing
+    description: Two SPFM records at one host merge once into the existing SPF record (its TTL kept)
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 900}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:x.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:b.example include:x.example -all"'}
+
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_two_records_one_host_first_present
+    description: The first SPFM's rules are already present, the second adds a rule -> one merged record
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 600}
+        - {type: SPFM, host: '@', spfRules: 'include:b.example', ttl: 600}
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example include:a.example -all"'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_spfm_two_records_one_host_duplicate_rule
+    description: A rule given by both SPFM records appears once
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:a.example mx', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example mx ~all"'}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: d05_spfm_two_records_two_hosts
+    description: SPFM records at different hosts still give one SPF record per host
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example', ttl: 300}
+        - {type: SPFM, host: mail, spfRules: 'include:b.example', ttl: 300}
+        - {type: SPFM, host: '@', spfRules: 'include:c.example', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example include:c.example ~all"'}
+      - {name: mail.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:b.example ~all"'}
+
+  # ---------------------------------------------------------------------------
+  # SPFM
+  # ---------------------------------------------------------------------------
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_merge_new
+    description: SPFM creates a new SPF TXT record when none exists
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+      - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_merge_existing
+    description: SPFM merges rules into an existing SPF TXT record
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:bar.example -all"'}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 500, rdata: old.old.old.old}
+      - {name: foo.com., type: AAAA, ttl: 200, rdata: bog.bog.bog.bog}
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example include:bar.example -all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_rule_already_present
+    description: SPFM does nothing when the rule is already present
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 5000, rdata: '"v=spf1 include:foo.example -all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_new_uses_template_ttl
+    description: SPFM uses the template ttl when creating a new SPF record
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_new_defaults_ttl_6000
+    description: SPFM falls back to ttl 6000 when template has no ttl and no existing record
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec issue: Domain-Connect/spec#236 (merge output text not specified; suite keeps existing "all" and term text; tag should)
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_merge_keeps_existing_ttl
+    description: SPFM merge keeps the ttl from the existing SPF record, ignoring any template ttl
+    kind: both
+    tags:
+    - spfm
+    - should
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:foo.example', ttl: 300}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:bar.example -all"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 1800, rdata: '"v=spf1 include:foo.example include:bar.example -all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_underscore_host
+    description: SPFM with leading-underscore host is allowed
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: _underscore, spfRules: 'include:foo.example'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _underscore.foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # draft-05: 'foo'/'bar' are not RFC 7208 terms; spfRules are validated before merging (draft-05 Section 6.2).
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_underscore_middle_host
+    description: SPFM with underscore in the middle of host is allowed
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: mail_sub, spfRules: 'include:foo.example'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: mail_sub.foo.com., type: TXT, ttl: 6000, rdata: '"v=spf1 include:foo.example ~all"'}
+
+  # Spec: Section 9.4, Section 6.2
+  - id: exception_spfm_invalid_host
+    description: 'SPFM with an invalid host (hyphen-leading label) is rejected (literal name)'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: -invalid, spfRules: foo}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_wildcard_bare_no_host
+    description: SPFM record with bare '*' host at apex adds wildcard record
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '*', spfRules: 'include:example.com'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.foo.com.', type: TXT, ttl: 6000, rdata: '"v=spf1 include:example.com ~all"'}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 9.4, Section 6.2
+  - id: spfm_wildcard_bare_with_host
+    description: SPFM record with bare '*' host applied under 'bar' becomes '*.bar'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '*', spfRules: 'include:example.com'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: '*.bar.foo.com.', type: TXT, ttl: 6000, rdata: '"v=spf1 include:example.com ~all"'}

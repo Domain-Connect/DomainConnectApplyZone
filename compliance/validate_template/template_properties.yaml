@@ -1,0 +1,1178 @@
+# Domain Connect compliance suite (validate_template).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: validate_template
+description: "Template properties: ids, names, version, templateSpecVersion, logoUrl, booleans, property names, crit"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # Baseline
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_base_valid
+    description: A valid draft-05 template
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: true}
+
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_unknown_property_accepted
+    description: An unknown unprefixed property not listed in crit is ignored (Section 6.1.1)
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        fooBar: 1
+    expect: {valid: true}
+
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_vendor_property_accepted
+    description: A vendor property is accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        vnd.example.foo: 1
+    expect: {valid: true}
+
+  # ---------------------------------------------------------------------------
+  # MUST-level syntax rules (one negative case per rule)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_id_too_long
+    description: providerId longer than 63 octets -> rejected
+    input:
+      template:
+        providerId: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # Crit must-understand
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_crit_template_unknown_present
+    description: Template crit lists a present vendor property that is not understood -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit:
+        - vnd.example.unknown
+        vnd.example.unknown: 1
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_crit_template_unknown_unprefixed_present
+    description: Template crit lists a present, unknown unprefixed property -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit:
+        - fooBar
+        fooBar: 1
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_crit_template_listed_absent
+    description: Template crit lists a property that is not present -> understood, accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit:
+        - vnd.example.absent
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_crit_template_caller_handled
+    description: Template crit lists draft-05 properties handled by the caller -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit:
+        - logoUrl
+        - syncRedirectDomain
+        logoUrl: https://example.org/logo.png
+        syncRedirectDomain: example.org
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_crit_template_not_a_list
+    description: Template crit is not a list -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        crit: vnd.example.foo
+        vnd.example.foo: 1
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_template_crit_empty
+    description: Template crit is an empty list -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        crit: []
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_leading_zero
+    description: version with a leading zero -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: '01'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_template_spec_version_zero
+    description: templateSpecVersion 0 -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        templateSpecVersion: 0
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_logo_url_not_https
+    description: logoUrl is not https -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        logoUrl: http://example.org/logo.png
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_name_empty
+    description: providerName is empty -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: ''
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_name_too_long
+    description: serviceName longer than 255 characters -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_description_too_long
+    description: description longer than 2048 characters -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        description: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_variable_description_too_long
+    description: variableDescription longer than 2048 characters -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        variableDescription: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # template properties (Section 6.1, Section 6.1.1)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_id_missing
+    description: providerId missing -> rejected
+    input:
+      template:
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_id_missing
+    description: serviceId missing -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_name_missing
+    description: providerName missing -> rejected
+    input:
+      template:
+        providerId: example.org
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_name_missing
+    description: serviceName missing -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_records_missing
+    description: records missing -> rejected
+    input:
+      template: {providerId: example.org, providerName: Example, serviceId: svc, serviceName: Service, version: 1}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_records_not_a_list
+    description: records is not a list -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records: {type: A}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_id_63_octets
+    description: providerId of 63 octets -> accepted
+    input:
+      template:
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        providerId: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_id_too_long
+    description: serviceId longer than 63 octets -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceName: Service
+        version: 1
+        serviceId: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_id_space
+    description: providerId with a space -> rejected
+    input:
+      template:
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        providerId: example org
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_id_not_string
+    description: serviceId that is not a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceName: Service
+        version: 1
+        serviceId: 5
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_name_max_length
+    description: providerName of 255 characters -> accepted
+    input:
+      template:
+        providerId: example.org
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        providerName: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_name_unicode
+    description: providerName with non-ASCII characters -> accepted
+    input:
+      template:
+        providerId: example.org
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        providerName: Exämple ☃ 例
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_name_control_char
+    description: providerName with a C0 control character -> rejected
+    input:
+      template:
+        providerId: example.org
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        providerName: "Ex\x01ample"
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_name_c1_control
+    description: serviceName with a C1 control character -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        version: 1
+        serviceName: "Ser\Nvice"
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_name_noncharacter
+    description: serviceName with a noncharacter -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        version: 1
+        serviceName: "Service\uFFFE"
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_service_name_empty
+    description: serviceName is empty -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        version: 1
+        serviceName: ''
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_provider_name_not_string
+    description: providerName that is not a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        providerName: 5
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_description_empty
+    description: description is empty -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        description: ''
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_description_max_length
+    description: description of 2048 characters -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        description: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_description_newline_tab
+    description: description with newline and tab -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        description: "line 1\n\tline 2\r\n"
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_variable_description_del
+    description: variableDescription with DEL -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        variableDescription: "a\x7Fb"
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_description_not_string
+    description: description that is not a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        description:
+        - x
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_large
+    description: version with several digits -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 20261213
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_absent
+    description: version absent -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_zero
+    description: version 0 -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 0
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_negative
+    description: version -1 -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: -1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_string
+    description: version as a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: '1'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_float
+    description: version as a float -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1.5
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_version_bool
+    description: version true -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_template_spec_version_one
+    description: templateSpecVersion 1 -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        templateSpecVersion: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_template_spec_version_unsupported
+    description: templateSpecVersion 2 (not supported) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        templateSpecVersion: 2
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_template_spec_version_string
+    description: templateSpecVersion as a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        templateSpecVersion: '1'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_logo_url_https
+    description: logoUrl with https -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        logoUrl: https://example.org/logo.png
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_logo_url_https_uppercase
+    description: logoUrl with an uppercase HTTPS scheme -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        logoUrl: HTTPS://example.org/logo.png
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_logo_url_no_host
+    description: logoUrl without a host -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        logoUrl: https://
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_logo_url_not_uri
+    description: logoUrl that is not a URI -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        logoUrl: https://exa mple.org/logo.png
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_logo_url_ftp
+    description: logoUrl with scheme ftp -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        logoUrl: ftp://example.org/logo.png
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_logo_url_not_string
+    description: logoUrl that is not a string -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        logoUrl: 5
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_syncblock_true
+    description: syncBlock true -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        syncBlock: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_syncblock_string
+    description: syncBlock as the string "true" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        syncBlock: 'true'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_shared_true
+    description: shared true -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        shared: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_shared_string
+    description: shared as the string "true" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        shared: 'true'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_sharedprovidername_true
+    description: sharedProviderName true -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        sharedProviderName: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_sharedprovidername_string
+    description: sharedProviderName as the string "true" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        sharedProviderName: 'true'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_sharedservicename_true
+    description: sharedServiceName true -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        sharedServiceName: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_sharedservicename_string
+    description: sharedServiceName as the string "true" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        sharedServiceName: 'true'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_multiinstance_true
+    description: multiInstance true -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        multiInstance: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_multiinstance_string
+    description: multiInstance as the string "true" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        multiInstance: 'true'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_warnphishing_true
+    description: warnPhishing true -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        warnPhishing: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_warnphishing_string
+    description: warnPhishing as the string "true" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        warnPhishing: 'true'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_hostrequired_true
+    description: hostRequired true -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        hostRequired: true
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_hostrequired_string
+    description: hostRequired as the string "true" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        hostRequired: 'true'
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 3
+  - id: d05_vt_bool_multi_instance_number
+    description: multiInstance as the number 1 -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        multiInstance: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_property_name_alnum
+    description: Unknown property with letters and digits -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        fooBar2: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_property_name_underscore
+    description: Property name with an underscore (not dc-template-property) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        foo_bar: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_property_name_hyphen
+    description: Property name with a hyphen -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        foo-bar: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_property_name_vnd_digit
+    description: vnd. property with a digit (not dc-vnd-property) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        vnd.example1.foo: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_property_name_vnd_empty_label
+    description: vnd. property with an empty label -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        vnd..foo: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#247 (non-conforming names rejected in template validation)
+  # Spec: Section 6.1.1, Section 3
+  - id: d05_vt_property_name_vnd_only
+    description: Property named "vnd." -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        vnd.: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_template_crit_entry_not_in_grammar
+    description: Template crit entry outside dc-template-property -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        crit:
+        - foo_bar
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.1, Section 6.1.1
+  - id: d05_vt_template_crit_entry_vnd
+    description: Template crit with a vnd. entry not present -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        crit:
+        - vnd.example.foo
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: true}

@@ -1,0 +1,1076 @@
+version: "1.0"
+suite_type: process_records
+description: "draft-ietf-dconn-domainconnect-05 conformance tests for process_records"
+
+# =============================================================================
+# draft-05 conformance tests (issue #85, plan #86)
+# =============================================================================
+#
+# Each section exposes one finding filed against draft-ietf-dconn-domainconnect-05.
+# The section title names the issue.  The format is that of
+# process_records_tests.yaml (see its header), with these draft-05 additions:
+#
+# INPUT FIELDS
+#   ttl_policy             mapping  Optional TTL policy (decision D3, #72):
+#                                     {min: <int>, max: <int>}  a range, or
+#                                     {raster: [<int>, ...]}    allowed values.
+#                                   A valid TTL outside the policy is moved to
+#                                   the nearest allowed value; on a raster tie
+#                                   the lower value wins.
+#   understood_extensions  list     Optional vendor ("vnd.") field names the
+#                                   caller understands, for "crit" (D8, #63).
+#
+# TEMPLATE RECORD FIELDS
+#   crit       list     Must-understand field names (Section 6.2.1).
+#   vnd.*      any      Vendor fields (Section 6.2.1).
+#
+# ZONE RECORD FIELDS
+#   _dc2       list     Ownership entries (decision D5, #87), one per owning
+#                       template instance:
+#                         id, providerId, serviceId, host, essential,
+#                         groupId (only when the record has one).
+#                       Entries are listed in the order the instances were
+#                       applied.  A legacy _dc mapping is accepted as input and
+#                       read as a one-entry list; multi-aware output carries
+#                       _dc2.
+#
+# Unless a section says otherwise, the domain is example.com and the host
+# parameter is empty, so template host "@" gives the zone name "@".
+# =============================================================================
+
+tests:
+
+  - id: d05_crit_record_declared_extension
+    description: Record crit lists a vendor field the caller declared as understood -> applied
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.foo], vnd.example.foo: x}
+      domain: example.com
+      host: ''
+      params: {}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_crit_record_other_extension_declared
+    description: Record crit lists an undeclared vendor field while another one is declared -> InvalidTemplate
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, crit: [vnd.example.bar], vnd.example.bar: x}
+      domain: example.com
+      host: ''
+      params: {}
+      understood_extensions: [vnd.example.foo]
+    expect:
+      exception: InvalidTemplate
+
+  - id: d05_ttl_policy_range_min_a
+    description: 'A: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_aaaa
+    description: 'AAAA: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: AAAA, name: '@', data: '2001:db8::1', ttl: 300}
+
+  - id: d05_ttl_policy_range_min_cname
+    description: 'CNAME: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: CNAME, name: www, data: target.example.net, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_apexcname
+    description: 'APEXCNAME: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: APEXCNAME, name: '@', data: target.example.net, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_txt
+    description: 'TXT: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: hello, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: TXT, name: '@', data: hello, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: TXT, name: '@', data: hello, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_mx
+    description: 'MX: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: MX, name: '@', data: mx.example.net, priority: 10, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_ns
+    description: 'NS: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: NS, name: sub, data: ns1.example.net, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_srv
+    description: 'SRV: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: SRV, name: '@', data: sip.example.net, protocol: tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+
+  - id: d05_ttl_policy_range_min_caa
+    description: 'CAA: TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: CAA, name: '@', data: 0 issue "ca.example.net", ttl: 300}
+
+  - id: d05_ttl_policy_range_max
+    description: TTL above the policy maximum is lowered to the maximum
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 100000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+
+  - id: d05_ttl_policy_range_inside
+    description: TTL inside the policy range is unchanged
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 600}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 600}
+
+  - id: d05_ttl_policy_raster_nearest_lower
+    description: TTL is moved to the nearest raster value (1000 -> 300)
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 1000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600, 86400]}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_raster_nearest_higher
+    description: TTL is moved to the nearest raster value (2000 -> 3600)
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600, 86400]}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_raster_tie_lower
+    description: TTL exactly between two raster values takes the lower one (600 -> 300)
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 600}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 900]}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_variable
+    description: TTL from a variable is normalised by the policy too
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+      domain: example.com
+      host: ''
+      params: {t: '60'}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_invalid_still_rejected
+    description: An invalid TTL is rejected even when a TTL policy is set
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      exception: InvalidData
+
+  - id: d05_ttl_policy_range_min_spfm
+    description: 'SPFM: a new SPF record TTL below the policy minimum is raised to the minimum'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 300}
+
+  - id: d05_ttl_policy_spfm_default_ttl
+    description: 'SPFM without ttl: the default 6000 is moved by the policy (raster)'
+    input:
+      zone_records: []
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net'}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600]}
+    expect:
+      created:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 3600}
+      deleted: []
+      changed: []
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net ~all', ttl: 3600}
+
+  - id: d05_ttl_policy_spfm_merge_keeps_existing_ttl
+    description: 'SPFM merged into an existing SPF record keeps its TTL, the policy does not change it'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: 'v=spf1 a ~all', ttl: 60}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, max: 86400}
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: v=spf1 a ~all, ttl: 60}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net a ~all', ttl: 60}
+      records:
+        - {type: TXT, name: '@', data: 'v=spf1 include:spf.example.net a ~all', ttl: 60}
+
+  - id: d05_ttl_policy_redir_records
+    description: 'REDIR301: the TTL of the redirect records is moved by the policy'
+    input:
+      zone_records: []
+      template_records:
+        - {type: REDIR301, host: '@', target: 'http://example.net'}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 300}
+      redirect_records:
+        - {type: A, pointsTo: 127.0.0.1, ttl: 600}
+    expect:
+      created:
+        - {type: A, name: '@', data: 127.0.0.1, ttl: 300}
+        - {type: REDIR301, name: '@', data: 'http://example.net'}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 127.0.0.1, ttl: 300}
+        - {type: REDIR301, name: '@', data: 'http://example.net'}
+
+  - id: d05_ttl_policy_min_only
+    description: 'Policy with only a minimum raises a lower TTL'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 60}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_min_only_no_upper
+    description: 'Policy with only a minimum leaves a high TTL unchanged'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 999999}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 999999}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 999999}
+
+  - id: d05_ttl_policy_max_only
+    description: 'Policy with only a maximum lowers a higher TTL'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 7200}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 3600}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_raster_unordered
+    description: 'Raster given out of order'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 2000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [86400, 3600, 300]}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_raster_exact
+    description: 'TTL that is a raster value is unchanged'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600]}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+
+  - id: d05_ttl_policy_raster_above_all
+    description: 'TTL above every raster value takes the highest'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 100000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 3600]}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 3600}
+
+  - id: d05_ttl_policy_clamp_then_policy
+    description: 'TTL above 2147483647 is clamped, then the policy applies'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 9999999999}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 86400}
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+      deleted: []
+      changed: []
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 86400}
+
+  - id: d05_ttl_policy_invalid_min_gt_max
+    description: 'Invalid TTL policy {min: 600, max: 300} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 600, max: 300}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_empty_raster
+    description: 'Invalid TTL policy {raster: []} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: []}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_range_and_raster
+    description: 'Invalid TTL policy {min: 300, raster: [300]} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 300, raster: [300]}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_unknown_key
+    description: 'Invalid TTL policy {minimum: 300} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {minimum: 300}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_empty
+    description: 'Invalid TTL policy {} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_negative
+    description: 'Invalid TTL policy {min: -1} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: -1}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_bool
+    description: 'Invalid TTL policy {min: true} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: true}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_string_value
+    description: 'Invalid TTL policy {max: ''300''} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: '300'}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_float_value
+    description: 'Invalid TTL policy {max: 300.0} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {max: 300.0}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_raster_string
+    description: 'Invalid TTL policy {raster: [300, ''600'']} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, '600']}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_raster_negative
+    description: 'Invalid TTL policy {raster: [-300, 600]} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [-300, 600]}
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_not_a_mapping
+    description: 'Invalid TTL policy [300, 600] -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: [300, 600]
+    expect:
+      exception: ValueError
+
+  - id: d05_ttl_policy_invalid_raster_not_list
+    description: 'Invalid TTL policy {raster: 300} -> ValueError'
+    input:
+      zone_records: []
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: 300}
+    expect:
+      exception: ValueError
+
+  - id: d05_rrset_ttl_beats_policy
+    description: Adopting the existing RRset TTL takes precedence over the TTL policy
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+      template_records:
+        - {type: TXT, host: '@', data: new, ttl: 300, txtConflictMatchingMode: None}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 600]}
+    expect:
+      created:
+        - {type: TXT, name: '@', data: new, ttl: 3600}
+      deleted: []
+      changed: []
+      records:
+        - {type: TXT, name: '@', data: old, ttl: 3600}
+        - {type: TXT, name: '@', data: new, ttl: 3600}
+
+  # #74 (Q5): policy first, then the lowest of the new-only RRset
+  - id: d05_rrset_ttl_new_rrset_lowest_after_policy
+    description: 'New-only RRset: each TTL is moved by the policy first, then the lowest is taken'
+    input:
+      zone_records: []
+      template_records:
+        - {type: TXT, host: '@', data: one, ttl: 500}
+        - {type: TXT, host: '@', data: two, ttl: 4000}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {raster: [300, 600, 3600]}
+    expect:
+      created:
+        - {type: TXT, name: '@', data: one, ttl: 600}
+        - {type: TXT, name: '@', data: two, ttl: 600}
+      deleted: []
+      changed: []
+      records:
+        - {type: TXT, name: '@', data: one, ttl: 600}
+        - {type: TXT, name: '@', data: two, ttl: 600}
+
+  - id: d05_rrset_ttl_existing_not_clamped_by_policy
+    description: 'Joining a surviving RRset: the existing TTL is used as is, even outside the policy range'
+    input:
+      zone_records:
+        - {type: CAA, name: '@', data: 0 issue "old.example.net", ttl: 86400}
+      template_records:
+        - {type: CAA, host: '@', data: 0 issue "new.example.net", ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      ttl_policy: {min: 60, max: 3600}
+    expect:
+      created:
+        - {type: CAA, name: '@', data: 0 issue "new.example.net", ttl: 86400}
+      deleted: []
+      changed: []
+      records:
+        - {type: CAA, name: '@', data: 0 issue "old.example.net", ttl: 86400}
+        - {type: CAA, name: '@', data: 0 issue "new.example.net", ttl: 86400}
+
+  - id: d05_identical_legacy_dc_shared
+    description: 'Multi-aware: an identical record carrying legacy _dc is read as a one-entry _dc2 and shared'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc: {id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}]}
+          after: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: Always}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_not_matched_by_idless_instance
+    description: 'An instance without id (all identity fields absent) removed by the cascade does not match the sentinel; the shared record stays, unowned'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: Always}]}
+        - {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{essential: Always}]}
+      template_records:
+        - {type: TXT, host: other, data: two-token, ttl: 300, txtConflictMatchingMode: All}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: Always}]}
+          after: {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - before: {type: TXT, name: other, data: one-token, ttl: 300, _dc2: [{essential: Always}]}
+          after: {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300}
+        - {type: TXT, name: other, data: two-token, ttl: 300, _dc2: [{id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_unowned_sentinel_idless_instance_shared
+    description: 'Sharing a record whose sentinel coexists with an instance without id keeps both entries and appends the new owner'
+    input:
+      zone_records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}]}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}]}
+          after: {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+      records:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{preExisting: true}, {essential: OnApply}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: Always}]}
+
+  - id: d05_identical_spfm_unchanged_shared_multi_aware
+    description: 'SPFM: multi-aware, rules already present in the owned SPF record; the record is shared, the owner appended'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: example.net
+      service_id: two
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: example.org, serviceId: one, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: example.net, serviceId: two, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+
+  - id: d05_dc2_conflict_removes_only_that_instance_legacy_dc
+    description: Same as d05_dc2_conflict_removes_only_that_instance, with legacy _dc input
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: token=1, ttl: 300, _dc: {id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}}
+        - {type: TXT, name: '@', data: token=2, ttl: 300, _dc: {id: inst2, providerId: x.example, serviceId: multi, host: '', essential: Always}}
+      template_records:
+        - {type: TXT, host: '@', data: token=1-new, ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: token=1}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: y.example
+      service_id: other
+      unique_id: inst3
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: token=1, ttl: 300, _dc2: [{id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+          after: {type: TXT, name: '@', data: token=1-new, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+      records:
+        - {type: TXT, name: '@', data: token=2, ttl: 300, _dc2: [{id: inst2, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+        - {type: TXT, name: '@', data: token=1-new, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+
+  - id: d05_dc2_legacy_dc_output
+    description: A zone record with legacy _dc that is kept is output with _dc2 (a one-entry list), not _dc
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: token=1, ttl: 300, _dc: {id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}}
+      template_records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: y.example
+      service_id: other
+      unique_id: inst3
+    expect:
+      created:
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+      deleted: []
+      changed: []
+      records:
+        - {type: TXT, name: '@', data: token=1, ttl: 300, _dc2: [{id: inst1, providerId: x.example, serviceId: multi, host: '', essential: Always}]}
+        - {type: A, name: '@', data: 192.0.2.1, ttl: 300, _dc2: [{id: inst3, providerId: y.example, serviceId: other, host: '', essential: Always}]}
+
+  - id: d05_spfm_second_instance_carries_first_no_cascade
+    description: 'SPFM multi-aware: a second instance keeps the first entry; the replaced SPF record does not cascade'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+
+  - id: d05_spfm_cascade_last_contribution_deletes_record
+    description: 'SPFM multi-aware: removing the only contributing instance (no base) deletes the SPF record'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      template_records:
+        - {type: CNAME, host: www, pointsTo: t.example.net, ttl: 300}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p3.example
+      service_id: s3
+      unique_id: '3'
+    expect:
+      created:
+        - {type: CNAME, name: www, data: t.example.net, ttl: 300, _dc2: [{id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}]}
+      deleted:
+        - {type: TXT, name: '@', data: 'v=spf1 include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+        - {type: A, name: www, data: 192.0.2.1, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: Always}]}
+      changed: []
+      records:
+        - {type: CNAME, name: www, data: t.example.net, ttl: 300, _dc2: [{id: '3', providerId: p3.example, serviceId: s3, host: '', essential: Always}]}
+
+  - id: d05_spfm_hand_added_term_absorbed
+    description: 'SPFM multi-aware: a term added by hand joins the base'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example ip4:192.0.2.0/24 ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example ip4:192.0.2.0/24 ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example ip4:192.0.2.0/24 ~all', ttl: 300, _dc2: [{preExisting: true, spfTerms: ['ip4:192.0.2.0/24', ~all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ip4:192.0.2.0/24 ~all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [ip4:192.0.2.0/24, ~all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+
+  - id: d05_spfm_hand_removed_base_term_absorbed
+    description: 'SPFM multi-aware: a base term removed by hand leaves the base'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [-all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [-all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+
+  - id: d05_spfm_hand_removed_contributed_term_restored
+    description: 'SPFM multi-aware: a contributed term removed by hand comes back while its instance is applied'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:b.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: v=spf1 ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 include:b.example include:a.example ~all', ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+      records:
+        - {type: TXT, name: '@', data: v=spf1 include:b.example include:a.example ~all, ttl: 300, _dc2: [{id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:b.example']}]}
+
+  - id: d05_spfm_order_only_difference_kept
+    description: 'SPFM multi-aware: rules already present; the recompute differs only in term order, so the data keeps its order (owner change: delete + add, Q5)'
+    input:
+      zone_records:
+        - {type: TXT, name: '@', data: v=spf1 mx include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      template_records:
+        - {type: SPFM, host: '@', spfRules: 'include:a.example'}
+      domain: example.com
+      host: ''
+      params: {}
+      multi_aware: true
+      provider_id: p2.example
+      service_id: s2
+      unique_id: '2'
+    expect:
+      created: []
+      deleted: []
+      changed:
+        - before: {type: TXT, name: '@', data: 'v=spf1 mx include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+          after: {type: TXT, name: '@', data: 'v=spf1 mx include:a.example -all', ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}
+      records:
+        - {type: TXT, name: '@', data: v=spf1 mx include:a.example -all, ttl: 300, _dc2: [{preExisting: true, spfTerms: [mx, -all]}, {id: '1', providerId: p1.example, serviceId: s1, host: '', essential: OnApply, spfTerms: ['include:a.example']}, {id: '2', providerId: p2.example, serviceId: s2, host: '', essential: OnApply, spfTerms: ['include:a.example']}]}

@@ -1,0 +1,583 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Internationalized domain names: U-label and A-label forms compared in conflicts, identical records and RRsets"
+tests:
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_conflicts_with_alabel
+    description: A U-label template record conflicts with the same name stored as an A-label
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: bücher, pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_alabel_conflicts_with_ulabel
+    description: An A-label template record conflicts with the same name stored as a U-label
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: xn--bcher-kva, pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel
+    description: A U-label template TXT is identical to the same TXT stored under the A-label
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: bücher, data: hello, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_cname_ulabel_owner_vs_alabel
+    description: CNAME at a U-label owner deletes an A record stored under the A-label
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: bücher, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_conflicts_with_alabel_aaaa
+    description: 'AAAA: U-label template record conflicts with the same owner stored as an A-label'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: bücher, pointsTo: '2001:db8::1', ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::9'}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_conflicts_with_alabel_cname
+    description: 'CNAME: U-label template record conflicts with the same owner stored as an A-label'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: bücher, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: other.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_conflicts_with_alabel_txt
+    description: 'TXT: U-label template record conflicts with the same owner stored as an A-label'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: bücher, data: hello, ttl: 300, txtConflictMatchingMode: All}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: TXT, ttl: 300, rdata: '"other"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_conflicts_with_alabel_mx
+    description: 'MX: U-label template record conflicts with the same owner stored as an A-label'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: bücher, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 other.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_conflicts_with_alabel_ns
+    description: 'NS: U-label template record conflicts with the same owner stored as an A-label'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: bücher, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: other.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_conflicts_with_alabel_srv
+    description: 'SRV: U-label template record conflicts with the same owner stored as an A-label'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: bücher, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bücher.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ulabel_vs_alabel_owner_caa
+    description: 'CAA: custom type has no conflict rule; the A-label record stays next to the U-label one'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: bücher, data: 0 issue "ca.example.net", ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "other.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "other.example.net"}
+      - {name: bücher.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_ns_ulabel_zone_cut_alabel
+    description: 'NS: delegation at a U-label owner deletes records below it stored under the A-label'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: bücher, pointsTo: ns1.example.net, ttl: 300}
+      zone:
+      - {name: www.xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+    expect:
+      outcome: success
+      zone:
+      - {name: bücher.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec: Section 3, Section 10.4
+  - id: d05_idn_alabel_host_param_vs_ulabel_zone
+    description: 'A-label host parameter: template @ conflicts with the A record stored under the U-label'
+    kind: both
+    input:
+      domain: example.com
+      host: xn--bcher-kva
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: bücher.example.com., type: A, ttl: 300, rdata: 192.0.2.9}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel_a
+    description: 'A: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: bücher, pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel_aaaa
+    description: 'AAAA: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: bücher, pointsTo: '2001:db8::1', ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel_cname
+    description: 'CNAME: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: bücher, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel_mx
+    description: 'MX: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: bücher, pointsTo: target.example.net, priority: 10, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: MX, ttl: 300, rdata: 10 target.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel_ns
+    description: 'NS: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: bücher, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: NS, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel_srv
+    description: 'SRV: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: bücher, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: target.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.xn--bcher-kva.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 target.example.net.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_identical_to_alabel_caa
+    description: 'CAA: U-label template record is identical to the same record stored under the A-label (kept, form of the zone)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: bücher, data: 0 issue "ca.example.net", ttl: 300}
+      zone:
+      - {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: xn--bcher-kva.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_data_identical_to_alabel_cname
+    description: 'CNAME: U-label pointsTo is identical to the same record whose data is the A-label (kept)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: bücher.example, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+
+  # Spec: Section 10.4.1.3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_idn_ulabel_data_identical_to_alabel_apexcname
+    description: 'APEXCNAME: U-label pointsTo is identical to the same record whose data is the A-label (kept)'
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: bücher.example, ttl: 300}
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: xn--bcher-kva.example.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_data_identical_to_alabel_mx
+    description: 'MX: U-label pointsTo is identical to the same record whose data is the A-label (kept)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: www, pointsTo: bücher.example, priority: 10, ttl: 300}
+      zone:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 xn--bcher-kva.example.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_data_identical_to_alabel_ns
+    description: 'NS: U-label pointsTo is identical to the same record whose data is the A-label (kept)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: www, pointsTo: bücher.example, ttl: 300}
+      zone:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: xn--bcher-kva.example.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_ulabel_data_identical_to_alabel_srv
+    description: 'SRV: U-label target is identical to the same record whose data is the A-label (kept)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: www, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: bücher.example, ttl: 300}
+      zone:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 xn--bcher-kva.example.}
+
+  # Spec: Section 10.4.1.3
+  - id: d05_idn_alabel_data_identical_to_ulabel_cname
+    description: 'CNAME: A-label pointsTo is identical to the same record whose data is the U-label (kept)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: xn--bcher-kva.example, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: bücher.example.}

@@ -1,0 +1,90 @@
+# Strict augmentation (issue #121) of ../../../compliance/validate_template/numeric_fields.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: validate_template/numeric_fields.yaml
+tests:
+  d05_vt_rec_ttl_variable_a: {}
+  d05_vt_rec_ttl_variable_aaaa: {}
+  d05_vt_rec_ttl_variable_cname: {}
+  d05_vt_rec_ttl_variable_apexcname: {}
+  d05_vt_rec_ttl_variable_txt: {}
+  d05_vt_rec_ttl_variable_mx: {}
+  d05_vt_rec_ttl_variable_ns: {}
+  d05_vt_rec_ttl_variable_srv: {}
+  d05_vt_rec_ttl_variable_caa: {}
+  d05_vt_rec_ttl_variable_spfm: {}
+  d05_vt_num_ttl_negative_a: {}
+  d05_vt_num_ttl_leading_zero_a: {}
+  d05_vt_num_ttl_float_a: {}
+  d05_vt_num_ttl_string_a: {}
+  d05_vt_num_ttl_zero_a: {}
+  d05_vt_num_ttl_negative_aaaa: {}
+  d05_vt_num_ttl_leading_zero_aaaa: {}
+  d05_vt_num_ttl_float_aaaa: {}
+  d05_vt_num_ttl_string_aaaa: {}
+  d05_vt_num_ttl_zero_aaaa: {}
+  d05_vt_num_ttl_negative_cname: {}
+  d05_vt_num_ttl_leading_zero_cname: {}
+  d05_vt_num_ttl_float_cname: {}
+  d05_vt_num_ttl_string_cname: {}
+  d05_vt_num_ttl_zero_cname: {}
+  d05_vt_num_ttl_negative_apexcname: {}
+  d05_vt_num_ttl_leading_zero_apexcname: {}
+  d05_vt_num_ttl_float_apexcname: {}
+  d05_vt_num_ttl_string_apexcname: {}
+  d05_vt_num_ttl_zero_apexcname: {}
+  d05_vt_num_ttl_negative_txt: {}
+  d05_vt_num_ttl_leading_zero_txt: {}
+  d05_vt_num_ttl_float_txt: {}
+  d05_vt_num_ttl_string_txt: {}
+  d05_vt_num_ttl_zero_txt: {}
+  d05_vt_num_ttl_negative_mx: {}
+  d05_vt_num_ttl_leading_zero_mx: {}
+  d05_vt_num_ttl_float_mx: {}
+  d05_vt_num_ttl_string_mx: {}
+  d05_vt_num_ttl_zero_mx: {}
+  d05_vt_num_ttl_negative_ns: {}
+  d05_vt_num_ttl_leading_zero_ns: {}
+  d05_vt_num_ttl_float_ns: {}
+  d05_vt_num_ttl_string_ns: {}
+  d05_vt_num_ttl_zero_ns: {}
+  d05_vt_num_ttl_negative_srv: {}
+  d05_vt_num_ttl_leading_zero_srv: {}
+  d05_vt_num_ttl_float_srv: {}
+  d05_vt_num_ttl_string_srv: {}
+  d05_vt_num_ttl_zero_srv: {}
+  d05_vt_num_ttl_negative_caa: {}
+  d05_vt_num_ttl_leading_zero_caa: {}
+  d05_vt_num_ttl_float_caa: {}
+  d05_vt_num_ttl_string_caa: {}
+  d05_vt_num_ttl_zero_caa: {}
+  d05_vt_num_ttl_negative_spfm: {}
+  d05_vt_num_ttl_leading_zero_spfm: {}
+  d05_vt_num_ttl_float_spfm: {}
+  d05_vt_num_ttl_string_spfm: {}
+  d05_vt_num_ttl_zero_spfm: {}
+  d05_vt_num_ttl_bool: {}
+  d05_vt_num_ttl_text: {}
+  d05_vt_num_ttl_plus: {}
+  d05_vt_num_ttl_text_and_variable: {}
+  d05_vt_num_ttl_large: {}
+  d05_vt_num_priority_too_large_mx: {}
+  d05_vt_num_priority_max_mx: {}
+  d05_vt_num_priority_leading_zero_mx: {}
+  d05_vt_num_priority_negative_mx: {}
+  d05_vt_num_priority_variable_mx: {}
+  d05_vt_num_priority_too_large_srv: {}
+  d05_vt_num_priority_max_srv: {}
+  d05_vt_num_priority_leading_zero_srv: {}
+  d05_vt_num_priority_negative_srv: {}
+  d05_vt_num_priority_variable_srv: {}
+  d05_vt_num_weight_too_large_srv: {}
+  d05_vt_num_port_too_large_srv: {}
+  d05_vt_num_port_string_srv: {}
+  d05_vt_num_port_bool_srv: {}
+  d05_vt_num_priority_on_a_ignored: {}
+  d05_vt_num_port_on_mx_ignored: {}

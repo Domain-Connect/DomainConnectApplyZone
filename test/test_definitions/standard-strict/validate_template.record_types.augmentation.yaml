@@ -1,0 +1,90 @@
+# Strict augmentation (issue #121) of ../../../compliance/validate_template/record_types.yaml.
+# One entry per compliance case id; only what the compliance case cannot say
+# (exception class, counts, ownership, library-only inputs, ...).
+# Format: test/README.md, section "Running the compliance suite in this library".
+
+version: '1.0'
+suite_type: augmentation
+compliance: validate_template/record_types.yaml
+tests:
+  d05_vt_type_class_n: {}
+  d05_vt_type_trailing_dash: {}
+  d05_vt_required_field_missing_a_points_to: {}
+  d05_vt_required_field_missing_txt_data: {}
+  d05_vt_record_not_an_object: {}
+  d05_vt_rec_valid_a: {}
+  d05_vt_rec_missing_host_a: {}
+  d05_vt_rec_missing_pointsto_a: {}
+  d05_vt_rec_missing_ttl_a: {}
+  d05_vt_rec_valid_aaaa: {}
+  d05_vt_rec_missing_host_aaaa: {}
+  d05_vt_rec_missing_pointsto_aaaa: {}
+  d05_vt_rec_missing_ttl_aaaa: {}
+  d05_vt_rec_valid_cname: {}
+  d05_vt_rec_missing_host_cname: {}
+  d05_vt_rec_missing_pointsto_cname: {}
+  d05_vt_rec_missing_ttl_cname: {}
+  d05_vt_rec_valid_apexcname: {}
+  d05_vt_rec_missing_pointsto_apexcname: {}
+  d05_vt_rec_missing_ttl_apexcname: {}
+  d05_vt_rec_valid_txt: {}
+  d05_vt_rec_missing_host_txt: {}
+  d05_vt_rec_missing_data_txt: {}
+  d05_vt_rec_missing_ttl_txt: {}
+  d05_vt_rec_valid_mx: {}
+  d05_vt_rec_missing_host_mx: {}
+  d05_vt_rec_missing_pointsto_mx: {}
+  d05_vt_rec_missing_ttl_mx: {}
+  d05_vt_rec_missing_priority_mx: {}
+  d05_vt_rec_valid_ns: {}
+  d05_vt_rec_missing_host_ns: {}
+  d05_vt_rec_missing_pointsto_ns: {}
+  d05_vt_rec_missing_ttl_ns: {}
+  d05_vt_rec_valid_srv: {}
+  d05_vt_rec_missing_name_srv: {}
+  d05_vt_rec_missing_target_srv: {}
+  d05_vt_rec_missing_ttl_srv: {}
+  d05_vt_rec_missing_priority_srv: {}
+  d05_vt_rec_missing_protocol_srv: {}
+  d05_vt_rec_missing_service_srv: {}
+  d05_vt_rec_missing_weight_srv: {}
+  d05_vt_rec_missing_port_srv: {}
+  d05_vt_rec_valid_caa: {}
+  d05_vt_rec_missing_host_caa: {}
+  d05_vt_rec_missing_data_caa: {}
+  d05_vt_rec_missing_ttl_caa: {}
+  d05_vt_rec_valid_spfm: {}
+  d05_vt_rec_missing_host_spfm: {}
+  d05_vt_rec_missing_spfrules_spfm: {}
+  d05_vt_rec_valid_redir301: {}
+  d05_vt_rec_missing_host_redir301: {}
+  d05_vt_rec_missing_target_redir301: {}
+  d05_vt_rec_apexcname_without_host: {}
+  d05_vt_rec_spfm_with_ttl: {}
+  d05_vt_rec_txt_without_mode: {}
+  d05_vt_rec_missing_target_redir302: {}
+  d05_vt_type_missing: {}
+  d05_vt_type_not_string: {}
+  d05_vt_type_lowercase: {}
+  d05_vt_type_mixed_case_custom: {}
+  d05_vt_type_single_letter: {}
+  d05_vt_type_leading_digit: {}
+  d05_vt_type_rfc3597: {}
+  d05_vt_type_with_hyphen: {}
+  d05_vt_type_class_n_large: {}
+  d05_vt_str_a_host_not_string: {}
+  d05_vt_str_aaaa_pointsto_not_string: {}
+  d05_vt_str_cname_pointsto_not_string: {}
+  d05_vt_str_apexcname_pointsto_not_string: {}
+  d05_vt_str_txt_data_not_string: {}
+  d05_vt_str_mx_pointsto_not_string: {}
+  d05_vt_str_ns_host_not_string: {}
+  d05_vt_str_srv_name_not_string: {}
+  d05_vt_str_srv_target_not_string: {}
+  d05_vt_str_srv_protocol_not_string: {}
+  d05_vt_str_srv_service_not_string: {}
+  d05_vt_str_caa_data_not_string: {}
+  d05_vt_str_spfm_spfrules_not_string: {}
+  d05_vt_str_redir301_target_not_string: {}
+  d05_vt_str_txt_mode_not_string: {}
+  d05_vt_str_srv_host_not_string_ignored: {}

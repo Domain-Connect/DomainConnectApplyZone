@@ -1,0 +1,969 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "CNAME and NS conflicts with other records (CNAME exclusivity, delegation point and records below it)"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # CNAME exclusivity at the same owner name (Section 10.4, RFC 2181 Section 10.1)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_ns
+    description: CNAME template record deletes an existing NS at the same owner name (CNAME conflicts with any other record, Section 10.4)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_a
+    description: CNAME template record deletes an existing A at the same owner name (CNAME conflicts with any other record, Section 10.4)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_aaaa
+    description: CNAME template record deletes an existing AAAA at the same owner name (CNAME conflicts with any other record, Section 10.4)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_txt
+    description: CNAME template record deletes an existing TXT at the same owner name (CNAME conflicts with any other record, Section 10.4)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_mx
+    description: CNAME template record deletes an existing MX at the same owner name (CNAME conflicts with any other record, Section 10.4)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_caa
+    description: CNAME template record deletes an existing CAA at the same owner name (CNAME conflicts with any other record, Section 10.4)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_cname
+    description: CNAME template record deletes an existing CNAME at the same owner name (CNAME conflicts with any other record, Section 10.4)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_srv
+    description: CNAME template record at _sip._tcp deletes an existing SRV whose full owner name is _sip._tcp
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_a
+    description: A template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: www, pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_aaaa
+    description: AAAA template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: www, pointsTo: '2001:db8::1', ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_cname
+    description: CNAME template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_existing_cname_under_apexcname
+    description: APEXCNAME template record deletes an existing CNAME at the same owner name
+    kind: both
+    tags:
+    - apexcname
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: example.com., type: CNAME, ttl: 300, rdata: old.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: example.com., type: APEXCNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_txt
+    description: TXT template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: www, data: hello, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"hello"'}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_mx
+    description: MX template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: www, pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_ns
+    description: NS template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: www, pointsTo: ns1.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_srv
+    description: SRV template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_caa
+    description: CAA template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CAA, ttl: 300, rdata: 0 issue "ca.example.net"}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_spfm
+    description: SPFM template record deletes an existing CNAME at the same owner name
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: www, spfRules: 'include:spf.example.net', ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: TXT, ttl: 300, rdata: '"v=spf1 include:spf.example.net ~all"'}
+
+  # Rules: SRV compared by its full owner name
+  # (service._proto[.name]) in every conflict rule, also SRV vs SRV and the
+  # NS rule; RRSIG/NSEC/KEY coexist with a CNAME; template-internal
+  # conflicts use owner names; a deleted CNAME cascades as usual.
+  # Spec: Section 10.4
+  - id: d05_cname_over_existing_type256
+    description: CNAME template record deletes an existing TYPE256 record at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 10.4
+  - id: d05_existing_cname_under_type256
+    description: TYPE256 template record deletes an existing CNAME at the same owner name
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TYPE256, host: www, data: \# 2 abcd, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: TYPE256, ttl: 300, rdata: \# 2 abcd}
+
+  # Spec: Section 10.4, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_existing_cname_under_redir301
+    description: REDIR301 (served by provider-added records) deletes an existing CNAME at the same owner name
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: www, target: 'https://example.net/', ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://example.net/'}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.4, RFC 2181 Section 10.1
+  - id: d05_cname_keeps_existing_rrsig
+    description: CNAME template record keeps an existing RRSIG at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.4, RFC 2181 Section 10.1
+  - id: d05_rrsig_keeps_existing_cname
+    description: RRSIG template record keeps an existing CNAME at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: RRSIG, host: www, data: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.4, RFC 2181 Section 10.1
+  - id: d05_cname_keeps_existing_nsec
+    description: CNAME template record keeps an existing NSEC at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.4, RFC 2181 Section 10.1
+  - id: d05_nsec_keeps_existing_cname
+    description: NSEC template record keeps an existing CNAME at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NSEC, host: www, data: zzz.example.com. A RRSIG NSEC, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.4, RFC 2181 Section 10.1
+  - id: d05_cname_keeps_existing_key
+    description: CNAME template record keeps an existing KEY at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.4, RFC 2181 Section 10.1
+  - id: d05_key_keeps_existing_cname
+    description: KEY template record keeps an existing CNAME at the same owner name (RFC 2181 Section 10.1, RFC 4035 Section 2.5)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: KEY, host: www, data: 512 3 13 abcd, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+
+  # ---------------------------------------------------------------------------
+  # CNAME
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4
+  - id: cname_delete
+    description: CNAME deletes all non-NS records at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: abc, ttl: 600}
+      zone:
+      - {name: bar.foo.com., type: A, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: AAAA, ttl: 400, rdata: abc}
+      - {name: bar.foo.com., type: TXT, ttl: 400, rdata: '"abc"'}
+      - {name: bar.foo.com., type: MX, ttl: 400, rdata: 4 abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 600, rdata: abc.}
+
+  # Spec: Section 10.4
+  - id: cname_trailing_dot_in_pointsto
+    description: CNAME with trailing dot in pointsTo is kept as-is
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: bar.com., ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: CNAME, ttl: 600, rdata: bar.com.}
+
+  # ---------------------------------------------------------------------------
+  # NS
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4
+  - id: ns_delete_with_a
+    description: A record deletes an NS at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo, pointsTo: 127.0.0.1, ttl: 300}
+      zone:
+      - {name: foo.foo.com., type: NS, ttl: 500, rdata: abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # Spec: Section 10.4
+  - id: ns_delete_with_a_through_host
+    description: A record deletes NS at host resolved through the host parameter
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo, pointsTo: 127.0.0.0, ttl: 300}
+      zone:
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+
+  # Spec: Section 10.4
+  - id: ns_not_delete_with_a_below
+    description: A record does not delete NS at host below A
+    kind: both
+    input:
+      domain: foo.com
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: foo, pointsTo: 127.0.0.0, ttl: 300}
+      zone:
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+      - {name: foo.bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+
+  # Spec: Section 10.4
+  - id: ns_deletes_a_below
+    description: NS record does delete A at host below NS
+    kind: both
+    input:
+      domain: foo.com
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: bar, pointsTo: abc, ttl: 500}
+      zone:
+      - {name: foo.bar.foo.com., type: A, ttl: 300, rdata: 127.0.0.0}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: NS, ttl: 500, rdata: abc.}
+
+  # Spec: Section 10.4
+  - id: ns_deletes_a
+    description: NS record deletes an A record at the same host
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: foo, pointsTo: def, ttl: 300}
+      zone:
+      - {name: foo.foo.com., type: A, ttl: 500, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.foo.com., type: NS, ttl: 300, rdata: def.}
+
+  # Spec: Section 10.4
+  - id: ns_deletes_a_through_host
+    description: NS record (applied via host) cascades to delete child A records
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '@', pointsTo: def, ttl: 300}
+      zone:
+      - {name: www.foo.bar.foo.com., type: A, ttl: 500, rdata: abc}
+    expect:
+      outcome: success
+      zone:
+      - {name: bar.foo.com., type: NS, ttl: 300, rdata: def.}
+
+  # Spec: Section 10.4
+  - id: NS_no_conflict_other_above
+    description: NS raises no conflict if other record generated above
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: delegated.blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub1%', pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub2%', pointsTo: 1.1.1.1, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: delegated.blah.foo.com., type: NS, ttl: 600, rdata: abc.}
+      - {name: blah.foo.com., type: A, ttl: 600, rdata: 1.1.1.1}
+
+  # Spec: Section 10.4
+  - id: txt_no_conflict_mode_cname_conflict
+    description: TXT (default/no conflict mode) only deletes conflicting CNAME, not other TXTs
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: foo, data: abcnew, ttl: 600}
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: CNAME, ttl: 500, rdata: foo.com.}
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc456"'}
+      - {name: foo.com., type: TXT, ttl: 500, rdata: '"abc123"'}
+      - {name: foo.foo.com., type: TXT, ttl: 600, rdata: '"abcnew"'}
+
+  # ---------------------------------------------------------------------------
+  # Exception / validation
+  # ---------------------------------------------------------------------------
+  # Spec: Section 10.4
+  - id: exception_cname_at_apex
+    description: CNAME at the apex is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '@', pointsTo: foo.com, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_cname_empty_pointsto
+    description: CNAME with empty pointsTo is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: '', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_cname_empty_pointsto_from_variable
+    description: CNAME with pointsTo resolved to empty string is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: '%var%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_cname_empty_pointsto_missing_parameter
+    description: CNAME with missing variable is rejected
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: '%var%', ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_cname_pointsto_too_long
+    description: 'CNAME with pointsTo exceeding max DNS name length is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: 0123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.123456789.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_cname_pointsto_label_too_long
+    description: 'CNAME with a single label > 63 chars is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: foo, pointsTo: 0123456789.0123456789012345678901234567890123456789012345678901234567890123456789.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}

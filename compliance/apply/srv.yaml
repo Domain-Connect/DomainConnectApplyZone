@@ -1,0 +1,1138 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "SRV records: service, protocol, name, target and SRV conflicts"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # SRV protocol and service grammar, SRV target "."
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_tcp
+    description: SRV protocol _tcp is accepted (dc-srv-protocol)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_udp
+    description: SRV protocol _udp is accepted (dc-srv-protocol)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _udp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_sctp
+    description: SRV protocol _sctp is accepted (dc-srv-protocol)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _sctp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._sctp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_dccp
+    description: SRV protocol _dccp is accepted (dc-srv-protocol)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _dccp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._dccp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_tls_rejected
+    description: SRV protocol _tls is not a dc-srv-protocol -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tls, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # draft-05: the SRV protocol must start with "_" (dc-srv-protocol, draft-05 Section 6.2).
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_without_underscore_rejected
+    description: SRV protocol 'tcp' without leading underscore is not a dc-srv-protocol -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_without_underscore_rejected
+    description: SRV service 'sip' without leading underscore -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_multi_label_rejected
+    description: SRV service with several labels -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip._foo, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_hostname_rejected
+    description: SRV service that is a host name -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: sip.example.com, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_uppercase
+    description: SRV protocol is case-insensitive (_TCP accepted, output lowercase)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _TCP, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_uppercase
+    description: SRV service is case-insensitive (_SIP accepted, output lowercase)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _SIP, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_with_hyphen_and_digit
+    description: SRV service with inner hyphen and digits is accepted (RFC 6335)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _xmpp-client2, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _xmpp-client2._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_15_chars
+    description: SRV service of 15 characters after the underscore is accepted (RFC 6335)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _abcdefghijklmno, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _abcdefghijklmno._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_16_chars_rejected
+    description: SRV service longer than 15 characters after the underscore (RFC 6335) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _abcdefghijklmnop, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_no_letter_rejected
+    description: SRV service without a letter (RFC 6335) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _123, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_leading_hyphen_rejected
+    description: SRV service with a leading hyphen (RFC 6335) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _-sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_trailing_hyphen_rejected
+    description: SRV service with a trailing hyphen (RFC 6335) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip-, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_double_hyphen_rejected
+    description: SRV service with two consecutive hyphens (RFC 6335) -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _si--p, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_underscore_only_rejected
+    description: SRV service that is only an underscore -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_invalid_char_rejected
+    description: SRV service with a character outside letters, digits and hyphen -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _si_p, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_tls_without_underscore_rejected
+    description: SRV protocol tls is not a dc-srv-protocol -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: tls, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_variable_invalid
+    description: SRV protocol from a variable that resolves to an invalid value -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {proto: _tls}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: '%proto%', priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_variable_invalid
+    description: SRV service from a variable that resolves to an invalid value -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {svc: sip.example}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _%svc%, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#243 (RFC 6335 service name rules applied)
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_service_variable_rfc6335_invalid
+    description: SRV service from a variable that breaks the RFC 6335 rules -> error
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {svc: _sip-}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: '%svc%', protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_srv_protocol_and_service_variables_valid
+    description: SRV protocol and service from variables, valid after substitution (mixed case)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {proto: _DCCP, svc: Sip}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _%svc%, protocol: '%proto%', priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._dccp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: d05_srv_target_dot
+    description: SRV target '.' (service not available) is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: ., ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 .}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: d05_srv_target_dot_variable
+    description: SRV target that resolves to '.' after variable substitution is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {target: .}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%target%', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 .}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: d05_cname_over_existing_srv_with_name
+    description: CNAME template record at _sip._tcp.www deletes the existing SRV _sip/tcp/www (full owner name)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: _sip._tcp.www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: d05_cname_keeps_srv_other_owner
+    description: CNAME template record at www keeps the SRV _sip/tcp/www (owner _sip._tcp.www is a different name)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: d05_existing_cname_under_srv_with_name
+    description: SRV template record _sip/_tcp/www deletes an existing CNAME at _sip._tcp.www
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: www, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_keeps_cname_at_name
+    description: SRV template record _sip/_tcp/www keeps the CNAME at www (different owner name)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: www, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_deletes_ns_at_owner
+    description: SRV template record _sip/_tcp/@ deletes an NS at its owner name _sip._tcp
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_deletes_ns_above_owner
+    description: SRV template record _sip/_tcp/@ deletes an NS at _tcp (its owner name _sip._tcp is below the delegation)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: d05_ns_deletes_srv_below
+    description: NS template record at _tcp deletes the SRV _sip/tcp/@ (owner name _sip._tcp is below the delegation)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: _tcp, pointsTo: ns1.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _tcp.example.com., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec issue: Domain-Connect/spec#252 (full owner name)
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_keeps_other_service
+    description: SRV template record _sip/_tcp/@ keeps an existing SRV _xmpp/tcp/@ (different owner name)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _xmpp._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _xmpp._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec issue: Domain-Connect/spec#252 (full owner name)
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_keeps_other_protocol
+    description: SRV template record _sip/_tcp/@ keeps an existing SRV _sip/udp/@ (different owner name)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._udp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._udp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 other.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_keeps_other_name
+    description: SRV template record _sip/_tcp/@ keeps an existing SRV _sip/tcp/www (different owner name)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_replaces_same_owner
+    description: SRV template record _sip/_tcp/@ deletes an existing SRV _sip/tcp/@ (same owner name, other target)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.4, Section 6.2
+  - id: d05_srv_replaces_same_owner_case
+    description: SRV template record _sip/_tcp/@ deletes an existing SRV _SIP/_TCP/@ (owner name compared case-insensitively)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone:
+      - {name: _SIP._TCP.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 old.example.net.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # ---------------------------------------------------------------------------
+  # SRV
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_add
+    description: SRV records are added; protocol prefix underscore stripped
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _tcp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _sctp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+      - {name: _foo._tcp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+      - {name: _foo._sctp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 6.2, Section 3
+  - id: srv_remove_underscore_in_protocol
+    description: SRV protocol leading underscore is stripped
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _UDP, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_at_name_on_subdomain
+    description: SRV with @ name resolves to host subdomain
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_underscore_service_and_protocol_on_apex
+    description: 'SRV at apex with underscore-prefixed service and protocol labels (_sip._tls) is added'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _sctp, target: sip.example.net, priority: 10, weight: 20, port: 443, ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._sctp.example.com., type: SRV, ttl: 3600, rdata: 10 20 443 sip.example.net.}
+
+  # Spec: Section 6.2, Section 3
+  - id: srv_protocol_and_service_variables
+    description: 'SRV protocol and service support %variable% substitution'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {srvservice: sip, srvproto: _sctp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _%srvservice%, protocol: '%srvproto%', target: srv.example.com, priority: 0, weight: 20, port: 443, ttl: 3600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._sctp.example.com., type: SRV, ttl: 3600, rdata: 0 20 443 srv.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_replace
+    description: SRV record replaces existing SRV at same host/protocol/service
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {v1: '1'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: _bar, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone:
+      - {name: _bar._UDP._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.2.}
+    expect:
+      outcome: success
+      zone:
+      - {name: _bar._udp._abc.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_at_name_on_apex
+    description: 'SRV with @ name at apex (no host) resolves to apex'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', target: 127.0.0.1, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _foo._udp.foo.com., type: SRV, ttl: 400, rdata: 10 10 5 127.0.0.1.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_empty_with_host
+    description: SRV with empty name resolves to the root of the applied scope (host.domain.)
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_relative_with_host
+    description: SRV name without trailing dot is relative and prepended to host.domain
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_fqdn_without_dot_is_relative
+    description: SRV name spelling out host.domain without trailing dot is relative and gets host.domain appended
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.bar.foo.com, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: srv_name_fqdn_var_without_dot_is_relative
+    description: SRV name '_sip._tcp.%fqdn%' without trailing dot is relative and gets host.domain appended
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _sip._tcp.%fqdn%, target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.bar.foo.com.bar.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_srv_invalid_service_host
+    description: 'SRV with spaces in service host is rejected (literal template value)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: _udp, service: this is invalid host, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_srv_invalid_target_host
+    description: 'SRV with spaces in target is rejected (literal name)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: this is invalid, protocol: _udp, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 10.4
+  - id: exception_srv_empty_label_in_name
+    description: 'SRV name with an empty label (bad..name) is rejected (literal name)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: bad..name, service: _sip, protocol: _tcp, target: sip.example.net, priority: 0, weight: 0, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_srv_empty_protocol
+    description: 'SRV protocol resolving to an empty string is rejected'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {srvproto: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: '%srvproto%', target: sip.example.net, priority: 0, weight: 0, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 6.2, Section 3
+  - id: exception_srv_invalid_protocol
+    description: 'SRV with an unrecognised protocol is rejected (literal template value)'
+    kind: both
+    input:
+      domain: foo.com
+      host: bar
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: _abc, target: 127.0.0.1, protocol: bla, service: _foo, priority: 10, weight: 10, port: 5, ttl: 400}
+      zone: []
+    expect: {outcome: error}

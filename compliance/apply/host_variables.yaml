@@ -1,0 +1,1366 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Variables in host/name: a variable alone or as a prefix, per record type"
+tests:
+
+  # ---------------------------------------------------------------------------
+  # Variable in host field — empty / dot / underscore values
+  # Tested for every RR type (A, AAAA, CNAME, TXT, MX, NS, SRV, custom CAA).
+  #
+  # Pattern 1 — host: "%var%"
+  #   var=''          → apex (@)  [CNAME: apex is invalid → error]
+  #   var='sub'       → simple subdomain
+  #   var='child.sub' → multi-label (dot in value)
+  #   var='_dkim'     → underscore label
+  #
+  # Pattern 2 — host: "%var%.subdomain"  (SRV: name: "%var%._tcp")
+  #   var=''          → empty leading label → error
+  #   var='sub'       → sub.subdomain
+  #   var='child.sub' → child.sub.subdomain
+  #   var='_dkim'     → _dkim.subdomain
+  # ---------------------------------------------------------------------------
+
+  # --- A ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_a_empty_resolves_to_apex
+    description: 'A: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_a_simple
+    description: 'A: host ''%var%'' with a simple label produces a subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_a_dotted
+    description: 'A: host ''%var%'' with a multi-label value (dot in var) produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_a_underscore
+    description: 'A: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dkim}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dkim.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_a_empty_raises
+    description: 'A: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_a_simple
+    description: 'A: host ''%var%.subdomain'' with a simple label produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_a_dotted
+    description: 'A: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_a_underscore
+    description: 'A: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dkim}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%var%.subdomain', pointsTo: 127.0.0.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dkim.subdomain.foo.com., type: A, ttl: 300, rdata: 127.0.0.1}
+
+  # --- AAAA ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_aaaa_empty_resolves_to_apex
+    description: 'AAAA: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_aaaa_simple
+    description: 'AAAA: host ''%var%'' with a simple label produces a subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_aaaa_dotted
+    description: 'AAAA: host ''%var%'' with a multi-label value produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_aaaa_underscore
+    description: 'AAAA: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _v6host}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _v6host.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_aaaa_empty_raises
+    description: 'AAAA: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_aaaa_simple
+    description: 'AAAA: host ''%var%.subdomain'' with a simple label produces nested subdomain'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_aaaa_dotted
+    description: 'AAAA: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_aaaa_underscore
+    description: 'AAAA: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _v6host}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%var%.subdomain', pointsTo: '::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _v6host.subdomain.foo.com., type: AAAA, ttl: 300, rdata: '::1'}
+
+  # --- CNAME ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_cname_empty_apex_raises
+    description: 'CNAME: host ''%var%'' with var='''' resolves to apex — apex CNAME is an error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_cname_simple
+    description: 'CNAME: host ''%var%'' with a simple label produces a subdomain CNAME'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_cname_dotted
+    description: 'CNAME: host ''%var%'' with a multi-label value produces nested subdomain CNAME'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_cname_underscore
+    description: 'CNAME: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _alias}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _alias.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_cname_empty_raises
+    description: 'CNAME: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_cname_simple
+    description: 'CNAME: host ''%var%.subdomain'' with a simple label produces nested subdomain CNAME'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_cname_dotted
+    description: 'CNAME: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_cname_underscore
+    description: 'CNAME: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _alias}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%var%.subdomain', pointsTo: target.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _alias.subdomain.foo.com., type: CNAME, ttl: 300, rdata: target.example.com.}
+
+  # --- TXT ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_txt_empty_resolves_to_apex
+    description: 'TXT: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_txt_simple
+    description: 'TXT: host ''%var%'' with a simple label produces a subdomain TXT'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_txt_dotted
+    description: 'TXT: host ''%var%'' with a multi-label value produces nested subdomain TXT'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_txt_underscore
+    description: 'TXT: host ''%var%'' with an underscore label is accepted (e.g. _dmarc)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dmarc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%', data: v=DMARC1; p=none, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dmarc.foo.com., type: TXT, ttl: 300, rdata: '"v=DMARC1; p=none"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_txt_empty_raises
+    description: 'TXT: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_txt_simple
+    description: 'TXT: host ''%var%.subdomain'' with a simple label produces nested subdomain TXT'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_txt_dotted
+    description: 'TXT: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_txt_underscore
+    description: 'TXT: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _dmarc}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%var%.subdomain', data: v=spf1 ~all, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _dmarc.subdomain.foo.com., type: TXT, ttl: 300, rdata: '"v=spf1 ~all"'}
+
+  # --- MX ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_mx_empty_resolves_to_apex
+    description: 'MX: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_mx_simple
+    description: 'MX: host ''%var%'' with a simple label produces a subdomain MX'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_mx_dotted
+    description: 'MX: host ''%var%'' with a multi-label value produces nested subdomain MX'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_mx_underscore
+    description: 'MX: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _mail}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _mail.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_mx_empty_raises
+    description: 'MX: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_mx_simple
+    description: 'MX: host ''%var%.subdomain'' with a simple label produces nested subdomain MX'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_mx_dotted
+    description: 'MX: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_mx_underscore
+    description: 'MX: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _mail}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%var%.subdomain', pointsTo: mail.example.com, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _mail.subdomain.foo.com., type: MX, ttl: 300, rdata: 10 mail.example.com.}
+
+  # --- NS ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_ns_empty_resolves_to_apex
+    description: 'NS: host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_ns_simple
+    description: 'NS: host ''%var%'' with a simple label produces a delegation NS'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_ns_dotted
+    description: 'NS: host ''%var%'' with a multi-label value produces nested delegation NS'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_ns_underscore
+    description: 'NS: host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _ns}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _ns.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_ns_empty_raises
+    description: 'NS: host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_ns_simple
+    description: 'NS: host ''%var%.subdomain'' with a simple label produces a nested delegation NS'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_ns_dotted
+    description: 'NS: host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_ns_underscore
+    description: 'NS: host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _ns}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%var%.subdomain', pointsTo: ns1.example.com, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _ns.subdomain.foo.com., type: NS, ttl: 300, rdata: ns1.example.com.}
+
+  # --- SRV (uses 'name' field instead of 'host') ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_srv_empty_resolves_to_apex
+    description: 'SRV: name ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_srv_simple
+    description: 'SRV: name ''%var%'' with a simple label produces a subdomain SRV'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_srv_dotted
+    description: 'SRV: name ''%var%'' with a multi-label value produces nested SRV name'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip._tcp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_srv_underscore
+    description: 'SRV: name ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _xmpp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._xmpp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_srv_empty_raises
+    description: 'SRV: name ''%var%._tcp'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_srv_simple
+    description: 'SRV: name ''%var%._tcp'' with a simple label produces a nested SRV name'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_srv_dotted
+    description: 'SRV: name ''%var%._tcp'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _sip.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._sip.sub._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_srv_underscore
+    description: 'SRV: name ''%var%._tcp'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _xmpp}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%var%._tcp', target: sip.example.com, protocol: _tcp, service: _sip, priority: 10, weight: 20, port: 5060, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp._xmpp._tcp.foo.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.com.}
+
+  # --- Custom type (CAA) ---
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_caa_empty_resolves_to_apex
+    description: 'CAA (custom): host ''%var%'' with var='''' resolves to apex (@)'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_caa_simple
+    description: 'CAA (custom): host ''%var%'' with a simple label produces a subdomain CAA'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_in_host_caa_dotted
+    description: 'CAA (custom): host ''%var%'' with a multi-label value produces nested subdomain CAA'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_in_host_caa_underscore
+    description: 'CAA (custom): host ''%var%'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _pki}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _pki.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_caa_empty_raises
+    description: 'CAA (custom): host ''%var%.subdomain'' with var='''' produces empty leading label → error'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: ''}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_caa_simple
+    description: 'CAA (custom): host ''%var%.subdomain'' with a simple label produces nested subdomain CAA'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # Spec: Section 9.2, Section 9.3.2
+  - id: param_var_prefix_in_host_caa_dotted
+    description: 'CAA (custom): host ''%var%.subdomain'' with a multi-label value produces deeper nesting'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: child.sub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: child.sub.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}
+
+  # Spec issue: Domain-Connect/spec#244 (underscore labels and underscores inside labels accepted)
+  # Spec: Section 9.3.2, Section 3
+  - id: param_var_prefix_in_host_caa_underscore
+    description: 'CAA (custom): host ''%var%.subdomain'' with an underscore label is accepted'
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {var: _pki}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%var%.subdomain', data: 0 issue "letsencrypt.org", ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _pki.subdomain.foo.com., type: CAA, ttl: 300, rdata: 0 issue "letsencrypt.org"}

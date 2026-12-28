@@ -1,0 +1,1104 @@
+# Domain Connect compliance suite (validate_template).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: validate_template
+description: "Variable names, reserved names and \"@\" placement"
+tests:
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_variable_name_not_in_grammar
+    description: Variable name with a space -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%a b%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_variable_name_reserved_redirect_uri
+    description: Variable named like the reserved parameter redirect_uri -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%redirect_uri%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_variable_name_reserved_state
+    description: Variable named like the reserved parameter state -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%state%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_not_alone_in_host
+    description: '''@'' not alone in host -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: a.@, pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_a_points_to
+    description: '''@'' in A pointsTo -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: '@', ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_ns_points_to
+    description: '''@'' in NS pointsTo -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+        - {type: TXT, host: '@', data: '%v%', ttl: 300, txtConflictMatchingMode: Prefix, txtConflictMatchingPrefix: v=}
+        - {type: NS, host: sub, pointsTo: '@', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_a
+    description: 'A: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '%key%', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_a
+    description: 'A: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '%STATE%', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_aaaa
+    description: 'AAAA: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '%key%', pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_aaaa
+    description: 'AAAA: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '%STATE%', pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_cname
+    description: 'CNAME: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: '%key%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_cname
+    description: 'CNAME: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: '%STATE%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_reserved_variable_apexcname
+    description: 'APEXCNAME: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: '%key%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_reserved_variable_uppercase_apexcname
+    description: 'APEXCNAME: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: '%STATE%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_txt
+    description: 'TXT: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%key%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_txt
+    description: 'TXT: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%STATE%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_mx
+    description: 'MX: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: '%key%', priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_mx
+    description: 'MX: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: '%STATE%', priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_ns
+    description: 'NS: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: '%key%', pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_ns
+    description: 'NS: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: '%STATE%', pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_srv
+    description: 'SRV: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%key%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_srv
+    description: 'SRV: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '%STATE%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_caa
+    description: 'CAA: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: '%key%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_caa
+    description: 'CAA: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: '%STATE%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_spfm
+    description: 'SPFM: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:%key%'}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_rec_reserved_variable_uppercase_spfm
+    description: 'SPFM: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:%STATE%'}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_reserved_variable_redir301
+    description: 'REDIR301: variable named like the reserved parameter key -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: '%key%', target: 'https://example.net/'}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3, Section 12.2 (REDIR301 is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_reserved_variable_uppercase_redir301
+    description: 'REDIR301: variable named like a reserved parameter in another case (STATE) -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: '%STATE%', target: 'https://example.net/'}
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # reserved variable names (Section 9.1.2)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_providerid
+    description: Variable named like the reserved parameter providerId -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%providerId%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_serviceid
+    description: Variable named like the reserved parameter serviceId -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%serviceId%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_providername
+    description: Variable named like the reserved parameter providerName -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%providerName%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_servicename
+    description: Variable named like the reserved parameter serviceName -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%serviceName%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_groupid
+    description: Variable named like the reserved parameter groupId -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%groupId%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_sig
+    description: Variable named like the reserved parameter sig -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%sig%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_key
+    description: Variable named like the reserved parameter key -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%key%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_crit
+    description: Variable named like the reserved parameter crit -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%crit%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_client_id
+    description: Variable named like the reserved parameter client_id -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%client_id%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_response_type
+    description: Variable named like the reserved parameter response_type -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%response_type%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_scope
+    description: Variable named like the reserved parameter scope -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%scope%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_redirect_uri
+    description: Variable named like the reserved parameter redirect_uri -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%redirect_uri%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_state
+    description: Variable named like the reserved parameter state -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: x=%state%, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_mixed_case
+    description: Variable PROVIDERID (reserved name, other case) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%PROVIDERID%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#248 (names case-sensitive, built-ins exact, collision check case-insensitive)
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_domain_other_case
+    description: Variable Domain (reserved name domain, other case) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%Domain%', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_builtin_domain_host_fqdn
+    description: Built-in variables domain, host, fqdn -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%domain% %host% %fqdn%', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_prefix_lookalike
+    description: Variable keyname (not reserved) -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%keyname%', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_in_ttl
+    description: Reserved variable name in ttl -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%key%'}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_reserved_in_srv_protocol
+    description: Reserved variable name in SRV protocol -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: '%scope%', priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # ---------------------------------------------------------------------------
+  # "@" usage (dc-name-char, Section 9.1.2)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_a
+    description: 'A: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: x.@, pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_a
+    description: 'A: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '%x%@', pointsTo: 192.0.2.1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_aaaa
+    description: 'AAAA: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: x.@, pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_aaaa
+    description: 'AAAA: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '%x%@', pointsTo: '2001:db8::1', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_cname
+    description: 'CNAME: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: x.@, pointsTo: target.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_cname
+    description: 'CNAME: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: '%x%@', pointsTo: target.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_txt
+    description: 'TXT: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: x.@, data: hello, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_txt
+    description: 'TXT: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '%x%@', data: hello, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_mx
+    description: 'MX: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: x.@, pointsTo: mx.example.net, priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_mx
+    description: 'MX: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '%x%@', pointsTo: mx.example.net, priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_ns
+    description: 'NS: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: x.@, pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_ns
+    description: 'NS: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: '%x%@', pointsTo: ns1.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_caa
+    description: 'CAA: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: x.@, data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_caa
+    description: 'CAA: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '%x%@', data: 0 issue "ca.example.net", ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_host_spfm
+    description: 'SPFM: host "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: x.@, spfRules: 'include:spf.example.net'}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_with_variable_in_host_spfm
+    description: 'SPFM: host "%x%@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '%x%@', spfRules: 'include:spf.example.net'}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_alone_points_to_cname
+    description: 'CNAME: pointsTo "@" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: '@', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_not_alone_points_to_cname
+    description: 'CNAME: pointsTo "www.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: www.@, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_alone_points_to_mx
+    description: 'MX: pointsTo "@" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: '@', priority: 10, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_not_alone_points_to_mx
+    description: 'MX: pointsTo "www.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: www.@, priority: 10, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_at_alone_points_to_apexcname
+    description: 'APEXCNAME: pointsTo "@" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: '@', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 9.1.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_at_not_alone_points_to_apexcname
+    description: 'APEXCNAME: pointsTo "www.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: www.@, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_aaaa_points_to
+    description: '"@" in AAAA pointsTo -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '@', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_alone_srv_name_target
+    description: 'SRV: name and target "@" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: '@', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_not_alone_srv_target
+    description: 'SRV: target "sip.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.@, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_not_alone_srv_name
+    description: 'SRV: name "x.@" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: x.@, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_redir_target_url
+    description: 'REDIR301: "@" in the target URL -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: REDIR301, host: www, target: 'https://user@example.net/'}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#256 ("@" in TXT data is literal)
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_at_in_txt_data
+    description: 'TXT: "@" in data -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: mail@example.net, ttl: 300}
+    expect: {valid: true}
+
+  # draft-05 Section 9.1.2: "fqdn" is a built-in but not a dc-predefined-param, so
+  # other spellings are ordinary user variables
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_fqdn_other_case
+    description: Variables FQDN and Fqdn (not reserved) -> accepted
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%FQDN% %Fqdn%', ttl: 300}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#248 (names case-sensitive, built-ins exact, collision check case-insensitive)
+  # Spec: Section 9.1.2, Section 3
+  - id: d05_vt_var_host_other_case
+    description: Variable HOST (reserved name host, other case) -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: '%HOST%', ttl: 300}
+    expect: {valid: false}

@@ -1,0 +1,337 @@
+# Domain Connect compliance suite (apply).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: apply
+description: "Conflicts between records of the same template"
+tests:
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_rrsig_ok
+    description: A template with a CNAME and a RRSIG at the same owner name is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: RRSIG, host: www, data: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: RRSIG, ttl: 300, rdata: A 13 2 300 20270101000000 20260101000000 12345 example.com. abcd}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_nsec_ok
+    description: A template with a CNAME and a NSEC at the same owner name is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: NSEC, host: www, data: zzz.example.com. A RRSIG NSEC, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: NSEC, ttl: 300, rdata: zzz.example.com. A RRSIG NSEC}
+
+  # Spec issue: Domain-Connect/spec#251 (RRSIG, NSEC and KEY coexist with a CNAME)
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_key_ok
+    description: A template with a CNAME and a KEY at the same owner name is accepted
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: KEY, host: www, data: 512 3 13 abcd, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: www.example.com., type: KEY, ttl: 300, rdata: 512 3 13 abcd}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_srv_name_ok
+    description: A template with CNAME www and SRV _sip/_tcp/www is accepted (different owner names)
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: www, service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: CNAME, ttl: 300, rdata: target.example.net.}
+      - {name: _sip._tcp.www.example.com., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_srv_owner_conflict
+    description: A template with CNAME _sip._tcp and SRV _sip/_tcp/@ (same owner name) is rejected
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_srv_cname_owner_conflict
+    description: A template with SRV _sip/_tcp/@ and then CNAME _sip._tcp (same owner name) is rejected
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+        - {type: CNAME, host: _sip._tcp, pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_ns_srv_below_conflict
+    description: A template with NS _tcp and SRV _sip/_tcp/@ (owner name below the delegation) is rejected
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: _tcp, pointsTo: ns1.example.net, ttl: 300}
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_caa_conflict
+    description: A template with a CNAME and a CAA at the same owner name is rejected
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300}
+        - {type: CAA, host: www, data: 0 issue "ca.example.net", ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Owner names are compared case-insensitively (Templates PR 1531).
+  # Spec: Section 10.2, RFC 2181 Section 10.1
+  - id: d05_self_cname_owner_case_diff_conflict
+    description: 'Two CNAMEs of one template whose owner names differ only in case (%k1%=EXAMPLE, %k2%=example) conflict: error (DNS names are case-insensitive)'
+    kind: both
+    input:
+      domain: example.com
+      host: ''
+      params: {k1: EXAMPLE, k2: example}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%k1%._domainkey', pointsTo: '%k1%.dkim.example.net', ttl: 300}
+        - {type: CNAME, host: '%k2%._domainkey', pointsTo: '%k2%.dkim.example.net', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: cname_conflict_itself
+    description: CNAME raises conflict if 2 CNAMEs with same host generated
+    kind: both
+    input:
+      domain: foo.com
+      host: blah
+      params: {sub: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: blah, pointsTo: abc, ttl: 600}
+        - {type: CNAME, host: '%sub%', pointsTo: cde, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: cname_not_conflict_itself_other_host
+    description: CNAME raises conflict if 2 CNAMEs with same host generated
+    kind: both
+    input:
+      domain: foo.com
+      host: blah
+      params: {sub: varsub}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: sub, pointsTo: abc, ttl: 600}
+        - {type: CNAME, host: '%sub%', pointsTo: cde, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: sub.blah.foo.com., type: CNAME, ttl: 600, rdata: abc.}
+      - {name: varsub.blah.foo.com., type: CNAME, ttl: 600, rdata: cde.}
+
+  # Spec: Section 10.4
+  - id: cname_conflict_itself_a
+    description: CNAME raises conflict with A other record on the same host generated
+    kind: both
+    input:
+      domain: foo.com
+      host: blah
+      params: {sub: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: blah, pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub%', pointsTo: 192.168.1.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: NS_no_conflict_itself
+    description: NS raises no conflict if 2 NSs with same host generated
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub1%', pointsTo: abc, ttl: 600}
+        - {type: NS, host: '%sub2%', pointsTo: cde, ttl: 600}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: blah.foo.com., type: NS, ttl: 600, rdata: abc.}
+      - {name: blah.foo.com., type: NS, ttl: 600, rdata: cde.}
+
+  # Spec: Section 10.4
+  - id: NS_conflict_itself_a
+    description: NS raises conflict with A other record on the same host generated
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub2%', pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub1%', pointsTo: 192.168.1.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: NS_conflict_itself_a_below
+    description: NS raises conflict with A other record below the same host generated
+    kind: both
+    input:
+      domain: foo.com
+      params: {sub1: blah, sub2: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%sub2%', pointsTo: abc, ttl: 600}
+        - {type: A, host: '%sub1%.%sub2%', pointsTo: 192.168.1.1, ttl: 600}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 10.4
+  - id: NS_conflict_itself_a_before_ns
+    description: NS conflicts with A already added to new records (A first, NS second)
+    kind: both
+    input:
+      domain: foo.com
+      host: ''
+      params: {sub: blah}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%sub%', pointsTo: 192.168.1.1, ttl: 600}
+        - {type: NS, host: '%sub%', pointsTo: ns.example.com, ttl: 600}
+      zone: []
+    expect: {outcome: error}

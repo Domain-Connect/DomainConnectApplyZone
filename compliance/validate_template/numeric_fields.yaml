@@ -1,0 +1,1157 @@
+# Domain Connect compliance suite (validate_template).
+# Implementation-agnostic: see ../README.md for the format, the comparison
+# rules and how to run it.
+
+version: '1.0'
+suite_type: validate_template
+description: "ttl, priority, weight and port values"
+tests:
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_a
+    description: 'A: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_aaaa
+    description: 'AAAA: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_cname
+    description: 'CNAME: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_rec_ttl_variable_apexcname
+    description: 'APEXCNAME: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_txt
+    description: 'TXT: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_mx
+    description: 'MX: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_ns
+    description: 'NS: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_srv
+    description: 'SRV: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_caa
+    description: 'CAA: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '%t%'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_rec_ttl_variable_spfm
+    description: 'SPFM: ttl as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: '%t%'}
+    expect: {valid: true}
+
+  # ---------------------------------------------------------------------------
+  # numeric literals (dc-ttl-tmpl, dc-uint16-tmpl; numeric-field rules)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_a
+    description: 'A: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_a
+    description: 'A: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_a
+    description: 'A: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_a
+    description: 'A: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_a
+    description: 'A: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_aaaa
+    description: 'AAAA: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_aaaa
+    description: 'AAAA: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_aaaa
+    description: 'AAAA: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_aaaa
+    description: 'AAAA: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_aaaa
+    description: 'AAAA: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: AAAA, host: '@', pointsTo: '2001:db8::1', ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_cname
+    description: 'CNAME: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_cname
+    description: 'CNAME: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_cname
+    description: 'CNAME: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_cname
+    description: 'CNAME: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_cname
+    description: 'CNAME: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CNAME, host: www, pointsTo: target.example.net, ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_num_ttl_negative_apexcname
+    description: 'APEXCNAME: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_num_ttl_leading_zero_apexcname
+    description: 'APEXCNAME: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_num_ttl_float_apexcname
+    description: 'APEXCNAME: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_num_ttl_string_apexcname
+    description: 'APEXCNAME: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3, Section 12.2 (APEXCNAME is reserved, behaviour from DC-SPEC)
+  - id: d05_vt_num_ttl_zero_apexcname
+    description: 'APEXCNAME: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: APEXCNAME, host: '@', pointsTo: target.example.net, ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_txt
+    description: 'TXT: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_txt
+    description: 'TXT: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_txt
+    description: 'TXT: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_txt
+    description: 'TXT: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_txt
+    description: 'TXT: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: TXT, host: '@', data: hello, ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_mx
+    description: 'MX: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_mx
+    description: 'MX: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_mx
+    description: 'MX: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_mx
+    description: 'MX: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_mx
+    description: 'MX: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_ns
+    description: 'NS: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_ns
+    description: 'NS: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_ns
+    description: 'NS: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_ns
+    description: 'NS: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_ns
+    description: 'NS: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: NS, host: sub, pointsTo: ns1.example.net, ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_srv
+    description: 'SRV: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_srv
+    description: 'SRV: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_srv
+    description: 'SRV: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_srv
+    description: 'SRV: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_srv
+    description: 'SRV: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_caa
+    description: 'CAA: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_caa
+    description: 'CAA: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_caa
+    description: 'CAA: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_caa
+    description: 'CAA: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_caa
+    description: 'CAA: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: CAA, host: '@', data: 0 issue "ca.example.net", ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_negative_spfm
+    description: 'SPFM: ttl -5 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: -5}
+    expect: {valid: false}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_leading_zero_spfm
+    description: 'SPFM: ttl "0300" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: '0300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_float_spfm
+    description: 'SPFM: ttl 300.0 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 300.0}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_string_spfm
+    description: 'SPFM: ttl "300" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: '300'}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_zero_spfm
+    description: 'SPFM: ttl 0 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SPFM, host: '@', spfRules: 'include:spf.example.net', ttl: 0}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_bool
+    description: ttl true -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: true}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_text
+    description: ttl "abc" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: abc}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_plus
+    description: ttl "+300" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: '+300'}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_ttl_text_and_variable
+    description: ttl "3%t%" -> rejected
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 3%t%}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3 (clamping is local TTL policy, MAY)
+  - id: d05_vt_num_ttl_large
+    description: ttl above 2^31-1 -> accepted (clamped at apply time)
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 4294967296}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_too_large_mx
+    description: 'MX: priority 65536 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 65536, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_max_mx
+    description: 'MX: priority 65535 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 65535, ttl: 300}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_leading_zero_mx
+    description: 'MX: priority "010" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '010', ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_negative_mx
+    description: 'MX: priority -1 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: -1, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_variable_mx
+    description: 'MX: priority as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: '%p%', ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_too_large_srv
+    description: 'SRV: priority 65536 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 65536, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_max_srv
+    description: 'SRV: priority 65535 -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 65535, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec issue: Domain-Connect/spec#241 (grammar allows leading zeros; suite expects rejection)
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_leading_zero_srv
+    description: 'SRV: priority "010" -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '010', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_negative_srv
+    description: 'SRV: priority -1 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: -1, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_variable_srv
+    description: 'SRV: priority as a single variable -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: '%p%', weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_weight_too_large_srv
+    description: 'SRV: weight 70000 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 70000, port: 5060, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_port_too_large_srv
+    description: 'SRV: port 70000 -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 70000, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_port_string_srv
+    description: 'SRV: port "443" -> accepted'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: '443', target: sip.example.net, ttl: 300}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_port_bool_srv
+    description: 'SRV: port true -> rejected'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: SRV, name: '@', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: true, target: sip.example.net, ttl: 300}
+    expect: {valid: false}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_priority_on_a_ignored
+    description: 'A: priority (not defined for A) -1 -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300, priority: -1}
+    expect: {valid: true}
+
+  # Spec: Section 6.2, Section 3
+  - id: d05_vt_num_port_on_mx_ignored
+    description: 'MX: port (not defined for MX) 70000 -> accepted (ignored)'
+    input:
+      template:
+        providerId: example.org
+        providerName: Example
+        serviceId: svc
+        serviceName: Service
+        version: 1
+        records:
+        - {type: MX, host: '@', pointsTo: mx.example.net, priority: 10, ttl: 300, port: 70000}
+    expect: {valid: true}
