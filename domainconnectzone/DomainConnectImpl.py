@@ -1471,6 +1471,12 @@ def _process_records(template_records, zone_records, domain, host, params,
                 raise InvalidData(f'Empty data for custom RR type {template_record_type}')
             if template_record['data'] == '@':
                 raise InvalidData(f'Invalid data "@" for custom RR type {template_record_type}')
+            # A line break would let a parameter value add records to a zone
+            # file written from the result (#159).
+            if has_control_characters(template_record['data']):
+                raise InvalidData('Control character in the data for custom RR type '
+                                  '{}: {!r}'.format(template_record_type,
+                                                    template_record['data']))
 
         if template_record_type == 'SPFM':
             # #73 (Q5, both modes): the SPF TXT record conflicts with a CNAME

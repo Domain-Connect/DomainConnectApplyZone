@@ -36,6 +36,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - `ttl`, `priority`, `weight` and `port` must be plain numbers after substitution: no sign, no
   leading zero, priority/weight/port at most 65535 (`InvalidData`; 4.7.2 accepted e.g. `-1`,
   `0300` and `70000`).
+- The data of custom record types (e.g. CAA) must not contain line breaks or other control
+  characters, tabs excepted (`InvalidData`, #159).
 - SRV: `protocol` `_tls` and a `service` without the leading `_` are rejected. `service` must be
   `_` plus an RFC 6335 service name.
 - Conflict rules:

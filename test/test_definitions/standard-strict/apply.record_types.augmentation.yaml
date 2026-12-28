@@ -270,3 +270,25 @@ tests:
       changed:
       - before: {type: A, name: www, data: 1.2.3.4, ttl: 300}
         after: {type: A, data: 5.6.7.8, name: www, ttl: 300}
+  d05_custom_data_line_feed_injects_record:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_carriage_return:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_nul:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_escape:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_delete:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_line_feed_type256:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_line_feed_literal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_tab: {}
