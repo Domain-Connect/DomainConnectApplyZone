@@ -27,8 +27,7 @@ from domainconnectzone.result import EditResult
 from domainconnectzone.DomainConnectImpl import (
     _apply_result, _check_record_ids, _delete_cname_conflicts, _delete_map,
     _delete_ns_above, _effective_group_ids, _finish_records, _is_at_or_below,
-    _owner_name, _reconcile_rrset_ttls, check_conflict_with_self,
-    check_group_ids_match)
+    _owner_name, _reconcile_rrset_ttls, check_conflict_with_self)
 
 
 CONFLICTS_DNS = 'dns'
