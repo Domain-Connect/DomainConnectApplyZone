@@ -394,10 +394,10 @@ def resolve_variables(input_, domain, host, params, recordKey):
                 remainder = '@'
             elif remainder.endswith('.' + domain + '.'):
                 remainder = remainder[0:len(remainder) - len('.' + domain + '.')]
-            # Re-attach the wildcard prefix.  '@' doesn't make sense under a
-            # wildcard so keep the host label instead.
+            # Re-attach the wildcard prefix.  '@' (the absolute name of the
+            # domain, #160) doesn't make sense under a wildcard.
             if not remainder or remainder == '@':
-                input_ = wildcard_prefix.rstrip('.') if not host else '*.' + host
+                input_ = '*'
             else:
                 input_ = '*.' + remainder
         else:
@@ -521,6 +521,18 @@ def _owner_name(record):
         if prefix is not None:
             name = prefix if name == '@' else prefix + '.' + name
     return _name_key(name)
+
+
+def _check_owner_name_length(owner, domain):
+    """Raise InvalidData if the whole DNS owner name is longer than 253 octets
+    in A-label form (RFC 1035 Section 2.3.4, #157; both APIs).
+
+    :param owner: The owner name relative to the zone ('@' for the apex).
+    """
+    name = domain if owner == '@' else owner + '.' + domain
+    if len(domain_name_key(name)) > MAX_NAME_OCTETS:
+        raise InvalidData('Owner name longer than {} octets: {}'.format(
+            MAX_NAME_OCTETS, name))
 
 
 def _is_at_or_below(owner, ancestor):
@@ -1451,6 +1463,11 @@ def _process_records(template_records, zone_records, domain, host, params,
                     template_record[_field], _field, domain, host, params,
                     UINT16_MAX)
 
+        # Only now the owner name is complete (SRV: service and protocol)
+        _check_owner_name_length(
+            _owner_name(template_record) if template_record_type == 'SRV'
+            else template_record['host'], domain)
+
         # Handle variables in a TXT and SPFM record
         if template_record_type == 'TXT':
             # #133 (Q2.3, Q3 a): TXT data is presentation format, decoded
@@ -1471,6 +1488,12 @@ def _process_records(template_records, zone_records, domain, host, params,
                 raise InvalidData(f'Empty data for custom RR type {template_record_type}')
             if template_record['data'] == '@':
                 raise InvalidData(f'Invalid data "@" for custom RR type {template_record_type}')
+            # A line break would let a parameter value add records to a zone
+            # file written from the result (#159).
+            if has_control_characters(template_record['data']):
+                raise InvalidData('Control character in the data for custom RR type '
+                                  '{}: {!r}'.format(template_record_type,
+                                                    template_record['data']))
 
         if template_record_type == 'SPFM':
             # #73 (Q5, both modes): the SPF TXT record conflicts with a CNAME
@@ -2166,8 +2189,8 @@ class DomainConnect(_DomainConnectBase):
         :raises: InvalidTemplate: If the template or one of its records lists in "crit" a
             name that is present and not one of the draft-05 names.
         :raises: HostRequired: If the template requires a host and none is given.
-        :raises: InvalidTemplate: If a signature is verified and syncPubKeyDomain is not a
-            valid dc-pubkey-domain (#80).
+        :raises: InvalidTemplate: If syncPubKeyDomain is not a valid
+            dc-pubkey-domain (#80), also with ignore_signature (#156).
         :raises: InvalidSignature: If the signature is required and not valid.
         """
         check_template_spec_version(self.data)
@@ -2187,8 +2210,8 @@ class DomainConnect(_DomainConnectBase):
         # See if the template requires a signature
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
-            if not ignore_signature:
-                check_sync_pub_key_domain(self.data)
+            # also with ignore_signature: the template itself is invalid (#156)
+            check_sync_pub_key_domain(self.data)
             self.verify_sig(qs, sig, key, ignore_signature)
 
         # If we are mulit-template aware, generate a unique id for application of this template

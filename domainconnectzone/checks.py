@@ -87,8 +87,8 @@ def check_sync_pub_key_domain(template):
     lowercased before the check, as host and domain are at apply time (#79),
     so an uppercase U-label such as 'Bücher' is accepted (QA Q11, #130).  A
     value that is not a string is invalid too.  Used by validate_template and
-    by the apply_template pre-flight whenever a signature is verified; both
-    APIs.
+    by the apply_template pre-flight, also in mode "async" without a signature
+    and with ignore_signature (#156); both APIs.
 
     :raises: InvalidTemplate if syncPubKeyDomain is present and invalid.
     """

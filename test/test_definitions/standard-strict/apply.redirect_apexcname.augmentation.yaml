@@ -271,3 +271,65 @@ tests:
       - {type: AAAA, pointsTo: '::1', ttl: 600}
     non-tracking: {exception: InvalidData}
     tracking: {exception: InvalidData}
+  d05_redir301_target_case_literal:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+  d05_redir301_target_case_variable:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+  d05_redir301_target_case_differs_replaced:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+  d05_redir301_existing_target_case_kept: {}
+  d05_redir302_target_case_literal:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+  d05_redir302_target_case_variable:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+  d05_redir302_target_case_differs_replaced:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+    tracking:
+      extra_records:
+      - {type: A, name: www, data: 192.0.2.80, ttl: 600}
+  d05_redir302_existing_target_case_kept: {}

@@ -21,9 +21,12 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - A template record `type` must be an uppercase RR type mnemonic (`dc-record-type`); otherwise
   `InvalidTemplate` is raised before anything changes, for every record of the template (4.7.2
   uppercased a lowercase type such as `txt`, and raised `TypeError` for e.g. `!INVALID`).
-- `apply_template` checks `syncPubKeyDomain` before a signature is verified and raises
-  `InvalidTemplate` for an invalid one (4.7.2: `InvalidSignature` after the DNS lookup).
+- `apply_template` checks `syncPubKeyDomain` and raises `InvalidTemplate` for an invalid one, also
+  with `ignore_signature=True` (#156; 4.7.2: `InvalidSignature` after the DNS lookup, and no check
+  with `ignore_signature`).
 - `domain` must be a valid domain name and `host` a valid record name (`InvalidData`).
+- The whole owner name of a record (record name plus domain) may have at most 253 octets
+  (`InvalidData`, #157).
 - TXT `data` in a template is DNS presentation format (draft-05 Section 6.2), decoded after
   variable substitution into the text that zone records hold (character-strings joined, no
   quotes, no escapes). `"Hello World"` gives the text `Hello World` (4.7.2: the text with the
@@ -33,9 +36,13 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   data (e.g. an unbalanced quote) raises `InvalidTemplate` (literal in the template; also in
   `validate_template`) or `InvalidData` (from a parameter). The library does not split text
   longer than 255 octets.
+- A and AAAA `pointsTo` must be a plain IP address (`InvalidData`, #158). 4.7.2 accepted e.g.
+  `192.0.2.1/32`, `3221225985` and `192.0.2`.
 - `ttl`, `priority`, `weight` and `port` must be plain numbers after substitution: no sign, no
   leading zero, priority/weight/port at most 65535 (`InvalidData`; 4.7.2 accepted e.g. `-1`,
   `0300` and `70000`).
+- The data of custom record types (e.g. CAA) must not contain line breaks or other control
+  characters, tabs excepted (`InvalidData`, #159).
 - SRV: `protocol` `_tls` and a `service` without the leading `_` are rejected. `service` must be
   `_` plus an RFC 6335 service name.
 - Conflict rules:
@@ -52,6 +59,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - A multi-aware re-apply with `group_ids` replaces the previous records of these groups (and the
   ungrouped ones) and keeps the instance id. 4.7.2 kept the old records and added new ones with
   a new id.
+- REDIR301/REDIR302 targets keep their case. 4.7.2 lowercased the whole URL, path and query
+  included (#162).
 - `qs2dict` percent-decodes names and values (`+` stays a plus) and raises `InvalidData` for a
   malformed escape. Callers that decoded its result themselves must stop doing so.
 - `get_records_variables` / `DomainConnectTemplates.get_variable_names` with a group also return
@@ -61,7 +70,15 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
   from the Domain Connect Templates repository history fail it. It raises `InvalidTemplate` for
   every error (4.7.2: `InvalidData` for an invalid `providerId` or `syncPubKeyDomain`, `KeyError`
   for some missing fields).
-- New dependency `idna>=3.0`.
+- Python 3.11 or later is required. Support for Python 3.6 to 3.10 was removed, because fixes for
+  known vulnerabilities in the dependencies are not released for these versions (`dnspython`
+  2.9.2 needs Python 3.11). On an older Python, `pip` installs an earlier release.
+  The tests now also run on Python 3.13, 3.14 and 3.15. The library follows the Python release
+  cycle from now on, see "Supported Python versions" in `README.adoc`.
+- New dependency `idna>=3.15`; the dependency `ipy` was removed.
+- Raised minimum versions, so that no version with a known vulnerability is allowed:
+  `cryptography>=50.0.0` (was 42.0.3), `dnspython>=2.9.2` (was 2.0.0) and `requests>=2.33.0`
+  (was 2.31.0).
 - Private helpers removed from `DomainConnectImpl`: `_CORE_TYPES`, `_NORMALISE_CASE_PRESERVE`,
   `_is_int_field`. All public names of 4.7.2 can still be imported from `DomainConnectImpl` and
   the package.
@@ -93,7 +110,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
     re-encoded. `sig` or `key` given more than once raises `InvalidSignature`;
   - `apply_template(mode="sync"|"async")`: in `"sync"` a template with `syncBlock: true` raises
     `InvalidTemplate`; in `"async"` a signature is optional, but verified if the query string
-    carries `sig` or `key`;
+    carries `sig` or `key`. An invalid `syncPubKeyDomain` raises `InvalidTemplate` in both modes
+    (#156);
   - `ttl_policy` (range or raster) and `understood_extensions` (extension names for `crit`) on
     `DomainConnect` and `process_records`;
   - `get_records_variables` and `DomainConnectTemplates.get_variable_names` follow draft-05;
@@ -138,6 +156,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
     given. Names are lowercased before the check, also `syncPubKeyDomain` and
     `syncRedirectDomain` in `validate_template` (`Bücher.de` is accepted);
   - SRV target `.` ("service not available");
+  - an absolute wildcard host for the domain (`*.example.com.`) is no longer placed below the
+    `host` argument (4.7.2: `*.bar` instead of `*` with host `bar`; #160);
   - multi-aware ownership metadata (`_dc`, `_dc2`) carries the `groupId` of the template record;
   - `is_active_record` / `get_active_records` in `DomainConnectImpl` (draft-05 group rule);
   - `understood_extensions` on `DomainConnectTemplates(...)` and `validate_template`;
@@ -155,6 +175,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 
 ### Fixed
 
+- `get_publickey`: a TXT record at the key name without both `p` and `d` is ignored, whatever else
+  it contains; one with e.g. `a=ES256` made the verification fail (#163).
 - `get_publickey`: fragment data starting or ending with `n` was cut; multi-string TXT records
   are concatenated; invalid or duplicate fragment indexes give no key. The `key` must be a
   single DNS label.

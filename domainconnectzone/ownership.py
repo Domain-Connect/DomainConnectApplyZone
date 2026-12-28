@@ -20,10 +20,14 @@ _CORE_TYPES = {'A', 'AAAA', 'CNAME', 'APEXCNAME', 'MX', 'NS', 'SRV', 'TXT', 'SPF
 # Rationale for exceptions:
 #   TXT  — record data is free-form text; case is semantically significant
 #           (e.g. SPF rules, DKIM keys, human-readable values).
+#   REDIR301/REDIR302 — the target is a URL; its path and query are
+#           case-sensitive (#162).
 #   '?'  — custom type data is opaque; the library cannot know whether case
 #           matters, so it is preserved.
 _NORMALISE_CASE_PRESERVE = {
     'TXT': ['data'],
+    'REDIR301': ['data'],
+    'REDIR302': ['data'],
     '?':   ['data'],  # custom (non-core) types
 }
 

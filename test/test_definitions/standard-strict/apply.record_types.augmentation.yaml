@@ -270,3 +270,60 @@ tests:
       changed:
       - before: {type: A, name: www, data: 1.2.3.4, ttl: 300}
         after: {type: A, data: 5.6.7.8, name: www, ttl: 300}
+  d05_custom_data_line_feed_injects_record:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_carriage_return:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_nul:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_escape:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_delete:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_line_feed_type256:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_line_feed_literal:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_custom_data_tab: {}
+  d05_a_pointsto_prefix_length:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_a_pointsto_integer:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_a_pointsto_hex:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_a_pointsto_three_octets:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_a_pointsto_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_a_pointsto_trailing_newline:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_a_pointsto_leading_zero:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_aaaa_pointsto_prefix_length:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_aaaa_pointsto_integer:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_aaaa_pointsto_leading_space:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_aaaa_pointsto_zone_index:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_aaaa_pointsto_uncompressed: {}
+  d05_aaaa_pointsto_embedded_ipv4: {}

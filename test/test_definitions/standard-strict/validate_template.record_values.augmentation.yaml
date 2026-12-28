@@ -64,3 +64,6 @@ tests:
   d05_vt_txt_data_unbalanced_quote: {}
   d05_vt_txt_data_several_strings: {}
   d05_vt_txt_data_escapes: {}
+  d05_vt_lit_a_points_to_prefix_length: {}
+  d05_vt_lit_a_points_to_integer: {}
+  d05_vt_lit_aaaa_points_to_prefix_length: {}

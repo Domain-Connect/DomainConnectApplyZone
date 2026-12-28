@@ -299,10 +299,10 @@ class DomainConnect(_DomainConnectBase):
             in "crit" a name that is present and not understood (draft-05 Section 6.1.1, Section 6.2.1),
             or has a "crit" that is not a list of strings.
         :raises: InvalidTemplate: If mode is "sync" and the template has syncBlock true.
-        :raises: InvalidTemplate: If a signature is verified (not ignore_signature; mode
-            "sync", or "async" with sig or key in query_string) and syncPubKeyDomain is not a valid
-            dc-pubkey-domain (draft-05 Section 3, #80).  Checked after hostRequired, immediately
-            before signature verification.
+        :raises: InvalidTemplate: If syncPubKeyDomain is not a valid dc-pubkey-domain
+            (draft-05 Section 3, #80), in both modes, also without a signature and with
+            ignore_signature (#156).  Checked after hostRequired, immediately before
+            signature verification.
         :raises: InvalidData: If a zone record 'id' is not a str or not unique (#130).
         :raises: InvalidGroupId: If group_ids is
             non-empty and matches no template record's groupId (draft-05 Section 10.3).
@@ -337,13 +337,12 @@ class DomainConnect(_DomainConnectBase):
         # (#65, D1).
         if ('syncPubKeyDomain' in self.data and
             self.data['syncPubKeyDomain']):
+            # An invalid dc-pubkey-domain makes the template invalid, in both
+            # modes and also when no signature is verified (draft-05 Section 6.1,
+            # #80, #156); checked before any key lookup.
+            check_sync_pub_key_domain(self.data)
             _, sig, key = _split_signed_query_string(query_string)
             if mode == APPLY_MODE_SYNC or sig is not None or key is not None:
-                # syncPubKeyDomain must be a dc-pubkey-domain before it is used
-                # for the key lookup (draft-05 Section 6.1, #80, Q5); not checked when
-                # the signature is not verified.
-                if not ignore_signature:
-                    check_sync_pub_key_domain(self.data)
                 self.verify_sig(query_string, ignore_signature)
 
         # If we are mulit-template aware, generate a unique id for application of this template

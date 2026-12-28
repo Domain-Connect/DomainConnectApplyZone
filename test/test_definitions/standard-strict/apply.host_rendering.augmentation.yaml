@@ -881,3 +881,68 @@ tests:
   d05_pointsto_not_relative_to_host_mx: {}
   d05_pointsto_not_relative_to_host_ns: {}
   d05_target_not_relative_to_host_srv: {}
+  d05_owner_name_253_octets_a: {}
+  d05_owner_name_254_octets_a:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_aaaa: {}
+  d05_owner_name_254_octets_aaaa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_cname: {}
+  d05_owner_name_254_octets_cname:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_mx: {}
+  d05_owner_name_254_octets_mx:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_ns: {}
+  d05_owner_name_254_octets_ns:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_txt: {}
+  d05_owner_name_254_octets_txt:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_spfm: {}
+  d05_owner_name_254_octets_spfm:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_srv: {}
+  d05_owner_name_254_octets_srv:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_253_octets_caa: {}
+  d05_owner_name_254_octets_caa:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_254_octets_redir301:
+    inputs:
+      redirect_records:
+      - {type: A, pointsTo: 192.0.2.80, ttl: 600}
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_too_long_host_parameter:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_too_long_wildcard:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_owner_name_too_long_alabel_form:
+    non-tracking: {exception: InvalidData}
+    tracking: {exception: InvalidData}
+  d05_wildcard_absolute_domain_with_host_a: {}
+  d05_wildcard_absolute_domain_with_host_aaaa: {}
+  d05_wildcard_absolute_domain_with_host_cname: {}
+  d05_wildcard_absolute_domain_with_host_mx: {}
+  d05_wildcard_absolute_domain_with_host_ns: {}
+  d05_wildcard_absolute_domain_with_host_txt: {}
+  d05_wildcard_absolute_domain_with_host_spfm: {}
+  d05_wildcard_absolute_domain_with_host_caa: {}
+  d05_wildcard_absolute_domain_with_host_variable: {}
+  d05_wildcard_absolute_fqdn_with_host: {}
+  d05_wildcard_relative_with_host: {}
+  d05_wildcard_absolute_domain_with_host_srv:
+    non-tracking: {exception: InvalidTemplate}
+    tracking: {exception: InvalidTemplate}
