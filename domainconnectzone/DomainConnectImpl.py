@@ -1697,6 +1697,19 @@ def _process_records(template_records, zone_records, domain, host, params,
     if strict:
         _reconcile_rrset_ttls(new_records, zone_records, ttl_kept)
 
+    return _finish_records(zone_records, new_records, original_dc2,
+                           record_ids if strict else None, strict)
+
+
+def _finish_records(zone_records, new_records, original_dc2, record_ids,
+                    strict):
+    """The last step of an engine run: put the client ids back (*strict*,
+    #130) and compute (new_records, deleted_records, final_records).
+
+    Also used by domainconnectzone.zoneedit (#142, #143).  *original_dc2* is
+    the '_dc2' of every zone record as received (after the _dc conversion);
+    *record_ids* their client ids (None without).
+    """
     # Now compute the final list of records in the zone, and the records to be
     # deleted
     deleted_records = []
@@ -1750,7 +1763,7 @@ def process_records(template_records, zone_records, domain, host, params,
                     redirect_records=None):
     """
     Deprecated (#130): the pre-draft-05 (legacy) behaviour, as in
-    4.7.2.  Use domainconnectzone.v2.process_records (draft-05).  Emits a
+    4.7.3.  Use domainconnectzone.v2.process_records (draft-05).  Emits a
     DeprecationWarning.
 
     Arguments as domainconnectzone.v2.process_records (without ttl_policy and
@@ -1912,7 +1925,7 @@ def get_record_variables(template_record, value, params):
 def get_records_variables(template_records, group=None):
     """
     Deprecated (#130): the pre-draft-05 (legacy) behaviour, as in
-    4.7.2.  Use domainconnectzone.v2.get_records_variables (draft-05).  Emits a
+    4.7.3.  Use domainconnectzone.v2.get_records_variables (draft-05).  Emits a
     DeprecationWarning.
 
     As domainconnectzone.v2.get_records_variables, but without the InvalidGroupId check, and
@@ -2133,7 +2146,7 @@ _DC_INIT_DOC = """
 class DomainConnect(_DomainConnectBase):
     """
     Deprecated (#130): applies a template with the pre-draft-05 (legacy)
-    behaviour, as in 4.7.2.  Use domainconnectzone.v2.DomainConnect (draft-05).
+    behaviour, as in 4.7.3.  Use domainconnectzone.v2.DomainConnect (draft-05).
     The constructor emits a DeprecationWarning.
     """
 
@@ -2161,7 +2174,7 @@ class DomainConnect(_DomainConnectBase):
         Will apply the template to the zone, with the pre-draft-05 (legacy)
         behaviour.  Deprecated: use domainconnectzone.v2.DomainConnect.apply_template.
 
-        There is no apply mode and no syncBlock check (as in 4.7.2): a template with
+        There is no apply mode and no syncBlock check (as in 4.7.3): a template with
         syncPubKeyDomain always requires a valid signature, unless
         ignore_signature is set.  Arguments as domainconnectzone.v2.DomainConnect.apply_template.
 

@@ -519,7 +519,7 @@ class DomainConnectTemplates(object):
     def get_variable_names(template, variables=None, group=None):
         """
         Deprecated (#130): the pre-draft-05 (legacy) behaviour, as in
-        4.7.2.  Use domainconnectzone.v2.DomainConnectTemplates.get_variable_names (draft-05).  Emits a
+        4.7.3.  Use domainconnectzone.v2.DomainConnectTemplates.get_variable_names (draft-05).  Emits a
         DeprecationWarning.
 
         As domainconnectzone.v2.DomainConnectTemplates.get_variable_names, but without the InvalidGroupId check, and an
