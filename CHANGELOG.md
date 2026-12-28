@@ -56,6 +56,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
 - A multi-aware re-apply with `group_ids` replaces the previous records of these groups (and the
   ungrouped ones) and keeps the instance id. 4.7.2 kept the old records and added new ones with
   a new id.
+- REDIR301/REDIR302 targets keep their case. 4.7.2 lowercased the whole URL, path and query
+  included (#162).
 - `qs2dict` percent-decodes names and values (`+` stays a plus) and raises `InvalidData` for a
   malformed escape. Callers that decoded its result themselves must stop doing so.
 - `get_records_variables` / `DomainConnectTemplates.get_variable_names` with a group also return
