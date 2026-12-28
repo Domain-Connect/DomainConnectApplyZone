@@ -23,6 +23,7 @@ This directory contains the test suite for the `domainconnectzone` library.
 | `harness_utils.py` | Shared helpers for the YAML harnesses |
 | `known_failures.py` | `KNOWN_FAILURES`: standard-strict case id → GitHub issue that makes it pass |
 | `test_DomainConnect.py` | Python-specific API tests (constructor, signatures, …) |
+| `test_zone_edit.py` | v2 removal and hand edits of a tracked zone: `remove_template`, `remove_template_instance`, `DomainConnect.remove_template` (#142), `edit_records` (#143), `EditResult` |
 | `test_v2_api.py` | The v2 API (`domainconnectzone.v2`: `DomainConnect`, `process_records`, `ApplyResult`, record ids, pairing, signatures from `query_string`) and the deprecated legacy API (#130) |
 | `test_DomainConnectTemplates.py` | Tests for template enumeration / validation |
 | `test_sigutil.py` | Tests for the signature utility module |

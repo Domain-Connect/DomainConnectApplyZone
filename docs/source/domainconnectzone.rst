@@ -44,6 +44,9 @@ Draft-05 API (``domainconnectzone.v2``)
 
 .. autoclass:: domainconnectzone.v2.ApplyResult
 
+.. autoclass:: domainconnectzone.v2.EditResult
+   :show-inheritance:
+
 .. autoclass:: domainconnectzone.v2.DomainConnectTemplates
    :members: get_variable_names
    :show-inheritance:
@@ -53,6 +56,9 @@ Draft-05 API (``domainconnectzone.v2``)
 
 .. autofunction:: domainconnectzone.v2.process_records
 .. autofunction:: domainconnectzone.v2.get_records_variables
+.. autofunction:: domainconnectzone.v2.remove_template
+.. autofunction:: domainconnectzone.v2.remove_template_instance
+.. autofunction:: domainconnectzone.v2.edit_records
 
 Package classes and functions
 ------------------------------------------
