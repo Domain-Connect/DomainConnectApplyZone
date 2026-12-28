@@ -162,6 +162,8 @@ are in "Migrating from 4.7.3 to 5.0.0" in `README.adoc`.
   - multi-aware ownership metadata (`_dc`, `_dc2`) carries the `groupId` of the template record;
   - `is_active_record` / `get_active_records` in `DomainConnectImpl` (draft-05 group rule);
   - `understood_extensions` on `DomainConnectTemplates(...)` and `validate_template`;
+  - `DomainConnectTemplates.get_template(provider_id, service_id)` returns one template, or `None`,
+    without reading the whole directory (#59);
   - new modules `checks`, `spfutil`, `txtutil`, `ownership`, `exceptions` and `result` with public helpers
     and constants (import them from these modules);
   - `compliance/`: an implementation-agnostic draft-05 compliance suite that other

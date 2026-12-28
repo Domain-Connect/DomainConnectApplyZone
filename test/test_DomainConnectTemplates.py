@@ -1,6 +1,8 @@
 import json
+import os
+import tempfile
 import unittest
-from domainconnectzone import DomainConnectTemplates, InvalidGroupId, InvalidTemplate
+from domainconnectzone import DomainConnectTemplates, InvalidGroupId, InvalidTemplate, v2
 
 try:
     from .harness_utils import LEGACY, STRICT, api_get_variable_names
@@ -464,6 +466,78 @@ class TestDomainConnectTemplatesGetGroupIDs(unittest.TestCase):
         }
         groups = DomainConnectTemplates.get_group_ids(template)
         self.assertEqual(groups, ["group1"])
+
+
+class TestDomainConnectTemplatesGetTemplate(unittest.TestCase):
+    """get_template: look up one template without reading the directory (#59)."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = tmp.name
+        self.dir = os.path.join(self.root, 'templates')
+        os.mkdir(self.dir)
+        self.template = {'providerId': 'Example.org', 'serviceId': 'Mail', 'records': []}
+        self._write('example.org.mail.json', self.template)
+        self._write('example.org.web.json', {'providerId': 'example.org', 'serviceId': 'web'})
+        self.dct = DomainConnectTemplates(self.dir)
+
+    def _write(self, name, content):
+        with open(os.path.join(self.dir, name), 'w', encoding='utf-8') as f:
+            f.write(content if isinstance(content, str) else json.dumps(content))
+
+    def test_found(self):
+        self.assertEqual(self.template, self.dct.get_template('Example.org', 'Mail'))
+
+    def test_v2_class(self):
+        self.assertEqual(self.template,
+                         v2.DomainConnectTemplates(self.dir).get_template('Example.org', 'Mail'))
+
+    def test_ids_are_case_insensitive(self):
+        # as for the file name in DomainConnect(provider_id, service_id)
+        self.assertEqual(self.template, self.dct.get_template('EXAMPLE.org', 'mail'))
+
+    def test_opens_only_the_one_file(self):
+        with patch('os.listdir') as listdir, patch('builtins.open', wraps=open) as opened:
+            self.dct.get_template('Example.org', 'Mail')
+        listdir.assert_not_called()
+        self.assertEqual([os.path.join(self.dir, 'example.org.mail.json')],
+                         [c.args[0] for c in opened.call_args_list])
+
+    def test_missing(self):
+        self.assertIsNone(self.dct.get_template('example.org', 'nope'))
+
+    def test_not_a_template(self):
+        for content in ('{', '[]', '"text"', '{}', {'providerId': 'example.org'},
+                        {'providerId': 1, 'serviceId': 'bad'}):
+            self._write('example.org.bad.json', content)
+            self.assertIsNone(self.dct.get_template('example.org', 'bad'), repr(content))
+
+    def test_file_with_other_ids(self):
+        self._write('example.org.other.json', self.template)
+        self.assertIsNone(self.dct.get_template('example.org', 'other'))
+
+    def test_same_file_name_but_other_split_of_the_ids(self):
+        # "a" + "b.c" and "a.b" + "c" have the same file name
+        self._write('a.b.c.json', {'providerId': 'a', 'serviceId': 'b.c'})
+        self.assertIsNotNone(self.dct.get_template('a', 'b.c'))
+        self.assertIsNone(self.dct.get_template('a.b', 'c'))
+
+    def test_invalid_ids_open_no_file(self):
+        with open(os.path.join(self.root, 'x.y.json'), 'w', encoding='utf-8') as f:
+            json.dump({'providerId': '../x', 'serviceId': 'y'}, f)
+        with patch('builtins.open') as opened:
+            for bad in ('../x', '/x', 'a/b', 'a\\b', 'a\0', 'a b', 'a\n', '', 'a' * 64, None, 5):
+                self.assertIsNone(self.dct.get_template(bad, 'y'), repr(bad))
+                self.assertIsNone(self.dct.get_template('x', bad), repr(bad))
+        opened.assert_not_called()
+
+    def test_agrees_with_templates(self):
+        listed = self.dct.templates
+        self.assertEqual(2, len(listed))
+        for entry in listed:
+            self.assertEqual(entry['template'],
+                             self.dct.get_template(entry['providerId'], entry['serviceId']))
 
 
 class TestDomainConnectTemplatesUpdate(unittest.TestCase):
