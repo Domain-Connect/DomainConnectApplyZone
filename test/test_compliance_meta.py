@@ -4,6 +4,8 @@ Meta tests of the compliance suite (compliance/, issue #121) and its
 augmentation and legacy override files.
 
 - Every compliance file validates against compliance/schema.
+- Every unquoted value has the same type in YAML 1.1 (PyYAML) and in the
+  YAML 1.2 core schema, so the suite reads the same in every language (#155).
 - Compliance case ids are unique.
 - Every compliance case has exactly one augmentation entry, and every
   augmentation entry belongs to a compliance case (no orphans).
@@ -23,9 +25,11 @@ augmentation and legacy override files.
 import collections
 import copy
 import os
+import re
 import unittest
 
 import jsonschema
+import yaml
 
 try:
     from .compliance_utils import (
@@ -48,7 +52,42 @@ def _compliance_ids():
     return ids
 
 
+# Plain (unquoted) scalars of the YAML 1.2 core schema (YAML 1.2.2, 10.3.2)
+_YAML12_CORE = (
+    ("int", re.compile(r"[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+")),
+    ("float", re.compile(r"[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?"
+                         r"|[-+]?\.(inf|Inf|INF)|\.(nan|NaN|NAN)")),
+    ("bool", re.compile(r"true|True|TRUE|false|False|FALSE")),
+    ("null", re.compile(r"null|Null|NULL|~|")),
+)
+
+
+def _yaml12_type(text):
+    return next((name for name, rx in _YAML12_CORE if rx.fullmatch(text)), "str")
+
+
+def _scalars(node):
+    if isinstance(node, yaml.ScalarNode):
+        yield node
+    elif isinstance(node, yaml.SequenceNode):
+        for item in node.value:
+            yield from _scalars(item)
+    elif isinstance(node, yaml.MappingNode):
+        for key, value in node.value:
+            yield from _scalars(key)
+            yield from _scalars(value)
+
+
 class ComplianceMetaTests(unittest.TestCase):
+
+    def test_same_types_in_yaml_1_1_and_1_2(self):
+        for rel, _suite in compliance_files():
+            with open(os.path.join(COMPLIANCE_DIR, rel), encoding="utf-8") as f:
+                root = yaml.compose(f, Loader=yaml.SafeLoader)
+            differ = ["line {}: {}".format(n.start_mark.line + 1, n.value)
+                      for n in _scalars(root)
+                      if n.style is None and n.tag.rpartition(":")[2] != _yaml12_type(n.value)]
+            self.assertFalse(differ, "{}: quote these values".format(rel))
 
     def test_schema(self):
         validator = jsonschema.Draft202012Validator(schema())
