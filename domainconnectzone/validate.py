@@ -62,6 +62,18 @@ def is_valid_target_redir(input):
     return validators.url(input) is True
 
 
+# C0 (except TAB, which is white space in presentation format), DEL and C1
+_CONTROL_CHARACTER_RE = re.compile(r'[\x00-\x08\x0a-\x1f\x7f-\x9f]')
+
+
+def has_control_characters(value):
+    """
+    Returns True if value contains a control character other than TAB, such as
+    a line break.  Not allowed in the data of custom record types (#159).
+    """
+    return bool(_CONTROL_CHARACTER_RE.search(value))
+
+
 def is_custom_record_type(type_str):
     """
     Validates that type_str conforms to the dc-record-type syntax for record
