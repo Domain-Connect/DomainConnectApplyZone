@@ -34,9 +34,3 @@ tests:
     augmentation: {exception: InvalidSignature}
     non-tracking:
       augmentation: {new_count: 1, delete_count: 0}
-  d05_at_pubkey_domain_invalid_async_no_sig:
-    reason: 'Legacy behaviour (#130, Q2): the deprecated API has no apply mode and no syncBlock check (4.x). mode async is not passed: the signature is verified, so the invalid syncPubKeyDomain is rejected first (#80).'
-    expect: {outcome: error, zone: null}
-    augmentation: {exception: InvalidTemplate}
-    non-tracking:
-      augmentation: {new_count: 1, delete_count: 0}

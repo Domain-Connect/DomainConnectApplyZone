@@ -103,7 +103,8 @@ are in "Migrating from 4.7.2 to 5.0.0" in `README.adoc`.
     re-encoded. `sig` or `key` given more than once raises `InvalidSignature`;
   - `apply_template(mode="sync"|"async")`: in `"sync"` a template with `syncBlock: true` raises
     `InvalidTemplate`; in `"async"` a signature is optional, but verified if the query string
-    carries `sig` or `key`;
+    carries `sig` or `key`. An invalid `syncPubKeyDomain` raises `InvalidTemplate` in both modes
+    (#156);
   - `ttl_policy` (range or raster) and `understood_extensions` (extension names for `crit`) on
     `DomainConnect` and `process_records`;
   - `get_records_variables` and `DomainConnectTemplates.get_variable_names` follow draft-05;

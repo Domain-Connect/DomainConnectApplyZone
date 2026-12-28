@@ -478,8 +478,8 @@ verifies the signature of a template with `syncPubKeyDomain` unless
 . `crit` of the template and of all its records (`InvalidTemplate`);
 . `syncBlock` in mode `"sync"` (`InvalidTemplate`);
 . `hostRequired`: a host is given (`HostRequired`);
-. `syncPubKeyDomain` is a valid domain (`InvalidTemplate`), only when a signature
-  is verified, before any DNS lookup;
+. `syncPubKeyDomain` is a valid domain (`InvalidTemplate`), in both modes and before
+  any DNS lookup, unless `ignore_signature` is set;
 . the signature (`InvalidSignature`), when required (see Mode).
 
 Then the records are processed: the domain and host are checked (`InvalidData`),
@@ -836,7 +836,7 @@ e.g. one containing a dot, raises `InvalidSignature` before any DNS lookup.
 The public key is read from the TXT records at `<key>.<syncPubKeyDomain>`
 (draft-05 Section 6.4). Before the lookup, `apply_template` checks that
 `syncPubKeyDomain` is a valid `dc-pubkey-domain` and raises `InvalidTemplate`
-otherwise (only when a signature is verified, i.e. not with
+otherwise (also in mode `"async"` without a signature, but not with
 `ignore_signature=True`). The character-strings of each record are concatenated, and
 the `d` fragments are joined in ascending order of `p`. A `p` that is not plain
 digits, a duplicate `p`, a record that is not valid UTF-8, or an `a`/`t`
