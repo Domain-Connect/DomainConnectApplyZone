@@ -523,6 +523,18 @@ def _owner_name(record):
     return _name_key(name)
 
 
+def _check_owner_name_length(owner, domain):
+    """Raise InvalidData if the whole DNS owner name is longer than 253 octets
+    in A-label form (RFC 1035 Section 2.3.4, #157; both APIs).
+
+    :param owner: The owner name relative to the zone ('@' for the apex).
+    """
+    name = domain if owner == '@' else owner + '.' + domain
+    if len(domain_name_key(name)) > MAX_NAME_OCTETS:
+        raise InvalidData('Owner name longer than {} octets: {}'.format(
+            MAX_NAME_OCTETS, name))
+
+
 def _is_at_or_below(owner, ancestor):
     """True if owner name key *owner* is *ancestor* or a name below it."""
     return owner == ancestor or owner.endswith('.' + ancestor)
@@ -1450,6 +1462,11 @@ def _process_records(template_records, zone_records, domain, host, params,
                 template_record[_field] = resolve_numeric_field(
                     template_record[_field], _field, domain, host, params,
                     UINT16_MAX)
+
+        # Only now the owner name is complete (SRV: service and protocol)
+        _check_owner_name_length(
+            _owner_name(template_record) if template_record_type == 'SRV'
+            else template_record['host'], domain)
 
         # Handle variables in a TXT and SPFM record
         if template_record_type == 'TXT':
