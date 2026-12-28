@@ -407,3 +407,196 @@ tests:
         - {type: REDIR302, host: '@', target: 'http://ijfjiör@@@a:43244434::', ttl: 600}
       zone: []
     expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
+  # REDIR target: case is kept
+  # ---------------------------------------------------------------------------
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir301_target_case_literal
+    description: 'REDIR301: the path and query of a literal target keep their case'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: 'https://www.example.net/Path/Page?Q=AbC'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir301_target_case_variable
+    description: 'REDIR301: the path and query of a target from a parameter keep their case'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {target: 'https://www.example.net/Path/Page?Q=AbC'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: '%target%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir301_target_case_differs_replaced
+    description: 'REDIR301: an existing redirect whose path differs only in case is another redirect -> replaced'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '@', target: 'https://www.example.net/Page'}
+      zone:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://www.example.net/page'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: REDIR301, rdata: 'https://www.example.net/Page'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir301_existing_target_case_kept
+    description: 'REDIR301: an existing redirect at another name is not changed'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: old.example.com., type: REDIR301, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+    expect:
+      outcome: success
+      zone:
+      - {name: old.example.com., type: REDIR301, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir302_target_case_literal
+    description: 'REDIR302: the path and query of a literal target keep their case'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: 'https://www.example.net/Path/Page?Q=AbC'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: REDIR302, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir302_target_case_variable
+    description: 'REDIR302: the path and query of a target from a parameter keep their case'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {target: 'https://www.example.net/Path/Page?Q=AbC'}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: '%target%'}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: REDIR302, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir302_target_case_differs_replaced
+    description: 'REDIR302: an existing redirect whose path differs only in case is another redirect -> replaced'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR302, host: '@', target: 'https://www.example.net/Page'}
+      zone:
+      - {name: www.example.com., type: REDIR302, rdata: 'https://www.example.net/page'}
+    expect:
+      outcome: success
+      zone:
+      - {name: www.example.com., type: REDIR302, rdata: 'https://www.example.net/Page'}
+
+  # Spec: Section 12.2 (REDIR is reserved, behaviour from DC-SPEC), RFC 3986 Section 6.2.2.1
+  - id: d05_redir302_existing_target_case_kept
+    description: 'REDIR302: an existing redirect at another name is not changed'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: example.com
+      host: www
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone:
+      - {name: old.example.com., type: REDIR302, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+    expect:
+      outcome: success
+      zone:
+      - {name: old.example.com., type: REDIR302, rdata: 'https://www.example.net/Path/Page?Q=AbC'}
+      - {name: www.example.com., type: A, ttl: 300, rdata: 192.0.2.1}

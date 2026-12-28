@@ -17,3 +17,70 @@ tests:
       - - p=0,a=ES256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
       - - p=1,a=ES256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
     expect: {key: null}
+
+  # ---------------------------------------------------------------------------
+  # #163: a TXT record that is not a key record (without both p and d) does not
+  # affect the key, whatever else it contains
+  # ---------------------------------------------------------------------------
+
+  # Spec issue: Domain-Connect/spec#255 (malformed records and unknown keys ignored)
+  # Spec: Section 6.4 (not determined: other TXT records at the key name)
+  - id: d05_pubkey_unrelated_record_other_algorithm
+    description: 'An unrelated TXT record with a=ES256 but no p and d is ignored'
+    input:
+      txt_records:
+      - - a=ES256,note=other
+      - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+      - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+    expect: {key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDnx/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB}
+
+  # Spec issue: Domain-Connect/spec#255 (malformed records and unknown keys ignored)
+  # Spec: Section 6.4 (not determined: other TXT records at the key name)
+  - id: d05_pubkey_unrelated_record_other_type
+    description: 'An unrelated TXT record with t=other but no p and d is ignored'
+    input:
+      txt_records:
+      - - t=other
+      - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+      - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+    expect: {key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDnx/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB}
+
+  # Spec issue: Domain-Connect/spec#255 (malformed records and unknown keys ignored)
+  # Spec: Section 6.4 (not determined: other TXT records at the key name)
+  - id: d05_pubkey_unrelated_record_text_index_no_data
+    description: 'An unrelated TXT record with p=reject but no d is ignored'
+    input:
+      txt_records:
+      - - v=DMARC1,p=reject
+      - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+      - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+    expect: {key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDnx/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB}
+
+  # Spec issue: Domain-Connect/spec#255 (malformed records and unknown keys ignored)
+  # Spec: Section 6.4 (not determined: other TXT records at the key name)
+  - id: d05_pubkey_unrelated_record_data_no_index
+    description: 'An unrelated TXT record with a=ES256 and d but no p is ignored'
+    input:
+      txt_records:
+      - - a=ES256,d=AAAA
+      - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+      - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+    expect: {key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDnx/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB}
+
+  # Spec: Section 6.4
+  - id: d05_pubkey_bad_index_with_data
+    description: 'A key record (p and d) with a p that is not a number -> no key'
+    input:
+      txt_records:
+      - - p=x,a=RS256,d=AAAA
+      - - p=0,a=RS256,d=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3vinVGxpr9Rk3pDaEXPtHj6GfmOxsfZ5O5+hs50h1/Bm1zbkaX5khSn0p3T6af11W9Uy18d8OFikmsH/4p3qstKHuNe2oo0tg1vEiUYbqxF1T1Z4GWX9Zeo352eLY9XCMj0r0VFihcRRbR3qNuGYWxDn
+      - - p=1,a=RS256,d=x/3zh6wGN9I3A7aqR9E/vpFRJAT1qSBYUC0QG2C00IojZm/bnOXI9PRFGso0R7kPzeOrzlW5ID5mGX92Jz0M0GGOxxrm3ZVMeSRJTqNN5c2Z4f+r+7u2k6kCDPd79pdFRyPzmQ0/G/mqOu8E9PcmXoBjPq00bpm9jzqXb+KJSCoUMi7hs4Yit/aatc/rxQIDAQAB
+    expect: {key: null}
+
+  # Spec: Section 6.4
+  - id: d05_pubkey_no_key_record
+    description: 'Only unrelated TXT records at the key name -> no key, not an empty one'
+    input:
+      txt_records:
+      - - v=spf1 -all
+    expect: {key: null}

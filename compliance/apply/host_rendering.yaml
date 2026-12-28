@@ -2553,6 +2553,439 @@ tests:
       - {name: _sip._tcp.bar.foo.com., type: SRV, ttl: 400, rdata: 10 10 5060 sip.example.net.}
 
   # ---------------------------------------------------------------------------
+  # Length of the whole owner name (record name + domain)
+  # ---------------------------------------------------------------------------
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_a
+    description: 'A: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%h%', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: A, ttl: 300, rdata: 192.0.2.1}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_a
+    description: 'A: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%h%', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_aaaa
+    description: 'AAAA: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%h%', pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: AAAA, ttl: 300, rdata: '2001:db8::1'}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_aaaa
+    description: 'AAAA: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: AAAA, host: '%h%', pointsTo: '2001:db8::1', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_cname
+    description: 'CNAME: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%h%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: CNAME, ttl: 300, rdata: target.example.net.}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_cname
+    description: 'CNAME: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CNAME, host: '%h%', pointsTo: target.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_mx
+    description: 'MX: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%h%', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: MX, ttl: 300, rdata: 10 mx.example.net.}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_mx
+    description: 'MX: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: MX, host: '%h%', pointsTo: mx.example.net, priority: 10, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_ns
+    description: 'NS: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%h%', pointsTo: ns1.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: NS, ttl: 300, rdata: ns1.example.net.}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_ns
+    description: 'NS: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: NS, host: '%h%', pointsTo: ns1.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_txt
+    description: 'TXT: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%h%', data: text, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: TXT, ttl: 300, rdata: '"text"'}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_txt
+    description: 'TXT: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: TXT, host: '%h%', data: text, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_spfm
+    description: 'SPFM: an owner name of 253 octets is the longest valid one'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '%h%', spfRules: 'include:a.example', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: TXT, ttl: 300, rdata: '"v=spf1 include:a.example ~all"'}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_spfm
+    description: 'SPFM: an owner name of 254 octets is too long -> error'
+    kind: both
+    tags:
+    - spfm
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SPFM, host: '%h%', spfRules: 'include:a.example', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_srv
+    description: 'SRV: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%h%', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: _sip._tcp.ddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: SRV, ttl: 300, rdata: 10 20 5060 sip.example.net.}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_srv
+    description: 'SRV: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: SRV, name: '%h%', service: _sip, protocol: _tcp, priority: 10, weight: 20, port: 5060, target: sip.example.net, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_253_octets_caa
+    description: 'CAA: an owner name of 253 octets is the longest valid one'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: ddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%h%', data: '0 issue "ca.example.net"', ttl: 300}
+      zone: []
+    expect:
+      outcome: success
+      zone:
+      - {name: ddddddddddddddddddddddddddddddddddddddddddddddddddddd.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example., type: CAA, ttl: 300, rdata: '0 issue "ca.example.net"'}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_caa
+    description: 'CAA: an owner name of 254 octets is too long -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: CAA, host: '%h%', data: '0 issue "ca.example.net"', ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_254_octets_redir301
+    description: 'REDIR301: an owner name of 254 octets is too long -> error'
+    kind: both
+    tags:
+    - redirect
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: REDIR301, host: '%h%', target: 'https://www.example.net/'}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_too_long_host_parameter
+    description: 'Root record, the host parameter makes the owner name 254 octets -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: dddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      params: {}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '@', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4)
+  - id: d05_owner_name_too_long_wildcard
+    description: 'The wildcard label counts: 254 octets -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddddddddddddddd}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '*.%h%', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # Spec: Section 3 (domain-name, RFC 1035 Section 2.3.4), RFC 5890 Section 2.3.2.1
+  - id: d05_owner_name_too_long_alabel_form
+    description: 'The length counts in A-label form: 247 characters as given, 254 octets as xn--bcher-kva -> error'
+    kind: both
+    input:
+      domain: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.example
+      host: ''
+      params: {h: dddddddddddddddddddddddddddddddddddddddd.bücher}
+      template:
+        providerId: provider.example
+        providerName: Provider Example
+        serviceId: test
+        serviceName: Test
+        records:
+        - {type: A, host: '%h%', pointsTo: 192.0.2.1, ttl: 300}
+      zone: []
+    expect: {outcome: error}
+
+  # ---------------------------------------------------------------------------
   # Absolute wildcard host names (trailing dot) with a host parameter
   # ---------------------------------------------------------------------------
   # Spec issue: Domain-Connect/spec#244 (leading "*" accepted)
