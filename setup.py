@@ -57,49 +57,31 @@ setup(
     url='https://github.com/Domain-Connect/domainconnectzone',
     long_description=LONG_DESCRIPTION,
     packages=find_packages(exclude=["test", "test.*"]),
+    python_requires='>=3.11',
     install_requires=[
-        'idna>=3.0',
+        'cryptography>=50.0.0',
+        'dnspython>=2.9.2',
+        'idna>=3.15',
         'ipy>=1.1',
+        'jsonschema>=4.0.0',
+        'requests>=2.33.0',
+        'validators>=0.20.0',
     ],
     extras_require={
         'testing': [
             'coverage>=5.5',
-            'pytest>=7.0; python_version >= "3.0"',
-            'mock>=3.0.5; python_version < "3.3"',
+            'pytest>=9.0.3',
         ],
         'docs': [
-            'phinx>=7.4.7',
+            'sphinx>=7.4.7',
             'sphinx-rtd-theme>=2.0.0'
-        ],
-        ':python_version >= "3.0" and python_version < "3.6"': [
-            'cryptography>=39.0.1',
-            'dnspython>=2.0.0',
-            'jsonschema>=4.0.0',
-            'requests>=2.27.1',
-            'validators>=0.20.0',
-        ],
-        ':python_version >= "3.6" and python_version < "3.7"': [
-            'cryptography>=40.0.2',
-            'dnspython>=2.0.0',
-            'jsonschema>=4.0.0',
-            'requests>=2.27.1',
-            'validators>=0.20.0',
-        ],
-        ':python_version >= "3.7"': [
-            'cryptography>=42.0.3',
-            'dnspython>=2.0.0',
-            'jsonschema>=4.0.0',
-            'requests>=2.31.0',
-            'validators>=0.20.0',
         ],
     },
     classifiers=[
-        "Programming Language :: Python :: 3.6",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
     ]
 )
