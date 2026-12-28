@@ -4,7 +4,7 @@ on:
   push:
     branches: [ master ]
   pull_request:
-    branches: [ master, spec/sync-to-draft-ietf-dconn-domainconnect-05-editorial ]
+    branches: [ master ]
   schedule:
     - cron: '43 4 * * *'
   workflow_dispatch:

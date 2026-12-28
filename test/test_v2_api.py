@@ -3,7 +3,7 @@
 Python API of issue #130: the draft-05-only v2 API in the module
 domainconnectzone.v2 (DomainConnect, process_records, get_records_variables,
 DomainConnectTemplates.get_variable_names, ApplyResult) and the deprecated
-legacy API of the package (the same names, as in 4.7.2).
+legacy API of the package (the same names, as in 4.7.3).
 """
 import dataclasses
 import inspect
