@@ -222,6 +222,15 @@ class RecordIdTests(unittest.TestCase):
         for before, after in result.changed:
             self.assertEqual(before['id'], after['id'])
 
+    def test_unchanged_reapply_keeps_id(self):
+        # #141: nothing is reported, the client id stays
+        ids = dict(multi_aware=True, provider_id='example.org', service_id='svc')
+        zone = _v2([], unique_id='u1', **ids).final
+        zone[0]['id'] = 'R1'
+        result = _v2(zone, unique_id='u2', **ids)
+        self.assertEqual(([], [], []), (result.created, result.deleted, result.changed))
+        self.assertEqual(zone, result.final)
+
     def test_caller_records_not_mutated(self):
         zone = [{'type': 'A', 'name': 'www', 'data': '192.0.2.9', 'ttl': 300, 'id': 'R1'}]
         _v2(zone)
@@ -291,6 +300,36 @@ class V2ApiTests(unittest.TestCase):
         result = _v2([], multi_aware=True, provider_id='example.org', service_id='svc',
                      unique_id='u1')
         self.assertIn('_dc2', result.created[0])
+
+    def test_reapply_keeps_generated_id(self):
+        # #141: the generated uuid of the first apply is kept by a re-apply
+        dc = v2.DomainConnect(template=_template())
+        first = dc.apply_template([], DOMAIN, '', {'ip': '192.0.2.1'}, multi_aware=True)
+        second = dc.apply_template(first.final, DOMAIN, '', {'ip': '192.0.2.2'},
+                                   multi_aware=True)
+        self.assertEqual(first.final[0]['_dc2'], second.final[0]['_dc2'])
+        self.assertEqual('192.0.2.2', second.final[0]['data'])
+
+    def test_reapply_conflict_does_not_cascade_into_itself(self):
+        # #141: the instance owns the SPF record as a plain TXT record
+        # (essential Always) next to another template's SPF rules.  A re-apply
+        # that replaces the SPF record must not remove the entries it has just
+        # written on a shared record.
+        me = {'id': 'u1', 'providerId': 'example.org', 'serviceId': 'svc', 'host': '',
+              'essential': 'Always'}
+        other = dict(me, id='u2', providerId='example.net')
+        spf = dict(other, essential='OnApply', spfTerms=['include:a.example'])
+        zone = [{'type': 'TXT', 'name': 'www', 'data': 'v=spf1 include:a.example ~all',
+                 'ttl': 300, '_dc2': [spf, me]},
+                {'type': 'A', 'name': 'a', 'data': '192.0.2.1', 'ttl': 300,
+                 '_dc2': [other, me]}]
+        records = [{'type': 'TXT', 'host': 'www', 'data': 'new', 'ttl': 300,
+                    'txtConflictMatchingMode': 'All'},
+                   {'type': 'A', 'host': 'a', 'pointsTo': '192.0.2.1', 'ttl': 300}]
+        result = _v2(zone, records, multi_aware=True, provider_id='example.org',
+                     service_id='svc', unique_id='u3')
+        owners = {r['name']: [e['id'] for e in r['_dc2']] for r in result.final}
+        self.assertEqual({'www': ['u1'], 'a': ['u2', 'u1']}, owners)
 
     def test_is_active_record_draft05_only(self):
         self.assertNotIn('compliance_mode', inspect.signature(is_active_record).parameters)

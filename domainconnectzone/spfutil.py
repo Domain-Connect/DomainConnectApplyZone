@@ -9,7 +9,7 @@ import re as _re
 
 from domainconnectzone.exceptions import InvalidData
 from domainconnectzone.ownership import _normalise_record, _dc2_sentinel, \
-    _dc2_is_sentinel, _dc2_instance_key, _dc2_entry_key
+    _dc2_is_sentinel, _dc2_instance_key, _dc2_entry_key, _dc2_same_owners
 from domainconnectzone.validate import domain_name_key, _name_key, _same_name
 
 
@@ -676,7 +676,8 @@ def _spf_recompute(zone_records, new_records, removed, contributions,
                 data = build_spf_record(terms)
             if all(_dc2_is_sentinel(e) for e in entries):
                 entries = None
-            if data == zone_record['data'] and entries == zone_record.get('_dc2'):
+            if data == zone_record['data'] and \
+                    _dc2_same_owners(entries, zone_record.get('_dc2')):
                 continue
             zone_record['_delete'] = 1
             new_record = {'type': 'TXT', 'name': name, 'data': data,

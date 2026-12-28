@@ -18,7 +18,8 @@ from domainconnectzone.exceptions import InvalidTemplate, HostRequired, \
 from domainconnectzone.ownership import _normalise_record, \
     _RECORD_COMPARE_SKIP, _dc2_is_sentinel, _convert_dc_to_dc2, \
     _dc2_instance_key, _dc2_remove_instances, _dc2_remove_entries, \
-    _find_identical_zone_record, _share_identical_records
+    _dc2_same_owners, _find_identical_zone_record, _share_identical_records, \
+    _keep_unchanged_records
 from domainconnectzone.spfutil import SPFM_DEFAULT_TTL, spf_term_key, \
     parse_spf_rules, process_spfm_record, _is_spf_txt, _spf_tracked, \
     _spf_recompute
@@ -1225,14 +1226,15 @@ def _process_records(template_records, zone_records, domain, host, params,
             group_reapply = False
         if group_reapply:
             # Only the entries of the re-applied groups are removed (Q3 a).
-            # The instance keeps its id (Q4 a).
             removed_entry = lambda entry: (
                 _dc2_instance_key(entry) in previous and
                 _in_reapplied_groups(entry))
-            if len(previous) == 1 and next(iter(previous))[0] is not None:
-                unique_id = next(iter(previous))[0]
         else:
             removed_entry = lambda entry: _dc2_instance_key(entry) in previous
+        # The single previous instance keeps its id, on a group re-apply (#67,
+        # Q4 a) and on a full one (#141).
+        if len(previous) == 1 and next(iter(previous))[0] is not None:
+            unique_id = next(iter(previous))[0]
         _dc2_remove_entries(zone_records, removed_entry, '_replace',
                             skip=_spf_tracked)
 
@@ -1649,8 +1651,9 @@ def _process_records(template_records, zone_records, domain, host, params,
                 for entry in zone_record.get('_dc2') or []:
                     if _dc2_is_sentinel(entry):
                         continue
-                    if group_reapply and _dc2_instance_key(entry) in previous:
-                        # #67 (Q6 b): no cascade into the re-applied instance
+                    if _dc2_instance_key(entry) in previous:
+                        # #67 (Q6 b), #141: no cascade into the re-applied
+                        # instance, which keeps its id
                         continue
                     if entry.get('essential') == 'Always':
                         cascade.add(_dc2_instance_key(entry))
@@ -1696,6 +1699,7 @@ def _process_records(template_records, zone_records, domain, host, params,
     # the lowest of its TTLs.  Existing records are never changed.
     if strict:
         _reconcile_rrset_ttls(new_records, zone_records, ttl_kept)
+        new_records = _keep_unchanged_records(new_records, zone_records)
 
     return _finish_records(zone_records, new_records, original_dc2,
                            record_ids if strict else None, strict)
@@ -1728,7 +1732,13 @@ def _finish_records(zone_records, new_records, original_dc2, record_ids,
            deleted_records.append(zone_record)
         elif '_delete' in zone_record:
             deleted_records.append(zone_record)
-        elif strict and zone_record.get('_dc2') != original_dc2[i]:
+        elif strict and _dc2_same_owners(zone_record.get('_dc2'), original_dc2[i]):
+            # unchanged; a re-apply may have moved the instance's entry to the
+            # end of the list (#141): keep the list as received
+            if original_dc2[i] is not None:
+                zone_record['_dc2'] = original_dc2[i]
+            final_records.append(zone_record)
+        elif strict:
             # standard-strict (#77, decision Q5(2)): a record whose '_dc2'
             # changes is replaced even if its DNS data is the same, so the
             # caller's stored ownership is updated: the record as received
