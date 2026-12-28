@@ -12,7 +12,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,13 +56,13 @@ class OfflineTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.dir)
         self.cache_file = os.path.join(self.dir, "prs.jsonl")
         patches = [
-            mock.patch.object(cpr, "CACHE_DIR", self.dir),
-            mock.patch.object(cpr, "PR_CACHE_FILE", self.cache_file),
+            unittest.mock.patch.object(cpr, "CACHE_DIR", self.dir),
+            unittest.mock.patch.object(cpr, "PR_CACHE_FILE", self.cache_file),
         ]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
-        run_patch = mock.patch.object(cpr.subprocess, "run",
+        run_patch = unittest.mock.patch.object(cpr.subprocess, "run",
                                       side_effect=AssertionError("contacted GitHub"))
         self.gh = run_patch.start()
         self.addCleanup(run_patch.stop)
@@ -76,7 +76,7 @@ class OfflineTests(unittest.TestCase):
         """Run the tool; return (exit code, stdout, stderr)."""
         argv = ["check_pr_regressions.py", "--report", os.path.join(self.dir, "report.json")]
         out, err = io.StringIO(), io.StringIO()
-        with mock.patch.object(sys, "argv", argv + list(args)), \
+        with unittest.mock.patch.object(sys, "argv", argv + list(args)), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = cpr.main()
         return code, out.getvalue(), err.getvalue()
