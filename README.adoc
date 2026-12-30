@@ -761,7 +761,8 @@ Fields in here are interesting to the DNS Provider and are documented below.
 
 |*_dc.host*
 |String
-|This was the host used to apply this template. All templates are scoped to the domain/host.
+|The host used to apply this template. New ownership entries use `""` for the
+domain itself. A re-apply also recognises a stored `null` as the same host.
 
 |*_dc.essential*
 |String

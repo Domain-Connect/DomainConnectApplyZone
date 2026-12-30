@@ -20,7 +20,7 @@ from domainconnectzone.validate import (
 from domainconnectzone.ownership import (
     _RECORD_COMPARE_SKIP_STRICT, _compare_value, _convert_dc_to_dc2,
     _dc2_instance_key, _dc2_is_sentinel, _dc2_remove_entries,
-    _dc2_remove_instances, _dc2_sentinel, _normalise_record)
+    _dc2_remove_instances, _dc2_sentinel, _host_key, _normalise_record)
 from domainconnectzone.spfutil import (
     _spf_recompute, _spf_set_base, _spf_tracked, parse_spf_record)
 from domainconnectzone.result import EditResult
@@ -187,10 +187,6 @@ def remove_template_instance(zone_records, instance_id):
         return not _dc2_is_sentinel(entry) and entry.get('id') == instance_id
 
     return _remove_entries(zone_records, removed)
-
-
-def _host_key(host):
-    return str(host or '').lower()
 
 
 def _check_added(add):

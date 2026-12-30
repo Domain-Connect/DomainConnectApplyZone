@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A multi-aware re-apply recognises `None` and `""` as the same host, including in
+  stored ownership entries. In v2 this keeps the previous instance id and avoids
+  reporting unchanged records as changes (#181).
+
 ## 5.0.0
 
 Sync with [draft-ietf-dconn-domainconnect-05](https://datatracker.ietf.org/doc/draft-ietf-dconn-domainconnect/)

@@ -19,7 +19,7 @@ from domainconnectzone.ownership import _normalise_record, \
     _RECORD_COMPARE_SKIP, _dc2_is_sentinel, _convert_dc_to_dc2, \
     _dc2_instance_key, _dc2_remove_instances, _dc2_remove_entries, \
     _dc2_same_owners, _find_identical_zone_record, _share_identical_records, \
-    _keep_unchanged_records
+    _keep_unchanged_records, _host_key, _template_key
 from domainconnectzone.spfutil import SPFM_DEFAULT_TTL, spf_term_key, \
     parse_spf_rules, process_spfm_record, _is_spf_txt, _spf_tracked, \
     _spf_recompute
@@ -1202,21 +1202,21 @@ def _process_records(template_records, zone_records, domain, host, params,
     def _in_reapplied_groups(owner):
         return 'groupId' not in owner or owner['groupId'] in reapply_groups
 
-    # If we are multi aware, we should remove the previous instances of the
-    # template
+    # #181: write one spelling of the apex in new ownership entries. Leave
+    # the host argument itself alone for variable substitution.
+    owner_host = '' if host is None else host
+    applied_key = (provider_id, service_id, _host_key(host))
     previous = set()
     removed_entry = lambda entry: False
     if strict and multi_aware and not multi_instance:
         # Remove the previous instance(s) of this template on this host from
         # every record; records left without an owner are replaced.
-        if provider_id and service_id and host is not None:
+        if provider_id and service_id:
             for zone_record in zone_records:
                 for entry in zone_record.get('_dc2') or []:
                     if _dc2_is_sentinel(entry):
                         continue
-                    if (entry.get('providerId') == provider_id and
-                            entry.get('serviceId') == service_id and
-                            'host' in entry and entry['host'] == host):
+                    if _template_key(entry) == applied_key:
                         previous.add(_dc2_instance_key(entry))
         if group_reapply and len(previous) > 1:
             # #130 (user decision, run 80): with several previous instances
@@ -1245,21 +1245,11 @@ def _process_records(template_records, zone_records, domain, host, params,
         previous_ids = set()
 
         for zone_record in zone_records:
-
-            if '_dc' in zone_record:
-
-                if (provider_id and 'providerId' in zone_record['_dc'] and
-                    service_id and 'serviceId' in zone_record['_dc'] and
-                    host is not None and 'host' in zone_record['_dc'] and
-                    provider_id == zone_record['_dc']['providerId'] and
-                    service_id == zone_record['_dc']['serviceId'] and
-                    host == zone_record['_dc']['host']):
-
-                    previous_ids.add(zone_record['_dc'].get('id'))
-
-                    if (not group_reapply or
-                            _in_reapplied_groups(zone_record['_dc'])):
-                        zone_record['_replace'] = True
+            if (provider_id and service_id and '_dc' in zone_record and
+                    _template_key(zone_record['_dc']) == applied_key):
+                previous_ids.add(zone_record['_dc'].get('id'))
+                if not group_reapply or _in_reapplied_groups(zone_record['_dc']):
+                    zone_record['_replace'] = True
 
         # #67 follow-up (user decision 2026-12-13, as strict Q4 a): a group
         # re-apply keeps the id of the single existing instance; with several
@@ -1607,7 +1597,7 @@ def _process_records(template_records, zone_records, domain, host, params,
                 owner = {'id': unique_id,
                          'providerId': provider_id,
                          'serviceId': service_id,
-                         'host': host,
+                         'host': owner_host,
                          'essential': essential}
                 # #67 (D5, Q2): the record's groupId, only when it has one
                 if 'groupId' in template_record:
@@ -1662,7 +1652,7 @@ def _process_records(template_records, zone_records, domain, host, params,
 
         # #77: recompute the SPF records from base and contributions
         owner = {'id': unique_id, 'providerId': provider_id,
-                 'serviceId': service_id, 'host': host,
+                 'serviceId': service_id, 'host': owner_host,
                  'essential': 'OnApply'}
         _spf_recompute(zone_records, new_records,
                        lambda e: removed_entry(e) or
@@ -1679,19 +1669,13 @@ def _process_records(template_records, zone_records, domain, host, params,
                 '_dc' in zone_record and
                 'essential' in zone_record['_dc'] and
                 zone_record['_dc']['essential'] == 'Always' and
-                not (group_reapply and
-                     zone_record['_dc'].get('providerId') == provider_id and
-                     zone_record['_dc'].get('serviceId') == service_id and
-                     zone_record['_dc'].get('host') == host)):
+                not (group_reapply and _template_key(zone_record['_dc']) == applied_key)):
                 # #67 (Q6 b): on a group re-apply a deleted record of this
                 # template does not cascade into the template
-                
+                deleted_key = _template_key(zone_record['_dc'])
                 for zone_record2 in zone_records:
-                    if ('_dc' in zone_record2 and 
-                        zone_record['_dc']['providerId'] == zone_record2['_dc']['providerId'] and
-                        zone_record['_dc']['serviceId'] == zone_record2['_dc']['serviceId'] and \
-                        zone_record['_dc']['host'] == zone_record2['_dc']['host']):
-                        
+                    if ('_dc' in zone_record2 and
+                            _template_key(zone_record2['_dc']) == deleted_key):
                         zone_record2['_delete'] = 1
 
     # standard-strict (#74, draft-05 Section 10.2 step 8.b.i, D4): a new record that

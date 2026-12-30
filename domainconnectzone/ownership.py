@@ -127,6 +127,19 @@ def _convert_dc_to_dc2(record):
         record.pop('_dc2', None)
 
 
+def _host_key(host):
+    """Compare hosts case-insensitively, treating None and '' as the apex (#181)."""
+    if host is None:
+        return ''
+    return host.lower() if isinstance(host, str) else host
+
+
+def _template_key(entry):
+    """Identify a template on a host. A missing field is not an explicit null."""
+    host = _host_key(entry['host']) if 'host' in entry else None
+    return (entry.get('providerId'), entry.get('serviceId'), host)
+
+
 def _dc2_instance_key(entry):
     """Identity of the template instance of an ownership entry.
 
@@ -137,8 +150,7 @@ def _dc2_instance_key(entry):
     """
     if _dc2_is_sentinel(entry):
         return None
-    return (entry.get('id'), entry.get('providerId'),
-            entry.get('serviceId'), entry.get('host'))
+    return (entry.get('id'),) + _template_key(entry)
 
 
 def _dc2_entry_key(entry):
@@ -155,10 +167,18 @@ def _dc2_entry_key(entry):
 
 def _dc2_same_owners(entries, others):
     """True if two ownership lists hold the same entries, in any order (#141)."""
-    rest = list(others or [])
-    if len(entries or []) != len(rest):
+    if entries == others:
+        return True
+    if len(entries or []) != len(others or []):
         return False
+
+    # Compare without rewriting a stored null host on an unchanged record (#181).
+    def comparable(entry):
+        return dict(entry, host=_host_key(entry['host'])) if 'host' in entry else entry
+
+    rest = [comparable(entry) for entry in others or []]
     for entry in entries or []:
+        entry = comparable(entry)
         if entry not in rest:
             return False
         rest.remove(entry)
