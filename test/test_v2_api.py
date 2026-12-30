@@ -310,6 +310,50 @@ class V2ApiTests(unittest.TestCase):
         self.assertEqual(first.final[0]['_dc2'], second.final[0]['_dc2'])
         self.assertEqual('192.0.2.2', second.final[0]['data'])
 
+    def test_reapply_at_apex_keeps_instance_id(self):
+        # #181: None and '' name the same host. Only the A record changes.
+        records = [{'type': 'A', 'host': '@', 'pointsTo': '%ip%', 'ttl': 300},
+                   {'type': 'TXT', 'host': '@', 'data': 'hello', 'ttl': 300}]
+        dc = v2.DomainConnect(template=_template(records))
+        for host in (None, ''):
+            first = dc.apply_template([], DOMAIN, host, {'ip': '192.0.2.1'},
+                                      multi_aware=True, unique_id='u1')
+            self.assertEqual({''}, {e['host'] for r in first.final for e in r['_dc2']})
+            for again in (None, ''):
+                with self.subTest(host=host, again=again):
+                    result = dc.apply_template(first.final, DOMAIN, again, {'ip': '192.0.2.2'},
+                                               multi_aware=True, unique_id='u2')
+                    self.assertEqual({'u1'}, {e['id'] for r in result.final for e in r['_dc2']})
+                    self.assertEqual(([], []), (result.created, result.deleted))
+                    self.assertEqual(['A'], [before['type'] for before, _ in result.changed])
+                    self.assertEqual('192.0.2.2', result.changed[0][1]['data'])
+
+    def test_reapply_matches_stored_null_host(self):
+        # #181: records of one instance can have both spellings after an update.
+        owner = {'id': 'u1', 'providerId': 'example.org', 'serviceId': 'svc',
+                 'host': None, 'essential': 'Always'}
+        zone = [{'type': 'A', 'name': 'www', 'data': '192.0.2.1', 'ttl': 300,
+                 '_dc2': [owner]},
+                {'type': 'TXT', 'name': '@', 'data': 'hello', 'ttl': 300,
+                 '_dc2': [dict(owner, host='')]}]
+        records = A_TEMPLATE + [{'type': 'TXT', 'host': '@', 'data': 'hello', 'ttl': 300}]
+        result = _v2(zone, records, multi_aware=True, provider_id='example.org',
+                     service_id='svc', unique_id='u2')
+        self.assertEqual(([], [], []), (result.created, result.deleted, result.changed))
+        self.assertEqual(zone, result.final)
+
+    def test_reapply_at_apex_requires_an_explicit_host(self):
+        owner = {'id': 'u1', 'providerId': 'example.org', 'serviceId': 'svc',
+                 'essential': 'Always'}
+        for entry in (owner, dict(owner, host=False), dict(owner, host='sub')):
+            with self.subTest(entry=entry):
+                zone = [{'type': 'TXT', 'name': 'other', 'data': 'hello', 'ttl': 300,
+                         '_dc2': [entry]}]
+                result = _v2(zone, multi_aware=True, provider_id='example.org',
+                             service_id='svc', unique_id='u2')
+                self.assertIn(zone[0], result.final)
+                self.assertEqual('u2', result.created[0]['_dc2'][0]['id'])
+
     def test_reapply_conflict_does_not_cascade_into_itself(self):
         # #141: the instance owns the SPF record as a plain TXT record
         # (essential Always) next to another template's SPF rules.  A re-apply
@@ -409,6 +453,19 @@ class LegacyApiTests(unittest.TestCase):
         new, deleted, final = self._legacy(_template(GROUPED)).apply_template(
             [], DOMAIN, '', {'ip': '192.0.2.1'}, group_ids=['nope'])
         self.assertEqual([], new)
+
+    def test_legacy_group_reapply_matches_stored_null_host(self):
+        owner = {'id': 'u1', 'providerId': 'example.org', 'serviceId': 'svc',
+                 'host': None, 'essential': 'Always', 'groupId': 'g1'}
+        zone = [{'type': 'A', 'name': '@', 'data': '192.0.2.1', 'ttl': 300,
+                 '_dc': owner},
+                {'type': 'TXT', 'name': 'keep', 'data': 'hello', 'ttl': 300,
+                 '_dc': dict(owner, groupId='g2')}]
+        dc = self._legacy(_template(GROUPED))
+        new, deleted, final = dc.apply_template(zone, DOMAIN, '', {'ip': '192.0.2.2'},
+                                                group_ids=['g1'], multi_aware=True, unique_id='u2')
+        self.assertEqual('u1', new[0]['_dc']['id'])
+        self.assertIn(zone[1], final)
 
     def test_legacy_no_syncblock_check(self):
         new, deleted, final = self._legacy(_template(syncBlock=True)).apply_template(
